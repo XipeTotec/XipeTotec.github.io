@@ -292,6 +292,7 @@ button:focus:not(:focus-visible){outline:none}
 #status .sk{padding:6px 14px}
 .mtabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:3;margin:0 -2px 12px;padding:2px 2px 8px;background:var(--panel);scrollbar-width:none}
 .mtabs::-webkit-scrollbar{display:none}
+.mtabs{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
 .mtabs button{flex:none;padding:8px 14px;border-radius:999px;background:var(--panel-hi);color:var(--dim);font-size:13.5px;font-weight:600;border:1px solid transparent}
 .mtabs button.has:not(.sel){border-color:var(--amber);color:var(--text)}
 .mtabs button.sel{background:var(--amber);color:var(--on-accent)}
@@ -2912,6 +2913,7 @@ function renderSheet(){
     const pool=buildPool(effTheme(curMode)?"HARD":difficulty,effRegions(curMode),effTheme(curMode)).pool.length;
     html=COUNTS.map(n=>`<button class="opt ${n===qCount?"sel":""}" data-n="${n}"><div><b>${n==="ALL"?"All":n+" questions"}</b><small>${n==="ALL"?`Every ${UNIT()} in your selection once (${pool}).`:n>pool?`Your selection only has ${pool}, so rounds will be that long.`:"A quick round."}</small></div></button>`).join(""); }
   $("sheetTitle").textContent=title; $("sheetBody").innerHTML=html;
+  { const st=$("sheetBody").querySelector(".mtabs"), on=st&&st.querySelector("button.sel"); if(on) st.scrollLeft=on.offsetLeft-(st.clientWidth-on.offsetWidth)/2; }       // keep the chosen tab in view
   [...$("sheetBody").querySelectorAll(".tile,.opt,.toggle,.grp")].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,14)));
 }
 (()=>{ const pn=document.querySelector("#sheet .panel2"); let y0=0,dy=0,t0=0,on=false;     // drag the handle or title down to dismiss
