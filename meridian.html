@@ -601,6 +601,7 @@ h1{font-size:40px}
     <div class="duo">
       <button class="mini" id="dailyBtn"><span class="mi chipic cat-chal" data-ico="calendar" data-size="19"></span><div class="mt"><b>Daily challenge</b><small id="dailySub"></small></div><em id="dailyStreak"></em></button>
       <button class="mini" id="weeklyBtn"><span class="mi chipic cat-quiz" id="weeklyIcon" data-ico="island" data-size="19"></span><div class="mt"><b>Theme of the week</b><small id="weeklySub"></small></div></button>
+    <button class="mini" id="challengeBtn"><span class="mi chipic cat-flags" data-ico="swap" data-size="19"></span><div class="mt"><b>Challenge a friend</b><small>Play 10 questions, then send them the link to beat your score</small></div></button>
     </div>
     <div class="cap sm">Round setup</div>
     <div class="ocards" id="cards"></div>
@@ -2308,6 +2309,14 @@ function dailyQuestions(key){
   rng=mulberry32(seedOf("meridian-"+key)); world.setTerritories(false);
   try{ return buildQuestions("MIX","MEDIUM",[],10); } finally{ rng=prev; world.setTerritories(wasTerr); }
 }
+/* challenge a friend: a seeded 10-question round, shared as a link; the friend plays the same questions and sees your score to beat */
+const chalCode=()=>Math.random().toString(36).slice(2,7);
+function startChallenge(code,beat){
+  code=(code||chalCode()).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||chalCode();
+  launch("MIX",dailyQuestions("c-"+code),[],false,{challenge:code,beat:Number.isFinite(beat)?beat:null,timed:false,diff:"MEDIUM",terr:false,count:10,elim:false});
+  if(Number.isFinite(beat)) toast(`Friend challenge: beat ${beat} out of 10`);
+}
+const challengeLink=g=>{ const base=/^https?:/.test(location.href)?location.origin+location.pathname:"meridian.html"; return `${base}?c=${g.challenge}&s=${g.correct}`; };
 function startDaily(){
   const key=dayKey(), replay=!!dailyDone();
   launch("MIX",dailyQuestions(key),[],false,{daily:key,replay,timed:false,diff:"MEDIUM",terr:false,count:10,elim:false});
@@ -2621,13 +2630,13 @@ function finish(){
   if(g.daily&&!g.replay) saveDaily(g);
   if(!g.replay) pushHistory({theme:g.theme||"",smart:!!g.smart,label:g.label||"",daily:!!g.daily,t:Date.now(),mode:g.mode,diff:g.diff,regions:g.regions,cont:g.regions.join('+')||'ALL',count:total,timed:g.timed,practice:!!g.practice,score:g.score,correct:g.correct,total,streak:g.bestStreak,avgMs:Math.round(avgMs)});
   const h=loadHistory(), avg=h.length?Math.round(h.reduce((s,x)=>s+x.score,0)/h.length):0;
-  $("rKick").textContent=g.daily?(g.replay?"Daily replay":"Daily challenge"):g.practice?"Practice round":nb?"New best":g.sprint?"Time's up":g.endless?"Run over":"Round complete"; $("rKick").className="kick"+(nb?" best":"");
+  $("rKick").textContent=g.challenge?"Friend challenge":g.daily?(g.replay?"Daily replay":"Daily challenge"):g.practice?"Practice round":nb?"New best":g.sprint?"Time's up":g.endless?"Run over":"Round complete"; $("rKick").className="kick"+(nb?" best":"");
   $("rScore").textContent=g.score; $("rSegs").innerHTML=segsHtml(g,false);
   $("rCorrect").textContent=(g.sudden||g.mode==="STREAK")&&!g.sprint?`Streak of ${g.correct}`:g.endless?`${g.correct} correct, ${total-g.correct} missed`:`${g.correct} of ${g.qs.length} correct`;
   $("rStreak").textContent=`Longest streak: ${g.bestStreak}`; $("rTileStreak").textContent=g.bestStreak;
   $("rTime").textContent=`Average answer time: ${(avgMs/1000).toFixed(1)} s`; $("rTileTime").textContent=`${(avgMs/1000).toFixed(1)} s`;
-  $("rAvg").textContent=g.daily?(g.replay?"Replays don't change your streak":`Daily streak: ${dailyStreak()} day${dailyStreak()===1?"":"s"}`):`Your average over ${h.length} round${h.length===1?"":"s"}: ${avg}`;
-  $("rMode").textContent=g.daily?`Daily challenge, ${g.daily}`:g.practice?`Practice, ${g.qs.length} ${g.label||"weak spots"}`:`${MODES[g.mode][0]}`+(g.theme?`, ${themeLabelOf(g.theme)}`:`, ${DIFFS[g.diff][0]}`+(g.regions.length?`, ${regionLabel(g.regions)}`:""))+(g.endless?(g.maxLives?`, ${g.maxLives} lives`:"")+(g.sudden&&g.mode!=="STREAK"?", sudden death":"")+(g.sprint?`, ${clockStr(g.sprintS,g.sprintInc)} ${g.sprintInc?"clock":"seconds"}`:""):g.qs.length!==10?`, ${g.qs.length} questions`:"")+(g.timed?", timed":"")+(g.smart?", smart review":"")+(g.elim?", eliminate":"");
+  $("rAvg").textContent=g.challenge?(g.beat==null?"Send the link and see if they can beat you":g.correct>g.beat?`You beat their ${g.beat}. Nice.`:g.correct===g.beat?`You tied their ${g.beat}.`:`They got ${g.beat}. Challenge them back?`):g.daily?(g.replay?"Replays don't change your streak":`Daily streak: ${dailyStreak()} day${dailyStreak()===1?"":"s"}`):`Your average over ${h.length} round${h.length===1?"":"s"}: ${avg}`;
+  $("rMode").textContent=g.challenge?"Friend challenge":g.daily?`Daily challenge, ${g.daily}`:g.practice?`Practice, ${g.qs.length} ${g.label||"weak spots"}`:`${MODES[g.mode][0]}`+(g.theme?`, ${themeLabelOf(g.theme)}`:`, ${DIFFS[g.diff][0]}`+(g.regions.length?`, ${regionLabel(g.regions)}`:""))+(g.endless?(g.maxLives?`, ${g.maxLives} lives`:"")+(g.sudden&&g.mode!=="STREAK"?", sudden death":"")+(g.sprint?`, ${clockStr(g.sprintS,g.sprintInc)} ${g.sprintInc?"clock":"seconds"}`:""):g.qs.length!==10?`, ${g.qs.length} questions`:"")+(g.timed?", timed":"")+(g.smart?", smart review":"")+(g.elim?", eliminate":"");
   let earned=[];
   if(!g.replay){                                                 // lifetime counters, then see what that unlocked
     counters.rounds++; counters.byMode[g.mode]=1; if(g.theme) counters.themes[g.theme]=1; if(g.practice) counters.practice++; if(g.globe) counters.globe++;
@@ -3029,8 +3038,8 @@ function toast(msg,icon){ const el=$("toast"); el.innerHTML=(icon?ico(icon,16)+"
 function shareText(g){
   const ok=settings.cb?"🟦":"🟩", bad=settings.cb?"🟧":"🟥", rows=[];
   const cells=g.results.slice(-30).map(r=>r?ok:bad); for(let i=0;i<cells.length;i+=10) rows.push(cells.slice(i,i+10).join(""));
-  const title=g.daily?`Meridian Daily ${g.daily}`+(dailyStreak()&&!g.replay?` · ${dailyStreak()}-day streak`:""):`Meridian · ${$("rMode").textContent}`;
-  return `${title}\n${g.score} pts · ${g.endless?g.correct+" correct":g.correct+"/"+g.qs.length}\n${rows.join("\n")}`+(/^https?:/.test(location.href)?`\n${location.href.split("#")[0]}`:"");
+  const title=g.challenge?`Meridian challenge: I got ${g.correct}/10, can you beat it?`:g.daily?`Meridian Daily ${g.daily}`+(dailyStreak()&&!g.replay?` · ${dailyStreak()}-day streak`:""):`Meridian · ${$("rMode").textContent}`;
+  return `${title}\n${g.score} pts · ${g.endless?g.correct+" correct":g.correct+"/"+g.qs.length}\n${rows.join("\n")}`+(g.challenge?`\n${challengeLink(g)}`:/^https?:/.test(location.href)?`\n${location.href.split("#")[0]}`:"");
 }
 function shareImage(g){
   const W=1080,H=1350,cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
@@ -3126,7 +3135,7 @@ $("tinyBtn").addEventListener("click",()=>{ settings.tiny=!settings.tiny; store.
 $("viewChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; settings.globe=b.dataset.v==="GLOBE"; store.setRaw("meridian_globe",settings.globe?"1":"0"); MAPS.forEach(m=>m.refreshMode()); renderSettings(); });
 $("palChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-pal]"); if(!b) return; settings.palette=b.dataset.pal; store.setRaw("meridian_palette",settings.palette); MAPS.forEach(m=>m.draw()); renderPalette(); });
 $("elimBtn").addEventListener("click",()=>{ elim=!elim; store.setRaw("meridian_elim",elim?"1":"0"); renderSettings(); renderHome(); });
-$("dailyBtn").addEventListener("click",startDaily);
+$("dailyBtn").addEventListener("click",startDaily); $("challengeBtn").addEventListener("click",()=>startChallenge());
 $("shareBtn").addEventListener("click",shareResult);
 $("themeChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-th]"); if(!b) return; settings.theme=b.dataset.th; store.setRaw("meridian_theme",settings.theme); applyTheme(true); });
 $("cbBtn").addEventListener("click",()=>{ settings.cb=!settings.cb; store.setRaw("meridian_cb",settings.cb?"1":"0"); applyTheme(true); });
@@ -3198,7 +3207,7 @@ $("file").addEventListener("change",async e=>{
 });
 applyTheme();
 document.querySelectorAll('[data-ico]').forEach(el=>{ el.innerHTML=ico(el.dataset.ico,+el.dataset.size||20); });
-load().then(init).then(()=>setTimeout(hydratePhysical,2500)).catch(()=>{
+load().then(init).then(()=>{ try{ const q=new URLSearchParams(location.search), c=q.get("c"); if(c){ history.replaceState(null,"",location.pathname); startChallenge(c,q.has("s")?parseInt(q.get("s"),10):NaN); } }catch(e){} setTimeout(hydratePhysical,2500); }).catch(()=>{
   $("msgText").innerHTML="Couldn't download the map data. If you're offline or the preview blocks network access, open this file in your browser, or pick a countries GeoJSON from your device (Natural Earth 110m admin-0 countries).";
   $("pick").classList.remove("hidden");
 });
