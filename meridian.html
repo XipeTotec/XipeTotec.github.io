@@ -127,6 +127,8 @@ body.hastabs .screen:not(.center){padding-bottom:calc(56px + env(safe-area-inset
 .tile.wide .ti{margin:0}
 .grp span{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rdisc{margin-left:auto;font-size:12px;color:var(--dim);padding:6px 10px;border-radius:999px;background:var(--panel-hi)}
+.mini.hidden{display:none}
 .mini{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:11px 12px;border-radius:18px;background:var(--panel);min-height:84px;transition:transform .12s}
 .mini:active{transform:scale(.985)}
 .mini .mi{font-size:19px;line-height:1;margin-bottom:4px}
@@ -597,6 +599,7 @@ h1{font-size:40px}
         <div class="titleblock"><h1>Meridian</h1><p id="sub"></p></div></div>
   <div class="menu">
     <button class="play" id="playBtn"><div class="pt"><b>Play</b><small id="playSub"></small></div><em id="playBest"></em><span class="pgo" data-ico="play" data-size="20"></span></button>
+    <button class="mini hidden" id="resumeBtn2" style="flex-direction:row;align-items:center;gap:12px;width:100%;min-height:0;margin:10px 0 0;border:1px solid var(--amber)"><span class="mi chipic cat-chal" data-ico="play" data-size="19"></span><div class="mt"><b>Resume round</b><small id="resumeSub"></small></div><span class="rdisc" id="resumeDisc" role="button" aria-label="Discard saved round">Discard</span></button>
     <div class="cap sm">Today</div>
     <div class="duo">
       <button class="mini" id="dailyBtn"><span class="mi chipic cat-chal" data-ico="calendar" data-size="19"></span><div class="mt"><b>Daily challenge</b><small id="dailySub"></small></div><em id="dailyStreak"></em></button>
@@ -2473,10 +2476,37 @@ function launch(mode,qs,ks,practice,extra){
   game={mode,diff:difficulty,nb:borderless,regions:ks,count:practice?qs.length:qCount,terr:territories,timed,practice,elim:elim&&!practice,globe:settings.globe,done:{},qs,i:0,score:0,streak:0,bestStreak:0,correct:0,
         attempts:0,locked:false,picked:null,ok:false,pts:0,speed:0,timedOut:false,marks:{},results:[],answerMs:0,
         qStart:0,deadline:0,limit:CHOICE_LIMIT,pausedAt:0,...(extra||{})};
-  gameId++; gameMap.done=game.done; gameMap.homeView=regionView(ks); gameMap.homeGeo=regionGeo(ks); gameMap.noBorders=borderless;
+  enterGame(); }
+function enterGame(){
+  gameId++; gameMap.done=game.done; gameMap.homeView=regionView(game.regions); gameMap.homeGeo=regionGeo(game.regions); gameMap.noBorders=borderless;
   gameMap.setPeaks(game.peaks?(game.lmk?lmList(game.lmset):PEAKOBJS):null); gameMap.setRivers(game.rivers?RIVEROBJS:null); gameMap.setLakes(game.lakes?LAKEOBJS:null);
   game.qs.slice(0,15).forEach(q=>{ if(q.peak||q.river||q.lake||q.lm) return; const im=new Image(); im.src=flagUrl(q.target); });   // warm the flag cache
   show("play"); beginQuestion();
+}
+/* ---- resume: the round is saved at the start of each question, and picked up from the home screen ---- */
+const RESUME_KEY="meridian_resume";
+const resumeRefs=()=>{ const m=new Map(); for(const c of (world?world.countries:[])) m.set(c.iso,c); for(const l of [PEAKOBJS,RIVEROBJS||[],LAKEOBJS||[],lmList("lm"),lmList("cities")]) for(const o of l) m.set(o.iso,o); return m; };
+function saveResume(){
+  const g=game; if(!g||g.daily||g.paused&&0) return;
+  try{
+    const left=g.sprint?Math.max(0,g.sprintEnd-performance.now()):0;
+    const text=JSON.stringify(g,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)&&typeof v.iso==="string"&&(v instanceof Country||v.peak||v.river||v.lake||v.lm)?{$r:v.iso}:v);
+    store.setRaw(RESUME_KEY,JSON.stringify({v:1,t:Date.now(),pack,left,i:g.i,n:g.qs.length,mode:g.mode,label:resumeLabel(g),text}));
+  }catch(e){}
+}
+const resumeLabel=g=>g.challenge?"Friend challenge":g.practice?"Practice":(MODES[g.mode]||[g.mode])[0];
+const clearResume=()=>{ try{ store.removeRaw?store.removeRaw(RESUME_KEY):store.setRaw(RESUME_KEY,""); }catch(e){} };
+const savedResume=()=>{ try{ const r=JSON.parse(store.getRaw(RESUME_KEY)||"null"); return r&&r.v===1&&Date.now()-r.t<6048e5&&r.i<r.n?r:null; }catch(e){ return null; } };
+async function resumeRound(){
+  const r=savedResume(); if(!r) return renderHome();
+  try{
+    if(r.pack!==pack) await switchPack(r.pack,false);
+    if(r.pack!==pack) throw 0;
+    const refs=resumeRefs(), g=JSON.parse(r.text,(k,v)=>{ if(v&&typeof v==="object"&&v.$r){ const o=refs.get(v.$r); if(!o) throw new Error("missing "+v.$r); return o; } return v; });
+    world.setTerritories(!!g.terr); territories=!!g.terr;
+    g.paused=false; g.pausedAt=0; if(g.sprint) g.sprintEnd=performance.now()+r.left;
+    game=g; enterGame(); toast("Round resumed");
+  }catch(e){ clearResume(); toast("Couldn't restore that round"); renderHome(); }
 }
 const focusPad=(q,reveal)=>q.kind==="PATH"?1.9:q.kind==="BIGGER"?1.6:q.lake?1.6:q.river&&q.kind!=="RIVERTHRU"?1.5:q.kind==="PEAKHIGH"?1.6:q.kind==="ODD"?1.5:q.kind==="SHAPE"?(reveal?5:1.7):q.kind==="CONT"?8:q.kind==="NEIGH"?(reveal?6:7):4;
 /* keep the player's view when everything the question is about is already on screen (outlines always frame their shape) */
@@ -2490,7 +2520,7 @@ function beginQuestion(){
   gameMap.solo=q.kind==="SHAPE"?q.target.iso:null;
   gameMap.dull=["NAME","CAPITAL","CONT","NEIGH","POPBAND"].includes(q.kind);   // a highlighted country on a flat grey map is easy to spot
   gameMap.pickPeaks=!!(q.peak||q.lm)&&q.kind==="FIND"; gameMap.pickLakes=!!q.lake&&q.kind==="FIND";
-  gameMap.setMarks(game.marks);
+  gameMap.setMarks(game.marks); saveResume();
   if(game.i===0||((pairQ(q)||showT)&&!stay(q,pairQ(q)?[q.target,q.other]:[q.target],false))) gameMap.run(pairQ(q)?[q.target,q.other]:showT?q.target:null,false,focusPad(q,false));   // locate questions keep the view you set; the button resets it
   gameMap.setPulses(showT&&q.kind!=="SHAPE"?[{iso:q.target.iso,color:PAL.amber}]:[]);
   renderPlay(); startTimer();
@@ -2622,7 +2652,7 @@ function segsHtml(g,live){
   }
   return g.qs.map((_,i)=>{ const r=g.results[i]; const cls=r===true?"ok":r===false?"bad":(live&&i===g.i)?"cur":""; return `<i class="${cls}"></i>`; }).join("");
 }
-function finish(){
+function finish(){ clearResume();
   stopTimer();
   const g=game, total=g.endless?g.results.length:g.qs.length, key=bestKey(g.mode,g.diff,g.theme?"T_"+g.theme:g.regions.join('+'),g.timed,g.count,g.terr,g.elim,g.variant,g.smart), old=store.get(key), nb=!g.practice&&!g.daily&&g.score>old;
   if(nb) store.set(key,g.score);
@@ -2727,7 +2757,8 @@ const runLabel=m=>{ const ri=runInfo(m); if(!ri.endless) return ""; return [runR
 const effTheme=m=>m==="CONT"?"":theme;
 const effRegions=m=>m==="CONT"||theme?[]:regionKeys();
 const bestNow=m=>{ const th=effTheme(m), ri=runInfo(m); return store.get(bestKey(ri.key,th?"HARD":difficulty,th?"T_"+th:effRegions(m).join('+'),ri.endless&&sprintOn?false:timed,ri.endless?10:qCount,territories,elim,ri.variant,smart)); };
-function renderHome(){
+function renderResume(){ const r=savedResume(), b=$("resumeBtn2"); if(!b) return; b.classList.toggle("hidden",!r); if(r) $("resumeSub").textContent=`${r.label}, question ${r.i+1} of ${r.n}`; }
+function renderHome(){ renderResume();
   $("sumBtn").innerHTML=`${esc(settingsSummary())} · <b>Change</b>`;
   $("timedBtn").setAttribute("aria-checked",timed);
   $("terrBtn").setAttribute("aria-checked",territories); $("terrBtn").style.display=pack==="WORLD"?"":"none";
@@ -3123,7 +3154,7 @@ $("terrBtn").addEventListener("click",()=>{ territories=!territories; store.setR
 $("choices").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(b&&game) answerChoice(game.qs[game.i].choices[+b.dataset.i]); });
 $("status").addEventListener("click",e=>{ if(e.target.id==="nextBtn") nextQuestion(); else if(e.target.id==="giveUp"&&game&&!game.locked){ const q=game.qs[game.i]; q.steps=q.chain.length-1; lock(false,0,q,null,0); } });
 $("play").addEventListener("click",e=>{ if(e.target.closest("button,a,input,.toggle,#gameMap,.tbarwrap")) return; tapAdvance(); });   // the answer card and empty space also continue
-function quitRound(){ stopTimer(); gameId++; game=null; gameMap.dull=false; gameMap.setPulses([]); show("home"); }
+function quitRound(){ stopTimer(); gameId++; game=null; clearResume(); gameMap.dull=false; gameMap.setPulses([]); show("home"); }
 $("quit").addEventListener("click",()=>{ const g=game; if(g&&g.results.length&&$("result").classList.contains("hidden")) openSheet("leave"); else quitRound(); });
 $("timedBtn").addEventListener("click",()=>{ timed=!timed; store.setRaw("meridian_timed",timed?"1":"0"); renderHome(); renderSettings(); });
 $("statsMapBtn").addEventListener("click",()=>openYourMap("stats"));
@@ -3135,6 +3166,7 @@ $("tinyBtn").addEventListener("click",()=>{ settings.tiny=!settings.tiny; store.
 $("viewChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; settings.globe=b.dataset.v==="GLOBE"; store.setRaw("meridian_globe",settings.globe?"1":"0"); MAPS.forEach(m=>m.refreshMode()); renderSettings(); });
 $("palChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-pal]"); if(!b) return; settings.palette=b.dataset.pal; store.setRaw("meridian_palette",settings.palette); MAPS.forEach(m=>m.draw()); renderPalette(); });
 $("elimBtn").addEventListener("click",()=>{ elim=!elim; store.setRaw("meridian_elim",elim?"1":"0"); renderSettings(); renderHome(); });
+$("resumeBtn2").addEventListener("click",e=>{ if(e.target.closest("#resumeDisc")){ clearResume(); renderResume(); return; } resumeRound(); });
 $("dailyBtn").addEventListener("click",startDaily); $("challengeBtn").addEventListener("click",()=>startChallenge());
 $("shareBtn").addEventListener("click",shareResult);
 $("themeChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-th]"); if(!b) return; settings.theme=b.dataset.th; store.setRaw("meridian_theme",settings.theme); applyTheme(true); });
