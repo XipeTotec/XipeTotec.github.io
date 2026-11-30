@@ -217,6 +217,8 @@ button:focus:not(:focus-visible){outline:none}
 .stat{background:var(--panel);border-radius:14px;padding:12px}
 .stat b{font-family:var(--serif);font-size:22px;display:block;line-height:1.2}
 .stat small{color:var(--dim);font-size:12px}
+.rbar{margin:0 0 10px}.rbar .rt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}.rbar .rt small{color:var(--dim);font-size:12px}
+.rbar .rs{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;background:var(--panel-hi)}.rbar .rs i{display:block;min-width:3px}
 .sec{font-size:13px;font-weight:600;color:var(--dim);margin:22px 0 10px;letter-spacing:.02em}
 .chart{display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;height:110px;padding:0 2px}
 .chart div{flex:1;max-width:44px;background:var(--amber);border-radius:5px 5px 2px 2px;min-height:3px;opacity:.85}
@@ -2646,6 +2648,13 @@ function finish(){
 }
 
 /* ---- stats screen ---- */
+function regionBars(){
+  if(pack!=="WORLD"||!Object.keys(records).length) return "";
+  const by={}; for(const c of world.quiz){ const k=(c.facts&&c.facts.continent)||""; if(!k||/^Seven seas/.test(k)) continue; (by[k]||(by[k]=[0,0,0,0,0]))[levelOf(records[c.iso])]++; }
+  const rows=Object.entries(by).sort((a,b)=>{ const f=x=>(x[3]+x[4])/x.reduce((s,n)=>s+n,0); return f(a[1])-f(b[1]); }).map(([k,n])=>{ const tot=n.reduce((s,v)=>s+v,0), known=n[3]+n[4];
+    return `<div class="rbar"><div class="rt"><b>${esc(k)}</b><small>${known} of ${tot} known</small></div><div class="rs" title="${n.map((v,i)=>v+" "+LEVELS[i].name.toLowerCase()).join(", ")}">${n.map((v,i)=>v?`<i style="flex:${v};background:${LEVELS[i].col}"></i>`:"").join("")}</div></div>`; }).join("");
+  return `<div class="sec">KNOWLEDGE BY REGION</div>${rows}<p class="note" style="margin:6px 2px 0">Weakest region first. Green and teal are countries you know well.</p>`;
+}
 function renderStats(){
   const h=loadHistory(), el=$("statsList"); renderMapPreview(); renderAch();
   if(!h.length){ el.innerHTML=`<p class="empty">No rounds yet. Finish a round and your stats will show up here.</p>`; return; }
@@ -2660,6 +2669,7 @@ function renderStats(){
   const fmt=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
   const recent=h.slice(-10).reverse().map(x=>`<div class="row"><div><b>${x.daily?"Daily challenge":x.practice?`Practice (${x.label||"weak spots"})`:MODES[x.mode][0]+", "+(x.theme?themeLabelOf(x.theme):DIFFS[x.diff][0])}${histRegion(x)?", "+esc(histRegion(x)):""}</b><small>${fmt(x.t)}${x.timed?", timed":""}, ${((x.avgMs||0)/1000).toFixed(1)} s avg</small></div><em>${x.score}<small>${x.correct}/${x.total}</small></em></div>`).join("");
   el.innerHTML=`<div class="grid3">${card(n,"rounds played")}${card(Math.round(right/qs*100)+"%","accuracy")}${card(best,"best score")}${card(avg,"average score")}${card(streak,"best streak")}${card(avgT.toFixed(1)+" s","avg answer")}</div>
+  ${regionBars()}
   <div class="sec">${last.length>1?`LAST ${last.length} ROUNDS`:"LAST ROUND"}</div>
   <div class="chart">${last.map(x=>`<div style="height:${Math.max(3,x.score/mx*100)}%" title="${x.score}"></div>`).join("")}</div>
   <div class="sec">BY MODE</div>${byMode}
