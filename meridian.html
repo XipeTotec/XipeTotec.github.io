@@ -2982,7 +2982,7 @@ function renderPlay(){
   else if(g.attempts===1){ txt="✕ Not quite. One more try."; col="var(--bad)"; }
   $("status").innerHTML=`<span style="color:${col}">${esc(txt)}</span>`+(g.locked&&!g.sprint?`<button id="nextBtn" class="nx">${last?"See results":"Next"}</button>`:q.kind==="PATH"&&!g.locked?`<button id="giveUp" class="nx">Give up</button>`:"");
   { const sb=$("skipBtn"); sb.classList.toggle("hidden",!(!g.locked&&(g.endless||g.i+1<g.qs.length))); sb.disabled=(g.skipLeft??1)<1; }
-  document.querySelector(".panel").classList.toggle("slim",!q.choices.length&&q.kind==="FIND"&&!q.lm&&!q.lake&&!q.peak);
+  document.querySelector(".panel").classList.toggle("slim",!g.locked&&!q.choices.length&&q.kind==="FIND"&&!q.lm&&!q.lake&&!q.peak);
   $("choices").classList.toggle("c6",!g.locked&&q.choices.length===6);
   $("choices").innerHTML=g.locked ? (g.sprint?"":(q.kind==="BIGGER"?numCard(q):q.lm?landmarkCard(q):q.peak?peakCard(q):q.river?riverCard(q):q.lake?lakeCard(q):q.kind==="PATH"?pathCard(q):countryCard(q.target))+neighbourNote(q)) :
     q.choices.map((c,i)=>`<button data-i="${i}">${q.icons&&q.icons[c]?`<span class="flagfb">${q.icons[c]}</span> `:""}${esc(c)}</button>`).join("");
