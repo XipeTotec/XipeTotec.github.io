@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071521">
 <title>Meridian · World Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 :root{
   --ocean-deep:#071521;--ocean:#0A1C2A;--panel:#102536;--panel-hi:#173449;
@@ -591,6 +593,80 @@ h1{font-size:40px}
 @keyframes barshine{from{background-position:0 0}to{background-position:-200% 0}}
 @media (min-width:900px){.achgrid{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.hero,.hero::after,.hero .big,.achc,.achc .ai::after,.achc .pb i{animation:none!important}}
+
+/* ---- Atlas theme: parchment, ink and vermilion, drawn like a map sheet ---- */
+.eyebrow,.compass{display:none}
+body.atlas{font-family:'Source Sans 3',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.atlas .screen::before{content:"";position:absolute;inset:8px;border:1.5px solid var(--text);pointer-events:none;z-index:6}
+body.atlas .screen::after{content:"";position:absolute;inset:13px;border:.5px solid var(--text);pointer-events:none;z-index:6}
+body.atlas #msg::before,body.atlas #msg::after{display:none}
+body.atlas .eyebrow{display:block;font-size:11px;letter-spacing:.24em;font-weight:600;color:var(--dim)}
+body.atlas .compass{display:block;position:absolute;right:30px;bottom:18px;color:var(--text)}
+body.atlas .titleblock h1{font-size:60px;letter-spacing:.01em}
+body.atlas .scrim{background:linear-gradient(transparent 20%,var(--ocean-deep))}
+body.atlas .hero canvas{opacity:.85}
+body.atlas .titleblock p{font-family:var(--serif);font-style:italic;font-size:18px}
+body.atlas .menu{padding-left:30px;padding-right:30px}
+body.atlas .play{border-radius:2px;height:72px;box-shadow:none;outline:1px solid var(--amber);outline-offset:3px;color:var(--on-accent)}
+body.atlas .play b{font-size:32px}
+body.atlas .play .tri{border-left-color:var(--on-accent)}
+body.atlas .play .pgo{color:var(--on-accent)}
+body.atlas .ocard,body.atlas .mini,body.atlas .daily,body.atlas .tile,body.atlas .opt,body.atlas .achc,body.atlas .stat,body.atlas .rtile,body.atlas .group,body.atlas .rrow .ghost,body.atlas .summary,body.atlas .prevwrap,body.atlas .mapcard,body.atlas .done,body.atlas .primary,body.atlas .studybtns button,body.atlas .diff button{border-radius:2px}
+body.atlas .ocard,body.atlas .mini,body.atlas .daily,body.atlas .tile,body.atlas .opt,body.atlas .achc,body.atlas .stat,body.atlas .rtile,body.atlas .group,body.atlas .rrow .ghost,body.atlas .mapcard,body.atlas .prevwrap{border:1px solid rgba(42,38,32,.55)}
+body.atlas .opt.sel,body.atlas .tile.sel{border:2px solid var(--amber)}
+body.atlas .ocard .v,body.atlas .mini b,body.atlas .opt b,body.atlas .tile b{font-family:var(--serif);font-size:21px;font-weight:700}
+body.atlas .mini b{font-size:19px}
+body.atlas .opt b,body.atlas .tile b{font-size:20px}
+body.atlas .ocard .k,body.atlas .grp,body.atlas .cap,body.atlas .sec{font-size:11px;letter-spacing:.2em;font-weight:600;color:var(--dim)}
+body.atlas .cap,body.atlas .grp{display:flex;align-items:center;gap:10px}
+body.atlas .cap::after,body.atlas .grp::after{content:"";flex:1;border-top:1px solid var(--text);opacity:.45}
+body.atlas .chips button,body.atlas .mtabs button,body.atlas .rdisc,body.atlas .ach,body.atlas .sk,body.atlas #skipBtn{border-radius:2px}
+body.atlas .chips button{border:1px solid rgba(42,38,32,.4);font-weight:600}
+body.atlas .chips button.sel,body.atlas .mtabs button.sel{border-color:var(--amber)}
+body.atlas .diff button,body.atlas #choices button{border:1px solid rgba(42,38,32,.55)}
+body.atlas .diff button.sel{border-color:var(--amber)}
+body.atlas #tabs{background:var(--ocean-deep);border-top:1.5px solid var(--text);z-index:40}
+body.atlas #tabs button{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+body.atlas #tabs button.on{box-shadow:inset 0 3px 0 var(--amber)}
+body.atlas .sheet .panel2,body.atlas .ympanel,body.atlas .panel{border-radius:0}
+body.atlas .sheet .panel2,body.atlas .ympanel{border-top:1.5px solid var(--text)}
+body.atlas .grab{display:none}
+body.atlas .sheethead h3,body.atlas #stats h2,body.atlas #settings h2{font-size:28px}
+body.atlas .mapwrap{margin:4px 22px 10px;border:1.5px solid var(--text);overflow:hidden}
+body.atlas #zoomOut,body.atlas #ymZoom{border-radius:2px;border:1.5px solid var(--text);top:6px;right:6px}
+body.atlas .panel{background:var(--panel-hi);border-top:1.5px solid var(--text);box-shadow:inset 0 4px 0 var(--panel-hi),inset 0 4.6px 0 var(--text);padding-top:14px}
+body.atlas #prompt{font-size:23px}
+body.atlas #prompt .big{font-size:28px}
+body.atlas #status{font-size:15px;font-weight:700}
+body.atlas #status button.nx,body.atlas .sk,body.atlas #pauseOv .nx{border-radius:2px}
+body.atlas #status button.nx{padding:8px 18px;letter-spacing:.06em}
+body.atlas .card b{font-size:26px;font-style:italic}
+body.atlas .card small{font-size:13px}
+body.atlas .score b{font-size:30px}
+body.atlas .bigscore{font-size:96px}
+body.atlas #pauseOv{background:rgba(241,231,206,.95)}
+body.atlas #toast{border-radius:2px;border:1px solid var(--text);background:var(--ocean-deep)}
+body.atlas .tbarwrap{background:rgba(42,38,32,.12)}
+body.atlas #tbar.low{background:var(--text)}
+body.atlas .done,body.atlas .primary{letter-spacing:.06em}
+body.atlas .row{border-top:1px dotted rgba(42,38,32,.5)}
+body.atlas .mode{border-top:1px dotted rgba(42,38,32,.5)}
+body.atlas .segs>i.cur{box-shadow:0 0 0 1px var(--text)}
+body.atlas .play{background:var(--amber);box-shadow:none}
+body.atlas #home .hero{border-radius:0;border:0;padding:0;margin:0;overflow:visible;display:block;gap:0}
+body.atlas #home .hero::after{display:none}
+body.atlas #home .hero canvas{border-radius:0}
+body.atlas .top{padding:22px 24px 6px 20px}
+body.atlas #play .top{padding:22px 24px 4px 14px}
+body.atlas .statsbody{padding-left:28px;padding-right:28px}
+body.atlas .panel{padding-left:28px;padding-right:28px;height:calc(244px + env(safe-area-inset-bottom))}
+body.atlas .panel.slim{height:calc(128px + env(safe-area-inset-bottom))}
+body.atlas #prompt{height:58px}
+body.atlas #status{height:auto;min-height:32px;font-size:14px;line-height:1.2;padding:2px 0}
+body.atlas .eyebrow,body.atlas .titleblock h1{text-shadow:0 0 8px var(--ocean-deep),0 0 2px var(--ocean-deep)}
+body.atlas #skipBtn{right:26px;top:14px}
+body.atlas .hero:not(#x) .big::before{background:var(--amber);box-shadow:none}
+body.atlas .hero{border-color:var(--amber)}
 </style>
 </head>
 <body>
@@ -599,7 +675,8 @@ h1{font-size:40px}
 
 <section id="home" class="screen hidden">
   <div class="hero"><canvas id="homeMap"></canvas><div class="scrim"></div>
-        <div class="titleblock"><h1>Meridian</h1><p id="sub"></p></div></div>
+        <div class="titleblock"><div class="eyebrow">WORLD GEOGRAPHY QUIZ</div><h1>Meridian</h1><p id="sub"></p></div>
+        <svg class="compass" width="62" height="62" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="29" fill="none" stroke="currentColor" stroke-width="1"/><circle r="23" fill="none" stroke="currentColor" stroke-width=".5"/><polygon points="0,-20 2.5,-2.5 20,0 2.5,2.5 0,20 -2.5,2.5 -20,0 -2.5,-2.5" fill="none" stroke="currentColor" stroke-width=".8" transform="rotate(45)"/><polygon points="0,-30 4,-4 30,0 4,4 0,30 -4,4 -30,0 -4,-4" fill="currentColor"/><polygon points="0,-30 4,-4 -4,-4" fill="var(--amber)"/><circle r="2" fill="var(--ocean-deep)"/></svg></div>
   <div class="menu">
     <button class="play" id="playBtn"><div class="pt"><b>Play</b><small id="playSub"></small></div><em id="playBest"></em><span class="pgo" data-ico="play" data-size="20"></span></button>
     <button class="mini hidden" id="resumeBtn2" style="flex-direction:row;align-items:center;gap:12px;width:100%;min-height:0;margin:10px 0 0;border:1px solid var(--amber)"><span class="mi chipic cat-chal" data-ico="play" data-size="19"></span><div class="mt"><b>Resume round</b><small id="resumeSub"></small></div><span class="rdisc" id="resumeDisc" role="button" aria-label="Discard saved round">Discard</span></button>
@@ -822,13 +899,14 @@ const rgbOf=c=>{ if(c[0]==="#"){ const n=parseInt(c.slice(1),16); return [n>>16,
 const lumOf=c=>{ const [r,g,b]=rgbOf(c); return (.2126*r+.7152*g+.0722*b)/255; };
 let _nbLand="",_nbLandKey="";
 function nbDark(){ return lumOf(PAL.ocean)<.5; }
-function nbLand(){                                                                      // the one land colour: the palette colour that stands furthest from the sea, pushed further still
+function nbLand(){ if(PAL.nbLand) return PAL.nbLand;
+                                                                       // the one land colour: the palette colour that stands furthest from the sea, pushed further still
   const set=nbColours(), key=_nbKey+"|"+PAL.ocean; if(key===_nbLandKey) return _nbLand;
   const so=lumOf(PAL.ocean); let best=set[0]; for(const c of set) if(Math.abs(lumOf(c)-so)>Math.abs(lumOf(best)-so)) best=c;
   const [r,g,b]=rgbOf(best), t=nbDark()?[255,255,255]:[0,0,0], m=.3, mx=(v,i)=>Math.round(v+(t[i]-v)*m);
   _nbLandKey=key; return _nbLand=`rgb(${mx(r,0)},${mx(g,1)},${mx(b,2)})`;
 }
-const nbDone=()=>nbDark()?"#3A4651":"#B9C3CB";                                          // answered places: a clear grey, apart from both land and sea
+const nbDone=()=>PAL.nbDone||(nbDark()?"#3A4651":"#B9C3CB");                                          // answered places: a clear grey, apart from both land and sea
 function borderlessColour(k){
   return nbLand();                                                                // one flat colour: no outlines and no colour hints, so you have to know the map
   const w=k.world||world; if(!w) return nbColours()[k.hv%6];
@@ -839,7 +917,8 @@ function borderlessColour(k){
     w._nbCol=col; w._nbColN=w.countries.length; }
   return nbColours()[w._nbCol.get(k.iso)||0];
 }
-const dullCol=()=>nbDark()?"#2E3B46":"#C8D0D6";                                        // one muted grey so the highlighted place is the only thing with colour
+const dullCol=()=>PAL.dull||(nbDark()?"#2E3B46":"#C8D0D6");                                        // one muted grey so the highlighted place is the only thing with colour
+const tintHex=hex=>{ const t=PAL.tint; if(!t) return hex; const a=parseInt(hex.slice(1),16), b=parseInt(t.slice(1),16), m=.42, mx=(x,y)=>Math.round(x+(y-x)*m); return "#"+((1<<24)|(mx(a>>16,b>>16)<<16)|(mx((a>>8)&255,(b>>8)&255)<<8)|mx(a&255,b&255)).toString(16).slice(1); };   // Atlas: wash the continent colours into the parchment
 function toneOf(k,sel,nb,dull){
   const p=settings.palette;
   if(dull&&!nb) return dullCol();
@@ -847,7 +926,7 @@ function toneOf(k,sel,nb,dull){
   if(p==="CALM") return PAL.tones[k.hv%PAL.tones.length];
   const ai=activeIsos(); if(ai&&!ai.has(k.iso)) return DIM_COL;
   if(sel&&!inSel(sel,k)) return DIM_COL;
-  return shade(p==="ONE"?ONE_COL:(CONT_COL[k.facts.continent]||ONE_COL),k.hv%3);
+  return shade(tintHex(p==="ONE"?ONE_COL:(CONT_COL[k.facts.continent]||ONE_COL)),k.hv%3);
 }
 const COUNTS = [5,10,20,50,"ALL"];
 const ALWAYS_SOVEREIGN = ["Kosovo","Palestine","Taiwan"];   // widely treated as countries in quizzes
@@ -1368,7 +1447,7 @@ const PROJECTIONS={
       return [l*(.8707-.131979*p2+p4*(-.013791+p4*(.003971*p2-.001529*p4))),
               p*(1.007226+p2*(.015085+p4*(-.044475+.028874*p2-.005916*p4)))]; }}
 };
-const settings={globe:store.getRaw("meridian_globe")==="1",theme:store.getRaw("meridian_theme")||"DARK",cb:store.getRaw("meridian_cb")==="1",reduce:(m=>m===null?!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches):m==="1")(store.getRaw("meridian_motion")),palette:store.getRaw("meridian_palette")||"FOCUS",tiny:store.getRaw("meridian_tiny")!=="0",proj:store.getRaw("meridian_proj")||"MILLER",grid:store.getRaw("meridian_grid")!=="0",vib:store.getRaw("meridian_vib")!=="0"};
+const settings={globe:store.getRaw("meridian_globe")==="1",theme:store.getRaw("meridian_theme")||"ATLAS",cb:store.getRaw("meridian_cb")==="1",reduce:(m=>m===null?!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches):m==="1")(store.getRaw("meridian_motion")),palette:store.getRaw("meridian_palette")||"FOCUS",tiny:store.getRaw("meridian_tiny")!=="0",proj:store.getRaw("meridian_proj")||"MILLER",grid:store.getRaw("meridian_grid")!=="0",vib:store.getRaw("meridian_vib")!=="0"};
 if(!PROJECTIONS[settings.proj]) settings.proj="MILLER";
 if(!PALETTES[settings.palette]) settings.palette="FOCUS";   // also migrates older saved choices
 
@@ -1714,6 +1793,13 @@ class MapView {
     if(this._raf2) return; this._raf2=requestAnimationFrame(()=>{ this._raf2=0; const w=this._want; this._want="";
       if(this.globe) return; if(w==="pan") this.panDraw(); else this.draw(); });
   }
+  /* Atlas: a soft water-line and a firm coast under the fills. The thick strokes sit half under the land, so shared borders keep only the thin line and coasts keep the heavy one. */
+  coastHalo(c,s,keep,glob){
+    const list=glob||this.world.countries.filter(keep), P=glob?(k=>k):(k=>k.edge); c.save(); c.lineJoin="round";
+    c.strokeStyle=PAL.water; c.lineWidth=(glob?9:7)/s; for(const k of list) c.stroke(P(k));
+    c.lineWidth=(glob?5:4)/s; for(const k of list) c.stroke(P(k));
+    c.strokeStyle=PAL.coast; c.lineWidth=2.2/s; for(const k of list) c.stroke(P(k));
+    c.restore(); }
   drawFlat(){
     const c=this.ctx,d=this.dpr,s=this.s, wrap=PROJ.wrap;
     c.setTransform(d,0,0,d,0,0); c.fillStyle=PAL.deep; c.fillRect(0,0,this.w,this.h);
@@ -1726,12 +1812,13 @@ class MapView {
       const g=c.createLinearGradient(0,0,0,PROJ.h); g.addColorStop(0,PAL.seaTop); g.addColorStop(1,PAL.ocean);
       c.fillStyle=g; c.fill(PROJ.outline);                                   // the sea, shaped like the projection
       if(settings.grid){ c.strokeStyle=PAL.grid; c.lineWidth=.8/s; c.stroke(PROJ.grid); }
-      c.strokeStyle=PAL.border; c.lineWidth=1.1/s; c.lineJoin="round";
+      const bw=(PAL.coast?.55:1.1)/s; c.strokeStyle=PAL.border; c.lineWidth=bw; c.lineJoin="round";
+      if(PAL.coast&&!nb) this.coastHalo(c,s,k=>(!solo||k.iso===solo)&&vis(k));
       for(const k of this.world.countries){ if(this.marks[k.iso]||(solo&&k.iso!==solo)||!vis(k)) continue;
         c.fillStyle=this.done[k.iso]?(nb?nbDone():PAL.done):toneOf(k,sel,nb,dl); c.fill(k.path,"evenodd"); if(nb){ c.strokeStyle=c.fillStyle; c.stroke(k.path); c.strokeStyle=PAL.border; } else c.stroke(k.edge); }
       for(const k of this.world.countries){ if(solo||this.done[k.iso]!=="bad"||this.marks[k.iso]||!vis(k)) continue;   // eliminated but missed: grey with a red edge
         c.strokeStyle=PAL.bad; c.lineWidth=1.8/s; c.stroke(k.edge); }
-      c.strokeStyle=PAL.border; c.lineWidth=1.1/s;
+      c.strokeStyle=PAL.border; c.lineWidth=bw;
       for(const k of this.world.countries){ const col=this.marks[k.iso]; if(!col||(solo&&k.iso!==solo)||!vis(k)) continue;
         c.fillStyle=col; c.fill(k.path,"evenodd"); if(nb){ c.strokeStyle=c.fillStyle; c.stroke(k.path); c.strokeStyle=PAL.border; } else c.stroke(k.edge); }
       if(settings.tiny&&!solo){                                               // dots for countries too small to see
@@ -1777,7 +1864,7 @@ class MapView {
       for(let lo=-180;lo<180;lo+=30){ let pen=false; for(let la=-80;la<=80;la+=5) pen=seg(lo,la,!pen); }
       for(let la=-60;la<=60;la+=30){ let pen=false; for(let lo=-180;lo<=180;lo+=5) pen=seg(lo,la,!pen); }
       c.stroke(); }
-    c.strokeStyle=PAL.border; c.lineWidth=1; c.lineJoin="round";
+    const bwG=PAL.coast?.6:1; c.strokeStyle=PAL.border; c.lineWidth=bwG; c.lineJoin="round";
     const sel=activeSel(), solo=this.solo, nb=!!this.noBorders, paths=new Map(), info=[], dl=!!this.dull;
     for(const k of this.world.countries){ if(k.iso==="AQ") continue;
       const v=k.gc.v, rho=k.gc.rho, cz=B.cb*B.ca*v[0]+B.cb*B.sa*v[1]+B.sb*v[2];
@@ -1786,9 +1873,10 @@ class MapView {
       if(cz>0&&(sx+rp<0||sx-rp>W||sy+rp<0||sy-rp>H)) continue;                   // off-screen when zoomed in
       const P=new Path2D(); let any=false; for(const poly of k.polys) for(const ring of poly.g3) any=this.ringPath(P,ring,B,R,cx,cy)||any;
       if(any){ paths.set(k,P); info.push([k,sx,sy,cz]); } }
+    if(PAL.coast&&!nb) this.coastHalo(c,1,null,[...paths].filter(([k])=>!solo||k.iso===solo).map(x=>x[1]));
     for(const [k,P] of paths){ if(this.marks[k.iso]||(solo&&k.iso!==solo)) continue;
       c.fillStyle=this.done[k.iso]?(nb?nbDone():PAL.done):toneOf(k,sel,nb,dl); c.fill(P,"evenodd"); if(nb){ c.strokeStyle=c.fillStyle; c.stroke(P); c.strokeStyle=PAL.border; } else c.stroke(P); }
-    if(!solo){ c.lineWidth=1.8; c.strokeStyle=PAL.bad; for(const [k,P] of paths) if(this.done[k.iso]==="bad"&&!this.marks[k.iso]) c.stroke(P); c.lineWidth=1; c.strokeStyle=PAL.border; }
+    if(!solo){ c.lineWidth=1.8; c.strokeStyle=PAL.bad; for(const [k,P] of paths) if(this.done[k.iso]==="bad"&&!this.marks[k.iso]) c.stroke(P); c.lineWidth=bwG; c.strokeStyle=PAL.border; }
     for(const [k,P] of paths){ const col=this.marks[k.iso]; if(!col||(solo&&k.iso!==solo)) continue; c.fillStyle=col; c.fill(P,"evenodd"); if(nb){ c.strokeStyle=c.fillStyle; c.stroke(P); c.strokeStyle=PAL.border; } else c.stroke(P); }
     const shade=c.createRadialGradient(cx-R*.3,cy-R*.35,R*.2,cx,cy,R*1.01);          // a little shading so it reads as a ball
     shade.addColorStop(0,"rgba(255,255,255,.08)"); shade.addColorStop(.6,"rgba(0,0,0,0)"); shade.addColorStop(1,"rgba(0,0,0,.32)");
@@ -3096,13 +3184,19 @@ function openYourMap(from){ ymFrom=from||"home"; ymSel=null; show("yourmap"); re
 
 /* ---- appearance: theme, colour-blind colours, reduced motion ---- */
 const THEMES={
-  DARK:{label:"Dark",vars:{"--ocean-deep":"#071521","--ocean":"#0A1C2A","--panel":"#102536","--panel-hi":"#173449","--text":"#EAF2F5","--dim":"#8FA9B8","--on-accent":"#0A1C2A","--hair":"rgba(255,255,255,.06)","--lift":"rgba(255,255,255,.04)"},
+  ATLAS:{label:"Atlas",vars:{"--ocean-deep":"#F1E7CE","--ocean":"#EADDBE","--panel":"#E8DBB8","--panel-hi":"#DACB9F","--text":"#2A2620","--dim":"#5A5140","--on-accent":"#F7EFD9","--hair":"rgba(42,38,32,.16)","--lift":"rgba(42,38,32,.04)","--serif":"'Cormorant Garamond',Georgia,serif"},
+    pal:{lake:"#9CC3C8",river:"#3E7C93",peak:"#4A4030",nb:"#2D5B6B",done:"#BDB08C",seaTop:"#B9D1CD",ocean:"#B9D1CD",deep:"#B9D1CD",grid:"rgba(42,38,32,.18)",border:"rgba(74,64,48,.62)",coast:"#4A4030",water:"rgba(61,112,122,.16)",rim:"rgba(42,38,32,.5)",sel:"#2A2620",tones:["#DCCB9C","#E2D3A6","#D6C595","#E6D8AE"],mapAmber:"#C58A12",dull:"#DCCFAE",nbDone:"#C4B792",nbLand:"#D9C58F",tint:"#EAD9A6"},
+    dim:"#D8CBA4",unseen:"#CDBF98",nonquiz:"#DDD0A8",
+    ink:"#A33A22",inkCb:"#8A4B00",
+    fb:{amber:"#A33A22",ok:"#2F6B4F",bad:"#B3261E"},fbCb:{amber:"#8A5A00",ok:"#0072B2",bad:"#D55E00"},
+    lv:["#A33A22","#C58A12","#7A9B3E","#2F6B4F"],lvCb:["#D55E00","#C9A800","#2E9BD6","#0072B2"],meta:"#F1E7CE"},
+  DARK:{label:"Dark",vars:{"--ocean-deep":"#071521","--ocean":"#0A1C2A","--panel":"#102536","--panel-hi":"#173449","--text":"#EAF2F5","--dim":"#8FA9B8","--on-accent":"#0A1C2A","--hair":"rgba(255,255,255,.06)","--lift":"rgba(255,255,255,.04)","--serif":"Georgia,'Iowan Old Style','Times New Roman',serif"},
     pal:{nb:"#9FE7F7",done:"#59636D",peak:"#E9EEF2",river:"#5BB4E6",lake:"#2F7DB0",seaTop:"#0E2535",ocean:"#0A1C2A",deep:"#071521",grid:"rgba(143,179,201,.09)",border:"#0A1C2A",rim:"rgba(143,179,201,.22)",sel:"#ffffff",tones:["#244456","#2A4F61","#21404F","#2D5568"]},
     dim:"#1D3141",unseen:"#34495A",nonquiz:"#243542",
     ink:"#F4B942",inkCb:"#F0E442",
     fb:{amber:"#F4B942",ok:"#58D6A0",bad:"#E8636F"},fbCb:{amber:"#F0E442",ok:"#56B4E9",bad:"#D55E00"},
     lv:["#E8636F","#F4B942","#A6D96A","#2FBF9B"],lvCb:["#D55E00","#F0E442","#56B4E9","#3A8FD6"],meta:"#071521"},
-  LIGHT:{label:"Light",vars:{"--ocean-deep":"#EEF4F8","--ocean":"#E3EDF4","--panel":"#FFFFFF","--panel-hi":"#E2ECF2","--text":"#10222F","--dim":"#587182","--on-accent":"#10222F","--hair":"rgba(16,34,47,.09)","--lift":"rgba(16,34,47,.025)"},
+  LIGHT:{label:"Light",vars:{"--ocean-deep":"#EEF4F8","--ocean":"#E3EDF4","--panel":"#FFFFFF","--panel-hi":"#E2ECF2","--text":"#10222F","--dim":"#587182","--on-accent":"#10222F","--hair":"rgba(16,34,47,.09)","--lift":"rgba(16,34,47,.025)","--serif":"Georgia,'Iowan Old Style','Times New Roman',serif"},
     pal:{lake:"#7DB8DE",river:"#2E7FB8",peak:"#33454F",nb:"#1B3A5C",done:"#B3BCC4",seaTop:"#D3E8F3",ocean:"#BCD9EA",deep:"#EEF4F8",grid:"rgba(30,70,100,.10)",border:"#F3F8FB",rim:"rgba(30,70,100,.28)",sel:"#10222F",tones:["#8FB3C9","#9DBDD0","#86AAC0","#A6C4D5"]},
     dim:"#D3DEE6",unseen:"#C3D1DB",nonquiz:"#DCE6ED",
     ink:"#8F5700",inkCb:"#6F5E00",
@@ -3111,16 +3205,16 @@ const THEMES={
 };
 function resolvedTheme(){ return settings.theme==="AUTO"?((window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"LIGHT":"DARK"):settings.theme; }
 function applyTheme(redraw){
-  const th=THEMES[resolvedTheme()]||THEMES.DARK, fb=settings.cb?th.fbCb:th.fb, root=document.documentElement.style;
+  const th=THEMES[resolvedTheme()]||THEMES.ATLAS, fb=settings.cb?th.fbCb:th.fb, root=document.documentElement.style;
   for(const [k,v] of Object.entries(th.vars)) root.setProperty(k,v);
   root.setProperty("--ink-amber",settings.cb?th.inkCb:th.ink); root.setProperty("--amber",fb.amber); root.setProperty("--ok",fb.ok); root.setProperty("--bad",fb.bad);
-  Object.assign(PAL,th.pal,fb); DIM_COL=th.dim; NON_QUIZ=th.nonquiz;
+  Object.assign(PAL,th.pal,fb); if(!settings.cb&&th.pal.mapAmber) PAL.amber=th.pal.mapAmber; for(const k of ["dull","nbDone","nbLand","tint","coast","water"]) if(!th.pal[k]) delete PAL[k]; DIM_COL=th.dim; NON_QUIZ=th.nonquiz;
   const lv=settings.cb?th.lvCb:th.lv; LEVELS[0].col=th.unseen; for(let i=0;i<4;i++) LEVELS[i+1].col=lv[i];
-  document.body.classList.toggle("reduce",settings.reduce);
+  document.body.classList.toggle("reduce",settings.reduce); document.body.classList.toggle("atlas",resolvedTheme()==="ATLAS");
   document.querySelector('meta[name="theme-color"]').setAttribute("content",th.meta);
   if(redraw&&world){ MAPS.forEach(m=>{ m.draw(); m.drawOverlay(); }); if(!$("yourmap").classList.contains("hidden")) renderYourMap(); else renderMapPreview(); renderHome(); renderSettings(); }
 }
-function renderThemeChips(){ $("themeChips").innerHTML=[["DARK","Dark"],["LIGHT","Light"],["AUTO","Match phone"]].map(([k,l])=>`<button data-th="${k}" class="${k===settings.theme?"sel":""}">${l}</button>`).join(""); }
+function renderThemeChips(){ $("themeChips").innerHTML=[["ATLAS","Atlas"],["DARK","Dark"],["LIGHT","Light"],["AUTO","Match phone"]].map(([k,l])=>`<button data-th="${k}" class="${k===settings.theme?"sel":""}">${l}</button>`).join(""); }
 if(window.matchMedia) matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",()=>{ if(settings.theme==="AUTO") applyTheme(true); });
 
 /* ---- toast + sharing ---- */
