@@ -2566,7 +2566,7 @@ function beginQuestion(){
   const q=game.qs[game.i], showT=HL_KINDS.includes(q.kind);
   const now=performance.now(), limit=q.kind==="PATH"?FIND_LIMIT*2:q.kind==="FIND"?FIND_LIMIT:CHOICE_LIMIT;
   if(q.kind==="PATH") q.chain=[q.target.iso];
-  Object.assign(game,{attempts:0,locked:false,picked:null,ok:false,pts:0,speed:0,timedOut:false,
+  Object.assign(game,{tapped:null,attempts:0,locked:false,picked:null,ok:false,pts:0,speed:0,timedOut:false,
     marks:showT?{[q.target.iso]:PAL.amber}:pairQ(q)?{[q.target.iso]:PAL.amber,[q.other.iso]:PAL.amber}:{},limit:game.sprint?game.sprintS:limit,qStart:now,deadline:game.sprint?game.sprintEnd:now+limit*1000,pausedAt:0});
   gameMap.solo=q.kind==="SHAPE"?q.target.iso:null;
   gameMap.dull=["NAME","CAPITAL","CONT","NEIGH","POPBAND"].includes(q.kind);   // a highlighted country on a flat grey map is easy to spot
@@ -2659,7 +2659,7 @@ function tapMap(c){
   if(!game) return; const q=game.qs[game.i]; if(q.kind==="PATH") return pathTap(c,q); if(q.kind!=="FIND") return;
   if(game.elim&&game.done[c.iso]&&c.iso!==q.target.iso){ toast("Already done. Pick one that's still coloured."); return; }
   if(c.iso===q.target.iso){ const sp=speedBonus(); lock(true,(game.attempts===0?100+bonus(game):50)+sp,q,null,sp); return; }
-  game.attempts++; buzz([40,40,40]);
+  game.attempts++; game.tapped=c.name; buzz([40,40,40]);
   if(game.attempts>=2){ lock(false,0,q,c.iso); return; }
   game.marks={[c.iso]:PAL.bad}; gameMap.setMarks(game.marks);
   gameMap.setPulses([{iso:q.target.iso,color:PAL.sel,hint:true}]);      // wrong once: ring the neighbourhood
@@ -2978,8 +2978,8 @@ function renderPlay(){
   if(g.locked&&g.ok){ txt=`✓ +${g.pts}`+(g.speed?` (speed +${g.speed})`:"")+(g.sprint&&g.sprintInc?` · +${g.sprintInc} s`:"")+(q.kind==="PATH"?` · ${q.steps} step${q.steps===1?"":"s"}${q.steps>q.par?`, shortest was ${q.par}`:", the shortest"}`:""); col="var(--ok)"; }
   else if(q.kind==="PATH"&&!g.locked){ const n=q.chain.length-1; txt=n?`${n} step${n===1?"":"s"} · ${q.chain.slice(1).map(i=>world.countries.find(c=>c.iso===i).name).join(" › ")}`:"Tap a neighbour to start"; col="var(--ink)"; }
   else if(g.locked&&q.kind==="PATH"){ txt=`✕ ${q.steps&&q.steps>q.par+3?"Too far. ":""}Shortest: ${q.answer}`; col="var(--amber)"; }
-  else if(g.locked){ txt="✕ "+(g.timedOut?"Time's up. ":"")+`It was ${q.answer}`+(g.maxLives?(g.lives>0?` · ${g.lives} li${g.lives===1?"fe":"ves"} left`:" · no lives left"):""); col="var(--amber)"; }
-  else if(g.attempts===1){ txt="✕ Not quite. One more try."; col="var(--bad)"; }
+  else if(g.locked){ txt="✕ "+(g.timedOut?"Time's up. ":"")+(g.tapped&&!g.timedOut?`That's ${g.tapped}. `:"")+`It was ${q.answer}`+(g.maxLives?(g.lives>0?` · ${g.lives} li${g.lives===1?"fe":"ves"} left`:" · no lives left"):""); col="var(--amber)"; }
+  else if(g.attempts===1){ txt=`✕ ${g.tapped?`That's ${g.tapped}. `:"Not quite. "}One more try.`; col="var(--bad)"; }
   $("status").innerHTML=`<span style="color:${col}">${esc(txt)}</span>`+(g.locked&&!g.sprint?`<button id="nextBtn" class="nx">${last?"See results":"Next"}</button>`:q.kind==="PATH"&&!g.locked?`<button id="giveUp" class="nx">Give up</button>`:"");
   { const sb=$("skipBtn"); sb.classList.toggle("hidden",!(!g.locked&&(g.endless||g.i+1<g.qs.length))); sb.disabled=(g.skipLeft??1)<1; }
   document.querySelector(".panel").classList.toggle("slim",!q.choices.length&&q.kind==="FIND"&&!q.lm&&!q.lake&&!q.peak);
