@@ -1335,8 +1335,8 @@ const AUSL_REGIONS={
 };
 const auslRegion=(lon,lat)=>lon>=141?"East":lon<=126?"West":lat>-22?"North":lat<-31?"South":"Centre";
 async function nativeLandLive(){
-  const poly={type:"Polygon",coordinates:[[[112,-44],[154,-44],[154,-9.5],[112,-9.5],[112,-44]]]};
-  const r=await fetch("https://native-land.ca/api/index.php?maps=territories&polygon_geojson="+encodeURIComponent(JSON.stringify(poly))+"&key="+NL_KEY);
+  const box={type:"FeatureCollection",features:[{type:"Feature",properties:{},geometry:{type:"Polygon",coordinates:[[[112,-44],[154,-44],[154,-9.5],[112,-9.5],[112,-44]]]}}]};
+  const r=await fetch("https://native-land.ca/api/index.php",{method:"POST",body:JSON.stringify({key:NL_KEY,maps:"territories",polygon_geojson:box})});   // their documented POST-by-polygon request; a plain string body keeps it a simple request
   if(!r.ok) throw new Error("Native Land "+r.status);
   const data=await r.json(), list=Array.isArray(data)?data:(data.features||[]);
   const thin=ring=>{ const o=[]; let lx=1e9,ly=1e9; for(const c of ring){ if(Math.abs(c[0]-lx)+Math.abs(c[1]-ly)<.02) continue; lx=c[0]; ly=c[1]; o.push([Math.round(c[0]*1000)/1000,Math.round(c[1]*1000)/1000]); }
@@ -3307,10 +3307,9 @@ const slimPack=(json,P)=>({type:"FeatureCollection",features:(json.features||[])
 async function ensurePack(name){
   if(worlds[name]) return worlds[name];
   const P=PACKS[name], key=packKey(name);
-  const cached=await MapCache.get(key);
+  const cached=P.live?null:await MapCache.get(key);
   if(cached&&cached.text){ try{ return worlds[name]=parseWorld(JSON.parse(cached.text),name); }catch(e){ await MapCache.del(key); } }
-  if(P.live){ const json=await P.live(), w=parseWorld(json,name), text=JSON.stringify(json);
-    MapCache.set({text,res:"live",t:Date.now(),bytes:text.length},key); toast("Boundaries are approximate · © Native Land Digital"); return worlds[name]=w; }
+  if(P.live){ const w=parseWorld(await P.live(),name); toast("Approximate boundaries · Native Land Digital. Nations are the stewards of this knowledge."); return worlds[name]=w; }   // live only: their terms ask us not to store the data
   for(const url of packUrls(P)){
     try{ const r=await fetch(url); if(!r.ok) continue; const json=slimPack(await r.json(),P), w=parseWorld(json,name), text=JSON.stringify(json);
       MapCache.set({text,res:/110m/.test(url)?"110m":"50m",t:Date.now(),bytes:text.length},key); return worlds[name]=w; }catch(e){}
