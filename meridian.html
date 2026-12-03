@@ -1384,7 +1384,7 @@ const PACKS={
   GBR:{label:"United Kingdom",blurb:"The 12 regions of the UK",unit:"region",units:"regions",where:"United Kingdom",box:[-8.8,49.7,2,60.9],
        modes:NB_MODES.filter(m=>!/^CAP/.test(m)),regions:GBR_REGIONS,admin:/^United Kingdom/i,min:12,own:"meridian-uk.json"},
   AUSL:{label:"Traditional lands",blurb:"Nations of Australia · approximate boundaries © Native Land Digital",unit:"nation",units:"nations",where:"Australia",box:[112,-44,154,-10],
-       modes:NB_MODES.filter(m=>!/^CAP|^NEIGH|^PATH|^ODD/.test(m)),regions:AUSL_REGIONS,admin:/./,min:12,live:nativeLandLive,prep:auslPrep}
+       modes:NB_MODES.filter(m=>!/^CAP|^NEIGH|^PATH|^ODD/.test(m)),regions:AUSL_REGIONS,admin:/./,min:12,live:nativeLandLive,prep:auslPrep,shelved:true}   /* shelved for now: set shelved:false to bring it back */
 };
 let pack="WORLD";
 const worlds={WORLD:null,USA:null,CAN:null,AUS:null,GBR:null,IND:null,BRA:null,CHN:null,IDN:null,AUSL:null};
@@ -3027,7 +3027,7 @@ function renderSheet(){
       (pick1("sub").length?`<p class="grp">Sub-regions</p><div class="chips wrapchips">${chips("sub")}</div>`:"")+
       `<button class="done" id="sheetDone">Done</button>`; }
   else if(sheetKind==="pack"){ title="Map";
-    html=Object.entries(PACKS).map(([k,P])=>`<button class="opt ${k===pack?"sel":""}" data-pack="${k}"><div><b>${P.label}</b><small>${P.blurb}${k!=="WORLD"&&!worlds[k]?" (downloads on first use)":""}</small></div></button>`).join("")+`<p class="note">Each map keeps its own scores. Progress on your map is tracked separately too.</p>`; }
+    html=Object.entries(PACKS).filter(([,P])=>!P.shelved).map(([k,P])=>`<button class="opt ${k===pack?"sel":""}" data-pack="${k}"><div><b>${P.label}</b><small>${P.blurb}${k!=="WORLD"&&!worlds[k]?" (downloads on first use)":""}</small></div></button>`).join("")+`<p class="note">Each map keeps its own scores. Progress on your map is tracked separately too.</p>`; }
   else if(sheetKind==="diff"){ title="Difficulty";
     html=Object.entries(DIFFS).map(([k,[l,s]])=>`<button class="opt ${k===difficulty?"sel":""}" data-d="${k}"><div><b>${l}: ${s}</b><small>${(curMode==="PEAKS"?PEAK_DIFF:curMode==="LANDMARKS"?LM_DIFF:curMode==="CITIES"?CITY_DIFF:curMode==="RIVERS"?RIVER_DIFF:curMode==="LAKES"?LAKE_DIFF:DIFF_DESC)[k]}</small></div></button>`).join(""); }
   else if(sheetKind==="run"){ title="How you play";
@@ -3346,7 +3346,7 @@ function init(w){
   const prev=new MapView($("prevMap")); prev.setWorld(w);
   const eu={}; w.quizSov.filter(c=>c.facts.continent==="Europe").forEach(c=>eu[c.iso]=PAL.amber); prev.setMarks(eu);
   renderHome(); show("home");
-  { const sp=store.getRaw("meridian_pack"); if(sp&&sp!=="WORLD"&&PACKS[sp]) switchPack(sp,true); }
+  { const sp=store.getRaw("meridian_pack"); if(sp&&sp!=="WORLD"&&PACKS[sp]&&!PACKS[sp].shelved) switchPack(sp,true); }
 }
 
 $("terrBtn").addEventListener("click",()=>{ territories=!territories; store.setRaw("meridian_terr",territories?"1":"0"); world.setTerritories(territories); renderHome(); renderSettings(); });
