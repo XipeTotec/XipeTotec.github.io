@@ -13,6 +13,8 @@ The page can merge private fields by ID from an encrypted file, so they stay unr
 2. Run `node encrypt-private.mjs path/to/private-fields.json` and choose a long password.
 3. Commit only the `private.enc` it writes, next to `index.html`. An "Unlock full data" button then appears; the password is checked in the browser and never sent anywhere.
 
+On a phone, use `encrypt.html` (same format, runs in the browser, makes no network calls), then upload `private.enc` through GitHub's Add file → Upload files.
+
 Tested end to end: a file made by the script opens in the page with the right password and is refused with a wrong one.
 
 ## Search engines

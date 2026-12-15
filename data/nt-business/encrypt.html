@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lock the full data · NT Business Finder</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--soft:#f5f7f9;--edge:#d9e0e6;--ink:#16202a;--muted:#5b6977;--green:#2f8f6b;--red:#b5483d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#18212a;--soft:#1d2731;--edge:#2b3743;--ink:#e7edf2;--muted:#93a2b0;--green:#3fae86;--red:#e07a6e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 30px)}
+main{max-width:520px;margin:0 auto}
+a{color:inherit}
+h1{font-size:1.6rem;line-height:1.15;margin:8px 0 6px;letter-spacing:-.02em}
+p{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+input{font:inherit;color:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--edge);background:var(--soft)}
+button,.dl{font:inherit;font-weight:700;padding:13px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-align:center;text-decoration:none;display:block}
+button:disabled{opacity:.5}
+.msg{min-height:1.4em;font-size:.92rem;margin:0}
+.ok{color:var(--green)}.bad{color:var(--red)}
+ol{color:var(--muted);padding-left:20px;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <a href="./" style="color:var(--muted);text-decoration:none;font-size:.85rem">← NT Business Finder</a>
+  <h1>Lock the full data</h1>
+  <p>This turns your private fields file into <b>private.enc</b>, locked with a password you choose. Everything happens on this device. Nothing is uploaded or saved by this page.</p>
+  <form class="card" id="f">
+    <label>Private fields file (.json)<input id="file" type="file" accept=".json,application/json,text/plain" required></label>
+    <label>Password (12 characters or more)<input id="pw1" type="password" autocomplete="new-password" minlength="12" required></label>
+    <label>Type it again<input id="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
+    <button id="go">Make private.enc</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <a class="dl" id="dl" download="private.enc" hidden>Save private.enc</a>
+  </form>
+  <ol>
+    <li>Save private.enc to your phone.</li>
+    <li>Upload it to the <b>data/nt-business</b> folder of your site's GitHub repo, with that exact name.</li>
+    <li>Open the Finder, tap <b>Unlock full data</b> and enter the same password.</li>
+  </ol>
+  <p style="font-size:.85rem">Keep the password somewhere safe. It can't be recovered, and anyone who has it can read the locked notes.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function encryptFile(bytes,pw){
+  const c=crypto, salt=c.getRandomValues(new Uint8Array(16)), iv=c.getRandomValues(new Uint8Array(12)), iter=600000;
+  const base=await c.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await c.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  const ct=new Uint8Array(await c.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
+  return JSON.stringify({salt:b64(salt),iv:b64(iv),iter,ct:b64(ct)});
+}
+const say=(t,k)=>{$('#msg').textContent=t;$('#msg').className='msg '+(k||'')};
+$('#f').onsubmit=async e=>{
+  e.preventDefault(); $('#dl').hidden=true;
+  const f=$('#file').files[0], pw=$('#pw1').value;
+  if(!f)return say('Pick the private fields file first.','bad');
+  if(pw.length<12)return say('Use at least 12 characters.','bad');
+  if(pw!==$('#pw2').value)return say('The two passwords don’t match.','bad');
+  let bytes;
+  try{bytes=new Uint8Array(await f.arrayBuffer());const j=JSON.parse(new TextDecoder().decode(bytes));
+    if(!j||typeof j!=='object'||!Object.keys(j).some(k=>k.startsWith('NTB-')))throw 0}
+  catch{return say('That file isn’t the private fields file.','bad')}
+  $('#go').disabled=true; say('Locking…');
+  try{
+    const out=await encryptFile(bytes,pw);
+    $('#pw1').value=$('#pw2').value='';
+    const url=URL.createObjectURL(new Blob([out],{type:'application/octet-stream'}));
+    $('#dl').href=url; $('#dl').hidden=false;
+    say(`Done: ${Object.keys(JSON.parse(new TextDecoder().decode(bytes))).length.toLocaleString()} businesses locked. Save the file below.`,'ok');
+  }catch{say('Something went wrong. Try again in another browser.','bad')}
+  finally{$('#go').disabled=false}
+};
+</script>
+</body>
+</html>
