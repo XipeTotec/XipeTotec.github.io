@@ -261,6 +261,7 @@ const sigKind=t=>t.startsWith('Tender')?'Contracts':t.startsWith('Grant')?'Grant
 const hue=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))%360;return h};
 const initials=n=>n.replace(/\(.*?\)/g,'').replace(/\b(pty|ltd|the|of|and|aboriginal|corporation|trust|inc)\b\.?/gi,'').replace(/[^\p{L}\p{N}\s]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'•';
 function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');sel.value=vals.includes(cur)?cur:''}
+function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
   const d=await (await fetch('businesses.json?v=20261215c')).json();
@@ -310,7 +311,7 @@ function run(){
   const s=state(), terms=s.q.toLowerCase().split(/\s+/).filter(Boolean);
   view=ROWS.filter(r=>(!s.l||r.l===s.l)&&(!s.reg||r.reg===s.reg)&&(!s.sec||r.sec===s.sec)&&(!s.el||r.el===s.el)&&(!s.t||r.t===s.t)
     &&(!s.sig||r._k.includes(s.sig))&&(!s.yr||r.y===s.yr)&&terms.every(t=>r._txt.includes(t)));
-  const by={value:(a,b)=>b._v-a._v||a.n.localeCompare(b.n),recent:(a,b)=>(b.y||'').localeCompare(a.y||'')||b._v-a._v,signals:(a,b)=>b.sig.length-a.sig.length||b._v-a._v,name:(a,b)=>a.n.localeCompare(b.n)}[s.sort];
+  const by={value:(a,b)=>b._v-a._v||a.n.localeCompare(b.n),recent:(a,b)=>yk(b.y)-yk(a.y)||a.n.localeCompare(b.n),signals:(a,b)=>b.sig.length-a.sig.length||b._v-a._v,name:(a,b)=>a.n.localeCompare(b.n)}[s.sort];
   view.sort(by); shown=0; $('#list').innerHTML=view.length?'':'<p class="empty">No businesses match. Try fewer filters or another search.</p>';
   page(); stats(); bars(); chips(); writeHash();
 }
