@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NT Business Finder · XipeProjec</title>
+<meta name="description" content="Search and filter Northern Territory businesses found in public tender awards, grants, news, awards and directories.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f4; --card:#ffffff; --edge:#d3dbe2; --ink:#16202a; --muted:#5b6977;
+  --amber:#e0a526; --sea:#1f8fb3; --green:#2f8f6b; --red:#b5483d;
+  --display:"Bricolage Grotesque","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#10161c; --card:#18212a; --edge:#2b3743; --ink:#e7edf2; --muted:#93a2b0;
+  --amber:#f0b83a; --sea:#3fb4d8; --green:#3fae86; --red:#e07a6e; color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--body);line-height:1.45;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 14px calc(env(safe-area-inset-bottom,0px) + 32px)}
+main{max-width:1100px;margin:0 auto}
+a{color:var(--sea)}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.back{font-size:.9rem;text-decoration:none;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,6vw,2.6rem);letter-spacing:-.03em;line-height:1;margin:6px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;max-width:70ch;font-size:.95rem}
+.bar{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:12px}
+.bar .q{grid-column:1/-1}
+input,select,button{font:inherit;color:var(--ink)}
+input[type=search],select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:var(--bg)}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);cursor:pointer;font-weight:700;font-size:.85rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 4px 8px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+.meta button{padding:6px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card);cursor:pointer}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.stat{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:8px 12px}
+.stat b{font-family:var(--display);font-size:1.3rem;display:block;line-height:1.1}
+.stat span{font-size:.75rem;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.row:hover{border-color:var(--muted)}
+.row:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row .n{font-family:var(--display);font-weight:800;font-size:1.08rem}
+.row .v{font-weight:700;white-space:nowrap}
+.row .d{color:var(--muted);font-size:.88rem;margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.pill.a{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.pill.ver{background:color-mix(in srgb,var(--amber) 22%,transparent);color:color-mix(in srgb,var(--amber) 70%,var(--ink))}
+.more{display:block;margin:12px auto;padding:10px 18px;border-radius:12px;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-weight:700}
+dialog{border:none;border-radius:18px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+.dh{position:sticky;top:0;background:var(--card);padding:16px 18px 10px;border-bottom:1px solid var(--edge);display:flex;gap:10px;justify-content:space-between}
+.dh h2{font-family:var(--display);margin:0;font-size:1.4rem;line-height:1.1}
+.dh button{border:none;background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700}
+.db{padding:12px 18px 18px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:.92rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+h3{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{color:var(--muted);font-weight:700}
+td.num{text-align:right;white-space:nowrap}
+.note{font-size:.8rem;color:var(--muted);margin-top:18px}
+footer{margin-top:24px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="back" href="/">← XipeProjec</a></div>
+  <h1>NT Business Finder</h1>
+  <p class="sub">Northern Territory businesses found in public tender awards, grant lists, news, industry awards and business directories. Every entry is a lead from public sources only: check ownership and trading status before relying on it.</p>
+
+  <div class="bar" role="search">
+    <div class="seg" id="lists" aria-label="Which list">
+      <button data-l="A" aria-pressed="true">Aboriginal-owned</button>
+      <button data-l="O" aria-pressed="false">Other NT businesses</button>
+      <button data-l="" aria-pressed="false">All</button>
+    </div>
+    <input class="q" id="q" type="search" placeholder="Search names, contracts, grants, places…" autocomplete="off">
+    <label class="f">Region<select id="reg"></select></label>
+    <label class="f">Sector<select id="sec"></select></label>
+    <label class="f" id="elWrap">Eligibility<select id="el"></select></label>
+    <label class="f" id="tWrap">Size tier<select id="t"></select></label>
+    <label class="f">Signal<select id="sig"></select></label>
+    <label class="f">Latest year<select id="yr"></select></label>
+    <label class="f">Sort<select id="sort">
+      <option value="value">Contracts & grants, high to low</option>
+      <option value="recent">Most recent first</option>
+      <option value="signals">Most signals</option>
+      <option value="name">Name A–Z</option>
+    </select></label>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="meta"><span id="count">Loading…</span><span><button id="reset">Reset</button> <button id="csv">Download CSV</button></span></div>
+  <div class="list" id="list"></div>
+  <button class="more" id="more" hidden>Show more</button>
+
+  <dialog id="dlg"><div class="dh"><h2 id="dName"></h2><button id="dClose" aria-label="Close">✕</button></div><div class="db" id="dBody"></div></dialog>
+
+  <footer>Draft built 15 Dec 2026 from public sources. Made with Claude.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const PAGE=60; let ROWS=[], view=[], shown=0, list='A';
+const fmt=v=>{if(v===''||v==null)return '';v=+v;return v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+Math.round(v/1e3)+'k':'$'+Math.round(v)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const sigKind=t=>t.startsWith('Tender')?'Contracts':t.startsWith('Grant')?'Grants':t;
+function opts(sel,vals,all){sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')}
+function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
+function valueNum(r){return +r.v||0}
+async function load(){
+  const res=await fetch('businesses.json?v=20261215'); const d=await res.json();
+  ROWS=d.rows.map(prep);
+  fillFilters(); readHash(); run(); offerUnlock();
+}
+function prep(r){r._v=valueNum(r);r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];
+  r._txt=[r.n,...(r.aka||[]),r.sec,r.reg,r.loc,r.fs,r.ev,r.ent,...r.sig.map(s=>s.d)].join(' ').toLowerCase();return r}
+function fillFilters(){
+  opts($('#reg'),uniq(r=>[r.reg]),'All regions');
+  opts($('#sec'),uniq(r=>[r.sec]),'All sectors');
+  opts($('#el'),uniq(r=>[r.el]),'Any');
+  opts($('#t'),uniq(r=>[r.t]),'Any');
+  opts($('#sig'),uniq(r=>r._k),'Any');
+  opts($('#yr'),uniq(r=>[r.y]).reverse(),'Any year');
+}
+/* Private fields (eligibility, size tier, finance signal, evidence) are not published.
+   mergePrivate takes {id: {el,t,fs,ev,val}} and adds them to matching rows.
+   If an encrypted file private.enc sits beside this page, an Unlock button appears;
+   it is decrypted in the browser with a password (see README, tools/encrypt-private.mjs). */
+function mergePrivate(map){let n=0;for(const r of ROWS){const p=map[r.id];if(p){Object.assign(r,p);if(p.val&&!r.v)r.v=parseFloat(p.val)||r.v;prep(r);n++}}
+  HAS_PRIV=n>0;fillFilters();syncSeg();run();return n}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){const f=await (await fetch('private.enc?v='+Date.now())).json();
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(f.salt),iterations:f.iter||600000,hash:'SHA-256'},
+    await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},key,b64(f.ct));
+  return mergePrivate(JSON.parse(new TextDecoder().decode(pt)))}
+async function offerUnlock(){try{const h=await fetch('private.enc',{method:'HEAD'});if(!h.ok)return}catch{return}
+  const b=document.createElement('button');b.textContent='Unlock full data';b.onclick=async()=>{const pw=prompt('Password');if(!pw)return;
+    try{const n=await unlock(pw);b.textContent=`Full data on (${n})`;b.disabled=true}catch{alert('Wrong password or file')}};
+  $('#csv').before(b,' ')}
+function state(){return {l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
+function writeHash(){const s=state(),p=new URLSearchParams();for(const k in s)if(s[k])p.set(k,s[k]);history.replaceState(null,'','#'+p)}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l')||location.hash)list=p.get('l')||'';
+  for(const k of ['q','reg','sec','el','t','sig','yr','sort'])if(p.get(k))$('#'+k).value=p.get(k);syncSeg()}
+let HAS_PRIV=false;
+function syncSeg(){document.querySelectorAll('#lists button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===list));
+  $('#elWrap').hidden=$('#tWrap').hidden=(list==='O'||!HAS_PRIV)}
+function run(){
+  const s=state(); const terms=s.q.toLowerCase().split(/\s+/).filter(Boolean);
+  view=ROWS.filter(r=>(!s.l||r.l===s.l)&&(!s.reg||r.reg===s.reg)&&(!s.sec||r.sec===s.sec)&&(list==='O'||!s.el||r.el===s.el)&&(list==='O'||!s.t||r.t===s.t)
+    &&(!s.sig||r._k.includes(s.sig))&&(!s.yr||r.y===s.yr)&&terms.every(t=>r._txt.includes(t)));
+  const by={value:(a,b)=>b._v-a._v||a.n.localeCompare(b.n),recent:(a,b)=>(b.y||'').localeCompare(a.y||'')||b._v-a._v,signals:(a,b)=>b.sig.length-a.sig.length,name:(a,b)=>a.n.localeCompare(b.n)}[s.sort];
+  view.sort(by); shown=0; $('#list').innerHTML=''; page(); stats(); writeHash();
+}
+function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
+  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[fmt(tot)||'$0','public contracts & grants'],[ten,'with contract wins'],[gr,'with grants']].concat(list!=='O'&&HAS_PRIV?[[lik,'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#count').textContent=`${view.length.toLocaleString()} of ${ROWS.length.toLocaleString()} businesses`}
+function card(r,i){const pills=[r.reg,r.sec,r.t,...r._k].filter(Boolean).map(p=>`<span class="pill">${esc(p)}</span>`).join('');
+  const el=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
+  const d=r.fs||[r.loc,r.ent&&r.ent.split(' · ')[0]].filter(Boolean).join(' · ');
+  return `<button class="row" data-i="${i}"><div class="h"><span class="n">${esc(r.n)}</span><span class="v">${fmt(r._v)}</span></div><div class="d">${esc(d)}${r.y?' · latest '+esc(r.y):''}</div><div class="pills">${el}${pills}</div></button>`}
+function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
+function detail(r){
+  $('#dName').textContent=r.n;
+  const kv=[['List',r.l==='A'?'Aboriginal-owned leads':'Other NT businesses'],['Eligibility',r.el],['Ownership signal',r.ind],['Sector',r.sec],['Size tier',r.t],['Region',r.reg],['Locality',r.loc],['Entity',r.ent],['Public contracts & grants',r.val&&typeof r.val!=='number'?r.val:fmt(r._v)],['Finance signal',r.fs],['Evidence',r.ev],['Also known as',(r.aka||[]).join(', ')],['Record ID',r.id]]
+    .filter(([,v])=>v&&v!=='Unknown').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  const sigs=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).map(s=>`<tr><td>${esc(s.dt)}</td><td>${esc(s.ty)}</td><td>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">source</a>`:''}</td><td class="num">${fmt(s.v)}</td></tr>`).join('');
+  const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
+  $('#dBody').innerHTML=`<dl class="kv">${kv}</dl>${sigs?`<h3>Signals</h3><table><thead><tr><th>Date</th><th>Type</th><th>What</th><th>Value</th></tr></thead><tbody>${sigs}</tbody></table>`:''}${src?`<h3>Sources</h3><ul>${src}</ul>`:''}<p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
+  $('#dlg').showModal()}
+function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence']];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):r[k])).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='nt-businesses.csv';a.click()}
+document.querySelectorAll('#lists button').forEach(b=>b.onclick=()=>{list=b.dataset.l;syncSeg();run()});
+let tm;$('#q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,150)};
+['reg','sec','el','t','sig','yr','sort'].forEach(id=>$('#'+id).onchange=run);
+$('#more').onclick=page;
+$('#list').onclick=e=>{const b=e.target.closest('.row');if(b)detail(view[+b.dataset.i])};
+$('#dClose').onclick=()=>$('#dlg').close();
+$('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
+$('#reset').onclick=()=>{['q','reg','sec','el','t','sig','yr'].forEach(id=>$('#'+id).value='');$('#sort').value='value';list='A';syncSeg();run()};
+$('#csv').onclick=csv;
+load().catch(()=>{$('#count').textContent='Could not load the data file.'});
+</script>
+</body>
+</html>

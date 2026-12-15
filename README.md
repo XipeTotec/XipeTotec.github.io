@@ -5,6 +5,7 @@ Browser games and apps, served with GitHub Pages at https://xipetotec.github.io/
 | Page | What it is |
 | --- | --- |
 | [`index.html`](https://xipetotec.github.io/) | Home page that links to everything below |
+| [`data/nt-business/`](https://xipetotec.github.io/data/nt-business/) | NT Business Finder, a search and filter page over Northern Territory businesses from public tenders, grants, news, awards and directories (data in `businesses.json`; eligibility and finance notes are kept out of the public data, see `data/nt-business/README.md`) |
 | [`meridian.html`](https://xipetotec.github.io/meridian.html) | Meridian, a world map quiz |
 | [`rungs.html`](https://xipetotec.github.io/rungs.html) | Rungs, a word ladder game |
 | [`wordl/`](https://xipetotec.github.io/wordl/) | Wordl, a five-letter word game: Daily word, endless Classic runs (Easy, Normal, Expert), levels and tiered badges |
