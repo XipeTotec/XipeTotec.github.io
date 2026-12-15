@@ -418,7 +418,8 @@ async function drawMap(s){const me=++DRAW;
   MAP.addLayer(CL);
   $('#mapNote').textContent=`${n.toLocaleString()} of ${view.length.toLocaleString()} on the map.${view.length-n?' The rest have no town on record.':''}`;
   const key=JSON.stringify([s.l,s.reg,s.sec,s.sig,s.yr,s.q]);
-  if(key!==lastFit){lastFit=key;const nt=pts.filter(inNT);
+  if(key!==lastFit){lastFit=key;let nt=pts.filter(inNT);
+    if(nt.length>4){const md=i=>nt.map(p=>p[i]).sort((a,b)=>a-b)[nt.length>>1],ma=md(0),mb=md(1),k=nt.filter(([a,b])=>Math.abs(a-ma)<5&&Math.abs(b-mb)<5);if(k.length>=nt.length*.8)nt=k}
     if(nt.length&&(s.reg||s.q||s.sec))MAP.fitBounds(L.latLngBounds(nt).pad(.25),{maxZoom:11});else MAP.fitBounds(NT)}
 }
 function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
