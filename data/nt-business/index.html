@@ -279,7 +279,7 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
       <div class="mapfoot"><span class="key"><span><i class="dot A"></i>Aboriginal-owned</span><span><i class="dot O"></i>Other NT</span></span><span id="mapNote"></span></div></div>
     <div class="grid" id="list"></div>
     <button class="ghost more" id="more" hidden>Show more</button>
-    <footer>Draft built 15 Dec 2026 from public sources. Made with Claude.</footer>
+    <footer>Draft built 16 Dec 2026 from public sources. Made with Claude.</footer>
   </main>
 </div>
 <div class="scrim" id="scrim" hidden></div>
@@ -445,8 +445,8 @@ function card(r,i){const own=r.el?`<span class="pill ${r.el.startsWith('Likely')
   return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}${logo(r)}</span><span class="cb"><span class="n">${esc(r.n)}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${r.y&&r.y!=='Date not confirmed'?`<span class="v"><small>latest ${esc(r.y)}</small></span>`:''}</button>`}
 function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
 const logo=r=>r.lg&&safeUrl(r.lg)?`<img src="${esc(r.lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
-function fchart(ms){const m=ms.filter(s=>+s.v>0&&yk(s.dt));if(m.length<=3)return '';const Y={};
-  m.forEach(s=>{const y=yk(s.dt),o=Y[y]||(Y[y]={g:0,t:0});o[/^Grant/.test(s.ty)?'g':'t']+=+s.v});
+function fchart(ms){const fy=s=>+((s.dt||'').match(/^\d{4}/)||[0])[0],m=ms.filter(s=>+s.v>0&&fy(s));if(m.length<=3)return '';const Y={};
+  m.forEach(s=>{const y=fy(s),o=Y[y]||(Y[y]={g:0,t:0});o[/^Grant/.test(s.ty)?'g':'t']+=+s.v});
   const ys=Object.keys(Y).map(Number).sort().slice(-8),mx=Math.max(...ys.map(y=>Y[y].g+Y[y].t))||1,hasT=ys.some(y=>Y[y].t),hasG=ys.some(y=>Y[y].g);
   return `<h3>Funding by year</h3><div class="flg">${hasG?'<span><i class="g" style="background:var(--green)"></i>Grants</span>':''}${hasT?'<span><i style="background:#3b82f6"></i>Tenders</span>':''}</div><div class="fchart" role="img" aria-label="Grants and tenders by year">${ys.map(y=>{const o=Y[y],h=(o.g+o.t)/mx*78;
     return `<div class="c" title="${y}: ${fmt(o.g+o.t)}"><span>${fmt(o.g+o.t)}</span><div class="b" style="height:${Math.max(h,2)}px">${o.g?`<i class="g" style="flex:${o.g}"></i>`:''}${o.t?`<i class="tn" style="flex:${o.t}"></i>`:''}</div><span>${y}</span></div>`}).join('')}</div>`}
