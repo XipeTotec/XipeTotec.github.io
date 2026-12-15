@@ -264,7 +264,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const d=await (await fetch('businesses.json?v=20261215c')).json();
+  const d=await (await fetch('businesses.json?v=20261215d')).json();
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
   $('#cO').textContent=ROWS.filter(r=>r.l==='O').length.toLocaleString();
