@@ -316,7 +316,7 @@ function run(){
   page(); stats(); bars(); chips(); writeHash();
 }
 function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
-  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[new Set(view.map(r=>r.sec).filter(x=>x&&x!=='Not stated')).size,'sectors'],[new Set(view.map(r=>r.reg).filter(x=>x&&x!=='Unknown')).size,'regions'],[view.filter(r=>/202[56]/.test(r.y||'')).length.toLocaleString(),'active since 2025']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[new Set(view.map(r=>r.sec).filter(x=>x&&x!=='Not stated')).size,'sectors'],[new Set(view.map(r=>r.reg).filter(x=>x&&x!=='Unknown')).size,'regions'],[view.filter(r=>yk(r.y)>=2025).length.toLocaleString(),'active since 2025']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   $('#count').textContent=`${view.length.toLocaleString()} ${view.length===1?'business':'businesses'}`}
 function bars(){const m={};for(const r of view)if(r.sec)m[r.sec]=(m[r.sec]||0)+1;
   const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10),max=top[0]?.[1]||1;
