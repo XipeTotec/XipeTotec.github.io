@@ -25,4 +25,4 @@ The encrypted file is still public, so its safety rests on the password's length
 
 ## Map and regions
 
-`places.json` maps each town or suburb named in `businesses.json` to a point (latitude, longitude), taken from a public suburbs dataset (ABS-based). Businesses are pinned at their town, never a street address. Businesses with no town on record are left off the map. The map loads Leaflet from unpkg and uses CARTO basemap tiles (no key).
+`places.json` maps each town or suburb named in `businesses.json` to a point (latitude, longitude), taken from a public suburbs dataset (ABS-based). Businesses are pinned at their town, never a street address. Businesses with no town on record are left off the map. The map loads Leaflet from unpkg and uses OpenStreetMap tiles (no key).
