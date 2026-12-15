@@ -127,7 +127,7 @@ function opts(sel,vals,all){sel.innerHTML=`<option value="">${all}</option>`+val
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 function valueNum(r){return +r.v||0}
 async function load(){
-  const res=await fetch('businesses.json?v=20261215'); const d=await res.json();
+  const res=await fetch('businesses.json?v=20261215b'); const d=await res.json();
   ROWS=d.rows.map(prep);
   fillFilters(); readHash(); run(); offerUnlock();
 }
