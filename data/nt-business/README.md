@@ -34,3 +34,11 @@ The encrypted file is still public, so its safety rests on the password's length
 - `nw` marks rows that are new (2) or updated (1) in this refresh. Both show in the Signal filter.
 - `lx` marks a town taken from the business name, used only for the map when no address was found.
 - New rows have no private fields until `private.enc` is made again on the encrypt page.
+
+## Update, 16 December 2026
+
+- More sources: council and Power and Water contract awards, Defence NT, NIAA contracts, AINT executed-grants reports, land council news, Desart, ALPA, Outback Stores and ILSC.
+- `ai` marks a business with a grant on Aboriginal Investment NT's own published grant lists ("AINT funded" tag and filter).
+- `wb` is the business's own website and `lg` a logo or site icon on that site, both checked by hand. Logos load from the business's site with no referrer; if one fails, the initials show.
+- The detail view shows a funding-by-year bar chart when a business has more than 3 grants or tenders with a value.
+- ABNs were checked with the ABN check-digit rule. ABN Lookup blocks automated checks, so status, GST and entity details still open per business through the ABN Lookup link.

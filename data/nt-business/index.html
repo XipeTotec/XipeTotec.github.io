@@ -91,7 +91,7 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--edg
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
 .card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:14px;text-align:left;box-shadow:var(--shadow);transition:border-color .15s,translate .15s}
 .card:hover{border-color:var(--muted);translate:0 -1px}
-.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 .95rem var(--display);background:hsl(var(--h) 60% 50%/.16);color:hsl(var(--h) 55% 38%)}
+.av{position:relative;overflow:hidden;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 .95rem var(--display);background:hsl(var(--h) 60% 50%/.16);color:hsl(var(--h) 55% 38%)}
 @media (prefers-color-scheme: dark){.av{color:hsl(var(--h) 60% 70%)}}
 .cb{min-width:0;display:flex;flex-direction:column}
 .n{font-family:var(--display);font-weight:800;font-size:1.02rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -100,6 +100,13 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--edg
 .v small{display:block;color:var(--muted);font-weight:400;font-size:.74rem}
 .pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
+.pill.ai{background:color-mix(in srgb,#d9480f 15%,transparent);color:#d9480f}
+.fchart{display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0 4px;padding:0 2px}
+.fchart .c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:.66rem;color:var(--muted)}
+.fchart .b{width:100%;max-width:36px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px}
+.fchart .g{background:var(--green)}.fchart .tn{background:#3b82f6}
+.flg{display:flex;gap:12px;font-size:.72rem;color:var(--muted);margin-bottom:6px}.flg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .pill.a{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .pill.ver{background:color-mix(in srgb,var(--amber) 20%,transparent);color:color-mix(in srgb,var(--amber) 65%,var(--ink))}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
@@ -306,7 +313,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261215f').then(r=>r.json()),fetch('places.json?v=20261215b').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261216a').then(r=>r.json()),fetch('places.json?v=20261216a').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   P=pl;MV=(d.meta&&d.meta.mv)||{};
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
@@ -314,7 +321,7 @@ async function load(){
   $('#cAll').textContent=ROWS.length.toLocaleString();
   const hid=new URLSearchParams(location.hash.slice(1)).get('id');fillFilters(); readHash(); run(); offerUnlock(); openFromHash(hid);
 }
-function prep(r){r._v=+r.v||0;r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];if(r.nw)r._k.push(r.nw===2?'New this refresh':'Updated this refresh');
+function prep(r){r._v=+r.v||0;r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];if(r.ai)r._k.push('AINT funded');if(r.nw)r._k.push(r.nw===2?'New this refresh':'Updated this refresh');
   r._txt=[r.n,...(r.aka||[]),r.sec,r.reg,r.loc,r.fs,r.ev,r.ent,...r.sig.map(s=>s.d)].join(' ').toLowerCase();return r}
 function fillFilters(){
   opts($('#reg'),uniq(r=>[r.reg]),'All regions'); opts($('#sec'),uniq(r=>[r.sec]),'All sectors');
@@ -433,14 +440,20 @@ function chips(){const s=state(),c=[];if(s.q)c.push(['q',`“${s.q}”`]);for(co
   $('#chips').innerHTML=c.map(([k,t])=>`<button class="chip" data-k="${k}" aria-label="Remove ${esc(t)}">${esc(t)}</button>`).join('');
   const n=c.filter(([k])=>k!=='q').length;$('#fcount').hidden=!n;$('#fcount').textContent=n}
 function card(r,i){const own=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
-  const pills=[r.reg,r.sec,r.t,...r._k.filter(k=>k!=='Contracts'&&k!=='Grants')].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill">${esc(p)}</span>`).join('');
+  const pills=[r.reg,r.sec,r.t,...r._k.filter(k=>k!=='Contracts'&&k!=='Grants')].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill${p==='AINT funded'?' ai':''}">${esc(p)}</span>`).join('');
   const d=[r.loc,r.ent&&r.ent.split(/ · |; /)[0]].filter(Boolean).join(' · ');
-  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}</span><span class="cb"><span class="n">${esc(r.n)}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${r.y&&r.y!=='Date not confirmed'?`<span class="v"><small>latest ${esc(r.y)}</small></span>`:''}</button>`}
+  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}${logo(r)}</span><span class="cb"><span class="n">${esc(r.n)}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${r.y&&r.y!=='Date not confirmed'?`<span class="v"><small>latest ${esc(r.y)}</small></span>`:''}</button>`}
 function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
+const logo=r=>r.lg&&safeUrl(r.lg)?`<img src="${esc(r.lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+function fchart(ms){const m=ms.filter(s=>+s.v>0&&yk(s.dt));if(m.length<=3)return '';const Y={};
+  m.forEach(s=>{const y=yk(s.dt),o=Y[y]||(Y[y]={g:0,t:0});o[/^Grant/.test(s.ty)?'g':'t']+=+s.v});
+  const ys=Object.keys(Y).map(Number).sort().slice(-8),mx=Math.max(...ys.map(y=>Y[y].g+Y[y].t))||1,hasT=ys.some(y=>Y[y].t),hasG=ys.some(y=>Y[y].g);
+  return `<h3>Funding by year</h3><div class="flg">${hasG?'<span><i class="g" style="background:var(--green)"></i>Grants</span>':''}${hasT?'<span><i style="background:#3b82f6"></i>Tenders</span>':''}</div><div class="fchart" role="img" aria-label="Grants and tenders by year">${ys.map(y=>{const o=Y[y],h=(o.g+o.t)/mx*78;
+    return `<div class="c" title="${y}: ${fmt(o.g+o.t)}"><span>${fmt(o.g+o.t)}</span><div class="b" style="height:${Math.max(h,2)}px">${o.g?`<i class="g" style="flex:${o.g}"></i>`:''}${o.t?`<i class="tn" style="flex:${o.t}"></i>`:''}</div><span>${y}</span></div>`}).join('')}</div>`}
 function detail(r){
   openId=r.id; writeHash();
   $('#dName').innerHTML=`${esc(r.n)}<div class="sub2">${esc(r.l==='A'?'Aboriginal-owned list':'Other NT businesses')}${r.loc?' · '+esc(r.loc):''}</div>`;
-  $('#dAv').textContent=initials(r.n); $('#dAv').style.setProperty('--h',hue(r.sec));
+  $('#dAv').innerHTML=esc(initials(r.n))+logo(r); $('#dAv').style.setProperty('--h',hue(r.sec));
   const val=r.val&&typeof r.val!=='number'?r.val:fmt(r._v);
   const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
     .filter(([,v])=>v&&v!=='Unknown').map(([k,v,p,w])=>`<div class="fact${p?' priv':''}${w?' wide':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
@@ -448,12 +461,12 @@ function detail(r){
   const li=s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`,sigs=oSig.map(li).join(''),msigs=mSig.map(li).join('');
   const ab=(r.ent||'').split(';')[0].match(/ABN\s*((?:\d\s?){11})/), abn=ab&&ab[1].replace(/\s/g,'');
   const sn=r.sig.find(g=>/Supply Nation/i.test(g.d)&&safeUrl(g.u)), ni=r.sig.find(g=>/NTIBN/.test(g.d)&&safeUrl(g.u)), snT=sn&&(sn.d.match(/\((Certified|Registered)\)/)||[])[1];
-  const links=[safeUrl(r.web)&&['Website',r.web],
+  const links=[safeUrl(r.wb)&&['Website',r.wb],
     abn?[`ABN ${abn.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/,'$1 $2 $3 $4')} on ABN Lookup`,'https://abr.business.gov.au/ABN/View?abn='+abn]:['Search ABN Lookup','https://abr.business.gov.au/Search/ResultsActive?SearchText='+encodeURIComponent(r.n)],
     sn&&[`Supply Nation directory${snT?' ('+snT+')':''}`,sn.u], ni&&['NTIBN members list',ni.u]].filter(Boolean)
     .map(([t,u])=>`<a class="ghost" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('');
   const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
-  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl><h3>Links and checks</h3><div class="links">${links}</div>${sigs?`<h3>News, awards and listings (${oSig.length})</h3><ul class="tl">${sigs}</ul>`:''}${msigs?`<details class="money"><summary><span>Grants and tenders received (${mSig.length})</span><span class="mv">${val||''}</span></summary><ul class="tl">${msigs}</ul></details>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
+  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl><h3>Links and checks</h3><div class="links">${links}</div>${sigs?`<h3>News, awards and listings (${oSig.length})</h3><ul class="tl">${sigs}</ul>`:''}${fchart(mSig)}${msigs?`<details class="money"><summary><span>Grants and tenders received (${mSig.length})</span><span class="mv">${val||''}</span></summary><ul class="tl">${msigs}</ul></details>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
     <div class="dacts"><button class="ghost" id="copyLink">Copy link</button></div>
     <p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
   $('#copyLink').onclick=e=>{navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copied')};
