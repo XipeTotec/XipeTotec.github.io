@@ -125,6 +125,14 @@ dialog::backdrop{background:rgb(10 14 18/.45)}
 .fact.wide{grid-column:1/-1}
 .priv{border-left:3px solid var(--green)}
 h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.money{margin-top:18px;border:1px solid var(--edge);border-radius:14px;padding:0 12px}
+.money summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;font-weight:700;font-size:.92rem;list-style:none}
+.money summary::-webkit-details-marker{display:none}
+.money summary::before{content:"▸";color:var(--muted);transition:rotate .15s}
+.money[open] summary::before{rotate:90deg}
+.money summary span:first-of-type{flex:1}
+.money .mv{color:var(--muted);font-weight:600;font-size:.85rem}
+.money .tl{padding-bottom:12px}
 .tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;font-size:.88rem}
 .tl .t{font-weight:700;font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--soft);align-self:start;white-space:nowrap}
@@ -179,7 +187,7 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
     <div class="brand"><a class="back" href="/">← XipeProjec · Data</a><h1>NT Business Finder</h1></div>
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search names, contracts, grants, places…" autocomplete="off" aria-label="Search businesses">
+      <input id="q" type="search" placeholder="Search names, places, sectors…" autocomplete="off" aria-label="Search businesses">
       <kbd>/</kbd>
     </div>
     <button class="fbtn" id="fbtn" aria-controls="side" aria-expanded="false">Filters <b id="fcount" hidden></b></button>
@@ -202,10 +210,10 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
     <label class="group"><span class="lbl">Signal</span><select id="sig"></select></label>
     <label class="group"><span class="lbl">Latest year</span><select id="yr"></select></label>
     <label class="group"><span class="lbl">Sort by</span><select id="sort">
-      <option value="value">Contracts and grants, high to low</option>
       <option value="recent">Most recent first</option>
-      <option value="signals">Most signals</option>
       <option value="name">Name A–Z</option>
+      <option value="signals">Most mentions</option>
+      <option value="value">Grants and tenders, high to low</option>
     </select></label>
     <button class="ghost" id="reset">Clear all filters</button>
     <div class="lock" id="lockBox" hidden>
@@ -292,7 +300,7 @@ $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwIn').value;if(
   catch{$('#pwErr').textContent='That password did not open the file.'}finally{$('#pwGo').disabled=false}};
 
 function state(){return {l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
-function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='value')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
+function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='recent')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
 function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l'))list=p.get('l');
   for(const k of ['q',...F,'sort'])if(p.get(k))$('#'+k).value=p.get(k);syncSeg()}
 function openFromHash(){const id=new URLSearchParams(location.hash.slice(1)).get('id');const r=id&&ROWS.find(x=>x.id===id);if(r)detail(r)}
@@ -307,7 +315,7 @@ function run(){
   page(); stats(); bars(); chips(); writeHash();
 }
 function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
-  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[fmt(tot)||'$0','public contracts and grants'],[ten.toLocaleString(),'with contract wins'],[gr.toLocaleString(),'with grants']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[new Set(view.map(r=>r.sec).filter(x=>x&&x!=='Not stated')).size,'sectors'],[new Set(view.map(r=>r.reg).filter(x=>x&&x!=='Unknown')).size,'regions'],[view.filter(r=>/202[56]/.test(r.y||'')).length.toLocaleString(),'active since 2025']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   $('#count').textContent=`${view.length.toLocaleString()} ${view.length===1?'business':'businesses'}`}
 function bars(){const m={};for(const r of view)if(r.sec)m[r.sec]=(m[r.sec]||0)+1;
   const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10),max=top[0]?.[1]||1;
@@ -317,20 +325,21 @@ function chips(){const s=state(),c=[];if(s.q)c.push(['q',`“${s.q}”`]);for(co
   $('#chips').innerHTML=c.map(([k,t])=>`<button class="chip" data-k="${k}" aria-label="Remove ${esc(t)}">${esc(t)}</button>`).join('');
   const n=c.filter(([k])=>k!=='q').length;$('#fcount').hidden=!n;$('#fcount').textContent=n}
 function card(r,i){const own=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
-  const pills=[r.reg,r.sec,r.t,...r._k].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill">${esc(p)}</span>`).join('');
+  const pills=[r.reg,r.sec,r.t,...r._k.filter(k=>k!=='Contracts'&&k!=='Grants')].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill">${esc(p)}</span>`).join('');
   const d=[r.loc,r.ent&&r.ent.split(/ · |; /)[0]].filter(Boolean).join(' · ');
-  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}</span><span class="cb"><span class="n">${esc(r.n)}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span><span class="v">${fmt(r._v)}${r.y&&r.y!=='Date not confirmed'?`<small>latest ${esc(r.y)}</small>`:''}</span></button>`}
+  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}</span><span class="cb"><span class="n">${esc(r.n)}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${r.y&&r.y!=='Date not confirmed'?`<span class="v"><small>latest ${esc(r.y)}</small></span>`:''}</button>`}
 function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
 function detail(r){
   openId=r.id; writeHash();
   $('#dName').innerHTML=`${esc(r.n)}<div class="sub2">${esc(r.l==='A'?'Aboriginal-owned list':'Other NT businesses')}${r.loc?' · '+esc(r.loc):''}</div>`;
   $('#dAv').textContent=initials(r.n); $('#dAv').style.setProperty('--h',hue(r.sec));
   const val=r.val&&typeof r.val!=='number'?r.val:fmt(r._v);
-  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Contracts and grants',val],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
+  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
     .filter(([,v])=>v&&v!=='Unknown').map(([k,v,p,w])=>`<div class="fact${p?' priv':''}${w?' wide':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  const sigs=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).map(s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`).join('');
+  const sorted=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')),isM=s=>/Contracts|Grants/.test(sigKind(s.ty)),mSig=sorted.filter(isM),oSig=sorted.filter(s=>!isM(s));
+  const li=s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`,sigs=oSig.map(li).join(''),msigs=mSig.map(li).join('');
   const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
-  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl>${sigs?`<h3>Signals (${r.sig.length})</h3><ul class="tl">${sigs}</ul>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
+  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl>${sigs?`<h3>News, awards and listings (${oSig.length})</h3><ul class="tl">${sigs}</ul>`:''}${msigs?`<details class="money"><summary><span>Grants and tenders received (${mSig.length})</span><span class="mv">${val||''}</span></summary><ul class="tl">${msigs}</ul></details>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
     <div class="dacts"><button class="ghost" id="copyLink">Copy link</button><a class="ghost" style="text-decoration:none" href="https://abr.business.gov.au/Search/ResultsActive?SearchText=${encodeURIComponent(r.n)}" target="_blank" rel="noopener noreferrer">Look up on the ABN register</a></div>
     <p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
   $('#copyLink').onclick=e=>{navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copied')};
@@ -354,7 +363,7 @@ $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#'+b.d
 $('#dClose').onclick=()=>$('#dlg').close();
 $('#dlg').addEventListener('close',()=>{openId='';writeHash()});
 $('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
-$('#reset').onclick=()=>{['q',...F].forEach(id=>$('#'+id).value='');$('#sort').value='value';list='A';syncSeg();run()};
+$('#reset').onclick=()=>{['q',...F].forEach(id=>$('#'+id).value='');$('#sort').value='recent';list='A';syncSeg();run()};
 $('#csv').onclick=csv;
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!$('#dlg').open&&!$('#pwd').open){e.preventDefault();$('#q').focus()}
   if(e.key==='Escape'&&side.classList.contains('open'))drawer(false)});
