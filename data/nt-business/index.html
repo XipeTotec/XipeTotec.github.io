@@ -61,6 +61,8 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--edg
 .ghost{padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card);font-weight:700;font-size:.88rem}
 .lock{border:1px dashed var(--edge);border-radius:12px;padding:12px;font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:8px}
 .lock b{color:var(--ink)}
+.unlocktop{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--edge);border-radius:12px;font-size:.85rem;color:var(--muted)}
+.unlocktop button{white-space:nowrap}
 .lock.on{border-style:solid;border-color:color-mix(in srgb,var(--green) 50%,var(--edge));background:color-mix(in srgb,var(--green) 8%,transparent)}
 
 /* Results */
@@ -146,9 +148,11 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
 @media (max-width:900px){
   .layout{grid-template-columns:minmax(0,1fr);padding-top:14px}
   .fbtn{display:inline-flex}
-  .side{position:fixed;z-index:30;top:0;left:0;bottom:0;width:min(340px,88vw);max-height:none;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);translate:-102% 0;transition:translate .22s ease;box-shadow:0 0 40px rgb(0 0 0/.25);visibility:hidden}
+  .side{position:fixed;z-index:30;top:0;left:0;height:100vh;height:100dvh;width:min(340px,88vw);max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 96px);translate:-102% 0;transition:translate .22s ease;box-shadow:0 0 40px rgb(0 0 0/.25);visibility:hidden}
   .side.open{translate:0 0;visibility:visible}
-  .sidehead{display:flex;justify-content:space-between;align-items:center}
+  .sidehead{display:flex;justify-content:space-between;align-items:center;order:-2}
+  .side .lock{order:-1}
+  .unlocktop:not([hidden]){display:flex}
   .sidehead b{font-family:var(--display);font-size:1.2rem}
 }
 @media (max-width:640px){
@@ -211,6 +215,7 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
   </aside>
 
   <main>
+    <div class="unlocktop" id="unlockTop" hidden><span>Full data is locked.</span><button class="ghost primary" id="unlockTopBtn">Unlock full data</button></div>
     <p class="sub">Northern Territory businesses found in public tender awards, grant lists, news, industry awards and business directories. Each entry is a lead from public sources: check ownership and trading status before relying on it.</p>
     <section class="stats" id="stats" aria-live="polite"></section>
     <details class="sectors" id="sectors" open><summary>By sector</summary><div class="bars" id="bars"></div></details>
@@ -276,13 +281,14 @@ async function unlock(pw){const f=await (await fetch('private.enc?v='+Date.now()
     await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},key,b64(f.ct));
   return mergePrivate(JSON.parse(new TextDecoder().decode(pt)))}
-async function offerUnlock(){try{const h=await fetch('private.enc',{method:'HEAD',cache:'no-store'});if(!h.ok)return}catch{return}$('#lockBox').hidden=false}
+async function offerUnlock(){try{const h=await fetch('private.enc',{method:'HEAD',cache:'no-store'});if(!h.ok)return}catch{return}$('#lockBox').hidden=false;$('#unlockTop').hidden=false}
+$('#unlockTopBtn').onclick=()=>$('#unlockBtn').click();
 $('#unlockBtn').onclick=()=>{$('#pwErr').textContent='';$('#pwIn').value='';$('#pwd').showModal()};
 $('#pwCancel').onclick=()=>{$('#pwIn').value='';$('#pwd').close()};
 $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwIn').value;if(!pw)return;
   $('#pwGo').disabled=true;$('#pwErr').textContent='Checking…';
   try{const n=await unlock(pw);$('#pwIn').value='';$('#pwd').close();
-    $('#lockBox').classList.add('on');$('#lockBox').innerHTML=`<span><b>Full data on</b> for ${n.toLocaleString()} businesses in this tab. Close or reload the page to lock it again.</span>`}
+    $('#lockBox').classList.add('on');$('#unlockTop').hidden=true;$('#lockBox').innerHTML=`<span><b>Full data on</b> for ${n.toLocaleString()} businesses in this tab. Close or reload the page to lock it again.</span>`}
   catch{$('#pwErr').textContent='That password did not open the file.'}finally{$('#pwGo').disabled=false}};
 
 function state(){return {l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
