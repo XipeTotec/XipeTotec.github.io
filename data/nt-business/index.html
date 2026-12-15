@@ -390,17 +390,19 @@ function regionHead(s){
     <div><h3>Recent activity</h3>${ac.length?`<ul class="act">${ac.map(({r,s:g})=>`<li><button data-id="${esc(r.id)}">${esc(r.n)}</button><span class="rmuted">${esc(g.dt)}</span><span class="ad">${esc(g.ty)}: ${esc(g.d)}</span></li>`).join('')}</ul>`:'<span class="rmuted">No dated activity on record.</span>'}</div></div>`}
 
 let MAP=null,CL=null,lastFit='',LEAF=null;
-function addCss(h){return new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.crossOrigin='';l.onload=ok;l.onerror=no;document.head.append(l)})}
+function addCss(h){return new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.crossOrigin='';l.onload=ok;l.onerror=ok;document.head.append(l)})}
 function addJs(h){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=h;e.crossOrigin='';e.onload=ok;e.onerror=no;document.head.append(e)})}
-function leaflet(){return LEAF||(LEAF=(async()=>{const u='https://unpkg.com/';
+const LOK=()=>!!(window.L&&L.markerClusterGroup);
+function leaflet(){if(LOK())return Promise.resolve();return LEAF||(LEAF=(async()=>{const u='https://unpkg.com/';
   await Promise.all([addCss(u+'leaflet@1.9.4/dist/leaflet.css'),addCss(u+'leaflet.markercluster@1.5.3/dist/MarkerCluster.css'),addJs(u+'leaflet@1.9.4/dist/leaflet.js')]);
   await addJs(u+'leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js')})().catch(e=>{LEAF=null;throw e}))}
 const NT=[[-26.1,128.9],[-10.9,138.1]], inNT=([a,b])=>a>-26.5&&a<-10.5&&b>128.5&&b<138.5;
-async function drawMap(s){
-  try{await leaflet()}catch{$('#mapNote').textContent='The map could not load. Check your connection and try again.';return}
-  if(mode!=='map')return;
+let DRAW=0;
+async function drawMap(s){const me=++DRAW;
+  try{await leaflet()}catch{if(!LOK()){if(me===DRAW)$('#mapNote').textContent='The map could not load. Check your connection and try again.';return}}
+  if(mode!=='map'||me!==DRAW)return;
   if(!MAP){const dark=matchMedia('(prefers-color-scheme: dark)').matches;
-    MAP=L.map('map',{zoomSnap:.5}).fitBounds(NT);
+    MAP=L.map('map').fitBounds(NT);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,className:dark?'dark':'',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(MAP);
     $('#map').addEventListener('click',e=>{const b=e.target.closest('.popbtn');if(b){const r=ROWS.find(x=>x.id===b.dataset.id);if(r)detail(r)}});}
   setTimeout(()=>MAP.invalidateSize(),0);
