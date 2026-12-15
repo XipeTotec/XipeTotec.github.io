@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NT Business Finder · XipeProjec</title>
 <meta name="description" content="Search and filter Northern Territory businesses found in public tender awards, grants, news, awards and directories.">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon-192.png">
@@ -14,192 +15,343 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 :root{
-  --bg:#eef1f4; --card:#ffffff; --edge:#d3dbe2; --ink:#16202a; --muted:#5b6977;
-  --amber:#e0a526; --sea:#1f8fb3; --green:#2f8f6b; --red:#b5483d;
+  --bg:#eef1f4; --card:#fff; --soft:#f5f7f9; --edge:#d9e0e6; --ink:#16202a; --muted:#5b6977;
+  --amber:#e0a526; --sea:#1f8fb3; --green:#2f8f6b; --red:#b5483d; --shadow:0 1px 2px rgb(16 22 28/.06),0 4px 14px rgb(16 22 28/.06);
   --display:"Bricolage Grotesque","Arial Rounded MT Bold",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:light;
+  --side:272px; --top:64px; color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root{
-  --bg:#10161c; --card:#18212a; --edge:#2b3743; --ink:#e7edf2; --muted:#93a2b0;
-  --amber:#f0b83a; --sea:#3fb4d8; --green:#3fae86; --red:#e07a6e; color-scheme:dark}}
+  --bg:#10161c; --card:#18212a; --soft:#1d2731; --edge:#2b3743; --ink:#e7edf2; --muted:#93a2b0;
+  --amber:#f0b83a; --sea:#3fb4d8; --green:#3fae86; --red:#e07a6e; --shadow:0 1px 2px rgb(0 0 0/.3); color-scheme:dark}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
-html,body{background:var(--bg)}
-body{margin:0;color:var(--ink);font-family:var(--body);line-height:1.45;
-  padding:calc(env(safe-area-inset-top,0px) + 20px) 14px calc(env(safe-area-inset-bottom,0px) + 32px)}
-main{max-width:1100px;margin:0 auto}
+html{background:var(--bg);scroll-padding-top:calc(var(--top) + 12px)}
+body{margin:0;color:var(--ink);font-family:var(--body);line-height:1.45;-webkit-text-size-adjust:100%}
 a{color:var(--sea)}
-.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.back{font-size:.9rem;text-decoration:none;color:var(--muted)}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,6vw,2.6rem);letter-spacing:-.03em;line-height:1;margin:6px 0 4px}
-.sub{color:var(--muted);margin:0 0 14px;max-width:70ch;font-size:.95rem}
-.bar{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:12px}
-.bar .q{grid-column:1/-1}
-input,select,button{font:inherit;color:var(--ink)}
-input[type=search],select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:var(--bg)}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.seg{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
-.seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);cursor:pointer;font-weight:700;font-size:.85rem}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 4px 8px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
-.meta button{padding:6px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card);cursor:pointer}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-.stat{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:8px 12px}
-.stat b{font-family:var(--display);font-size:1.3rem;display:block;line-height:1.1}
-.stat span{font-size:.75rem;color:var(--muted)}
-.list{display:flex;flex-direction:column;gap:8px}
-.row{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
-.row:hover{border-color:var(--muted)}
-.row:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.row .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.row .n{font-family:var(--display);font-weight:800;font-size:1.08rem}
-.row .v{font-weight:700;white-space:nowrap}
-.row .d{color:var(--muted);font-size:.88rem;margin-top:2px}
-.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
-.pill.a{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
-.pill.ver{background:color-mix(in srgb,var(--amber) 22%,transparent);color:color-mix(in srgb,var(--amber) 70%,var(--ink))}
-.more{display:block;margin:12px auto;padding:10px 18px;border-radius:12px;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-weight:700}
-dialog{border:none;border-radius:18px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgb(0 0 0 / .45)}
-.dh{position:sticky;top:0;background:var(--card);padding:16px 18px 10px;border-bottom:1px solid var(--edge);display:flex;gap:10px;justify-content:space-between}
-.dh h2{font-family:var(--display);margin:0;font-size:1.4rem;line-height:1.1}
-.dh button{border:none;background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700}
-.db{padding:12px 18px 18px}
-.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:.92rem}
-.kv dt{color:var(--muted)}
-.kv dd{margin:0}
-h3{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
-th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--edge);vertical-align:top}
-th{color:var(--muted);font-weight:700}
-td.num{text-align:right;white-space:nowrap}
-.note{font-size:.8rem;color:var(--muted);margin-top:18px}
-footer{margin-top:24px;color:var(--muted);font-size:.8rem;text-align:center}
-@media (max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+input,select,button{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* Top bar */
+.app{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--edge);padding-top:env(safe-area-inset-top,0px)}
+.hwrap{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:var(--top)}
+.brand{display:flex;flex-direction:column;line-height:1;min-width:0}
+.back{font-size:.78rem;text-decoration:none;color:var(--muted)}
+.brand h1{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;margin:3px 0 0;white-space:nowrap}
+.search{flex:1;position:relative;max-width:640px;margin-left:auto}
+.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--muted);pointer-events:none}
+.search input{width:100%;padding:11px 40px 11px 38px;border-radius:12px;border:1px solid var(--edge);background:var(--card);box-shadow:var(--shadow);font-size:1rem}
+.search kbd{position:absolute;right:10px;top:50%;translate:0 -50%;font:700 .72rem var(--body);color:var(--muted);border:1px solid var(--edge);border-radius:6px;padding:1px 6px}
+.fbtn{display:none;align-items:center;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:var(--card);font-weight:700;box-shadow:var(--shadow)}
+.fbtn b{background:var(--ink);color:var(--bg);border-radius:999px;font-size:.72rem;padding:0 6px;min-width:18px;text-align:center}
+
+/* Layout */
+.layout{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:22px;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.side{position:sticky;top:calc(var(--top) + 18px);align-self:start;max-height:calc(100dvh - var(--top) - 36px);overflow:auto;display:flex;flex-direction:column;gap:14px;padding:2px}
+.sidehead{display:none}
+.group{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:var(--card)}
+.seg{display:grid;grid-template-columns:1fr;gap:4px;background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:4px}
+.seg button{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:9px;border:0;background:none;font-weight:700;font-size:.9rem;text-align:left}
+.seg button span{color:var(--muted);font-weight:400;font-size:.8rem}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow)}
+.seg button[aria-pressed=true] span{color:var(--ink)}
+.ghost{padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card);font-weight:700;font-size:.88rem}
+.lock{border:1px dashed var(--edge);border-radius:12px;padding:12px;font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.lock b{color:var(--ink)}
+.lock.on{border-style:solid;border-color:color-mix(in srgb,var(--green) 50%,var(--edge));background:color-mix(in srgb,var(--green) 8%,transparent)}
+
+/* Results */
+.sub{color:var(--muted);margin:0 0 14px;max-width:75ch;font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{font-family:var(--display);font-size:1.55rem;display:block;line-height:1.05;letter-spacing:-.02em}
+.stat span{font-size:.78rem;color:var(--muted)}
+.sectors{margin-top:12px;background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.sectors summary{cursor:pointer;font-weight:700;font-size:.88rem;list-style:none;display:flex;justify-content:space-between}
+.sectors summary::-webkit-details-marker{display:none}
+.sectors summary::after{content:"Hide";color:var(--muted);font-weight:400}
+.sectors:not([open]) summary::after{content:"Show"}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 18px;margin-top:10px}
+.barb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;border:0;background:none;padding:4px 2px;text-align:left;border-radius:8px;font-size:.84rem}
+.barb:hover{background:var(--soft)}
+.barb i{grid-column:1/-1;height:6px;border-radius:4px;background:var(--soft);overflow:hidden}
+.barb i::before{content:"";display:block;height:100%;width:var(--w);background:hsl(var(--h) 55% 50%);border-radius:4px}
+.barb span:last-of-type{color:var(--muted)}
+.meta{display:flex;align-items:center;gap:8px;margin:16px 2px 10px;flex-wrap:wrap}
+.meta .count{font-weight:700;margin-right:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:var(--card);border-radius:999px;padding:3px 6px 3px 10px;font-size:.8rem}
+.chip::after{content:"✕";font-size:.7rem;color:var(--muted);background:var(--soft);border-radius:999px;width:18px;height:18px;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:14px;text-align:left;box-shadow:var(--shadow);transition:border-color .15s,translate .15s}
+.card:hover{border-color:var(--muted);translate:0 -1px}
+.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 .95rem var(--display);background:hsl(var(--h) 60% 50%/.16);color:hsl(var(--h) 55% 38%)}
+@media (prefers-color-scheme: dark){.av{color:hsl(var(--h) 60% 70%)}}
+.cb{min-width:0;display:flex;flex-direction:column}
+.n{font-family:var(--display);font-weight:800;font-size:1.02rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d{color:var(--muted);font-size:.84rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v{font-weight:700;white-space:nowrap;text-align:right;font-size:.95rem}
+.v small{display:block;color:var(--muted);font-weight:400;font-size:.74rem}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.pill.a{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.pill.ver{background:color-mix(in srgb,var(--amber) 20%,transparent);color:color-mix(in srgb,var(--amber) 65%,var(--ink))}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
+.more{display:block;margin:16px auto;padding:10px 18px}
+footer{margin-top:28px;color:var(--muted);font-size:.8rem;text-align:center}
+
+/* Detail panel */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgb(0 0 0/.25)}
+dialog::backdrop{background:rgb(10 14 18/.45)}
+.sheet{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(600px,100%);max-width:100%;border-radius:20px 0 0 20px;overflow:auto;overscroll-behavior:contain}
+.sheet[open]{animation:inR .22s ease-out}
+@keyframes inR{from{translate:24px 0;opacity:.4}}
+@keyframes inU{from{translate:0 30px;opacity:.4}}
+.dh{position:sticky;top:0;z-index:1;background:var(--card);padding:18px 20px 14px;border-bottom:1px solid var(--edge);display:flex;gap:12px;align-items:flex-start}
+.dh .av{flex:none}
+.dh h2{font-family:var(--display);margin:0;font-size:1.35rem;line-height:1.15;flex:1}
+.dh .sub2{color:var(--muted);font-size:.85rem;margin-top:4px;font-family:var(--body);font-weight:400}
+.x{border:0;background:var(--soft);border-radius:10px;width:36px;height:36px;font-weight:700;flex:none}
+.db{padding:14px 20px 28px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+.fact{background:var(--soft);border-radius:12px;padding:9px 11px}
+.fact dt{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.fact dd{margin:2px 0 0;font-size:.92rem;overflow-wrap:anywhere}
+.fact.wide{grid-column:1/-1}
+.priv{border-left:3px solid var(--green)}
+h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;font-size:.88rem}
+.tl .t{font-weight:700;font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--soft);align-self:start;white-space:nowrap}
+.tl .t.Contracts{background:color-mix(in srgb,var(--sea) 16%,transparent);color:var(--sea)}
+.tl .t.Grants{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tl .dt{color:var(--muted);font-size:.78rem;grid-column:2}
+.tl .val{font-weight:700;white-space:nowrap}
+.srcs{margin:0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.dacts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px}
+.pw{border-radius:18px;width:min(420px,calc(100% - 24px));padding:20px}
+.pw h2{font-family:var(--display);margin:0 0 6px;font-size:1.25rem}
+.pw p{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.pw input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--soft)}
+.pw .err{color:var(--red);font-size:.85rem;min-height:1.2em;margin:6px 0 0}
+.pw .row2{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scrim{position:fixed;inset:0;background:rgb(10 14 18/.45);z-index:29}
+
+/* Tablet and phone */
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);padding-top:14px}
+  .fbtn{display:inline-flex}
+  .side{position:fixed;z-index:30;top:0;left:0;bottom:0;width:min(340px,88vw);max-height:none;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);translate:-102% 0;transition:translate .22s ease;box-shadow:0 0 40px rgb(0 0 0/.25);visibility:hidden}
+  .side.open{translate:0 0;visibility:visible}
+  .sidehead{display:flex;justify-content:space-between;align-items:center}
+  .sidehead b{font-family:var(--display);font-size:1.2rem}
+}
+@media (max-width:640px){
+  .hwrap{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
+  .brand{flex:1}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .search kbd{display:none}
+  .layout{padding-left:12px;padding-right:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat b{font-size:1.3rem}
+  .card{grid-template-columns:38px minmax(0,1fr);padding:12px}
+  .card .av{width:38px;height:38px}
+  .card .v{grid-column:2;text-align:left;display:flex;gap:8px;align-items:baseline}
+  .card .v small{display:inline}
+  .sheet{margin:auto 0 0;height:auto;max-height:92dvh;width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .sheet[open]{animation:inU .22s ease-out}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <div class="top"><a class="back" href="/">← XipeProjec</a></div>
-  <h1>NT Business Finder</h1>
-  <p class="sub">Northern Territory businesses found in public tender awards, grant lists, news, industry awards and business directories. Every entry is a lead from public sources only: check ownership and trading status before relying on it.</p>
-
-  <div class="bar" role="search">
-    <div class="seg" id="lists" aria-label="Which list">
-      <button data-l="A" aria-pressed="true">Aboriginal-owned</button>
-      <button data-l="O" aria-pressed="false">Other NT businesses</button>
-      <button data-l="" aria-pressed="false">All</button>
+<header class="app">
+  <div class="hwrap">
+    <div class="brand"><a class="back" href="/">← XipeProjec · Data</a><h1>NT Business Finder</h1></div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search names, contracts, grants, places…" autocomplete="off" aria-label="Search businesses">
+      <kbd>/</kbd>
     </div>
-    <input class="q" id="q" type="search" placeholder="Search names, contracts, grants, places…" autocomplete="off">
-    <label class="f">Region<select id="reg"></select></label>
-    <label class="f">Sector<select id="sec"></select></label>
-    <label class="f" id="elWrap" hidden>Eligibility<select id="el"></select></label>
-    <label class="f" id="tWrap" hidden>Size tier<select id="t"></select></label>
-    <label class="f">Signal<select id="sig"></select></label>
-    <label class="f">Latest year<select id="yr"></select></label>
-    <label class="f">Sort<select id="sort">
-      <option value="value">Contracts & grants, high to low</option>
+    <button class="fbtn" id="fbtn" aria-controls="side" aria-expanded="false">Filters <b id="fcount" hidden></b></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" id="side" aria-label="Filters">
+    <div class="sidehead"><b>Filters</b><button class="ghost" id="sideClose">Done</button></div>
+    <div class="group"><span class="lbl">List</span>
+      <div class="seg" id="lists">
+        <button data-l="A" aria-pressed="true">Aboriginal-owned <span id="cA"></span></button>
+        <button data-l="O" aria-pressed="false">Other NT businesses <span id="cO"></span></button>
+        <button data-l="" aria-pressed="false">All <span id="cAll"></span></button>
+      </div></div>
+    <label class="group"><span class="lbl">Region</span><select id="reg"></select></label>
+    <label class="group"><span class="lbl">Sector</span><select id="sec"></select></label>
+    <label class="group" id="elWrap" hidden><span class="lbl">Eligibility</span><select id="el"></select></label>
+    <label class="group" id="tWrap" hidden><span class="lbl">Size tier</span><select id="t"></select></label>
+    <label class="group"><span class="lbl">Signal</span><select id="sig"></select></label>
+    <label class="group"><span class="lbl">Latest year</span><select id="yr"></select></label>
+    <label class="group"><span class="lbl">Sort by</span><select id="sort">
+      <option value="value">Contracts and grants, high to low</option>
       <option value="recent">Most recent first</option>
       <option value="signals">Most signals</option>
       <option value="name">Name A–Z</option>
     </select></label>
-  </div>
+    <button class="ghost" id="reset">Clear all filters</button>
+    <div class="lock" id="lockBox" hidden>
+      <span><b>Full data is locked.</b> Eligibility, size tier and finance notes open with your password, in this browser only.</span>
+      <button class="ghost" id="unlockBtn">Unlock full data</button>
+    </div>
+  </aside>
 
-  <div class="stats" id="stats"></div>
-  <div class="meta"><span id="count">Loading…</span><span><button id="reset">Reset</button> <button id="csv">Download CSV</button></span></div>
-  <div class="list" id="list"></div>
-  <button class="more" id="more" hidden>Show more</button>
+  <main>
+    <p class="sub">Northern Territory businesses found in public tender awards, grant lists, news, industry awards and business directories. Each entry is a lead from public sources: check ownership and trading status before relying on it.</p>
+    <section class="stats" id="stats" aria-live="polite"></section>
+    <details class="sectors" id="sectors" open><summary>By sector</summary><div class="bars" id="bars"></div></details>
+    <div class="meta"><span class="count" id="count">Loading…</span><div class="chips" id="chips"></div><button class="ghost" id="csv">Download CSV</button></div>
+    <div class="grid" id="list"></div>
+    <button class="ghost more" id="more" hidden>Show more</button>
+    <footer>Draft built 15 Dec 2026 from public sources. Made with Claude.</footer>
+  </main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
 
-  <dialog id="dlg"><div class="dh"><h2 id="dName"></h2><button id="dClose" aria-label="Close">✕</button></div><div class="db" id="dBody"></div></dialog>
+<dialog id="dlg" class="sheet" aria-labelledby="dName">
+  <div class="dh"><span class="av" id="dAv"></span><h2 id="dName"></h2><button class="x" id="dClose" aria-label="Close">✕</button></div>
+  <div class="db" id="dBody"></div>
+</dialog>
 
-  <footer>Draft built 15 Dec 2026 from public sources. Made with Claude.</footer>
-</main>
+<dialog id="pwd" class="pw">
+  <form method="dialog" id="pwForm">
+    <h2>Unlock full data</h2>
+    <p>Your password decrypts the notes in this browser. Nothing is sent anywhere.</p>
+    <input id="pwIn" type="password" autocomplete="current-password" aria-label="Password">
+    <p class="err" id="pwErr"></p>
+    <div class="row2"><button class="ghost" type="button" id="pwCancel">Cancel</button><button class="ghost primary" id="pwGo">Unlock</button></div>
+  </form>
+</dialog>
+
 <script>
-const $=s=>document.querySelector(s);
-const PAGE=60; let ROWS=[], view=[], shown=0, list='A';
-const fmt=v=>{if(v===''||v==null)return '';v=+v;return v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+Math.round(v/1e3)+'k':'$'+Math.round(v)};
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const PAGE=48; let ROWS=[], view=[], shown=0, list='A', HAS_PRIV=false, openId='';
+const F=['reg','sec','el','t','sig','yr'], FL={reg:'Region',sec:'Sector',el:'Eligibility',t:'Size tier',sig:'Signal',yr:'Year'};
+const fmt=v=>{if(v===''||v==null)return '';v=+v;return v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+Math.round(v/1e3)+'k':v?'$'+Math.round(v):''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const sigKind=t=>t.startsWith('Tender')?'Contracts':t.startsWith('Grant')?'Grants':t;
-function opts(sel,vals,all){sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')}
+const hue=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))%360;return h};
+const initials=n=>n.replace(/\(.*?\)/g,'').replace(/\b(pty|ltd|the|of|and|aboriginal|corporation|trust|inc)\b\.?/gi,'').replace(/[^\p{L}\p{N}\s]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'•';
+function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');sel.value=vals.includes(cur)?cur:''}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
-function valueNum(r){return +r.v||0}
 async function load(){
-  const res=await fetch('businesses.json?v=20261215b'); const d=await res.json();
+  const d=await (await fetch('businesses.json?v=20261215c')).json();
   ROWS=d.rows.map(prep);
-  fillFilters(); readHash(); run(); offerUnlock();
+  $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
+  $('#cO').textContent=ROWS.filter(r=>r.l==='O').length.toLocaleString();
+  $('#cAll').textContent=ROWS.length.toLocaleString();
+  fillFilters(); readHash(); run(); offerUnlock(); openFromHash();
 }
-function prep(r){r._v=valueNum(r);r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];
+function prep(r){r._v=+r.v||0;r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];
   r._txt=[r.n,...(r.aka||[]),r.sec,r.reg,r.loc,r.fs,r.ev,r.ent,...r.sig.map(s=>s.d)].join(' ').toLowerCase();return r}
 function fillFilters(){
-  opts($('#reg'),uniq(r=>[r.reg]),'All regions');
-  opts($('#sec'),uniq(r=>[r.sec]),'All sectors');
-  opts($('#el'),uniq(r=>[r.el]),'Any');
-  opts($('#t'),uniq(r=>[r.t]),'Any');
-  opts($('#sig'),uniq(r=>r._k),'Any');
-  opts($('#yr'),uniq(r=>[r.y]).reverse(),'Any year');
+  opts($('#reg'),uniq(r=>[r.reg]),'All regions'); opts($('#sec'),uniq(r=>[r.sec]),'All sectors');
+  opts($('#el'),uniq(r=>[r.el]),'Any'); opts($('#t'),uniq(r=>[r.t]),'Any');
+  opts($('#sig'),uniq(r=>r._k),'Any'); opts($('#yr'),uniq(r=>[r.y]).reverse(),'Any year');
 }
-/* Private fields (eligibility, size tier, finance signal, evidence) are not published.
-   mergePrivate takes {id: {el,t,fs,ev,val}} and adds them to matching rows.
-   If an encrypted file private.enc sits beside this page, an Unlock button appears;
-   it is decrypted in the browser with a password (see README, tools/encrypt-private.mjs). */
+
+/* Private fields (eligibility, size tier, finance signal, evidence) are not published in plain form.
+   If private.enc sits beside this page, an Unlock button appears. The password decrypts it in the
+   browser (PBKDF2-SHA256 + AES-GCM, matching encrypt-private.mjs). Nothing is stored or sent. */
 function mergePrivate(map){let n=0;for(const r of ROWS){const p=map[r.id];if(p){Object.assign(r,p);if(p.val&&!r.v)r.v=parseFloat(p.val)||r.v;prep(r);n++}}
   HAS_PRIV=n>0;fillFilters();syncSeg();run();return n}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pw){const f=await (await fetch('private.enc?v='+Date.now())).json();
+async function unlock(pw){const f=await (await fetch('private.enc?v='+Date.now(),{cache:'no-store'})).json();
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(f.salt),iterations:f.iter||600000,hash:'SHA-256'},
     await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},key,b64(f.ct));
   return mergePrivate(JSON.parse(new TextDecoder().decode(pt)))}
-async function offerUnlock(){try{const h=await fetch('private.enc',{method:'HEAD'});if(!h.ok)return}catch{return}
-  const b=document.createElement('button');b.textContent='Unlock full data';b.onclick=async()=>{const pw=prompt('Password');if(!pw)return;
-    try{const n=await unlock(pw);b.textContent=`Full data on (${n})`;b.disabled=true}catch{alert('Wrong password or file')}};
-  $('#csv').before(b,' ')}
+async function offerUnlock(){try{const h=await fetch('private.enc',{method:'HEAD',cache:'no-store'});if(!h.ok)return}catch{return}$('#lockBox').hidden=false}
+$('#unlockBtn').onclick=()=>{$('#pwErr').textContent='';$('#pwIn').value='';$('#pwd').showModal()};
+$('#pwCancel').onclick=()=>{$('#pwIn').value='';$('#pwd').close()};
+$('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwIn').value;if(!pw)return;
+  $('#pwGo').disabled=true;$('#pwErr').textContent='Checking…';
+  try{const n=await unlock(pw);$('#pwIn').value='';$('#pwd').close();
+    $('#lockBox').classList.add('on');$('#lockBox').innerHTML=`<span><b>Full data on</b> for ${n.toLocaleString()} businesses in this tab. Close or reload the page to lock it again.</span>`}
+  catch{$('#pwErr').textContent='That password did not open the file.'}finally{$('#pwGo').disabled=false}};
+
 function state(){return {l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
-function writeHash(){const s=state(),p=new URLSearchParams();for(const k in s)if(s[k])p.set(k,s[k]);history.replaceState(null,'','#'+p)}
-function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l')||location.hash)list=p.get('l')||'';
-  for(const k of ['q','reg','sec','el','t','sig','yr','sort'])if(p.get(k))$('#'+k).value=p.get(k);syncSeg()}
-let HAS_PRIV=false;
-function syncSeg(){document.querySelectorAll('#lists button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===list));
-  $('#elWrap').hidden=$('#tWrap').hidden=(list==='O'||!HAS_PRIV)}
+function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='value')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l'))list=p.get('l');
+  for(const k of ['q',...F,'sort'])if(p.get(k))$('#'+k).value=p.get(k);syncSeg()}
+function openFromHash(){const id=new URLSearchParams(location.hash.slice(1)).get('id');const r=id&&ROWS.find(x=>x.id===id);if(r)detail(r)}
+function syncSeg(){$$('#lists button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===list));
+  const hide=list==='O'||!HAS_PRIV;$('#elWrap').hidden=$('#tWrap').hidden=hide;if(hide){$('#el').value='';$('#t').value=''}}
 function run(){
-  const s=state(); const terms=s.q.toLowerCase().split(/\s+/).filter(Boolean);
-  view=ROWS.filter(r=>(!s.l||r.l===s.l)&&(!s.reg||r.reg===s.reg)&&(!s.sec||r.sec===s.sec)&&(list==='O'||!s.el||r.el===s.el)&&(list==='O'||!s.t||r.t===s.t)
+  const s=state(), terms=s.q.toLowerCase().split(/\s+/).filter(Boolean);
+  view=ROWS.filter(r=>(!s.l||r.l===s.l)&&(!s.reg||r.reg===s.reg)&&(!s.sec||r.sec===s.sec)&&(!s.el||r.el===s.el)&&(!s.t||r.t===s.t)
     &&(!s.sig||r._k.includes(s.sig))&&(!s.yr||r.y===s.yr)&&terms.every(t=>r._txt.includes(t)));
-  const by={value:(a,b)=>b._v-a._v||a.n.localeCompare(b.n),recent:(a,b)=>(b.y||'').localeCompare(a.y||'')||b._v-a._v,signals:(a,b)=>b.sig.length-a.sig.length,name:(a,b)=>a.n.localeCompare(b.n)}[s.sort];
-  view.sort(by); shown=0; $('#list').innerHTML=''; page(); stats(); writeHash();
+  const by={value:(a,b)=>b._v-a._v||a.n.localeCompare(b.n),recent:(a,b)=>(b.y||'').localeCompare(a.y||'')||b._v-a._v,signals:(a,b)=>b.sig.length-a.sig.length||b._v-a._v,name:(a,b)=>a.n.localeCompare(b.n)}[s.sort];
+  view.sort(by); shown=0; $('#list').innerHTML=view.length?'':'<p class="empty">No businesses match. Try fewer filters or another search.</p>';
+  page(); stats(); bars(); chips(); writeHash();
 }
 function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
-  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[fmt(tot)||'$0','public contracts & grants'],[ten,'with contract wins'],[gr,'with grants']].concat(list!=='O'&&HAS_PRIV?[[lik,'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#count').textContent=`${view.length.toLocaleString()} of ${ROWS.length.toLocaleString()} businesses`}
-function card(r,i){const pills=[r.reg,r.sec,r.t,...r._k].filter(Boolean).map(p=>`<span class="pill">${esc(p)}</span>`).join('');
-  const el=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
-  const d=r.fs||[r.loc,r.ent&&r.ent.split(' · ')[0]].filter(Boolean).join(' · ');
-  return `<button class="row" data-i="${i}"><div class="h"><span class="n">${esc(r.n)}</span><span class="v">${fmt(r._v)}</span></div><div class="d">${esc(d)}${r.y?' · latest '+esc(r.y):''}</div><div class="pills">${el}${pills}</div></button>`}
+  $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[fmt(tot)||'$0','public contracts and grants'],[ten.toLocaleString(),'with contract wins'],[gr.toLocaleString(),'with grants']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#count').textContent=`${view.length.toLocaleString()} ${view.length===1?'business':'businesses'}`}
+function bars(){const m={};for(const r of view)if(r.sec)m[r.sec]=(m[r.sec]||0)+1;
+  const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10),max=top[0]?.[1]||1;
+  $('#sectors').hidden=top.length<2||!!$('#sec').value;
+  $('#bars').innerHTML=top.map(([k,n])=>`<button class="barb" data-sec="${esc(k)}" style="--w:${Math.max(3,n/max*100)}%;--h:${hue(k)}"><span>${esc(k)}</span><span>${n.toLocaleString()}</span><i></i></button>`).join('')}
+function chips(){const s=state(),c=[];if(s.q)c.push(['q',`“${s.q}”`]);for(const k of F)if(s[k])c.push([k,`${FL[k]}: ${s[k]}`]);
+  $('#chips').innerHTML=c.map(([k,t])=>`<button class="chip" data-k="${k}" aria-label="Remove ${esc(t)}">${esc(t)}</button>`).join('');
+  const n=c.filter(([k])=>k!=='q').length;$('#fcount').hidden=!n;$('#fcount').textContent=n}
+function card(r,i){const own=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
+  const pills=[r.reg,r.sec,r.t,...r._k].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill">${esc(p)}</span>`).join('');
+  const d=[r.loc,r.ent&&r.ent.split(/ · |; /)[0]].filter(Boolean).join(' · ');
+  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}</span><span class="cb"><span class="n">${esc(r.n)}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span><span class="v">${fmt(r._v)}${r.y&&r.y!=='Date not confirmed'?`<small>latest ${esc(r.y)}</small>`:''}</span></button>`}
 function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
 function detail(r){
-  $('#dName').textContent=r.n;
-  const kv=[['List',r.l==='A'?'Aboriginal-owned leads':'Other NT businesses'],['Eligibility',r.el],['Ownership signal',r.ind],['Sector',r.sec],['Size tier',r.t],['Region',r.reg],['Locality',r.loc],['Entity',r.ent],['Public contracts & grants',r.val&&typeof r.val!=='number'?r.val:fmt(r._v)],['Finance signal',r.fs],['Evidence',r.ev],['Also known as',(r.aka||[]).join(', ')],['Record ID',r.id]]
-    .filter(([,v])=>v&&v!=='Unknown').map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-  const sigs=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).map(s=>`<tr><td>${esc(s.dt)}</td><td>${esc(s.ty)}</td><td>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">source</a>`:''}</td><td class="num">${fmt(s.v)}</td></tr>`).join('');
+  openId=r.id; writeHash();
+  $('#dName').innerHTML=`${esc(r.n)}<div class="sub2">${esc(r.l==='A'?'Aboriginal-owned list':'Other NT businesses')}${r.loc?' · '+esc(r.loc):''}</div>`;
+  $('#dAv').textContent=initials(r.n); $('#dAv').style.setProperty('--h',hue(r.sec));
+  const val=r.val&&typeof r.val!=='number'?r.val:fmt(r._v);
+  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Contracts and grants',val],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
+    .filter(([,v])=>v&&v!=='Unknown').map(([k,v,p,w])=>`<div class="fact${p?' priv':''}${w?' wide':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const sigs=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).map(s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`).join('');
   const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
-  $('#dBody').innerHTML=`<dl class="kv">${kv}</dl>${sigs?`<h3>Signals</h3><table><thead><tr><th>Date</th><th>Type</th><th>What</th><th>Value</th></tr></thead><tbody>${sigs}</tbody></table>`:''}${src?`<h3>Sources</h3><ul>${src}</ul>`:''}<p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
-  $('#dlg').showModal()}
+  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl>${sigs?`<h3>Signals (${r.sig.length})</h3><ul class="tl">${sigs}</ul>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
+    <div class="dacts"><button class="ghost" id="copyLink">Copy link</button><a class="ghost" style="text-decoration:none" href="https://abr.business.gov.au/Search/ResultsActive?SearchText=${encodeURIComponent(r.n)}" target="_blank" rel="noopener noreferrer">Look up on the ABN register</a></div>
+    <p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
+  $('#copyLink').onclick=e=>{navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copied')};
+  if(!$('#dlg').open)$('#dlg').showModal(); $('#dlg').scrollTop=0}
 function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence']].filter(c=>HAS_PRIV||!['el','t','fs','ev'].includes(c[0]));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):r[k])).join(','))).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='nt-businesses.csv';a.click()}
-document.querySelectorAll('#lists button').forEach(b=>b.onclick=()=>{list=b.dataset.l;syncSeg();run()});
+
+const side=$('#side'),scrim=$('#scrim');
+const drawer=o=>{side.classList.toggle('open',o);scrim.hidden=!o;$('#fbtn').setAttribute('aria-expanded',o)};
+$('#fbtn').onclick=()=>drawer(true); $('#sideClose').onclick=scrim.onclick=()=>drawer(false);
+$$('#lists button').forEach(b=>b.onclick=()=>{list=b.dataset.l;syncSeg();run()});
 let tm;$('#q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,150)};
-['reg','sec','el','t','sig','yr','sort'].forEach(id=>$('#'+id).onchange=run);
+[...F,'sort'].forEach(id=>$('#'+id).onchange=run);
 $('#more').onclick=page;
-$('#list').onclick=e=>{const b=e.target.closest('.row');if(b)detail(view[+b.dataset.i])};
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('#more').hidden)page()},{rootMargin:'600px'}).observe($('#more'));
+$('#list').onclick=e=>{const b=e.target.closest('.card');if(b)detail(view[+b.dataset.i])};
+$('#bars').onclick=e=>{const b=e.target.closest('.barb');if(b){$('#sec').value=b.dataset.sec;run()}};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#'+b.dataset.k).value='';run()};
 $('#dClose').onclick=()=>$('#dlg').close();
+$('#dlg').addEventListener('close',()=>{openId='';writeHash()});
 $('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
-$('#reset').onclick=()=>{['q','reg','sec','el','t','sig','yr'].forEach(id=>$('#'+id).value='');$('#sort').value='value';list='A';syncSeg();run()};
+$('#reset').onclick=()=>{['q',...F].forEach(id=>$('#'+id).value='');$('#sort').value='value';list='A';syncSeg();run()};
 $('#csv').onclick=csv;
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!$('#dlg').open&&!$('#pwd').open){e.preventDefault();$('#q').focus()}
+  if(e.key==='Escape'&&side.classList.contains('open'))drawer(false)});
 load().catch(()=>{$('#count').textContent='Could not load the data file.'});
 </script>
 </body>

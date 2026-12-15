@@ -13,4 +13,10 @@ The page can merge private fields by ID from an encrypted file, so they stay unr
 2. Run `node encrypt-private.mjs path/to/private-fields.json` and choose a long password.
 3. Commit only the `private.enc` it writes, next to `index.html`. An "Unlock full data" button then appears; the password is checked in the browser and never sent anywhere.
 
+Tested end to end: a file made by the script opens in the page with the right password and is refused with a wrong one.
+
+## Search engines
+
+The page carries `noindex, nofollow, noarchive` tags and `/robots.txt` disallows `/data/`, so well-behaved search engines skip it. Anyone with the link can still open it.
+
 The encrypted file is still public, so its safety rests on the password's length. Don't commit the unencrypted file or put the password in the repository.
