@@ -95,8 +95,8 @@ footer{margin-top:24px;color:var(--muted);font-size:.8rem;text-align:center}
     <input class="q" id="q" type="search" placeholder="Search names, contracts, grants, places…" autocomplete="off">
     <label class="f">Region<select id="reg"></select></label>
     <label class="f">Sector<select id="sec"></select></label>
-    <label class="f" id="elWrap">Eligibility<select id="el"></select></label>
-    <label class="f" id="tWrap">Size tier<select id="t"></select></label>
+    <label class="f" id="elWrap" hidden>Eligibility<select id="el"></select></label>
+    <label class="f" id="tWrap" hidden>Size tier<select id="t"></select></label>
     <label class="f">Signal<select id="sig"></select></label>
     <label class="f">Latest year<select id="yr"></select></label>
     <label class="f">Sort<select id="sort">
@@ -187,7 +187,7 @@ function detail(r){
   const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
   $('#dBody').innerHTML=`<dl class="kv">${kv}</dl>${sigs?`<h3>Signals</h3><table><thead><tr><th>Date</th><th>Type</th><th>What</th><th>Value</th></tr></thead><tbody>${sigs}</tbody></table>`:''}${src?`<h3>Sources</h3><ul>${src}</ul>`:''}<p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
   $('#dlg').showModal()}
-function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence']];
+function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence']].filter(c=>HAS_PRIV||!['el','t','fs','ev'].includes(c[0]));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):r[k])).join(','))).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='nt-businesses.csv';a.click()}
