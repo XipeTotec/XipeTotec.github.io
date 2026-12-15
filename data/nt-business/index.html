@@ -164,6 +164,8 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
   .sidehead b{font-family:var(--display);font-size:1.2rem}
 }
 @media (max-width:640px){
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  #map{height:62dvh}
   .hwrap{flex-wrap:wrap;gap:8px 10px;padding:8px 12px}
   .brand{flex:1}
   .search{order:3;flex-basis:100%;max-width:none}
@@ -178,6 +180,39 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
   .sheet{margin:auto 0 0;height:auto;max-height:92dvh;width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
   .sheet[open]{animation:inU .22s ease-out}
 }
+/* Views: list, map, regions */
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:4px;margin:0 0 14px}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;font-size:.9rem;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.mapbox{position:relative;isolation:isolate;margin-top:4px}
+#map{height:min(68dvh,640px);min-height:380px;border-radius:16px;border:1px solid var(--edge);background:var(--soft)}
+.mapfoot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.key{display:flex;gap:14px}.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.25);display:inline-block}
+.dot.A{background:var(--green)}.dot.O{background:var(--sea)}
+.pin{width:14px;height:14px}
+.clu{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0 var(--a),var(--sea) var(--a) 100%);box-shadow:0 1px 4px rgb(0 0 0/.3)}
+.clu b{width:28px;height:28px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font:700 .72rem var(--body)}
+.leaflet-popup-content{font-family:var(--body);font-size:.86rem;line-height:1.35}
+.leaflet-popup-content b{display:block;font-size:.95rem;margin-bottom:2px}
+.popbtn{margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid #ccd;background:#fff;font-weight:700;color:#16202a}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.rcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.rcard:hover{border-color:var(--muted)}
+.rcard h3,.rhead h2{font-family:var(--display);font-size:1.15rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0}
+.rcard .big{font:800 1.6rem var(--display);line-height:1}
+.rcard small,.rmuted{color:var(--muted);font-size:.82rem}
+.rcard .rsec{font-size:.84rem}
+.rhead{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rhead h2{font-size:1.45rem}
+.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;margin-top:6px}
+.act{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.act li{font-size:.86rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.act button{border:0;background:none;padding:0;font-weight:700;color:var(--sea);text-align:left}
+.act .ad{grid-column:1/-1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -224,10 +259,15 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
 
   <main>
     <div class="unlocktop" id="unlockTop" hidden><span>Full data is locked.</span><button class="ghost primary" id="unlockTopBtn">Unlock full data</button></div>
+    <nav class="tabs" id="tabs" aria-label="View"><button data-v="list" aria-pressed="true">List</button><button data-v="map" aria-pressed="false">Map</button><button data-v="regions" aria-pressed="false">Regions</button></nav>
     <p class="sub">Northern Territory businesses found in public tender awards, grant lists, news, industry awards and business directories. Each entry is a lead from public sources: check ownership and trading status before relying on it.</p>
+    <section class="rhead" id="rhead" hidden></section>
+    <div class="rgrid" id="rgrid" hidden></div>
     <section class="stats" id="stats" aria-live="polite"></section>
     <details class="sectors" id="sectors" open><summary>By sector</summary><div class="bars" id="bars"></div></details>
     <div class="meta"><span class="count" id="count">Loading…</span><div class="chips" id="chips"></div><button class="ghost" id="csv">Download CSV</button></div>
+    <div class="mapbox" id="mapbox" hidden><div id="map" role="region" aria-label="Map of businesses by town"></div>
+      <div class="mapfoot"><span class="key"><span><i class="dot A"></i>Aboriginal-owned</span><span><i class="dot O"></i>Other NT</span></span><span id="mapNote"></span></div></div>
     <div class="grid" id="list"></div>
     <button class="ghost more" id="more" hidden>Show more</button>
     <footer>Draft built 15 Dec 2026 from public sources. Made with Claude.</footer>
@@ -252,7 +292,7 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const PAGE=48; let ROWS=[], view=[], shown=0, list='A', HAS_PRIV=false, openId='';
+const PAGE=48; let ROWS=[], view=[], shown=0, list='A', HAS_PRIV=false, openId='', mode='list', P={};
 const F=['reg','sec','el','t','sig','yr'], FL={reg:'Region',sec:'Sector',el:'Eligibility',t:'Size tier',sig:'Signal',yr:'Year'};
 const fmt=v=>{if(v===''||v==null)return '';v=+v;return v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+Math.round(v/1e3)+'k':v?'$'+Math.round(v):''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,7 +304,8 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const d=await (await fetch('businesses.json?v=20261215d')).json();
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261215d').then(r=>r.json()),fetch('places.json?v=20261215a').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  P=pl;
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
   $('#cO').textContent=ROWS.filter(r=>r.l==='O').length.toLocaleString();
@@ -300,20 +341,81 @@ $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwIn').value;if(
     $('#lockBox').classList.add('on');$('#unlockTop').hidden=true;$('#lockBox').innerHTML=`<span><b>Full data on</b> for ${n.toLocaleString()} businesses in this tab. Close or reload the page to lock it again.</span>`}
   catch{$('#pwErr').textContent='That password did not open the file.'}finally{$('#pwGo').disabled=false}};
 
-function state(){return {l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
-function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='recent')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
-function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l'))list=p.get('l');
+function state(){return {v:mode,l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
+function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);if(s.v!=='list')p.set('v',s.v);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='recent')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l'))list=p.get('l');mode=['map','regions'].includes(p.get('v'))?p.get('v'):'list';
   for(const k of ['q',...F,'sort'])if(p.get(k))$('#'+k).value=p.get(k);syncSeg()}
 function openFromHash(){const id=new URLSearchParams(location.hash.slice(1)).get('id');const r=id&&ROWS.find(x=>x.id===id);if(r)detail(r)}
 function syncSeg(){$$('#lists button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===list));
   const hide=list==='O'||!HAS_PRIV;$('#elWrap').hidden=$('#tWrap').hidden=hide;if(hide){$('#el').value='';$('#t').value=''}}
 function run(){
   const s=state(), terms=s.q.toLowerCase().split(/\s+/).filter(Boolean);
-  view=ROWS.filter(r=>(!s.l||r.l===s.l)&&(!s.reg||r.reg===s.reg)&&(!s.sec||r.sec===s.sec)&&(!s.el||r.el===s.el)&&(!s.t||r.t===s.t)
-    &&(!s.sig||r._k.includes(s.sig))&&(!s.yr||r.y===s.yr)&&terms.every(t=>r._txt.includes(t)));
+  view=ROWS.filter(r=>match(r,s,terms));
   const by={value:(a,b)=>b._v-a._v||a.n.localeCompare(b.n),recent:(a,b)=>yk(b.y)-yk(a.y)||a.n.localeCompare(b.n),signals:(a,b)=>b.sig.length-a.sig.length||b._v-a._v,name:(a,b)=>a.n.localeCompare(b.n)}[s.sort];
   view.sort(by); shown=0; $('#list').innerHTML=view.length?'':'<p class="empty">No businesses match. Try fewer filters or another search.</p>';
-  page(); stats(); bars(); chips(); writeHash();
+  page(); stats(); bars(); chips(); layout(s,terms); writeHash();
+}
+function match(r,s,terms,noReg){return (!s.l||r.l===s.l)&&(noReg||!s.reg||r.reg===s.reg)&&(!s.sec||r.sec===s.sec)&&(!s.el||r.el===s.el)&&(!s.t||r.t===s.t)
+    &&(!s.sig||r._k.includes(s.sig))&&(!s.yr||r.y===s.yr)&&terms.every(t=>r._txt.includes(t))}
+
+/* Views. List is the default; Map pins each business at its town (places.json); Regions shows a page per region. */
+const REG_ORDER=['Top End','Big Rivers','Arnhem','East Arnhem','Barkly','Central Australia','NT-wide','Interstate (NT work)','NT (not stated)','Unknown'];
+const regName=r=>r==='Unknown'?'Region not on record':r;
+const isAct=s=>s.dt&&s.ty!=='Directory';
+function topSec(rows,n){const m={};for(const r of rows)if(r.sec&&r.sec!=='Not stated')m[r.sec]=(m[r.sec]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function recent(rows,n){return rows.flatMap(r=>r.sig.filter(isAct).map(s=>({r,s}))).sort((a,b)=>b.s.dt.localeCompare(a.s.dt)).slice(0,n)}
+function layout(s,terms){
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
+  const grid=mode==='regions'&&!s.reg, rpage=mode==='regions'&&!!s.reg, map=mode==='map';
+  $('#rgrid').hidden=!grid; $('#rhead').hidden=!rpage; $('#mapbox').hidden=!map;
+  $('#stats').hidden=grid; $('.meta').hidden=grid; $('#list').hidden=grid||map;
+  if(grid||map)$('#more').hidden=true;
+  if(grid||map||rpage)$('#sectors').hidden=true;
+  if(grid)regionGrid(s,terms); if(rpage)regionHead(s);
+  if(map)drawMap(s);
+}
+function regionGrid(s,terms){
+  const base=ROWS.filter(r=>match(r,s,terms,true)),by={};for(const r of base)(by[r.reg]=by[r.reg]||[]).push(r);
+  const keys=REG_ORDER.filter(k=>by[k]).concat(Object.keys(by).filter(k=>!REG_ORDER.includes(k)));
+  $('#rgrid').innerHTML=keys.length?keys.map(k=>{const rs=by[k],a=rs.filter(r=>r.l==='A').length,ts=topSec(rs,3).map(([x])=>x).join(', '),ac=recent(rs,1)[0];
+    return `<button class="rcard" data-reg="${esc(k)}"><h3>${esc(regName(k))}</h3><span class="big">${rs.length.toLocaleString()}</span><small>${a.toLocaleString()} Aboriginal-owned · ${(rs.length-a).toLocaleString()} other</small>${ts?`<span class="rsec">${esc(ts)}</span>`:''}${ac?`<small>Latest: ${esc(ac.r.n)}, ${esc(ac.s.dt)}</small>`:''}</button>`}).join('')
+    :'<p class="empty">No businesses match. Try fewer filters or another search.</p>'}
+function regionHead(s){
+  const a=view.filter(r=>r.l==='A').length, ts=topSec(view,6), max=ts[0]?.[1]||1, ac=recent(view,8);
+  $('#rhead').innerHTML=`<div class="rtop"><div><h2>${esc(regName(s.reg))}</h2><span class="rmuted">${view.length.toLocaleString()} businesses · ${a.toLocaleString()} Aboriginal-owned · ${(view.length-a).toLocaleString()} other</span></div>
+    <span class="links"><button class="ghost" data-go="map">See on map</button><button class="ghost" data-go="all">All regions</button></span></div>
+    <div class="rcols"><div><h3>Top sectors</h3><div class="bars" style="grid-template-columns:1fr">${ts.map(([k,n])=>`<button class="barb" data-sec="${esc(k)}" style="--w:${Math.max(3,n/max*100)}%;--h:${hue(k)}"><span>${esc(k)}</span><span>${n.toLocaleString()}</span><i></i></button>`).join('')||'<span class="rmuted">No sectors on record.</span>'}</div></div>
+    <div><h3>Recent activity</h3>${ac.length?`<ul class="act">${ac.map(({r,s:g})=>`<li><button data-id="${esc(r.id)}">${esc(r.n)}</button><span class="rmuted">${esc(g.dt)}</span><span class="ad">${esc(g.ty)}: ${esc(g.d)}</span></li>`).join('')}</ul>`:'<span class="rmuted">No dated activity on record.</span>'}</div></div>`}
+
+let MAP=null,CL=null,lastFit='',LEAF=null;
+function addCss(h){return new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.crossOrigin='';l.onload=ok;l.onerror=no;document.head.append(l)})}
+function addJs(h){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=h;e.crossOrigin='';e.onload=ok;e.onerror=no;document.head.append(e)})}
+function leaflet(){return LEAF||(LEAF=(async()=>{const u='https://unpkg.com/';
+  await Promise.all([addCss(u+'leaflet@1.9.4/dist/leaflet.css'),addCss(u+'leaflet.markercluster@1.5.3/dist/MarkerCluster.css'),addJs(u+'leaflet@1.9.4/dist/leaflet.js')]);
+  await addJs(u+'leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js')})().catch(e=>{LEAF=null;throw e}))}
+const NT=[[-26.1,128.9],[-10.9,138.1]], inNT=([a,b])=>a>-26.5&&a<-10.5&&b>128.5&&b<138.5;
+async function drawMap(s){
+  try{await leaflet()}catch{$('#mapNote').textContent='The map could not load. Check your connection and try again.';return}
+  if(mode!=='map')return;
+  if(!MAP){const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+    MAP=L.map('map',{zoomSnap:.5}).fitBounds(NT);
+    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`,{maxZoom:18,subdomains:'abcd',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(MAP);
+    $('#map').addEventListener('click',e=>{const b=e.target.closest('.popbtn');if(b){const r=ROWS.find(x=>x.id===b.dataset.id);if(r)detail(r)}});}
+  setTimeout(()=>MAP.invalidateSize(),0);
+  if(CL)MAP.removeLayer(CL);
+  CL=L.markerClusterGroup({maxClusterRadius:44,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
+    iconCreateFunction:c=>{const ms=c.getAllChildMarkers(),a=ms.filter(m=>m.options.l==='A').length;
+      return L.divIcon({html:`<span class="clu" style="--a:${Math.round(a/ms.length*100)}%"><b>${ms.length}</b></span>`,className:'',iconSize:[40,40]})}});
+  const pts=[];let n=0;
+  for(const r of view){const g=P[r.loc];if(!g)continue;n++;pts.push(g);
+    const m=L.marker(g,{l:r.l,title:r.n,icon:L.divIcon({html:`<i class="dot ${r.l==='A'?'A':'O'} pin"></i>`,className:'',iconSize:[14,14]})});
+    m.bindPopup(()=>`<b>${esc(r.n)}</b>${esc([r.loc,r.sec].filter(x=>x&&x!=='Not stated').join(' · '))}<br><button class="popbtn" data-id="${esc(r.id)}">Details</button>`);
+    CL.addLayer(m)}
+  MAP.addLayer(CL);
+  $('#mapNote').textContent=`${n.toLocaleString()} of ${view.length.toLocaleString()} on the map.${view.length-n?' The rest have no town on record.':''}`;
+  const key=JSON.stringify([s.l,s.reg,s.sec,s.sig,s.yr,s.q]);
+  if(key!==lastFit){lastFit=key;const nt=pts.filter(inNT);
+    if(nt.length&&(s.reg||s.q||s.sec))MAP.fitBounds(L.latLngBounds(nt).pad(.25),{maxZoom:11});else MAP.fitBounds(NT)}
 }
 function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
   $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[new Set(view.map(r=>r.sec).filter(x=>x&&x!=='Not stated')).size,'sectors'],[new Set(view.map(r=>r.reg).filter(x=>x&&x!=='Unknown')).size,'regions'],[view.filter(r=>yk(r.y)>=2025).length.toLocaleString(),'active since 2025']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
@@ -339,9 +441,15 @@ function detail(r){
     .filter(([,v])=>v&&v!=='Unknown').map(([k,v,p,w])=>`<div class="fact${p?' priv':''}${w?' wide':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const sorted=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')),isM=s=>/Contracts|Grants/.test(sigKind(s.ty)),mSig=sorted.filter(isM),oSig=sorted.filter(s=>!isM(s));
   const li=s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`,sigs=oSig.map(li).join(''),msigs=mSig.map(li).join('');
+  const ab=(r.ent||'').split(';')[0].match(/ABN\s*((?:\d\s?){11})/), abn=ab&&ab[1].replace(/\s/g,'');
+  const sn=r.sig.find(g=>/Supply Nation/i.test(g.d)&&safeUrl(g.u)), ni=r.sig.find(g=>/NTIBN/.test(g.d)&&safeUrl(g.u)), snT=sn&&(sn.d.match(/\((Certified|Registered)\)/)||[])[1];
+  const links=[safeUrl(r.web)&&['Website',r.web],
+    abn?[`ABN ${abn.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/,'$1 $2 $3 $4')} on ABN Lookup`,'https://abr.business.gov.au/ABN/View?abn='+abn]:['Search ABN Lookup','https://abr.business.gov.au/Search/ResultsActive?SearchText='+encodeURIComponent(r.n)],
+    sn&&[`Supply Nation directory${snT?' ('+snT+')':''}`,sn.u], ni&&['NTIBN members list',ni.u]].filter(Boolean)
+    .map(([t,u])=>`<a class="ghost" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('');
   const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
-  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl>${sigs?`<h3>News, awards and listings (${oSig.length})</h3><ul class="tl">${sigs}</ul>`:''}${msigs?`<details class="money"><summary><span>Grants and tenders received (${mSig.length})</span><span class="mv">${val||''}</span></summary><ul class="tl">${msigs}</ul></details>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
-    <div class="dacts"><button class="ghost" id="copyLink">Copy link</button><a class="ghost" style="text-decoration:none" href="https://abr.business.gov.au/Search/ResultsActive?SearchText=${encodeURIComponent(r.n)}" target="_blank" rel="noopener noreferrer">Look up on the ABN register</a></div>
+  $('#dBody').innerHTML=`<dl class="facts">${facts}</dl><h3>Links and checks</h3><div class="links">${links}</div>${sigs?`<h3>News, awards and listings (${oSig.length})</h3><ul class="tl">${sigs}</ul>`:''}${msigs?`<details class="money"><summary><span>Grants and tenders received (${mSig.length})</span><span class="mv">${val||''}</span></summary><ul class="tl">${msigs}</ul></details>`:''}${src?`<h3>Sources</h3><ul class="srcs">${src}</ul>`:''}
+    <div class="dacts"><button class="ghost" id="copyLink">Copy link</button></div>
     <p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
   $('#copyLink').onclick=e=>{navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copied')};
   if(!$('#dlg').open)$('#dlg').showModal(); $('#dlg').scrollTop=0}
@@ -366,6 +474,11 @@ $('#dlg').addEventListener('close',()=>{openId='';writeHash()});
 $('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
 $('#reset').onclick=()=>{['q',...F].forEach(id=>$('#'+id).value='');$('#sort').value='recent';list='A';syncSeg();run()};
 $('#csv').onclick=csv;
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;if(mode==='regions')$('#reg').value='';run();scrollTo({top:0})};
+$('#rgrid').onclick=e=>{const b=e.target.closest('.rcard');if(b){$('#reg').value=b.dataset.reg;run();scrollTo({top:0})}};
+$('#rhead').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sec){$('#sec').value=b.dataset.sec;run()}else if(b.dataset.id){const r=ROWS.find(x=>x.id===b.dataset.id);if(r)detail(r)}
+  else if(b.dataset.go==='map'){mode='map';run()}else if(b.dataset.go==='all'){$('#reg').value='';run()}};
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!$('#dlg').open&&!$('#pwd').open){e.preventDefault();$('#q').focus()}
   if(e.key==='Escape'&&side.classList.contains('open'))drawer(false)});
 load().catch(()=>{$('#count').textContent='Could not load the data file.'});

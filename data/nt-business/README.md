@@ -22,3 +22,7 @@ Tested end to end: a file made by the script opens in the page with the right pa
 The page carries `noindex, nofollow, noarchive` tags and `/robots.txt` disallows `/data/`, so well-behaved search engines skip it. Anyone with the link can still open it.
 
 The encrypted file is still public, so its safety rests on the password's length. Don't commit the unencrypted file or put the password in the repository.
+
+## Map and regions
+
+`places.json` maps each town or suburb named in `businesses.json` to a point (latitude, longitude), taken from a public suburbs dataset (ABS-based). Businesses are pinned at their town, never a street address. Businesses with no town on record are left off the map. The map loads Leaflet from unpkg and uses CARTO basemap tiles (no key).
