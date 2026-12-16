@@ -311,7 +311,7 @@ footer{opacity:.8}
   .news li{padding:12px 14px}
   .sheet{border-radius:var(--r-lg) var(--r-lg) 0 0}
 }
-.card .v{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.card .v b{font-size:.9rem;color:var(--acc-t)}
+.card .v{display:flex;flex-direction:column;align-items:flex-end;gap:2px}#dCopy{margin-left:auto}#dCopy+.x{margin-left:6px}.card .v b{font-size:.9rem;color:var(--acc-t)}
 .totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:1.2rem;box-shadow:var(--shadow);cursor:pointer;z-index:20}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -377,7 +377,7 @@ footer{opacity:.8}
 <div class="scrim" id="scrim" hidden></div>
 
 <dialog id="dlg" class="sheet" aria-labelledby="dName">
-  <div class="dh"><span class="av" id="dAv"></span><h2 id="dName"></h2><button class="x" id="dClose" aria-label="Close">✕</button></div>
+  <div class="dh"><span class="av" id="dAv"></span><h2 id="dName"></h2><button class="x" id="dCopy" aria-label="Copy link to this business" title="Copy link">🔗</button><button class="x" id="dClose" aria-label="Close">✕</button></div>
   <div class="db" id="dBody"></div>
 </dialog>
 
@@ -587,6 +587,7 @@ $('#list').onclick=e=>{const b=e.target.closest('.card');if(b)detail(view[+b.dat
 $('#bars').onclick=e=>{const b=e.target.closest('.barb');if(b){$('#sec').value=b.dataset.sec;run()}};
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#'+b.dataset.k).value='';run()};
 $('#dClose').onclick=()=>$('#dlg').close();
+$('#dCopy').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{e.target.textContent='✓';setTimeout(()=>e.target.textContent='🔗',1500)})};
 $('#dlg').addEventListener('close',()=>{openId='';writeHash()});
 $('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
 $('#reset').onclick=()=>{['q',...F].forEach(id=>$('#'+id).value='');$('#sort').value='recent';list='A';syncSeg();run()};
