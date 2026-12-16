@@ -276,7 +276,11 @@ button:focus:not(:focus-visible){outline:none}
 #choices.c6{grid-template-columns:1fr 1fr 1fr}
 #choices button{height:44px;border-radius:12px;background:var(--panel-hi);padding:0 8px;font-size:14px;font-weight:500;line-height:1.15}
 #choices button.ok{background:var(--ok);color:var(--on-accent)}
-#choices button.bad{background:var(--bad);color:var(--on-accent)}
+#choices button.bad{background:var(--bad);color:var(--on-accent);animation:nope .36s cubic-bezier(.36,.07,.19,.97)}
+#score{display:inline-block}#score.pop{animation:scorepop .45s cubic-bezier(.22,1,.36,1)}
+@keyframes scorepop{30%{transform:scale(1.28);color:var(--ok)}100%{transform:none}}
+@keyframes nope{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#choices button.bad,#score.pop{animation:none}}
 #choices button.off{background:var(--panel);color:var(--dim)}
 #choices button,.chips button,#status button,.pace .pt button,.seg button,#tabs button{transition:transform .08s ease-out,filter .12s,background .15s}
 #choices button:active,.chips button:active,#status button:active,.pace .pt button:active,.seg button:active{transform:scale(.95);filter:brightness(1.18)}
@@ -701,7 +705,7 @@ body.atlas .hero{border-color:var(--amber)}
   </header>
   <div class="mapwrap"><div class="tbarwrap hidden" id="tbarwrap"><div id="tbar"></div></div><canvas id="gameMap"></canvas><button id="zoomOut" aria-label="Zoom out to world" data-ico="expand" data-size="19"></button></div>
   <div id="pauseOv" class="hidden"><div><h3>Paused</h3><p>The clock is stopped and the map is hidden.</p><button id="resumeBtn" class="nx">Resume</button><button id="pauseQuit" class="sk">Quit round</button></div></div>
-  <div class="panel"><button id="skipBtn" class="hidden" aria-label="Skip this question" title="Skip (comes back later)" data-ico="skip" data-size="16"></button><div id="prompt"></div><div id="status"></div><div id="choices"></div><div id="hint"></div></div>
+  <div class="panel"><button id="skipBtn" class="hidden" aria-label="Skip this question" title="Skip (comes back later)" data-ico="skip" data-size="16"></button><div id="prompt" aria-live="polite"></div><div id="status" aria-live="polite"></div><div id="choices"></div><div id="hint"></div></div>
 </section>
 
 <section id="study" class="screen hidden">
@@ -3100,11 +3104,17 @@ function neighbourNote(q){
   const names=q.neighbors.map(i=>world.countries.find(c=>c.iso===i)).filter(Boolean).map(c=>c.name);
   return `<div class="nbline">Borders: ${names.length?esc(names.slice(0,7).join(", "))+(names.length>7?` and ${names.length-7} more`:""):"none in this quiz"}.</div>`;
 }
+function setScore(v){                                   // count the score up with a little pop when points land
+  const el=$("score"), from=+el.dataset.v||0; el.dataset.v=v; cancelAnimationFrame(setScore.r);
+  if(v<=from||settings.reduce){ el.textContent=v; return; }
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  const t0=performance.now(), step=now=>{ const t=Math.min(1,(now-t0)/450); el.textContent=Math.round(from+(v-from)*(1-Math.pow(1-t,3))); if(t<1) setScore.r=requestAnimationFrame(step); };
+  setScore.r=requestAnimationFrame(step); }
 function renderPlay(){
   const g=game, q=g.qs[g.i], last=g.endless?!!g.over:g.i+1>=g.qs.length;
   $("qn").textContent=g.endless?`Question ${g.i+1}`:`Question ${g.i+1} of ${g.qs.length}`;
   $("segs").innerHTML=segsHtml(g,true);
-  $("score").textContent=g.score; $("streak").textContent=g.streak>=2?`${g.streak} in a row`:"";
+  setScore(g.score); $("streak").textContent=g.streak>=2?`${g.streak} in a row`:"";
   let p;
   if(q.kind==="FLAG") p=`${flagImg(q.target,40)}<span>${esc(q.prompt)}</span>`;
   else if(q.kind==="PATH") p=`<div><small>Cross borders from</small><div class="big inl" style="font-size:21px;gap:6px 8px">${flagImg(q.target,20)}<span>${esc(q.target.name)}</span><span class="arr">→</span>${flagImg(q.other,20)}<span>${esc(q.other.name)}</span></div></div>`;
