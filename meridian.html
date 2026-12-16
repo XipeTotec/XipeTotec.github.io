@@ -1692,12 +1692,12 @@ class MapView {
         if(hit&&lk.area<ba){ ba=lk.area; best=lk; } }
       return best;
     }
-    const c=this.ctx,d=this.dpr,s=this.s,P=PROJ.w*s;
+    const c=this.ctx,d=this.dpr,s=this.s,P=PROJ.w*s; c.save();
     for(const lk of this.lakes){ const path=lk.path(); let hit=false;
       for(const k of (PROJ.wrap?[-1,0,1]:[0])){ c.setTransform(d*s,0,0,d*s,d*(this.ox+k*P),d*this.oy); c.lineWidth=26/s;
         if(c.isPointInPath(path,px*d,py*d,"evenodd")||c.isPointInStroke(path,px*d,py*d)){ hit=true; break; } }
       if(hit&&lk.area<ba){ ba=lk.area; best=lk; } }
-    this.draw(); return best;
+    c.restore(); return best;
   }
   setRivers(list){ this.rivers=list; this.riverMap=list?new Map(list.map(r=>[r.iso,r])):null; this.pickRivers=false; this.draw(); }
   hitRiver(px,py){                                    // nearest river line within about 22 px of the tap
@@ -1733,7 +1733,8 @@ class MapView {
   cy(s,y){ const hh=PROJ.h*s; return hh<=this.h ? (this.h-hh)/2 : Math.min(0,Math.max(this.h-hh,y)); }
   resize(){
     const r=this.cv.getBoundingClientRect(); if(r.width<2||r.height<2) return;
-    this.dpr=window.devicePixelRatio||1; this.cv.width=Math.round(r.width*this.dpr); this.cv.height=Math.round(r.height*this.dpr);
+    const dpr=window.devicePixelRatio||1; if(this.inited&&r.width===this.w&&r.height===this.h&&dpr===this.dpr) return;
+    this.dpr=dpr; this.cv.width=Math.round(r.width*this.dpr); this.cv.height=Math.round(r.height*this.dpr);
     this.w=r.width; this.h=r.height;
     if(!this.inited){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; if(this.pending!==undefined){ const p=this.pending; this.pending=undefined; this.run(p,true);} }
     else { this.s=Math.min(Math.max(this.s,this.fit),this.fit*MAX_ZOOM); this.ox=this.cx(this.s,this.ox); this.oy=this.cy(this.s,this.oy); }
@@ -1746,8 +1747,8 @@ class MapView {
   sizeOverlay(){ if(!this.ov||!this.w) return; this.ov.width=Math.round(this.w*this.dpr); this.ov.height=Math.round(this.h*this.dpr); }
   setPulses(list){ this.pulses=list||[]; this.ensureOverlay();
     if(settings.reduce){ cancelAnimationFrame(this.pRaf); this.pRaf=0; this.drawOverlay(); return; }
-    if(this.pulses.length&&!this.pRaf){ const step=()=>{ this.drawOverlay(); this.pRaf=this.pulses.length?requestAnimationFrame(step):0; }; this.pRaf=requestAnimationFrame(step); }
-    else if(!this.pulses.length){ cancelAnimationFrame(this.pRaf); this.pRaf=0; this.drawOverlay(); } }
+    if(this.pulses.length&&settings.tiny&&!this.pRaf){ const step=()=>{ this.drawOverlay(); this.pRaf=this.pulses.length&&settings.tiny?requestAnimationFrame(step):0; }; this.pRaf=requestAnimationFrame(step); }
+    else if(!this.pulses.length||!settings.tiny){ cancelAnimationFrame(this.pRaf); this.pRaf=0; this.drawOverlay(); } }
   drawOverlay(){
     if(!this.ov||!this.w||!this.world) return;
     const c=this.octx,d=this.dpr; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,this.ov.width,this.ov.height);
@@ -2718,9 +2719,10 @@ function renderTimer(){
   if(!game||!(game.timed||game.sprint)){ wrap.classList.add("hidden"); $("pauseBtn").classList.add("hidden"); tx.textContent=""; return; }
   wrap.classList.remove("hidden"); $("pauseBtn").classList.remove("hidden");
   const big=!!(game.sprint&&game.sprintInc); wrap.classList.toggle("big",big); tx.classList.toggle("big",big);
-  const rem=remainingMs(), low=rem<5000;
-  $("tbar").style.transform=`scaleX(${Math.min(1,rem/(game.limit*1000))})`; $("tbar").classList.toggle("low",low);
-  tx.textContent=Math.ceil(rem/1000)+"s"; tx.classList.toggle("low",low);
+  const rem=remainingMs(), low=rem<5000, sec=Math.ceil(rem/1000)+"s", bar=$("tbar");
+  bar.style.transform=`scaleX(${Math.min(1,rem/(game.limit*1000))})`;
+  if(tx.textContent!==sec) tx.textContent=sec;
+  if(renderTimer.low!==low){ renderTimer.low=low; bar.classList.toggle("low",low); tx.classList.toggle("low",low); }
 }
 function timerGain(sec){                                  // a correct answer earned time: pop the clock, flash the bar, float the bonus up
   const tx=$("tsec"), bar=$("tbar"), pl=tx.parentNode;
@@ -3361,7 +3363,7 @@ $("toMap").addEventListener("click",()=>openYourMap("result"));
 $("ymBack").addEventListener("click",()=>{ if(ymFrom==="stats") renderStats(); show(ymFrom); });
 $("ymZoom").addEventListener("click",()=>ymap.run(null));
 $("ymPractice").addEventListener("click",startPractice);
-$("tinyBtn").addEventListener("click",()=>{ settings.tiny=!settings.tiny; store.setRaw("meridian_tiny",settings.tiny?"1":"0"); MAPS.forEach(m=>{ m.draw(); m.drawOverlay(); }); renderSettings(); });
+$("tinyBtn").addEventListener("click",()=>{ settings.tiny=!settings.tiny; store.setRaw("meridian_tiny",settings.tiny?"1":"0"); MAPS.forEach(m=>{ m.draw(); m.setPulses(m.pulses); }); renderSettings(); });
 $("viewChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; settings.globe=b.dataset.v==="GLOBE"; store.setRaw("meridian_globe",settings.globe?"1":"0"); MAPS.forEach(m=>m.refreshMode()); renderSettings(); });
 $("palChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-pal]"); if(!b) return; settings.palette=b.dataset.pal; store.setRaw("meridian_palette",settings.palette); MAPS.forEach(m=>m.draw()); renderPalette(); });
 $("elimBtn").addEventListener("click",()=>{ elim=!elim; store.setRaw("meridian_elim",elim?"1":"0"); renderSettings(); renderHome(); });
