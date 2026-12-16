@@ -311,6 +311,8 @@ footer{opacity:.8}
   .news li{padding:12px 14px}
   .sheet{border-radius:var(--r-lg) var(--r-lg) 0 0}
 }
+.card .v{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.card .v b{font-size:.9rem;color:var(--acc-t)}
+.totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:1.2rem;box-shadow:var(--shadow);cursor:pointer;z-index:20}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -403,7 +405,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261216d').then(r=>r.json()),fetch('places.json?v=20261216d').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261216e').then(r=>r.json()),fetch('places.json?v=20261216e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   P=pl;MV=(d.meta&&d.meta.mv)||{};
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
@@ -536,9 +538,9 @@ function chips(){const s=state(),c=[];if(s.q)c.push(['q',`“${s.q}”`]);for(co
   $('#chips').innerHTML=c.map(([k,t])=>`<button class="chip" data-k="${k}" aria-label="Remove ${esc(t)}">${esc(t)}</button>`).join('');
   const n=c.filter(([k])=>k!=='q').length;$('#fcount').hidden=!n;$('#fcount').textContent=n}
 function card(r,i){const own=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
-  const pills=[r.reg,r.sec,r.t,...r._k.filter(k=>k!=='Contracts'&&k!=='Grants')].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill${p==='AINT funded'?' ai':''}">${esc(p)}</span>`).join('');
+  const pills=[r.reg,r.sec,r.t,...r._k.filter(k=>!['Contracts','Grants','Directory','News','Register','Updated this refresh'].includes(k))].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill${p==='AINT funded'?' ai':''}">${esc(p)}</span>`).join('');
   const d=[r.loc,r.ent&&r.ent.split(/ · |; /)[0]].filter(Boolean).join(' · ');
-  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}${logo(r)}</span><span class="cb"><span class="n">${esc(r.n)}${r.fx?'<span class="fl" title="Watch point" aria-label="Watch point">!</span>':''}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${r.y&&r.y!=='Date not confirmed'?`<span class="v"><small>latest ${esc(r.y)}</small></span>`:''}</button>`}
+  return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}${logo(r)}</span><span class="cb"><span class="n">${esc(r.n)}${r.fx?'<span class="fl" title="Watch point" aria-label="Watch point">!</span>':''}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${(r._v||(r.y&&r.y!=='Date not confirmed'))?`<span class="v">${r._v?`<b>${fmt(r._v)}</b>`:''}${r.y&&r.y!=='Date not confirmed'?`<small>latest ${esc(r.y)}</small>`:''}</span>`:''}</button>`}
 function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
 const logo=r=>r.lg&&safeUrl(r.lg)?`<img src="${esc(r.lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
 function fchart(ms){const fy=s=>+((s.dt||'').match(/^\d{4}/)||[0])[0],m=ms.filter(s=>+s.v>0&&fy(s));if(m.length<=3)return '';const Y={};
@@ -599,5 +601,7 @@ addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(doc
   if(e.key==='Escape'&&side.classList.contains('open'))drawer(false)});
 load().catch(()=>{$('#count').textContent='Could not load the data file.'});
 </script>
+<button id="top" class="totop" aria-label="Back to top" hidden>↑</button>
+<script>{const t=document.getElementById("top");addEventListener("scroll",()=>{t.hidden=scrollY<1200},{passive:true});t.onclick=()=>scrollTo({top:0,behavior:"smooth"})}</script>
 </body>
 </html>

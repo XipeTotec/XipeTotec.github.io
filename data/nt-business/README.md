@@ -50,3 +50,4 @@ The encrypted file is still public, so its safety rests on the password's length
 - UI refresh: warm palette with orange accent, pill search, solid tabs, borderless cards with soft shadows, compact 4-up stats on phones; light and dark.
 - Colours aligned to Aboriginal Investment NT's website palette (black, ochre #cf8a1f, sand #ffc872), no logo or name.
 - 16 Dec 2026: merged 40 grants listed under both NTAIC and AINT names (same funder after the name change); NTAIC-era grants count as AINT funded.
+- 16 Dec 2026 (late): Tiwi Plantations added; Intract and Miwatj news; cards show funding totals and fewer tags; back-to-top button.
