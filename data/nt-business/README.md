@@ -52,3 +52,4 @@ The encrypted file is still public, so its safety rests on the password's length
 - 16 Dec 2026: merged 40 grants listed under both NTAIC and AINT names (same funder after the name change); NTAIC-era grants count as AINT funded.
 - 16 Dec 2026 (late): Tiwi Plantations added; Intract and Miwatj news; cards show funding totals and fewer tags; back-to-top button.
 - Dec 16 night pass: NTG homelands housing contracts, AINT approved grants list, art centres, ranger hosts, NT export award winners; 23 new businesses, 31 updated. List count now shows the funding total of the current view; CSV adds AINT and watch-point columns.
+- Dec 16 third pass: ORIC administrations, deregistrations and prosecutions as watch points; Desart and ANKA art centres; IVAIS 2026-27 and arts grants; Tourism NT Aboriginal tourism grants; NTG contracts and 2026 NT industry awards. 34 name-variant duplicates merged.
