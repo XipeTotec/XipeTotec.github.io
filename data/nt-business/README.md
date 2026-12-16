@@ -51,3 +51,4 @@ The encrypted file is still public, so its safety rests on the password's length
 - Colours aligned to Aboriginal Investment NT's website palette (black, ochre #cf8a1f, sand #ffc872), no logo or name.
 - 16 Dec 2026: merged 40 grants listed under both NTAIC and AINT names (same funder after the name change); NTAIC-era grants count as AINT funded.
 - 16 Dec 2026 (late): Tiwi Plantations added; Intract and Miwatj news; cards show funding totals and fewer tags; back-to-top button.
+- Dec 16 night pass: NTG homelands housing contracts, AINT approved grants list, art centres, ranger hosts, NT export award winners; 23 new businesses, 31 updated. List count now shows the funding total of the current view; CSV adds AINT and watch-point columns.

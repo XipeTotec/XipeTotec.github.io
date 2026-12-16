@@ -405,7 +405,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261216e').then(r=>r.json()),fetch('places.json?v=20261216e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261216f').then(r=>r.json()),fetch('places.json?v=20261216e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   P=pl;MV=(d.meta&&d.meta.mv)||{};
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
@@ -529,7 +529,7 @@ async function drawMap(s){const me=++DRAW;
 }
 function stats(){const tot=view.reduce((a,r)=>a+r._v,0),lik=view.filter(r=>r.el&&r.el.startsWith('Likely')).length,ten=view.filter(r=>r._k.includes('Contracts')).length,gr=view.filter(r=>r._k.includes('Grants')).length;
   $('#stats').innerHTML=[[view.length.toLocaleString(),'businesses'],[new Set(view.map(r=>r.sec).filter(x=>x&&x!=='Not stated')).size,'sectors'],[new Set(view.map(r=>r.reg).filter(x=>x&&x!=='Unknown')).size,'regions'],[view.filter(r=>yk(r.y)>=2025).length.toLocaleString(),'active since 2025']].concat(list!=='O'&&HAS_PRIV?[[lik.toLocaleString(),'likely eligible']]:[]).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#count').textContent=`${view.length.toLocaleString()} ${view.length===1?'business':'businesses'}`}
+  $('#count').textContent=`${view.length.toLocaleString()} ${view.length===1?'business':'businesses'}${(t=>t?' · '+fmt(t):'')(view.reduce((t,r)=>t+(r._v||0),0))}`}
 function bars(){const m={};for(const r of view)if(r.sec)m[r.sec]=(m[r.sec]||0)+1;
   const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10),max=top[0]?.[1]||1;
   $('#sectors').hidden=top.length<2||!!$('#sec').value;
@@ -570,9 +570,9 @@ function detail(r){
     <p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
   $('#copyLink').onclick=e=>{navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copied')};
   if(!$('#dlg').open)$('#dlg').showModal(); $('#dlg').scrollTop=0}
-function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence']].filter(c=>HAS_PRIV||!['el','t','fs','ev'].includes(c[0]));
+function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence'],['ai','AINT funded'],['fx','Watch points']].filter(c=>HAS_PRIV||!['el','t','fs','ev'].includes(c[0]));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):r[k])).join(','))).join('\n');
+  const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):k==='ai'?(r.ai?'Yes':''):k==='fx'?(r.fx||[]).map(f=>f.d).join('; '):r[k])).join(','))).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='nt-businesses.csv';a.click()}
 
 const side=$('#side'),scrim=$('#scrim');
