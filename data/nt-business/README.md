@@ -46,3 +46,4 @@ The encrypted file is still public, so its safety rests on the password's length
 ### 16 December 2026 (later)
 - Duplicate grant and tender entries removed (173 across 167 businesses): same type, year and amount with matching description or date. One entry kept, with both source links (`us`).
 - Watch points (`fx`) on 11 businesses from public news, shown as a ! on cards, a box in the detail view and a "Watch point" signal filter.
+- News tab: every News item across the filtered businesses, newest first, with date, list, region, business (opens its details) and source.
