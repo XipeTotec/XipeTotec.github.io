@@ -7,8 +7,8 @@
 <meta name="description" content="Search and filter Northern Territory businesses found in public tender awards, grants, news, awards and directories.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#f5f2ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0a09" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -232,25 +232,25 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
 .links a{text-decoration:none}
 /* Revamp 16 Dec 2026: design tokens and refined components. Overrides earlier rules. */
 :root{
-  --bg:#f5f2ed; --card:#fff; --soft:#f2eee8; --edge:#e5dfd6; --ink:#1d1a17; --muted:#6c645b;
-  --acc:#c2410c; --sea:#0f766e; --green:#2f7d5b; --amber:#d97706; --red:#b42318;
+  --bg:#faf6ee; --card:#fff; --soft:#f5eee1; --edge:#e8dcc6; --ink:#0d0d0d; --muted:#5e5548;
+  --acc:#cf8a1f; --acc-t:#8a5509; --sand:#ffc872; --sea:#8a5509; --green:#2f7d5b; --amber:#cf8a1f; --red:#b42318;
   --r-sm:8px; --r:12px; --r-lg:18px; --sp:12px;
   --shadow:0 1px 2px rgb(28 25 23/.05),0 2px 8px rgb(28 25 23/.04);
   --lift:0 6px 24px rgb(28 25 23/.10);
 }
 @media (prefers-color-scheme: dark){:root{
-  --bg:#121110; --card:#1b1917; --soft:#23201d; --edge:#322d28; --ink:#f2eee9; --muted:#a69d93;
-  --acc:#fb923c; --sea:#2dd4bf; --green:#5cc79a; --amber:#f59e0b; --red:#f87171;
+  --bg:#0b0a09; --card:#17140f; --soft:#211c15; --edge:#342a1d; --ink:#f7f0e4; --muted:#b5a891;
+  --acc:#e0a03a; --acc-t:#ffc872; --sand:#ffc872; --sea:#ffc872; --green:#5cc79a; --amber:#e0a03a; --red:#f87171;
   --shadow:0 1px 2px rgb(0 0 0/.35); --lift:0 8px 28px rgb(0 0 0/.45)}}
 body{font-size:15.5px}
 .app{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom-color:transparent;box-shadow:0 1px 0 var(--edge)}
-.app::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--acc),var(--amber) 45%,var(--sea))}
+.app::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#0d0d0d 0 30%,var(--acc) 30% 70%,var(--sand) 70%)}
 .brand h1{font-size:1.3rem}
-.back{color:var(--acc);font-weight:700}
+.back{color:var(--acc-t);font-weight:700}
 .search input{border-radius:999px;border-color:transparent;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge),var(--shadow);transition:box-shadow .15s}
-.search input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--sea),var(--shadow)}
+.search input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--acc),var(--shadow)}
 .fbtn{border-radius:999px}
-.fbtn b{background:var(--acc);color:#fff}
+.fbtn b{background:var(--acc);color:#0d0d0d}
 select{border-radius:var(--r-sm);border-color:var(--edge);background:var(--card);padding:10px 12px}
 .seg,.tabs{border:0;background:var(--soft);border-radius:var(--r)}
 .seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
@@ -258,12 +258,12 @@ select{border-radius:var(--r-sm);border-color:var(--edge);background:var(--card)
 .tabs{padding:4px}.tabs button{border-radius:calc(var(--r) - 3px);padding:9px 18px}
 .ghost{border-radius:999px;border-color:var(--edge);padding:8px 14px}
 .ghost:hover{border-color:var(--muted)}
-.primary,.ghost.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary,.ghost.primary{background:var(--acc);border-color:var(--acc);color:#0d0d0d}
 .sub{font-size:.9rem}
 .stats{gap:8px}
 .stat{border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
 .stat b{font-size:1.6rem;color:var(--ink)}
-.stat:first-child b{color:var(--acc)}
+.stat:first-child b{color:var(--acc-t)}
 .sectors,.rhead,.rcard{border:0;border-radius:var(--r-lg);box-shadow:var(--shadow)}
 .barb i{height:5px}
 .barb i::before{background:hsl(var(--h) 50% 48%)}
@@ -276,13 +276,16 @@ select{border-radius:var(--r-sm);border-color:var(--edge);background:var(--card)
 .n{font-size:1.04rem;letter-spacing:-.01em}
 .pills{gap:4px;margin-top:10px}
 .pill{font-size:.7rem;padding:3px 9px;background:var(--soft)}
-.pill.ai{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
-.fl{background:var(--acc)}
+.pill.ai{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc-t)}
+.fl{background:var(--acc);color:#0d0d0d}
 .warn{border:0;border-left:4px solid var(--acc);border-radius:var(--r);background:color-mix(in srgb,var(--acc) 9%,var(--card));padding:10px 14px}
-.warn h3{color:var(--acc)}
+.warn h3{color:var(--acc-t)}
 .news{gap:var(--sp)}.news li{padding:14px 16px}
 .news .nb,.act button{color:var(--ink)}
-.news .nb:hover,.act button:hover{color:var(--sea)}
+.news .nb:hover,.act button:hover{color:var(--acc-t)}
+:focus-visible{outline-color:var(--acc)}
+.barb i::before{background:var(--acc)}
+.dot.O{background:#6b6257}
 .news li:has(.fl){box-shadow:inset 4px 0 0 var(--acc),var(--shadow)}
 #map{border:0;border-radius:var(--r-lg);box-shadow:var(--shadow)}
 dialog{box-shadow:var(--lift)}

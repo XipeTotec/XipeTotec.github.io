@@ -48,3 +48,4 @@ The encrypted file is still public, so its safety rests on the password's length
 - Watch points (`fx`) on 11 businesses from public news, shown as a ! on cards, a box in the detail view and a "Watch point" signal filter.
 - News tab: every News item across the filtered businesses, newest first, with date, list, region, business (opens its details) and source.
 - UI refresh: warm palette with orange accent, pill search, solid tabs, borderless cards with soft shadows, compact 4-up stats on phones; light and dark.
+- Colours aligned to Aboriginal Investment NT's website palette (black, ochre #cf8a1f, sand #ffc872), no logo or name.
