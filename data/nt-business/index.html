@@ -7,8 +7,8 @@
 <meta name="description" content="Search and filter Northern Territory businesses found in public tender awards, grants, news, awards and directories.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f2ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -230,6 +230,84 @@ h3{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
 .act .ad{grid-column:1/-1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a{text-decoration:none}
+/* Revamp 16 Dec 2026: design tokens and refined components. Overrides earlier rules. */
+:root{
+  --bg:#f5f2ed; --card:#fff; --soft:#f2eee8; --edge:#e5dfd6; --ink:#1d1a17; --muted:#6c645b;
+  --acc:#c2410c; --sea:#0f766e; --green:#2f7d5b; --amber:#d97706; --red:#b42318;
+  --r-sm:8px; --r:12px; --r-lg:18px; --sp:12px;
+  --shadow:0 1px 2px rgb(28 25 23/.05),0 2px 8px rgb(28 25 23/.04);
+  --lift:0 6px 24px rgb(28 25 23/.10);
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#121110; --card:#1b1917; --soft:#23201d; --edge:#322d28; --ink:#f2eee9; --muted:#a69d93;
+  --acc:#fb923c; --sea:#2dd4bf; --green:#5cc79a; --amber:#f59e0b; --red:#f87171;
+  --shadow:0 1px 2px rgb(0 0 0/.35); --lift:0 8px 28px rgb(0 0 0/.45)}}
+body{font-size:15.5px}
+.app{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom-color:transparent;box-shadow:0 1px 0 var(--edge)}
+.app::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--acc),var(--amber) 45%,var(--sea))}
+.brand h1{font-size:1.3rem}
+.back{color:var(--acc);font-weight:700}
+.search input{border-radius:999px;border-color:transparent;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge),var(--shadow);transition:box-shadow .15s}
+.search input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--sea),var(--shadow)}
+.fbtn{border-radius:999px}
+.fbtn b{background:var(--acc);color:#fff}
+select{border-radius:var(--r-sm);border-color:var(--edge);background:var(--card);padding:10px 12px}
+.seg,.tabs{border:0;background:var(--soft);border-radius:var(--r)}
+.seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.seg button[aria-pressed=true] span{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.tabs{padding:4px}.tabs button{border-radius:calc(var(--r) - 3px);padding:9px 18px}
+.ghost{border-radius:999px;border-color:var(--edge);padding:8px 14px}
+.ghost:hover{border-color:var(--muted)}
+.primary,.ghost.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.sub{font-size:.9rem}
+.stats{gap:8px}
+.stat{border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+.stat b{font-size:1.6rem;color:var(--ink)}
+.stat:first-child b{color:var(--acc)}
+.sectors,.rhead,.rcard{border:0;border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.barb i{height:5px}
+.barb i::before{background:hsl(var(--h) 50% 48%)}
+.chip{border-color:transparent;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink)}
+.grid{gap:var(--sp)}
+.card,.news li{border:0;border-radius:var(--r-lg);box-shadow:var(--shadow);transition:box-shadow .15s,translate .15s}
+.card:hover,.rcard:hover{translate:0 -2px;box-shadow:var(--lift)}
+.card{padding:16px;gap:14px}
+.av{border-radius:var(--r)}
+.n{font-size:1.04rem;letter-spacing:-.01em}
+.pills{gap:4px;margin-top:10px}
+.pill{font-size:.7rem;padding:3px 9px;background:var(--soft)}
+.pill.ai{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.fl{background:var(--acc)}
+.warn{border:0;border-left:4px solid var(--acc);border-radius:var(--r);background:color-mix(in srgb,var(--acc) 9%,var(--card));padding:10px 14px}
+.warn h3{color:var(--acc)}
+.news{gap:var(--sp)}.news li{padding:14px 16px}
+.news .nb,.act button{color:var(--ink)}
+.news .nb:hover,.act button:hover{color:var(--sea)}
+.news li:has(.fl){box-shadow:inset 4px 0 0 var(--acc),var(--shadow)}
+#map{border:0;border-radius:var(--r-lg);box-shadow:var(--shadow)}
+dialog{box-shadow:var(--lift)}
+dialog::backdrop,.scrim{background:rgb(18 17 16/.5);backdrop-filter:blur(2px)}
+.dh{border-bottom-color:transparent;box-shadow:0 1px 0 var(--edge)}
+.dh h2{font-size:1.4rem;letter-spacing:-.01em}
+.x{border-radius:999px}
+.fact{border-radius:var(--r);background:var(--soft)}
+h3{color:var(--muted);letter-spacing:.1em}
+.tl li{border:0;background:var(--soft);border-radius:var(--r)}
+.money{border:0;background:var(--soft);border-radius:var(--r-lg);padding:0 14px}
+.money .tl li{background:var(--card)}
+.fchart .tn{background:var(--sea)}
+.lock{border-radius:var(--r)}
+footer{opacity:.8}
+@media (max-width:640px){
+  body{font-size:15px}
+  .tabs{grid-template-columns:repeat(4,1fr)}.tabs button{padding:9px 4px}
+  .sub{display:none}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .stat{padding:9px 8px;text-align:center}.stat b{font-size:1.1rem}.stat span{font-size:.66rem;line-height:1.15;display:block}
+  .card{padding:13px;gap:12px}
+  .news li{padding:12px 14px}
+  .sheet{border-radius:var(--r-lg) var(--r-lg) 0 0}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
