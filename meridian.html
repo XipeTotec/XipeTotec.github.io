@@ -276,7 +276,11 @@ button:focus:not(:focus-visible){outline:none}
 #choices.c6{grid-template-columns:1fr 1fr 1fr}
 #choices button{height:44px;border-radius:12px;background:var(--panel-hi);padding:0 8px;font-size:14px;font-weight:500;line-height:1.15}
 #choices button.ok{background:var(--ok);color:var(--on-accent)}
-#choices button.bad{background:var(--bad);color:var(--on-accent)}
+#choices button.bad{background:var(--bad);color:var(--on-accent);animation:nope .36s cubic-bezier(.36,.07,.19,.97)}
+#score{display:inline-block}#score.pop{animation:scorepop .45s cubic-bezier(.22,1,.36,1)}
+@keyframes scorepop{30%{transform:scale(1.28);color:var(--ok)}100%{transform:none}}
+@keyframes nope{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#choices button.bad,#score.pop{animation:none}}
 #choices button.off{background:var(--panel);color:var(--dim)}
 #choices button,.chips button,#status button,.pace .pt button,.seg button,#tabs button{transition:transform .08s ease-out,filter .12s,background .15s}
 #choices button:active,.chips button:active,#status button:active,.pace .pt button:active,.seg button:active{transform:scale(.95);filter:brightness(1.18)}
@@ -701,7 +705,7 @@ body.atlas .hero{border-color:var(--amber)}
   </header>
   <div class="mapwrap"><div class="tbarwrap hidden" id="tbarwrap"><div id="tbar"></div></div><canvas id="gameMap"></canvas><button id="zoomOut" aria-label="Zoom out to world" data-ico="expand" data-size="19"></button></div>
   <div id="pauseOv" class="hidden"><div><h3>Paused</h3><p>The clock is stopped and the map is hidden.</p><button id="resumeBtn" class="nx">Resume</button><button id="pauseQuit" class="sk">Quit round</button></div></div>
-  <div class="panel"><button id="skipBtn" class="hidden" aria-label="Skip this question" title="Skip (comes back later)" data-ico="skip" data-size="16"></button><div id="prompt"></div><div id="status"></div><div id="choices"></div><div id="hint"></div></div>
+  <div class="panel"><button id="skipBtn" class="hidden" aria-label="Skip this question" title="Skip (comes back later)" data-ico="skip" data-size="16"></button><div id="prompt" aria-live="polite"></div><div id="status" aria-live="polite"></div><div id="choices"></div><div id="hint"></div></div>
 </section>
 
 <section id="study" class="screen hidden">
@@ -949,6 +953,7 @@ const MODES = {
   SHAPE:["Outlines","Name the country from its shape alone"],
   NEIGH:["Neighbours","Who shares a border with whom?"],
   PATH:["Border path","Link two places by crossing borders"],
+  TRIP:["Road trip","Hop from country to country by the shortest route. Each trip starts where the last one ended"],
   CONT:["Continents","Beginner: which continent is it in?"],
   LIVES:["Lives","Endless questions, a few lives"],
   STREAK:["Streak run","One wrong answer ends the run"],
@@ -964,7 +969,7 @@ const MODES = {
   LANDMARKS:["Landmarks","Famous sites: name the country, then find them"],
   CITIES:["Cities","Big cities and capitals: find them, and name their country"]
 };
-const MODE_GROUPS=[["Locate",["FIND","FLAGMAP","CAPMAP"]],["Identify",["NAME","SHAPE","FLAG","CONT"]],["Knowledge",["CAPITAL","CAPREV","NUMBERS","TF"]],["Puzzles",["NEIGH","PATH","ODD"]],["Places",["CITIES","PEAKS","RIVERS","LAKES","LANDMARKS"]],["Mixed",["MIX","EVERY"]]];
+const MODE_GROUPS=[["Locate",["FIND","FLAGMAP","CAPMAP"]],["Identify",["NAME","SHAPE","FLAG","CONT"]],["Knowledge",["CAPITAL","CAPREV","NUMBERS","TF"]],["Puzzles",["NEIGH","PATH","TRIP","ODD"]],["Places",["CITIES","PEAKS","RIVERS","LAKES","LANDMARKS"]],["Mixed",["MIX","EVERY"]]];
 const RUN_FREE=new Set(["PEAKS","RIVERS","LAKES","LANDMARKS","CITIES"]);   // these use their own question lists, so lives and the clock don't apply
 const CHALLENGES=new Set(["LIVES","STREAK","SPRINT"]);
 const KIND_SETS={MIX:["FIND","NAME","CAPITAL","FLAG"],EVERY:["FIND","NAME","CAPITAL","FLAG","FLAGMAP","CAPMAP","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],LIVES:["FIND","NAME","CAPITAL","FLAG","FLAGMAP","CAPMAP","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],STREAK:["FIND","NAME","CAPITAL","FLAG","FLAGMAP","CAPMAP","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],SPRINT:["NAME","FLAG","CAPITAL","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],NUMBERS:["BIGGER","BIGGER","POPBAND"],TF:["TF"]};
@@ -1322,7 +1327,7 @@ const GBR_REGIONS={
   WALES:{label:"Wales",key:"Wales",box:[-5.4,51.3,-2.6,53.5]},
   NIRELAND:{label:"Northern Ireland",key:"Northern Ireland",box:[-8.3,54,-5.4,55.4]}
 };
-const NB_MODES=["FIND","NAME","SHAPE","CAPMAP","CAPITAL","CAPREV","NEIGH","PATH","ODD","MIX","EVERY"];
+const NB_MODES=["FIND","NAME","SHAPE","CAPMAP","CAPITAL","CAPREV","NEIGH","PATH","TRIP","ODD","MIX","EVERY"];
 /* Traditional lands: Aboriginal and Torres Strait Islander nations, loaded live from Native Land Digital (boundaries are approximate and open to debate) */
 const NL_KEY="AG4Bn8HBdVobbmfyC1kvM";
 const AUSL_REGIONS={
@@ -1384,7 +1389,7 @@ const PACKS={
   GBR:{label:"United Kingdom",blurb:"The 12 regions of the UK",unit:"region",units:"regions",where:"United Kingdom",box:[-8.8,49.7,2,60.9],
        modes:NB_MODES.filter(m=>!/^CAP/.test(m)),regions:GBR_REGIONS,admin:/^United Kingdom/i,min:12,own:"meridian-uk.json"},
   AUSL:{label:"Traditional lands",blurb:"Nations of Australia · approximate boundaries © Native Land Digital",unit:"nation",units:"nations",where:"Australia",box:[112,-44,154,-10],
-       modes:NB_MODES.filter(m=>!/^CAP|^NEIGH|^PATH|^ODD/.test(m)),regions:AUSL_REGIONS,admin:/./,min:12,live:nativeLandLive,prep:auslPrep,shelved:true}   /* shelved for now: set shelved:false to bring it back */
+       modes:NB_MODES.filter(m=>!/^CAP|^NEIGH|^PATH|^TRIP|^ODD/.test(m)),regions:AUSL_REGIONS,admin:/./,min:12,live:nativeLandLive,prep:auslPrep,shelved:true}   /* shelved for now: set shelved:false to bring it back */
 };
 let pack="WORLD";
 const worlds={WORLD:null,USA:null,CAN:null,AUS:null,GBR:null,IND:null,BRA:null,CHN:null,IDN:null,AUSL:null};
@@ -1692,12 +1697,12 @@ class MapView {
         if(hit&&lk.area<ba){ ba=lk.area; best=lk; } }
       return best;
     }
-    const c=this.ctx,d=this.dpr,s=this.s,P=PROJ.w*s;
+    const c=this.ctx,d=this.dpr,s=this.s,P=PROJ.w*s; c.save();
     for(const lk of this.lakes){ const path=lk.path(); let hit=false;
       for(const k of (PROJ.wrap?[-1,0,1]:[0])){ c.setTransform(d*s,0,0,d*s,d*(this.ox+k*P),d*this.oy); c.lineWidth=26/s;
         if(c.isPointInPath(path,px*d,py*d,"evenodd")||c.isPointInStroke(path,px*d,py*d)){ hit=true; break; } }
       if(hit&&lk.area<ba){ ba=lk.area; best=lk; } }
-    this.draw(); return best;
+    c.restore(); return best;
   }
   setRivers(list){ this.rivers=list; this.riverMap=list?new Map(list.map(r=>[r.iso,r])):null; this.pickRivers=false; this.draw(); }
   hitRiver(px,py){                                    // nearest river line within about 22 px of the tap
@@ -1733,21 +1738,22 @@ class MapView {
   cy(s,y){ const hh=PROJ.h*s; return hh<=this.h ? (this.h-hh)/2 : Math.min(0,Math.max(this.h-hh,y)); }
   resize(){
     const r=this.cv.getBoundingClientRect(); if(r.width<2||r.height<2) return;
-    this.dpr=window.devicePixelRatio||1; this.cv.width=Math.round(r.width*this.dpr); this.cv.height=Math.round(r.height*this.dpr);
+    const dpr=window.devicePixelRatio||1; if(this.inited&&r.width===this.w&&r.height===this.h&&dpr===this.dpr) return;
+    this.dpr=dpr; this.cv.width=Math.round(r.width*this.dpr); this.cv.height=Math.round(r.height*this.dpr);
     this.w=r.width; this.h=r.height;
     if(!this.inited){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; if(this.pending!==undefined){ const p=this.pending; this.pending=undefined; this.run(p,true);} }
     else { this.s=Math.min(Math.max(this.s,this.fit),this.fit*MAX_ZOOM); this.ox=this.cx(this.s,this.ox); this.oy=this.cy(this.s,this.oy); }
     this.sizeOverlay(); this.draw(); this.drawOverlay();
   }
-  onProjection(){ cancelAnimationFrame(this.raf); if(this.w){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; } this.draw(); }
+  onProjection(){ cancelAnimationFrame(this.raf); this.stopFling(); if(this.w){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; } this.draw(); }
   setWorld(w){ this.world=w; this.isoMap=new Map(w.countries.map(c=>[c.iso,c])); this.draw(); }
   /* ---- pulsing markers on a light overlay canvas (so the map itself isn't redrawn every frame) ---- */
   ensureOverlay(){ if(this.ov) return; const o=document.createElement("canvas"); o.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; this.cv.after(o); this.ov=o; this.octx=o.getContext("2d"); this.sizeOverlay(); }
   sizeOverlay(){ if(!this.ov||!this.w) return; this.ov.width=Math.round(this.w*this.dpr); this.ov.height=Math.round(this.h*this.dpr); }
   setPulses(list){ this.pulses=list||[]; this.ensureOverlay();
     if(settings.reduce){ cancelAnimationFrame(this.pRaf); this.pRaf=0; this.drawOverlay(); return; }
-    if(this.pulses.length&&!this.pRaf){ const step=()=>{ this.drawOverlay(); this.pRaf=this.pulses.length?requestAnimationFrame(step):0; }; this.pRaf=requestAnimationFrame(step); }
-    else if(!this.pulses.length){ cancelAnimationFrame(this.pRaf); this.pRaf=0; this.drawOverlay(); } }
+    if(this.pulses.length&&settings.tiny&&!this.pRaf){ const step=()=>{ this.drawOverlay(); this.pRaf=this.pulses.length&&settings.tiny?requestAnimationFrame(step):0; }; this.pRaf=requestAnimationFrame(step); }
+    else if(!this.pulses.length||!settings.tiny){ cancelAnimationFrame(this.pRaf); this.pRaf=0; this.drawOverlay(); } }
   drawOverlay(){
     if(!this.ov||!this.w||!this.world) return;
     const c=this.octx,d=this.dpr; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,this.ov.width,this.ov.height);
@@ -1765,7 +1771,7 @@ class MapView {
   setMarks(m){ this.marks=m; this.draw(); }
   toWorld(x,y){ return [(x-this.ox)/this.s,(y-this.oy)/this.s]; }
   zoomAt(px,py,k){
-    if(this.globe){ this.g.z=Math.min(80,Math.max(.8,this.g.z*k)); this.draw(); this.drawOverlay(); return; }
+    if(this.globe){ this.g.z=Math.min(80,Math.max(.8,this.g.z*k)); this.schedule("draw"); return; }
     const ns=Math.min(Math.max(this.s*k,this.fit),this.fit*MAX_ZOOM), f=ns/this.s;
     this.ox=this.cx(ns,px-(px-this.ox)*f); this.oy=this.cy(ns,py-(py-this.oy)*f); this.s=ns; this.schedule("draw");
   }
@@ -1790,7 +1796,7 @@ class MapView {
       const bw=Math.max(r-l,.01), bh=Math.max(bt-tp,.01);
       ts=Math.min(this.w/(bw*pad),this.h/(bh*pad)); ts=Math.min(Math.max(ts,this.fit*(pad<3?1:1.8)),this.fit*16);
       cw1=(l+r)/2; ty=this.h/2-(tp+bt)/2*ts; }
-    ty=this.cy(ts,ty); cancelAnimationFrame(this.raf);
+    ty=this.cy(ts,ty); cancelAnimationFrame(this.raf); this.stopFling();
     if(PROJ.wrap){
       const cw0=(this.w/2-this.ox)/this.s; cw1+=360*Math.round((cw0-cw1)/360);                       // the short way across the date line
       if(instant||settings.reduce){ this.s=ts; this.ox=this.cx(ts,this.w/2-cw1*ts); this.oy=ty; this.draw(); return; }
@@ -1832,10 +1838,19 @@ class MapView {
     const c=this.ctx; c.setTransform(1,0,0,1,0,0);
     c.drawImage(C.cv,Math.round((this.ox-C.ox-m)*d),Math.round((this.oy-C.oy-m)*d));
   }
+  panBy(dx,dy){                                         // move the map (or spin the globe) by a screen distance
+    if(this.globe){ const k=.95/this.gR()/RAD; this.g.lon=((this.g.lon-dx*k+540)%360)-180; this.g.lat=Math.max(-85,Math.min(85,this.g.lat+dy*k)); this.schedule("draw"); }
+    else { this.ox=this.cx(this.s,this.ox+dx); this.oy=this.cy(this.s,this.oy+dy); this.schedule("pan"); } }
+  fling(v){ this.stopFling(); let [vx,vy]=v, t0=performance.now();
+    const step=now=>{ const dt=Math.min(40,now-t0); t0=now; const f=Math.pow(.94,dt/16); vx*=f; vy*=f;
+      if(Math.hypot(vx,vy)<.02){ this._fling=0; if(!this.globe){ this._want=""; this.draw(); } return; }
+      this.panBy(vx*dt,vy*dt); this._fling=requestAnimationFrame(step); };
+    this._fling=requestAnimationFrame(step); }
+  stopFling(){ if(this._fling){ cancelAnimationFrame(this._fling); this._fling=0; } }
   schedule(kind){                                       // many pointer / wheel events can arrive per frame: paint once
     if(kind==="pan"&&this._want!=="draw") this._want="pan"; else this._want="draw";
     if(this._raf2) return; this._raf2=requestAnimationFrame(()=>{ this._raf2=0; const w=this._want; this._want="";
-      if(this.globe) return; if(w==="pan") this.panDraw(); else this.draw(); });
+      if(this.globe){ this.draw(); this.drawOverlay(); return; } if(w==="pan") this.panDraw(); else this.draw(); });
   }
   /* Atlas: a soft water-line and a firm coast under the fills. The thick strokes sit half under the land, so shared borders keep only the thin line and coasts keep the heavy one. */
   coastHalo(c,s,keep,glob){
@@ -1957,7 +1972,7 @@ class MapView {
       const n=Math.hypot(sx,sy,sz)||1; sx/=n; sy/=n; sz/=n; lat=Math.asin(Math.max(-1,Math.min(1,sz)))/RAD; lon=Math.atan2(sy,sx)/RAD;
       let rho=0; for(const k of list){ const v=k.gc.v; rho=Math.max(rho,Math.acos(Math.max(-1,Math.min(1,sx*v[0]+sy*v[1]+sz*v[2])))+k.gc.rhoMain); }
       z=this.zFor(rho,pad,pad<3?1:1.3); }
-    cancelAnimationFrame(this.raf); const norm=l=>((l+540)%360)-180;
+    cancelAnimationFrame(this.raf); this.stopFling(); const norm=l=>((l+540)%360)-180;
     const g0={...this.g}; let dl=((lon-g0.lon+540)%360)-180;
     if(instant||settings.reduce){ this.g={lon:norm(g0.lon+dl),lat,z}; this.draw(); this.drawOverlay(); return; }
     const t0=performance.now(), D=700, lz0=Math.log(g0.z), lz1=Math.log(z);
@@ -1974,15 +1989,15 @@ class MapView {
     return this.world.hitGeo(lon,lat,(settings.tiny?24:14)/R/RAD);
   }
   refreshMode(){                                    // flat <-> globe switch from Settings
-    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.raf); this.stopFling();
     if(this.w){ if(this.globe) this.g={lon:15,lat:20,z:1}; else { this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); } }
     this.draw(); this.drawOverlay();
   }
   bind(){
-    const cv=this.cv, ptrs=new Map(); let down=null, moved=false, lastDist=0, vel=0, lastT=0;
+    const cv=this.cv, ptrs=new Map(); let down=null, moved=false, lastDist=0, vel=0, lastT=0, fv=[0,0];
     const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
     cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,pos(e));
-      if(ptrs.size===1){ down={p:pos(e),t:performance.now()}; moved=false; vel=0; lastT=e.timeStamp; } else { moved=true; lastDist=0; } });
+      this.stopFling(); if(ptrs.size===1){ down={p:pos(e),t:performance.now()}; moved=false; vel=0; fv=[0,0]; lastT=e.timeStamp; } else { moved=true; lastDist=0; } });
     cv.addEventListener("pointermove",e=>{
       if(!ptrs.has(e.pointerId)) return; const prev=ptrs.get(e.pointerId), now=pos(e); ptrs.set(e.pointerId,now);
       if(ptrs.size===1){
@@ -1990,16 +2005,16 @@ class MapView {
         const dt=Math.max(1,e.timeStamp-lastT); lastT=e.timeStamp; const sp=Math.hypot(now[0]-prev[0],now[1]-prev[1])/dt; vel=vel?vel*.7+sp*.3:sp;
         const gain=1+Math.min(1.6,Math.max(0,(vel-.5)*.9));            // drag faster and the map travels further than your finger: slow drags stay exact
         const ddx=(now[0]-prev[0])*gain, ddy=(now[1]-prev[1])*gain;
-        if(moved&&this.globe){ const k=.95/this.gR()/RAD; cancelAnimationFrame(this.raf);
-          this.g.lon=((this.g.lon-ddx*k+540)%360)-180; this.g.lat=Math.max(-85,Math.min(85,this.g.lat+ddy*k)); this.draw(); this.drawOverlay(); }
-        else if(moved){ this.ox=this.cx(this.s,this.ox+ddx); this.oy=this.cy(this.s,this.oy+ddy); this.schedule("pan"); }
+        if(moved){ if(this.globe) cancelAnimationFrame(this.raf); this.panBy(ddx,ddy);
+          const a=Math.min(1,dt/24); fv=[fv[0]*(1-a)+ddx/dt*a, fv[1]*(1-a)+ddy/dt*a]; }
       } else if(ptrs.size===2){
         const [a,b]=[...ptrs.values()], dist=Math.hypot(a[0]-b[0],a[1]-b[1]);
         if(lastDist) this.zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,dist/lastDist);
         lastDist=dist;
       } });
     const up=e=>{ const wasOne=ptrs.size===1; ptrs.delete(e.pointerId);
-      if(wasOne&&moved&&!this.globe&&this._cache){ this._want=""; this.draw(); }      // settle on an exact repaint
+      if(wasOne&&moved&&!settings.reduce&&e.timeStamp-lastT<60&&Math.hypot(fv[0],fv[1])>.25) this.fling(fv);   // let a quick flick glide on
+      else if(wasOne&&moved&&!this.globe&&this._cache){ this._want=""; this.draw(); }      // settle on an exact repaint
       if(wasOne && down && !moved && performance.now()-down.t<500 && this.onTap && this.world){
         let c; if(this.pickLakes&&this.lakes) c=this.hitLake(down.p[0],down.p[1]); else if(this.pickPeaks&&this.peaks) c=this.hitPeak(down.p[0],down.p[1]); else if(this.globe) c=this.hitGlobe(down.p[0],down.p[1]); else { let [wx,wy]=this.toWorld(down.p[0],down.p[1]); if(PROJ.wrap) wx=((wx%360)+360)%360; c=this.world.hit(wx,wy,(settings.tiny?24:14)/this.s,settings.tiny?this.s:0,this.dotR(this.s)); }
         if(c) this.onTap(c); else if(this.onBlank) this.onBlank(); }
@@ -2308,6 +2323,7 @@ function feasible(kind,c){
 function buildQuestions(mode,diff,ks,count,avoid,opts){
   const {all,pool:p0}=buildPool(diff,ks,opts&&opts.theme); let pool=p0;
   const kinds=KIND_SETS[mode], used=new Set(avoid||[]), out=[]; pathDiff=diff;
+  if(mode==="TRIP"){ const r=buildTrip(pool,count,used,opts&&opts.from); if(r.length) return r; mode="PATH"; }   // no land route here: fall back to single border paths
   const modeKind=kinds?null:mode;
   const n=count==="ALL"?pool.length:Math.min(count,pool.length);
   for(let i=0;i<n;i++){
@@ -2355,6 +2371,18 @@ function makeOdd(pool,all,used){
 }
 /* Border path: get from one country to another by tapping countries that border each other */
 let pathDiff="MEDIUM";
+function buildTrip(pool,count,used,from){                        // road trip: border-path legs chained end to start
+  const n=Math.min(count==="ALL"?25:count,25), out=[], been=new Set();
+  let t=from&&feasible("PATH",from)?from:null;                // an endless run keeps driving on from the last stop
+  if(!t){ const starts=pool.filter(c=>!used.has(c.iso)&&feasible("PATH",c)); if(!starts.length) return out; t=pick(starts); }
+  for(let i=0;i<n;i++){
+    let q=null;
+    for(let k=0;k<8;k++){ const c=makePath(pool,t); if(!c) break; q=c; if(!been.has(c.other.iso)) break; }   // try not to drive back somewhere already visited
+    if(!q) break;
+    been.add(t.iso); q.trip=i+1; out.push(q); t=q.other;
+  }
+  return out;
+}
 function pathBfs(src){
   if(world._pbk!==world.quiz.length){ world._pb=new Map(); world._pbk=world.quiz.length; }
   let r=world._pb.get(src.iso); if(r) return r;
@@ -2643,7 +2671,7 @@ function startTheme(id){                                        // theme of the 
 }
 function extendQuestions(){
   const g=game, avoid=new Set((g.elim?g.qs:g.qs.slice(-15)).map(q=>q.target.iso));      // with Eliminate on, never ask for the same place twice
-  const opts={theme:g.theme,smart:g.smart};
+  const opts={theme:g.theme,smart:g.smart,from:g.mode==="TRIP"&&g.qs.length?g.qs[g.qs.length-1].other:null};
   let more=buildQuestions(g.mode,g.diff,g.regions,10,avoid,opts);
   if(!more.length&&!g.elim) more=buildQuestions(g.mode,g.diff,g.regions,10,null,opts);
   g.qs.push(...more);
@@ -2718,9 +2746,10 @@ function renderTimer(){
   if(!game||!(game.timed||game.sprint)){ wrap.classList.add("hidden"); $("pauseBtn").classList.add("hidden"); tx.textContent=""; return; }
   wrap.classList.remove("hidden"); $("pauseBtn").classList.remove("hidden");
   const big=!!(game.sprint&&game.sprintInc); wrap.classList.toggle("big",big); tx.classList.toggle("big",big);
-  const rem=remainingMs(), low=rem<5000;
-  $("tbar").style.transform=`scaleX(${Math.min(1,rem/(game.limit*1000))})`; $("tbar").classList.toggle("low",low);
-  tx.textContent=Math.ceil(rem/1000)+"s"; tx.classList.toggle("low",low);
+  const rem=remainingMs(), low=rem<5000, sec=Math.ceil(rem/1000)+"s", bar=$("tbar");
+  bar.style.transform=`scaleX(${Math.min(1,rem/(game.limit*1000))})`;
+  if(tx.textContent!==sec) tx.textContent=sec;
+  if(renderTimer.low!==low){ renderTimer.low=low; bar.classList.toggle("low",low); tx.classList.toggle("low",low); }
 }
 function timerGain(sec){                                  // a correct answer earned time: pop the clock, flash the bar, float the bonus up
   const tx=$("tsec"), bar=$("tbar"), pl=tx.parentNode;
@@ -2744,7 +2773,7 @@ function thawClock(){ if(game&&game.pausedAt){ const d=performance.now()-game.pa
 function pauseGame(){ if(!game||game.paused||$("play").classList.contains("hidden")) return; game.paused=true; freezeClock(); $("pauseOv").classList.remove("hidden"); }
 function resumeGame(){ if(!game||!game.paused) return; game.paused=false; $("pauseOv").classList.add("hidden"); if(!document.hidden) thawClock(); }
 /* skip: put this question back at the end so it comes round again */
-function skipQuestion(){ const g=game; if(!g||g.locked||g.paused||(g.skipLeft??1)<1) return;
+function skipQuestion(){ const g=game; if(!g||g.locked||g.paused||(g.skipLeft??1)<1||(g.qs[g.i]||{}).trip) return;
   if(g.endless&&g.i+1>=g.qs.length) extendQuestions();
   if(g.i+1>=g.qs.length) return;
   const [q]=g.qs.splice(g.i,1); g.qs.push(q); g.skips=(g.skips||0)+1; g.skipLeft=0; beginQuestion(); }       // one skip at a time; a correct answer gives it back
@@ -2988,7 +3017,7 @@ const CARD_ICON={run:["flame","chal"],pack:["map","locate"],where:["globe","loca
 const cardsHtml=cards=>cards.map(([k,l,v,s,ic])=>{ const [i0,cat]=ic?[ic,"quiz"]:(CARD_ICON[k]||["sliders","quiz"]);
   const c=k==="mode"?"cat-"+catOf(curMode):"cat-"+cat;
   return `<button class="ocard" data-card="${k}" data-msg="${esc(s)}"><span class="oi chipic ${c}">${ico(i0,19)}</span><span class="ot"><span class="v">${esc(v)}</span><span class="s"><b class="k">${l}</b> · ${esc(s)}</span></span></button>`; }).join("");
-const MODE_ICON={EVERY:"chevrons",FLAG:"flag",FLAGMAP:"pin",CAPMAP:"landmark",FIND:"search",NAME:"tag",SHAPE:"shape",CAPITAL:"landmark",CONT:"globe",NEIGH:"link",PATH:"route",ODD:"target",MIX:"shuffle",LIVES:"heart",STREAK:"flame",SPRINT:"timer",PEAKS:"mountain",RIVERS:"river",LAKES:"droplet",CAPREV:"swap",NUMBERS:"scale",TF:"question",LANDMARKS:"monument",CITIES:"city"};
+const MODE_ICON={EVERY:"chevrons",FLAG:"flag",FLAGMAP:"pin",CAPMAP:"landmark",FIND:"search",NAME:"tag",SHAPE:"shape",CAPITAL:"landmark",CONT:"globe",NEIGH:"link",PATH:"route",TRIP:"route",ODD:"target",MIX:"shuffle",LIVES:"heart",STREAK:"flame",SPRINT:"timer",PEAKS:"mountain",RIVERS:"river",LAKES:"droplet",CAPREV:"swap",NUMBERS:"scale",TF:"question",LANDMARKS:"monument",CITIES:"city"};
 const CAT_OF={Locate:"locate",Identify:"flags",Knowledge:"quiz",Puzzles:"chal",Places:"physical",Mixed:"learn"};
 const catOf=k=>{ const g=MODE_GROUPS.find(([,ks])=>ks.includes(k)); return g?CAT_OF[g[0]]:"quiz"; };
 const refreshSetup=()=>{ renderHome(); renderStudy(); };
@@ -3089,14 +3118,20 @@ function neighbourNote(q){
   const names=q.neighbors.map(i=>world.countries.find(c=>c.iso===i)).filter(Boolean).map(c=>c.name);
   return `<div class="nbline">Borders: ${names.length?esc(names.slice(0,7).join(", "))+(names.length>7?` and ${names.length-7} more`:""):"none in this quiz"}.</div>`;
 }
+function setScore(v){                                   // count the score up with a little pop when points land
+  const el=$("score"), from=+el.dataset.v||0; el.dataset.v=v; cancelAnimationFrame(setScore.r);
+  if(v<=from||settings.reduce){ el.textContent=v; return; }
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  const t0=performance.now(), step=now=>{ const t=Math.min(1,(now-t0)/450); el.textContent=Math.round(from+(v-from)*(1-Math.pow(1-t,3))); if(t<1) setScore.r=requestAnimationFrame(step); };
+  setScore.r=requestAnimationFrame(step); }
 function renderPlay(){
   const g=game, q=g.qs[g.i], last=g.endless?!!g.over:g.i+1>=g.qs.length;
   $("qn").textContent=g.endless?`Question ${g.i+1}`:`Question ${g.i+1} of ${g.qs.length}`;
   $("segs").innerHTML=segsHtml(g,true);
-  $("score").textContent=g.score; $("streak").textContent=g.streak>=2?`${g.streak} in a row`:"";
+  setScore(g.score); $("streak").textContent=g.streak>=2?`${g.streak} in a row`:"";
   let p;
   if(q.kind==="FLAG") p=`${flagImg(q.target,40)}<span>${esc(q.prompt)}</span>`;
-  else if(q.kind==="PATH") p=`<div><small>Cross borders from</small><div class="big inl" style="font-size:21px;gap:6px 8px">${flagImg(q.target,20)}<span>${esc(q.target.name)}</span><span class="arr">→</span>${flagImg(q.other,20)}<span>${esc(q.other.name)}</span></div></div>`;
+  else if(q.kind==="PATH") p=`<div><small>${q.trip?`Leg ${q.trip}: cross borders from`:"Cross borders from"}</small><div class="big inl" style="font-size:21px;gap:6px 8px">${flagImg(q.target,20)}<span>${esc(q.target.name)}</span><span class="arr">→</span>${flagImg(q.other,20)}<span>${esc(q.other.name)}</span></div></div>`;
   else if(q.kind==="FIND"&&q.capOnly) p=`<div><small>Tap the ${UNIT()} whose capital is</small><div class="big inl">${esc(q.target.capital)}</div></div>`;
   else if(q.kind==="FIND"&&q.flagOnly) p=`${flagImg(q.target,40)}<span>Tap the country with this flag</span>`;
   else if(q.kind==="CONT") p=`${flagImg(q.target,32)}<span>${esc(q.prompt)}</span>`;
@@ -3113,7 +3148,7 @@ function renderPlay(){
   else if(g.locked){ txt="✕ "+(g.timedOut?"Time's up. ":"")+(g.tapped&&!g.timedOut?`That's ${g.tapped}. `:"")+`It was ${q.answer}`+(g.maxLives?(g.lives>0?` · ${g.lives} li${g.lives===1?"fe":"ves"} left`:" · no lives left"):""); col="var(--amber)"; }
   else if(g.attempts===1){ txt=`✕ ${g.tapped?`That's ${g.tapped}. `:"Not quite. "}One more try.`; col="var(--bad)"; }
   $("status").innerHTML=`<span style="color:${col}">${esc(txt)}</span>`+(g.locked&&!g.sprint?`<button id="nextBtn" class="nx">${last?"See results":"Next"}</button>`:q.kind==="PATH"&&!g.locked?`<button id="giveUp" class="nx">Give up</button>`:"");
-  { const sb=$("skipBtn"); sb.classList.toggle("hidden",!(!g.locked&&(g.endless||g.i+1<g.qs.length))); sb.disabled=(g.skipLeft??1)<1; }
+  { const sb=$("skipBtn"); sb.classList.toggle("hidden",!(!g.locked&&!q.trip&&(g.endless||g.i+1<g.qs.length))); sb.disabled=(g.skipLeft??1)<1; }
   document.querySelector(".panel").classList.toggle("slim",!g.locked&&!q.choices.length&&q.kind==="FIND"&&!q.lm&&!q.lake&&!q.peak);
   $("choices").classList.toggle("c6",!g.locked&&q.choices.length===6);
   $("choices").innerHTML=g.locked ? (g.sprint?"":(q.kind==="BIGGER"?numCard(q):q.lm?landmarkCard(q):q.peak?peakCard(q):q.river?riverCard(q):q.lake?lakeCard(q):q.kind==="PATH"?pathCard(q):countryCard(q.target))+neighbourNote(q)) :
@@ -3361,7 +3396,7 @@ $("toMap").addEventListener("click",()=>openYourMap("result"));
 $("ymBack").addEventListener("click",()=>{ if(ymFrom==="stats") renderStats(); show(ymFrom); });
 $("ymZoom").addEventListener("click",()=>ymap.run(null));
 $("ymPractice").addEventListener("click",startPractice);
-$("tinyBtn").addEventListener("click",()=>{ settings.tiny=!settings.tiny; store.setRaw("meridian_tiny",settings.tiny?"1":"0"); MAPS.forEach(m=>{ m.draw(); m.drawOverlay(); }); renderSettings(); });
+$("tinyBtn").addEventListener("click",()=>{ settings.tiny=!settings.tiny; store.setRaw("meridian_tiny",settings.tiny?"1":"0"); MAPS.forEach(m=>{ m.draw(); m.setPulses(m.pulses); }); renderSettings(); });
 $("viewChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; settings.globe=b.dataset.v==="GLOBE"; store.setRaw("meridian_globe",settings.globe?"1":"0"); MAPS.forEach(m=>m.refreshMode()); renderSettings(); });
 $("palChips").addEventListener("click",e=>{ const b=e.target.closest("button[data-pal]"); if(!b) return; settings.palette=b.dataset.pal; store.setRaw("meridian_palette",settings.palette); MAPS.forEach(m=>m.draw()); renderPalette(); });
 $("elimBtn").addEventListener("click",()=>{ elim=!elim; store.setRaw("meridian_elim",elim?"1":"0"); renderSettings(); renderHome(); });
