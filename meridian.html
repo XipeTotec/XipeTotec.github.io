@@ -953,6 +953,7 @@ const MODES = {
   SHAPE:["Outlines","Name the country from its shape alone"],
   NEIGH:["Neighbours","Who shares a border with whom?"],
   PATH:["Border path","Link two places by crossing borders"],
+  TRIP:["Road trip","Hop from country to country by the shortest route. Each trip starts where the last one ended"],
   CONT:["Continents","Beginner: which continent is it in?"],
   LIVES:["Lives","Endless questions, a few lives"],
   STREAK:["Streak run","One wrong answer ends the run"],
@@ -968,7 +969,7 @@ const MODES = {
   LANDMARKS:["Landmarks","Famous sites: name the country, then find them"],
   CITIES:["Cities","Big cities and capitals: find them, and name their country"]
 };
-const MODE_GROUPS=[["Locate",["FIND","FLAGMAP","CAPMAP"]],["Identify",["NAME","SHAPE","FLAG","CONT"]],["Knowledge",["CAPITAL","CAPREV","NUMBERS","TF"]],["Puzzles",["NEIGH","PATH","ODD"]],["Places",["CITIES","PEAKS","RIVERS","LAKES","LANDMARKS"]],["Mixed",["MIX","EVERY"]]];
+const MODE_GROUPS=[["Locate",["FIND","FLAGMAP","CAPMAP"]],["Identify",["NAME","SHAPE","FLAG","CONT"]],["Knowledge",["CAPITAL","CAPREV","NUMBERS","TF"]],["Puzzles",["NEIGH","PATH","TRIP","ODD"]],["Places",["CITIES","PEAKS","RIVERS","LAKES","LANDMARKS"]],["Mixed",["MIX","EVERY"]]];
 const RUN_FREE=new Set(["PEAKS","RIVERS","LAKES","LANDMARKS","CITIES"]);   // these use their own question lists, so lives and the clock don't apply
 const CHALLENGES=new Set(["LIVES","STREAK","SPRINT"]);
 const KIND_SETS={MIX:["FIND","NAME","CAPITAL","FLAG"],EVERY:["FIND","NAME","CAPITAL","FLAG","FLAGMAP","CAPMAP","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],LIVES:["FIND","NAME","CAPITAL","FLAG","FLAGMAP","CAPMAP","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],STREAK:["FIND","NAME","CAPITAL","FLAG","FLAGMAP","CAPMAP","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],SPRINT:["NAME","FLAG","CAPITAL","SHAPE","NEIGH","ODD","CAPREV","BIGGER","TF"],NUMBERS:["BIGGER","BIGGER","POPBAND"],TF:["TF"]};
@@ -1326,7 +1327,7 @@ const GBR_REGIONS={
   WALES:{label:"Wales",key:"Wales",box:[-5.4,51.3,-2.6,53.5]},
   NIRELAND:{label:"Northern Ireland",key:"Northern Ireland",box:[-8.3,54,-5.4,55.4]}
 };
-const NB_MODES=["FIND","NAME","SHAPE","CAPMAP","CAPITAL","CAPREV","NEIGH","PATH","ODD","MIX","EVERY"];
+const NB_MODES=["FIND","NAME","SHAPE","CAPMAP","CAPITAL","CAPREV","NEIGH","PATH","TRIP","ODD","MIX","EVERY"];
 /* Traditional lands: Aboriginal and Torres Strait Islander nations, loaded live from Native Land Digital (boundaries are approximate and open to debate) */
 const NL_KEY="AG4Bn8HBdVobbmfyC1kvM";
 const AUSL_REGIONS={
@@ -1388,7 +1389,7 @@ const PACKS={
   GBR:{label:"United Kingdom",blurb:"The 12 regions of the UK",unit:"region",units:"regions",where:"United Kingdom",box:[-8.8,49.7,2,60.9],
        modes:NB_MODES.filter(m=>!/^CAP/.test(m)),regions:GBR_REGIONS,admin:/^United Kingdom/i,min:12,own:"meridian-uk.json"},
   AUSL:{label:"Traditional lands",blurb:"Nations of Australia · approximate boundaries © Native Land Digital",unit:"nation",units:"nations",where:"Australia",box:[112,-44,154,-10],
-       modes:NB_MODES.filter(m=>!/^CAP|^NEIGH|^PATH|^ODD/.test(m)),regions:AUSL_REGIONS,admin:/./,min:12,live:nativeLandLive,prep:auslPrep,shelved:true}   /* shelved for now: set shelved:false to bring it back */
+       modes:NB_MODES.filter(m=>!/^CAP|^NEIGH|^PATH|^TRIP|^ODD/.test(m)),regions:AUSL_REGIONS,admin:/./,min:12,live:nativeLandLive,prep:auslPrep,shelved:true}   /* shelved for now: set shelved:false to bring it back */
 };
 let pack="WORLD";
 const worlds={WORLD:null,USA:null,CAN:null,AUS:null,GBR:null,IND:null,BRA:null,CHN:null,IDN:null,AUSL:null};
@@ -2322,6 +2323,7 @@ function feasible(kind,c){
 function buildQuestions(mode,diff,ks,count,avoid,opts){
   const {all,pool:p0}=buildPool(diff,ks,opts&&opts.theme); let pool=p0;
   const kinds=KIND_SETS[mode], used=new Set(avoid||[]), out=[]; pathDiff=diff;
+  if(mode==="TRIP"){ const r=buildTrip(pool,count,used,opts&&opts.from); if(r.length) return r; mode="PATH"; }   // no land route here: fall back to single border paths
   const modeKind=kinds?null:mode;
   const n=count==="ALL"?pool.length:Math.min(count,pool.length);
   for(let i=0;i<n;i++){
@@ -2369,6 +2371,18 @@ function makeOdd(pool,all,used){
 }
 /* Border path: get from one country to another by tapping countries that border each other */
 let pathDiff="MEDIUM";
+function buildTrip(pool,count,used,from){                        // road trip: border-path legs chained end to start
+  const n=Math.min(count==="ALL"?25:count,25), out=[], been=new Set();
+  let t=from&&feasible("PATH",from)?from:null;                // an endless run keeps driving on from the last stop
+  if(!t){ const starts=pool.filter(c=>!used.has(c.iso)&&feasible("PATH",c)); if(!starts.length) return out; t=pick(starts); }
+  for(let i=0;i<n;i++){
+    let q=null;
+    for(let k=0;k<8;k++){ const c=makePath(pool,t); if(!c) break; q=c; if(!been.has(c.other.iso)) break; }   // try not to drive back somewhere already visited
+    if(!q) break;
+    been.add(t.iso); q.trip=i+1; out.push(q); t=q.other;
+  }
+  return out;
+}
 function pathBfs(src){
   if(world._pbk!==world.quiz.length){ world._pb=new Map(); world._pbk=world.quiz.length; }
   let r=world._pb.get(src.iso); if(r) return r;
@@ -2657,7 +2671,7 @@ function startTheme(id){                                        // theme of the 
 }
 function extendQuestions(){
   const g=game, avoid=new Set((g.elim?g.qs:g.qs.slice(-15)).map(q=>q.target.iso));      // with Eliminate on, never ask for the same place twice
-  const opts={theme:g.theme,smart:g.smart};
+  const opts={theme:g.theme,smart:g.smart,from:g.mode==="TRIP"&&g.qs.length?g.qs[g.qs.length-1].other:null};
   let more=buildQuestions(g.mode,g.diff,g.regions,10,avoid,opts);
   if(!more.length&&!g.elim) more=buildQuestions(g.mode,g.diff,g.regions,10,null,opts);
   g.qs.push(...more);
@@ -2759,7 +2773,7 @@ function thawClock(){ if(game&&game.pausedAt){ const d=performance.now()-game.pa
 function pauseGame(){ if(!game||game.paused||$("play").classList.contains("hidden")) return; game.paused=true; freezeClock(); $("pauseOv").classList.remove("hidden"); }
 function resumeGame(){ if(!game||!game.paused) return; game.paused=false; $("pauseOv").classList.add("hidden"); if(!document.hidden) thawClock(); }
 /* skip: put this question back at the end so it comes round again */
-function skipQuestion(){ const g=game; if(!g||g.locked||g.paused||(g.skipLeft??1)<1) return;
+function skipQuestion(){ const g=game; if(!g||g.locked||g.paused||(g.skipLeft??1)<1||(g.qs[g.i]||{}).trip) return;
   if(g.endless&&g.i+1>=g.qs.length) extendQuestions();
   if(g.i+1>=g.qs.length) return;
   const [q]=g.qs.splice(g.i,1); g.qs.push(q); g.skips=(g.skips||0)+1; g.skipLeft=0; beginQuestion(); }       // one skip at a time; a correct answer gives it back
@@ -3003,7 +3017,7 @@ const CARD_ICON={run:["flame","chal"],pack:["map","locate"],where:["globe","loca
 const cardsHtml=cards=>cards.map(([k,l,v,s,ic])=>{ const [i0,cat]=ic?[ic,"quiz"]:(CARD_ICON[k]||["sliders","quiz"]);
   const c=k==="mode"?"cat-"+catOf(curMode):"cat-"+cat;
   return `<button class="ocard" data-card="${k}" data-msg="${esc(s)}"><span class="oi chipic ${c}">${ico(i0,19)}</span><span class="ot"><span class="v">${esc(v)}</span><span class="s"><b class="k">${l}</b> · ${esc(s)}</span></span></button>`; }).join("");
-const MODE_ICON={EVERY:"chevrons",FLAG:"flag",FLAGMAP:"pin",CAPMAP:"landmark",FIND:"search",NAME:"tag",SHAPE:"shape",CAPITAL:"landmark",CONT:"globe",NEIGH:"link",PATH:"route",ODD:"target",MIX:"shuffle",LIVES:"heart",STREAK:"flame",SPRINT:"timer",PEAKS:"mountain",RIVERS:"river",LAKES:"droplet",CAPREV:"swap",NUMBERS:"scale",TF:"question",LANDMARKS:"monument",CITIES:"city"};
+const MODE_ICON={EVERY:"chevrons",FLAG:"flag",FLAGMAP:"pin",CAPMAP:"landmark",FIND:"search",NAME:"tag",SHAPE:"shape",CAPITAL:"landmark",CONT:"globe",NEIGH:"link",PATH:"route",TRIP:"route",ODD:"target",MIX:"shuffle",LIVES:"heart",STREAK:"flame",SPRINT:"timer",PEAKS:"mountain",RIVERS:"river",LAKES:"droplet",CAPREV:"swap",NUMBERS:"scale",TF:"question",LANDMARKS:"monument",CITIES:"city"};
 const CAT_OF={Locate:"locate",Identify:"flags",Knowledge:"quiz",Puzzles:"chal",Places:"physical",Mixed:"learn"};
 const catOf=k=>{ const g=MODE_GROUPS.find(([,ks])=>ks.includes(k)); return g?CAT_OF[g[0]]:"quiz"; };
 const refreshSetup=()=>{ renderHome(); renderStudy(); };
@@ -3117,7 +3131,7 @@ function renderPlay(){
   setScore(g.score); $("streak").textContent=g.streak>=2?`${g.streak} in a row`:"";
   let p;
   if(q.kind==="FLAG") p=`${flagImg(q.target,40)}<span>${esc(q.prompt)}</span>`;
-  else if(q.kind==="PATH") p=`<div><small>Cross borders from</small><div class="big inl" style="font-size:21px;gap:6px 8px">${flagImg(q.target,20)}<span>${esc(q.target.name)}</span><span class="arr">→</span>${flagImg(q.other,20)}<span>${esc(q.other.name)}</span></div></div>`;
+  else if(q.kind==="PATH") p=`<div><small>${q.trip?`Leg ${q.trip}: cross borders from`:"Cross borders from"}</small><div class="big inl" style="font-size:21px;gap:6px 8px">${flagImg(q.target,20)}<span>${esc(q.target.name)}</span><span class="arr">→</span>${flagImg(q.other,20)}<span>${esc(q.other.name)}</span></div></div>`;
   else if(q.kind==="FIND"&&q.capOnly) p=`<div><small>Tap the ${UNIT()} whose capital is</small><div class="big inl">${esc(q.target.capital)}</div></div>`;
   else if(q.kind==="FIND"&&q.flagOnly) p=`${flagImg(q.target,40)}<span>Tap the country with this flag</span>`;
   else if(q.kind==="CONT") p=`${flagImg(q.target,32)}<span>${esc(q.prompt)}</span>`;
@@ -3134,7 +3148,7 @@ function renderPlay(){
   else if(g.locked){ txt="✕ "+(g.timedOut?"Time's up. ":"")+(g.tapped&&!g.timedOut?`That's ${g.tapped}. `:"")+`It was ${q.answer}`+(g.maxLives?(g.lives>0?` · ${g.lives} li${g.lives===1?"fe":"ves"} left`:" · no lives left"):""); col="var(--amber)"; }
   else if(g.attempts===1){ txt=`✕ ${g.tapped?`That's ${g.tapped}. `:"Not quite. "}One more try.`; col="var(--bad)"; }
   $("status").innerHTML=`<span style="color:${col}">${esc(txt)}</span>`+(g.locked&&!g.sprint?`<button id="nextBtn" class="nx">${last?"See results":"Next"}</button>`:q.kind==="PATH"&&!g.locked?`<button id="giveUp" class="nx">Give up</button>`:"");
-  { const sb=$("skipBtn"); sb.classList.toggle("hidden",!(!g.locked&&(g.endless||g.i+1<g.qs.length))); sb.disabled=(g.skipLeft??1)<1; }
+  { const sb=$("skipBtn"); sb.classList.toggle("hidden",!(!g.locked&&!q.trip&&(g.endless||g.i+1<g.qs.length))); sb.disabled=(g.skipLeft??1)<1; }
   document.querySelector(".panel").classList.toggle("slim",!g.locked&&!q.choices.length&&q.kind==="FIND"&&!q.lm&&!q.lake&&!q.peak);
   $("choices").classList.toggle("c6",!g.locked&&q.choices.length===6);
   $("choices").innerHTML=g.locked ? (g.sprint?"":(q.kind==="BIGGER"?numCard(q):q.lm?landmarkCard(q):q.peak?peakCard(q):q.river?riverCard(q):q.lake?lakeCard(q):q.kind==="PATH"?pathCard(q):countryCard(q.target))+neighbourNote(q)) :
