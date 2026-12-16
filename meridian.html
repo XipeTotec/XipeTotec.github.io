@@ -1740,7 +1740,7 @@ class MapView {
     else { this.s=Math.min(Math.max(this.s,this.fit),this.fit*MAX_ZOOM); this.ox=this.cx(this.s,this.ox); this.oy=this.cy(this.s,this.oy); }
     this.sizeOverlay(); this.draw(); this.drawOverlay();
   }
-  onProjection(){ cancelAnimationFrame(this.raf); if(this.w){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; } this.draw(); }
+  onProjection(){ cancelAnimationFrame(this.raf); this.stopFling(); if(this.w){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; } this.draw(); }
   setWorld(w){ this.world=w; this.isoMap=new Map(w.countries.map(c=>[c.iso,c])); this.draw(); }
   /* ---- pulsing markers on a light overlay canvas (so the map itself isn't redrawn every frame) ---- */
   ensureOverlay(){ if(this.ov) return; const o=document.createElement("canvas"); o.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; this.cv.after(o); this.ov=o; this.octx=o.getContext("2d"); this.sizeOverlay(); }
@@ -1766,7 +1766,7 @@ class MapView {
   setMarks(m){ this.marks=m; this.draw(); }
   toWorld(x,y){ return [(x-this.ox)/this.s,(y-this.oy)/this.s]; }
   zoomAt(px,py,k){
-    if(this.globe){ this.g.z=Math.min(80,Math.max(.8,this.g.z*k)); this.draw(); this.drawOverlay(); return; }
+    if(this.globe){ this.g.z=Math.min(80,Math.max(.8,this.g.z*k)); this.schedule("draw"); return; }
     const ns=Math.min(Math.max(this.s*k,this.fit),this.fit*MAX_ZOOM), f=ns/this.s;
     this.ox=this.cx(ns,px-(px-this.ox)*f); this.oy=this.cy(ns,py-(py-this.oy)*f); this.s=ns; this.schedule("draw");
   }
@@ -1791,7 +1791,7 @@ class MapView {
       const bw=Math.max(r-l,.01), bh=Math.max(bt-tp,.01);
       ts=Math.min(this.w/(bw*pad),this.h/(bh*pad)); ts=Math.min(Math.max(ts,this.fit*(pad<3?1:1.8)),this.fit*16);
       cw1=(l+r)/2; ty=this.h/2-(tp+bt)/2*ts; }
-    ty=this.cy(ts,ty); cancelAnimationFrame(this.raf);
+    ty=this.cy(ts,ty); cancelAnimationFrame(this.raf); this.stopFling();
     if(PROJ.wrap){
       const cw0=(this.w/2-this.ox)/this.s; cw1+=360*Math.round((cw0-cw1)/360);                       // the short way across the date line
       if(instant||settings.reduce){ this.s=ts; this.ox=this.cx(ts,this.w/2-cw1*ts); this.oy=ty; this.draw(); return; }
@@ -1833,10 +1833,19 @@ class MapView {
     const c=this.ctx; c.setTransform(1,0,0,1,0,0);
     c.drawImage(C.cv,Math.round((this.ox-C.ox-m)*d),Math.round((this.oy-C.oy-m)*d));
   }
+  panBy(dx,dy){                                         // move the map (or spin the globe) by a screen distance
+    if(this.globe){ const k=.95/this.gR()/RAD; this.g.lon=((this.g.lon-dx*k+540)%360)-180; this.g.lat=Math.max(-85,Math.min(85,this.g.lat+dy*k)); this.schedule("draw"); }
+    else { this.ox=this.cx(this.s,this.ox+dx); this.oy=this.cy(this.s,this.oy+dy); this.schedule("pan"); } }
+  fling(v){ this.stopFling(); let [vx,vy]=v, t0=performance.now();
+    const step=now=>{ const dt=Math.min(40,now-t0); t0=now; const f=Math.pow(.94,dt/16); vx*=f; vy*=f;
+      if(Math.hypot(vx,vy)<.02){ this._fling=0; if(!this.globe){ this._want=""; this.draw(); } return; }
+      this.panBy(vx*dt,vy*dt); this._fling=requestAnimationFrame(step); };
+    this._fling=requestAnimationFrame(step); }
+  stopFling(){ if(this._fling){ cancelAnimationFrame(this._fling); this._fling=0; } }
   schedule(kind){                                       // many pointer / wheel events can arrive per frame: paint once
     if(kind==="pan"&&this._want!=="draw") this._want="pan"; else this._want="draw";
     if(this._raf2) return; this._raf2=requestAnimationFrame(()=>{ this._raf2=0; const w=this._want; this._want="";
-      if(this.globe) return; if(w==="pan") this.panDraw(); else this.draw(); });
+      if(this.globe){ this.draw(); this.drawOverlay(); return; } if(w==="pan") this.panDraw(); else this.draw(); });
   }
   /* Atlas: a soft water-line and a firm coast under the fills. The thick strokes sit half under the land, so shared borders keep only the thin line and coasts keep the heavy one. */
   coastHalo(c,s,keep,glob){
@@ -1958,7 +1967,7 @@ class MapView {
       const n=Math.hypot(sx,sy,sz)||1; sx/=n; sy/=n; sz/=n; lat=Math.asin(Math.max(-1,Math.min(1,sz)))/RAD; lon=Math.atan2(sy,sx)/RAD;
       let rho=0; for(const k of list){ const v=k.gc.v; rho=Math.max(rho,Math.acos(Math.max(-1,Math.min(1,sx*v[0]+sy*v[1]+sz*v[2])))+k.gc.rhoMain); }
       z=this.zFor(rho,pad,pad<3?1:1.3); }
-    cancelAnimationFrame(this.raf); const norm=l=>((l+540)%360)-180;
+    cancelAnimationFrame(this.raf); this.stopFling(); const norm=l=>((l+540)%360)-180;
     const g0={...this.g}; let dl=((lon-g0.lon+540)%360)-180;
     if(instant||settings.reduce){ this.g={lon:norm(g0.lon+dl),lat,z}; this.draw(); this.drawOverlay(); return; }
     const t0=performance.now(), D=700, lz0=Math.log(g0.z), lz1=Math.log(z);
@@ -1975,15 +1984,15 @@ class MapView {
     return this.world.hitGeo(lon,lat,(settings.tiny?24:14)/R/RAD);
   }
   refreshMode(){                                    // flat <-> globe switch from Settings
-    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.raf); this.stopFling();
     if(this.w){ if(this.globe) this.g={lon:15,lat:20,z:1}; else { this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); } }
     this.draw(); this.drawOverlay();
   }
   bind(){
-    const cv=this.cv, ptrs=new Map(); let down=null, moved=false, lastDist=0, vel=0, lastT=0;
+    const cv=this.cv, ptrs=new Map(); let down=null, moved=false, lastDist=0, vel=0, lastT=0, fv=[0,0];
     const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
     cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,pos(e));
-      if(ptrs.size===1){ down={p:pos(e),t:performance.now()}; moved=false; vel=0; lastT=e.timeStamp; } else { moved=true; lastDist=0; } });
+      this.stopFling(); if(ptrs.size===1){ down={p:pos(e),t:performance.now()}; moved=false; vel=0; fv=[0,0]; lastT=e.timeStamp; } else { moved=true; lastDist=0; } });
     cv.addEventListener("pointermove",e=>{
       if(!ptrs.has(e.pointerId)) return; const prev=ptrs.get(e.pointerId), now=pos(e); ptrs.set(e.pointerId,now);
       if(ptrs.size===1){
@@ -1991,16 +2000,16 @@ class MapView {
         const dt=Math.max(1,e.timeStamp-lastT); lastT=e.timeStamp; const sp=Math.hypot(now[0]-prev[0],now[1]-prev[1])/dt; vel=vel?vel*.7+sp*.3:sp;
         const gain=1+Math.min(1.6,Math.max(0,(vel-.5)*.9));            // drag faster and the map travels further than your finger: slow drags stay exact
         const ddx=(now[0]-prev[0])*gain, ddy=(now[1]-prev[1])*gain;
-        if(moved&&this.globe){ const k=.95/this.gR()/RAD; cancelAnimationFrame(this.raf);
-          this.g.lon=((this.g.lon-ddx*k+540)%360)-180; this.g.lat=Math.max(-85,Math.min(85,this.g.lat+ddy*k)); this.draw(); this.drawOverlay(); }
-        else if(moved){ this.ox=this.cx(this.s,this.ox+ddx); this.oy=this.cy(this.s,this.oy+ddy); this.schedule("pan"); }
+        if(moved){ if(this.globe) cancelAnimationFrame(this.raf); this.panBy(ddx,ddy);
+          const a=Math.min(1,dt/24); fv=[fv[0]*(1-a)+ddx/dt*a, fv[1]*(1-a)+ddy/dt*a]; }
       } else if(ptrs.size===2){
         const [a,b]=[...ptrs.values()], dist=Math.hypot(a[0]-b[0],a[1]-b[1]);
         if(lastDist) this.zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,dist/lastDist);
         lastDist=dist;
       } });
     const up=e=>{ const wasOne=ptrs.size===1; ptrs.delete(e.pointerId);
-      if(wasOne&&moved&&!this.globe&&this._cache){ this._want=""; this.draw(); }      // settle on an exact repaint
+      if(wasOne&&moved&&!settings.reduce&&e.timeStamp-lastT<60&&Math.hypot(fv[0],fv[1])>.25) this.fling(fv);   // let a quick flick glide on
+      else if(wasOne&&moved&&!this.globe&&this._cache){ this._want=""; this.draw(); }      // settle on an exact repaint
       if(wasOne && down && !moved && performance.now()-down.t<500 && this.onTap && this.world){
         let c; if(this.pickLakes&&this.lakes) c=this.hitLake(down.p[0],down.p[1]); else if(this.pickPeaks&&this.peaks) c=this.hitPeak(down.p[0],down.p[1]); else if(this.globe) c=this.hitGlobe(down.p[0],down.p[1]); else { let [wx,wy]=this.toWorld(down.p[0],down.p[1]); if(PROJ.wrap) wx=((wx%360)+360)%360; c=this.world.hit(wx,wy,(settings.tiny?24:14)/this.s,settings.tiny?this.s:0,this.dotR(this.s)); }
         if(c) this.onTap(c); else if(this.onBlank) this.onBlank(); }
