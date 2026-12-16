@@ -42,3 +42,7 @@ The encrypted file is still public, so its safety rests on the password's length
 - `wb` is the business's own website and `lg` a logo or site icon on that site, both checked by hand. Logos load from the business's site with no referrer; if one fails, the initials show.
 - The detail view shows a funding-by-year bar chart when a business has more than 3 grants or tenders with a value.
 - ABNs were checked with the ABN check-digit rule. ABN Lookup blocks automated checks, so status, GST and entity details still open per business through the ABN Lookup link.
+
+### 16 December 2026 (later)
+- Duplicate grant and tender entries removed (173 across 167 businesses): same type, year and amount with matching description or date. One entry kept, with both source links (`us`).
+- Watch points (`fx`) on 11 businesses from public news, shown as a ! on cards, a box in the detail view and a "Watch point" signal filter.
