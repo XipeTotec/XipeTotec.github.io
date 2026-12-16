@@ -49,3 +49,4 @@ The encrypted file is still public, so its safety rests on the password's length
 - News tab: every News item across the filtered businesses, newest first, with date, list, region, business (opens its details) and source.
 - UI refresh: warm palette with orange accent, pill search, solid tabs, borderless cards with soft shadows, compact 4-up stats on phones; light and dark.
 - Colours aligned to Aboriginal Investment NT's website palette (black, ochre #cf8a1f, sand #ffc872), no logo or name.
+- 16 Dec 2026: merged 40 grants listed under both NTAIC and AINT names (same funder after the name change); NTAIC-era grants count as AINT funded.
