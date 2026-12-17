@@ -314,6 +314,32 @@ footer{opacity:.8}
 .card .v{display:flex;flex-direction:column;align-items:flex-end;gap:2px}#dCopy{margin-left:auto}#dCopy+.x{margin-left:6px}.card .v b{font-size:.9rem;color:var(--acc-t)}
 .totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:1.2rem;box-shadow:var(--shadow);cursor:pointer;z-index:20}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.home{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.htiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ht{background:var(--card);border:0;border-radius:var(--r,14px);box-shadow:var(--shadow);padding:14px;text-align:left;color:var(--ink);cursor:pointer;min-height:44px}
+.ht b{display:block;font-family:var(--display);font-size:1.7rem;line-height:1.05;letter-spacing:-.02em}
+.ht span{font-size:.8rem;color:var(--muted)}
+.ht.acc b{color:var(--acc-t,var(--amber))}.ht.warnt b{color:var(--red)}
+.hcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hp{background:var(--card);border-radius:var(--r,14px);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.hp h2{margin:0 0 6px;font-size:.95rem}
+.hr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;border:0;background:none;color:var(--ink);padding:7px 0;font:inherit;font-size:.86rem;text-align:left;cursor:pointer;min-height:36px}
+.hr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr i{height:9px;background:var(--soft);border-radius:5px;position:relative;overflow:hidden}
+.hr i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--sea);border-radius:5px}
+.hr b{text-align:right}
+.hl,.hu{display:flex;justify-content:space-between;gap:10px;border:0;border-top:1px solid var(--edge);background:none;color:var(--ink);padding:10px 0;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.hl span{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hu{flex-direction:column;gap:2px}.hn{font-weight:700}.hd{font-size:.86rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hu .dt{font-size:.75rem;color:var(--muted)}
+.hmore{align-self:flex-start;margin-top:6px;border:0;background:none;color:var(--sea);font:inherit;font-weight:700;padding:8px 0;cursor:pointer}
+@media (max-width:640px){
+  .htiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hcols{grid-template-columns:1fr}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;width:auto;border-radius:0;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--edge);box-shadow:0 -4px 14px rgb(0 0 0/.08)}
+  .tabs button{padding:11px 2px;font-size:.8rem}
+  main{padding-bottom:84px}
+  .totop{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -359,10 +385,11 @@ footer{opacity:.8}
 
   <main>
     <div class="unlocktop" id="unlockTop" hidden><span>Full data is locked.</span><button class="ghost primary" id="unlockTopBtn">Unlock full data</button></div>
-    <nav class="tabs" id="tabs" aria-label="View"><button data-v="list" aria-pressed="true">List</button><button data-v="map" aria-pressed="false">Map</button><button data-v="regions" aria-pressed="false">Regions</button><button data-v="news" aria-pressed="false">News</button></nav>
+    <nav class="tabs" id="tabs" aria-label="View"><button data-v="home" aria-pressed="false">Home</button><button data-v="list" aria-pressed="true">List</button><button data-v="map" aria-pressed="false">Map</button><button data-v="regions" aria-pressed="false">Regions</button><button data-v="news" aria-pressed="false">News</button></nav>
     <p class="sub">Northern Territory businesses found in public tender awards, grant lists, news, industry awards and business directories. Each entry is a lead from public sources: check ownership and trading status before relying on it.</p>
     <section class="rhead" id="rhead" hidden></section>
     <div class="rgrid" id="rgrid" hidden></div>
+    <section class="home" id="home" hidden aria-label="Overview"></section>
     <section class="stats" id="stats" aria-live="polite"></section>
     <details class="sectors" id="sectors" open><summary>By sector</summary><div class="bars" id="bars"></div></details>
     <div class="meta"><span class="count" id="count">Loading…</span><div class="chips" id="chips"></div><button class="ghost" id="csv">Download CSV</button></div>
@@ -405,7 +432,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261217e').then(r=>r.json()),fetch('places.json?v=20261217e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261217f').then(r=>r.json()),fetch('places.json?v=20261217e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   P=pl;MV=(d.meta&&d.meta.mv)||{};
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
@@ -443,8 +470,8 @@ $('#pwForm').onsubmit=async e=>{e.preventDefault();const pw=$('#pwIn').value;if(
   catch{$('#pwErr').textContent='That password did not open the file.'}finally{$('#pwGo').disabled=false}};
 
 function state(){return {v:mode,l:list,q:$('#q').value.trim(),reg:$('#reg').value,sec:$('#sec').value,el:$('#el').value,t:$('#t').value,sig:$('#sig').value,yr:$('#yr').value,sort:$('#sort').value}}
-function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);if(s.v!=='list')p.set('v',s.v);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='recent')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
-function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l'))list=p.get('l');mode=['map','regions','news'].includes(p.get('v'))?p.get('v'):'list';
+function writeHash(){const s=state(),p=new URLSearchParams();p.set('l',s.l);p.set('v',s.v);for(const k of ['q',...F])if(s[k])p.set(k,s[k]);if(s.sort!=='recent')p.set('sort',s.sort);if(openId)p.set('id',openId);history.replaceState(null,'','#'+p)}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('l'))list=p.get('l');mode=['home','list','map','regions','news'].includes(p.get('v'))?p.get('v'):(p.get('q')||p.get('id')||F.some(k=>p.get(k))?'list':'home');
   for(const k of ['q',...F,'sort'])if(p.get(k))$('#'+k).value=p.get(k);syncSeg()}
 function openFromHash(id){id=id||new URLSearchParams(location.hash.slice(1)).get('id');const k=id&&(MV[id]||id),r=k&&ROWS.find(x=>x.id===k);if(r)detail(r)}
 function syncSeg(){$$('#lists button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===list));
@@ -467,6 +494,8 @@ function topSec(rows,n){const m={};for(const r of rows)if(r.sec&&r.sec!=='Not st
 function recent(rows,n){return rows.flatMap(r=>r.sig.filter(isAct).map(s=>({r,s}))).sort((a,b)=>b.s.dt.localeCompare(a.s.dt)).slice(0,n)}
 function layout(s,terms){
   $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
+  const home=mode==='home';$('#home').hidden=!home;
+  if(home){for(const k of ['#list','#stats','#sectors','#more','#mapbox','#news','#rgrid','#rhead'])$(k).hidden=true;$('.meta').hidden=true;homeView();return}
   const grid=mode==='regions'&&!s.reg, rpage=mode==='regions'&&!!s.reg, map=mode==='map', nws=mode==='news';
   $('#news').hidden=!nws; if(nws){$('#list').hidden=true;$('#sectors').hidden=true;NS=0;$('#news').innerHTML='';newsPage();return}
   $('#rgrid').hidden=!grid; $('#rhead').hidden=!rpage; $('#mapbox').hidden=!map;
@@ -476,6 +505,23 @@ function layout(s,terms){
   if(grid)regionGrid(s,terms); if(rpage)regionHead(s);
   if(map)drawMap(s);
 }
+function homeView(){
+  const tot=view.reduce((a,r)=>a+r._v,0),ai=view.filter(r=>r.ai).length,wx=view.filter(r=>r.fx).length;
+  const tile=(b,l,act,cls)=>`<button class="ht${cls?' '+cls:''}" data-act="${act}"><b>${b}</b><span>${l}</span></button>`;
+  const rc={};for(const r of view)rc[r.reg||'Unknown']=(rc[r.reg||'Unknown']||0)+1;
+  const regs=REG_ORDER.filter(g=>rc[g]),mx=Math.max(1,...regs.map(g=>rc[g]));
+  const top=view.filter(r=>r._v>0).sort((a,b)=>b._v-a._v).slice(0,6),rec=recent(view,6);
+  $('#home').innerHTML=`<div class="htiles">${tile(view.length.toLocaleString(),list==='A'?'Aboriginal-owned':list==='O'?'Other NT businesses':'businesses','list','acc')}${tile(fmt(tot)||'$0','grants and tenders','value')}${tile(ai.toLocaleString(),'AINT funded','sig:AINT funded')}${tile(wx.toLocaleString(),'watch points','sig:Watch point','warnt')}</div>
+  <div class="hcols"><div class="hp"><h2>By region</h2>${regs.map(g=>`<button class="hr" data-act="reg:${esc(g)}"><span>${esc(regName(g))}</span><i style="--w:${Math.round(rc[g]/mx*100)}%"></i><b>${rc[g].toLocaleString()}</b></button>`).join('')}</div>
+  <div class="hp"><h2>Most grants and tenders</h2>${top.map(r=>`<button class="hl" data-id="${esc(r.id)}"><span>${esc(r.n)}</span><b>${fmt(r._v)}</b></button>`).join('')||'<p class="empty">None in this view.</p>'}<button class="hmore" data-act="value">See all by funding</button></div></div>
+  <div class="hp"><h2>Latest updates</h2>${rec.map(({r,s})=>`<button class="hu" data-id="${esc(r.id)}"><span class="hn">${esc(r.n)}</span><span class="hd">${esc(s.d)}</span><span class="dt">${esc(s.dt||'')} · ${esc(s.ty)}</span></button>`).join('')}<button class="hmore" data-act="news">See all news</button></div>`;
+}
+$('#home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id){const r=ROWS.find(x=>x.id===b.dataset.id);if(r)detail(r);return}
+  const a=b.dataset.act||'';mode='list';
+  if(a==='value')$('#sort').value='value';else if(a==='news')mode='news';
+  else if(a.startsWith('sig:'))$('#sig').value=a.slice(4);else if(a.startsWith('reg:'))$('#reg').value=a.slice(4);
+  run();scrollTo({top:0})};
 let NI=[],NS=0;
 function newsPage(){if(!NS){NI=view.flatMap(r=>r.sig.filter(g=>g.ty==='News').map(g=>({r,g}))).sort((a,b)=>(b.g.dt||'').localeCompare(a.g.dt||'')||a.r.n.localeCompare(b.r.n));
     $('#count').textContent=`${NI.length.toLocaleString()} news ${NI.length===1?'item':'items'}`;if(!NI.length)$('#news').innerHTML='<p class="empty">No news for these filters. Try fewer filters.</p>'}
