@@ -405,7 +405,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261217c').then(r=>r.json()),fetch('places.json?v=20261216e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261217d').then(r=>r.json()),fetch('places.json?v=20261217d').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   P=pl;MV=(d.meta&&d.meta.mv)||{};
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
@@ -414,7 +414,7 @@ async function load(){
   const hid=new URLSearchParams(location.hash.slice(1)).get('id');fillFilters(); readHash(); run(); offerUnlock(); openFromHash(hid);
 }
 function prep(r){r._v=+r.v||0;r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];if(r.ai)r._k.push('AINT funded');if(r.fx)r._k.push('Watch point');if(r.ntp)r._k.push(r.ntp.s==='confirmed'?'NT office':r.ntp.s==='none'?'No NT office found':'NT office unclear');if(r.nw)r._k.push(r.nw===2?'New this refresh':'Updated this refresh');
-  r._txt=[r.n,...(r.aka||[]),r.sec,r.reg,r.loc,r.fs,r.ev,r.ent,...r.sig.map(s=>s.d)].join(' ').toLowerCase();return r}
+  r._txt=[r.n,...(r.aka||[]),r.sec,r.reg,r.loc,r.hq,r.fs,r.ev,r.ent,...r.sig.map(s=>s.d)].join(' ').toLowerCase();return r}
 function fillFilters(){
   opts($('#reg'),uniq(r=>[r.reg]),'All regions'); opts($('#sec'),uniq(r=>[r.sec]),'All sectors');
   opts($('#el'),uniq(r=>[r.el]),'Any'); opts($('#t'),uniq(r=>[r.t]),'Any');
@@ -539,7 +539,7 @@ function chips(){const s=state(),c=[];if(s.q)c.push(['q',`“${s.q}”`]);for(co
   const n=c.filter(([k])=>k!=='q').length;$('#fcount').hidden=!n;$('#fcount').textContent=n}
 function card(r,i){const own=r.el?`<span class="pill ${r.el.startsWith('Likely')?'a':'ver'}">${esc(r.el)}</span>`:(r.ind&&r.ind!=='No signal'?`<span class="pill ${r.ind.startsWith('Aboriginal-owned')?'a':'ver'}">${esc(r.ind)}</span>`:'');
   const pills=[r.reg,r.sec,r.t,...r._k.filter(k=>!['Contracts','Grants','Directory','News','Register','Updated this refresh'].includes(k))].filter(x=>x&&x!=='Unknown'&&x!=='Not stated').map(p=>`<span class="pill${p==='AINT funded'?' ai':''}">${esc(p)}</span>`).join('');
-  const d=[r.loc,r.ent&&r.ent.split(/ · |; /)[0]].filter(Boolean).join(' · ');
+  const d=[r.loc||(r.hq?'Based in '+r.hq:''),r.ent&&r.ent.split(/ · |; /)[0]].filter(Boolean).join(' · ');
   return `<button class="card" data-i="${i}"><span class="av" style="--h:${hue(r.sec)}">${esc(initials(r.n))}${logo(r)}</span><span class="cb"><span class="n">${esc(r.n)}${r.fx?'<span class="fl" title="Watch point" aria-label="Watch point">!</span>':''}</span><span class="d">${esc(d)||'&nbsp;'}</span><span class="pills">${own}${pills}</span></span>${(r._v||(r.y&&r.y!=='Date not confirmed'))?`<span class="v">${r._v?`<b>${fmt(r._v)}</b>`:''}${r.y&&r.y!=='Date not confirmed'?`<small>latest ${esc(r.y)}</small>`:''}</span>`:''}</button>`}
 function page(){const next=view.slice(shown,shown+PAGE);$('#list').insertAdjacentHTML('beforeend',next.map((r,j)=>card(r,shown+j)).join(''));shown+=next.length;$('#more').hidden=shown>=view.length}
 const logo=r=>r.lg&&safeUrl(r.lg)?`<img src="${esc(r.lg)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
@@ -550,10 +550,10 @@ function fchart(ms){const fy=s=>+((s.dt||'').match(/^\d{4}/)||[0])[0],m=ms.filte
     return `<div class="c" title="${y}: ${fmt(o.g+o.t)}"><span>${fmt(o.g+o.t)}</span><div class="b" style="height:${Math.max(h,2)}px">${o.g?`<i class="g" style="flex:${o.g}"></i>`:''}${o.t?`<i class="tn" style="flex:${o.t}"></i>`:''}</div><span>${y}</span></div>`}).join('')}</div>`}
 function detail(r){
   openId=r.id; writeHash();
-  $('#dName').innerHTML=`${esc(r.n)}<div class="sub2">${esc(r.l==='A'?'Aboriginal-owned list':'Other NT businesses')}${r.loc?' · '+esc(r.loc):''}</div>`;
+  $('#dName').innerHTML=`${esc(r.n)}<div class="sub2">${esc(r.l==='A'?'Aboriginal-owned list':'Other NT businesses')}${r.loc?' · '+esc(r.loc):''}${r.hq?' · based in '+esc(r.hq):''}</div>`;
   $('#dAv').innerHTML=esc(initials(r.n))+logo(r); $('#dAv').style.setProperty('--h',hue(r.sec));
   const val=r.val&&typeof r.val!=='number'?r.val:fmt(r._v);
-  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['NT presence check',r.ntp&&`${r.ntp.s==='confirmed'?'NT office confirmed':r.ntp.s==='none'?'No NT office found':'Unclear'}${r.ntp.p?' ('+r.ntp.p+')':''}${r.ntp.h?', based in '+r.ntp.h:''}. ${r.ntp.d||''} Checked ${r.ntp.dt||''}`,0,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
+  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Based in',r.hq&&(r.hq+' (address on its directory listing)')],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['NT presence check',r.ntp&&`${r.ntp.s==='confirmed'?'NT office confirmed':r.ntp.s==='none'?'No NT office found':'Unclear'}${r.ntp.p?' ('+r.ntp.p+')':''}${r.ntp.h?', based in '+r.ntp.h:''}. ${r.ntp.d||''} Checked ${r.ntp.dt||''}`,0,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
     .filter(([,v])=>v&&v!=='Unknown').map(([k,v,p,w])=>`<div class="fact${p?' priv':''}${w?' wide':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const sorted=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')),isM=s=>/Contracts|Grants/.test(sigKind(s.ty)),mSig=sorted.filter(isM),oSig=sorted.filter(s=>!isM(s));
   const li=s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}${(s.us||[]).filter(safeUrl).map((u,k)=>` <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Source ${k+2}</a>`).join('')}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`,sigs=oSig.map(li).join(''),msigs=mSig.map(li).join('');
