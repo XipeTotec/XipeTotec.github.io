@@ -422,7 +422,7 @@ footer{opacity:.8}
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const PAGE=48; let ROWS=[], view=[], shown=0, list='A', HAS_PRIV=false, openId='', mode='list', P={}, MV={};
 const F=['reg','sec','el','t','sig','yr'], FL={reg:'Region',sec:'Sector',el:'Eligibility',t:'Size tier',sig:'Signal',yr:'Year'};
-const fmt=v=>{if(v===''||v==null)return '';v=+v;return v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+Math.round(v/1e3)+'k':v?'$'+Math.round(v):''};
+const fmt=v=>{if(v===''||v==null)return '';v=+v;return v>=1e9?'$'+(v/1e9).toFixed(1)+'b':v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+Math.round(v/1e3)+'k':v?'$'+Math.round(v):''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const sigKind=t=>t.startsWith('Tender')?'Contracts':t.startsWith('Grant')?'Grants':t;
@@ -509,7 +509,7 @@ function homeView(){
   const tot=view.reduce((a,r)=>a+r._v,0),ai=view.filter(r=>r.ai).length,wx=view.filter(r=>r.fx).length;
   const tile=(b,l,act,cls)=>`<button class="ht${cls?' '+cls:''}" data-act="${act}"><b>${b}</b><span>${l}</span></button>`;
   const rc={};for(const r of view)rc[r.reg||'Unknown']=(rc[r.reg||'Unknown']||0)+1;
-  const regs=REG_ORDER.filter(g=>rc[g]),mx=Math.max(1,...regs.map(g=>rc[g]));
+  const tail=['Interstate (NT work)','NT (not stated)','Unknown'],regs=REG_ORDER.filter(g=>rc[g]&&!tail.includes(g)).sort((x,y)=>rc[y]-rc[x]).concat(tail.filter(g=>rc[g])),mx=Math.max(1,...regs.map(g=>rc[g]));
   const top=view.filter(r=>r._v>0).sort((a,b)=>b._v-a._v).slice(0,6),rec=recent(view,6);
   $('#home').innerHTML=`<div class="htiles">${tile(view.length.toLocaleString(),list==='A'?'Aboriginal-owned':list==='O'?'Other NT businesses':'businesses','list','acc')}${tile(fmt(tot)||'$0','grants and tenders','value')}${tile(ai.toLocaleString(),'AINT funded','sig:AINT funded')}${tile(wx.toLocaleString(),'watch points','sig:Watch point','warnt')}</div>
   <div class="hcols"><div class="hp"><h2>By region</h2>${regs.map(g=>`<button class="hr" data-act="reg:${esc(g)}"><span>${esc(regName(g))}</span><i style="--w:${Math.round(rc[g]/mx*100)}%"></i><b>${rc[g].toLocaleString()}</b></button>`).join('')}</div>
