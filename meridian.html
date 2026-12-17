@@ -1738,7 +1738,7 @@ class MapView {
   cy(s,y){ const hh=PROJ.h*s; return hh<=this.h ? (this.h-hh)/2 : Math.min(0,Math.max(this.h-hh,y)); }
   resize(){
     const r=this.cv.getBoundingClientRect(); if(r.width<2||r.height<2) return;
-    const dpr=window.devicePixelRatio||1; if(this.inited&&r.width===this.w&&r.height===this.h&&dpr===this.dpr) return;
+    const dpr=Math.min(2,window.devicePixelRatio||1); if(this.inited&&r.width===this.w&&r.height===this.h&&dpr===this.dpr) return;
     this.dpr=dpr; this.cv.width=Math.round(r.width*this.dpr); this.cv.height=Math.round(r.height*this.dpr);
     this.w=r.width; this.h=r.height;
     if(!this.inited){ this.s=this.fit; this.ox=this.cx(this.s,this.homeX(this.s)); this.oy=this.cy(this.s,0); this.inited=true; if(this.pending!==undefined){ const p=this.pending; this.pending=undefined; this.run(p,true);} }
@@ -1823,30 +1823,33 @@ class MapView {
      bigger off-screen canvas and then just moved around, and repainted only when the edge of that canvas is reached. */
   panDraw(){
     if(!this.w||this.globe||!this.world) return this.draw();
-    const d=this.dpr, m=Math.round(Math.min(260,Math.max(120,Math.min(this.w,this.h)*.4)));
+    const d=this.dpr, m=Math.round(Math.min(600,Math.max(160,Math.max(this.w,this.h)*.6))), P=PROJ.w*this.s;
+    const wd=v=>PROJ.wrap?v-P*Math.round(v/P):v;                    // the flat world repeats sideways, so a wrap is not a real move
     let C=this._cache;
-    const ok=C&&C.s===this.s&&C.pid===PROJ.id&&C.w===this.w&&C.h===this.h&&C.d===d&&C.m===m&&Math.abs(this.ox-C.ox)<=m-6&&Math.abs(this.oy-C.oy)<=m-6;
+    const ok=C&&C.s===this.s&&C.pid===PROJ.id&&C.w===this.w&&C.h===this.h&&C.d===d&&C.m===m&&Math.abs(wd(this.ox-C.ox)-C.bx)<=m-6&&Math.abs(this.oy-C.oy-C.by)<=m-6;
     if(!ok){
+      const v=this._pv||[0,0], lean=x=>Math.max(-m*.6,Math.min(m*.6,x*10));     // spend more of the margin ahead of the drag
+      const bx=lean(v[0]), by=lean(v[1]);
       const W=Math.round((this.w+2*m)*d), H=Math.round((this.h+2*m)*d);
       if(W*H>3.2e7){ this._cache=null; return this.drawFlat(); }               // too big to cache: just paint
       const cv=(C&&C.cv)||document.createElement("canvas"); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
       const keep=[this.ctx,this.w,this.h,this.ox,this.oy];
-      this.ctx=cv.getContext("2d"); this.w=keep[1]+2*m; this.h=keep[2]+2*m; this.ox=keep[3]+m; this.oy=keep[4]+m;
+      this.ctx=cv.getContext("2d"); this.w=keep[1]+2*m; this.h=keep[2]+2*m; this.ox=keep[3]+m+bx; this.oy=keep[4]+m+by;
       try{ this.drawFlat(); } finally{ [this.ctx,this.w,this.h,this.ox,this.oy]=keep; }
-      C=this._cache={cv,ox:this.ox,oy:this.oy,s:this.s,pid:PROJ.id,w:this.w,h:this.h,d,m};
+      C=this._cache={cv,ox:this.ox,oy:this.oy,bx,by,s:this.s,pid:PROJ.id,w:this.w,h:this.h,d,m};
     }
     const c=this.ctx; c.setTransform(1,0,0,1,0,0);
-    c.drawImage(C.cv,Math.round((this.ox-C.ox-m)*d),Math.round((this.oy-C.oy-m)*d));
+    c.drawImage(C.cv,Math.round((wd(this.ox-C.ox)-C.bx-m)*d),Math.round((this.oy-C.oy-C.by-m)*d));
   }
   panBy(dx,dy){                                         // move the map (or spin the globe) by a screen distance
     if(this.globe){ const k=.95/this.gR()/RAD; this.g.lon=((this.g.lon-dx*k+540)%360)-180; this.g.lat=Math.max(-85,Math.min(85,this.g.lat+dy*k)); this.schedule("draw"); }
-    else { this.ox=this.cx(this.s,this.ox+dx); this.oy=this.cy(this.s,this.oy+dy); this.schedule("pan"); } }
+    else { const v=this._pv||[0,0]; this._pv=[v[0]*.6+dx*.4,v[1]*.6+dy*.4]; this.ox=this.cx(this.s,this.ox+dx); this.oy=this.cy(this.s,this.oy+dy); this.schedule("pan"); } }
   fling(v){ this.stopFling(); let [vx,vy]=v, t0=performance.now();
     const step=now=>{ const dt=Math.min(40,now-t0); t0=now; const f=Math.pow(.94,dt/16); vx*=f; vy*=f;
       if(Math.hypot(vx,vy)<.02){ this._fling=0; if(!this.globe){ this._want=""; this.draw(); } return; }
       this.panBy(vx*dt,vy*dt); this._fling=requestAnimationFrame(step); };
     this._fling=requestAnimationFrame(step); }
-  stopFling(){ if(this._fling){ cancelAnimationFrame(this._fling); this._fling=0; } }
+  stopFling(){ this._pv=null; if(this._fling){ cancelAnimationFrame(this._fling); this._fling=0; } }
   schedule(kind){                                       // many pointer / wheel events can arrive per frame: paint once
     if(kind==="pan"&&this._want!=="draw") this._want="pan"; else this._want="draw";
     if(this._raf2) return; this._raf2=requestAnimationFrame(()=>{ this._raf2=0; const w=this._want; this._want="";
@@ -1995,8 +1998,8 @@ class MapView {
   }
   bind(){
     const cv=this.cv, ptrs=new Map(); let down=null, moved=false, lastDist=0, vel=0, lastT=0, fv=[0,0];
-    const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
-    cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,pos(e));
+    let rect=null; const pos=e=>{ const r=rect||cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+    cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); if(!ptrs.size) rect=cv.getBoundingClientRect(); ptrs.set(e.pointerId,pos(e));
       this.stopFling(); if(ptrs.size===1){ down={p:pos(e),t:performance.now()}; moved=false; vel=0; fv=[0,0]; lastT=e.timeStamp; } else { moved=true; lastDist=0; } });
     cv.addEventListener("pointermove",e=>{
       if(!ptrs.has(e.pointerId)) return; const prev=ptrs.get(e.pointerId), now=pos(e); ptrs.set(e.pointerId,now);
@@ -2018,8 +2021,8 @@ class MapView {
       if(wasOne && down && !moved && performance.now()-down.t<500 && this.onTap && this.world){
         let c; if(this.pickLakes&&this.lakes) c=this.hitLake(down.p[0],down.p[1]); else if(this.pickPeaks&&this.peaks) c=this.hitPeak(down.p[0],down.p[1]); else if(this.globe) c=this.hitGlobe(down.p[0],down.p[1]); else { let [wx,wy]=this.toWorld(down.p[0],down.p[1]); if(PROJ.wrap) wx=((wx%360)+360)%360; c=this.world.hit(wx,wy,(settings.tiny?24:14)/this.s,settings.tiny?this.s:0,this.dotR(this.s)); }
         if(c) this.onTap(c); else if(this.onBlank) this.onBlank(); }
-      if(ptrs.size===0) down=null; lastDist=0; };
-    cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);down=null;});
+      if(ptrs.size===0){ down=null; rect=null; } lastDist=0; };
+    cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);down=null;if(!ptrs.size) rect=null;});
     cv.addEventListener("wheel",e=>{ e.preventDefault(); const [x,y]=pos(e); this.zoomAt(x,y,Math.exp(-e.deltaY*.0015)); },{passive:false});
   }
 }
