@@ -405,7 +405,7 @@ function opts(sel,vals,all){const cur=sel.value;sel.innerHTML=`<option value="">
 function yk(y){const m=(y||'').match(/(\d{4})(?:\D(\d{2}))?/);return m?(m[2]?+('20'+m[2]):+m[1]):0}
 function uniq(f){return [...new Set(ROWS.flatMap(f))].filter(Boolean).sort()}
 async function load(){
-  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261217b').then(r=>r.json()),fetch('places.json?v=20261216e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [d,pl]=await Promise.all([fetch('businesses.json?v=20261217c').then(r=>r.json()),fetch('places.json?v=20261216e').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   P=pl;MV=(d.meta&&d.meta.mv)||{};
   ROWS=d.rows.map(prep);
   $('#cA').textContent=ROWS.filter(r=>r.l==='A').length.toLocaleString();
@@ -413,7 +413,7 @@ async function load(){
   $('#cAll').textContent=ROWS.length.toLocaleString();
   const hid=new URLSearchParams(location.hash.slice(1)).get('id');fillFilters(); readHash(); run(); offerUnlock(); openFromHash(hid);
 }
-function prep(r){r._v=+r.v||0;r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];if(r.ai)r._k.push('AINT funded');if(r.fx)r._k.push('Watch point');if(r.nw)r._k.push(r.nw===2?'New this refresh':'Updated this refresh');
+function prep(r){r._v=+r.v||0;r._k=[...new Set(r.sig.map(s=>sigKind(s.ty)))];if(r.ai)r._k.push('AINT funded');if(r.fx)r._k.push('Watch point');if(r.ntp)r._k.push(r.ntp.s==='confirmed'?'NT office':r.ntp.s==='none'?'No NT office found':'NT office unclear');if(r.nw)r._k.push(r.nw===2?'New this refresh':'Updated this refresh');
   r._txt=[r.n,...(r.aka||[]),r.sec,r.reg,r.loc,r.fs,r.ev,r.ent,...r.sig.map(s=>s.d)].join(' ').toLowerCase();return r}
 function fillFilters(){
   opts($('#reg'),uniq(r=>[r.reg]),'All regions'); opts($('#sec'),uniq(r=>[r.sec]),'All sectors');
@@ -553,7 +553,7 @@ function detail(r){
   $('#dName').innerHTML=`${esc(r.n)}<div class="sub2">${esc(r.l==='A'?'Aboriginal-owned list':'Other NT businesses')}${r.loc?' · '+esc(r.loc):''}</div>`;
   $('#dAv').innerHTML=esc(initials(r.n))+logo(r); $('#dAv').style.setProperty('--h',hue(r.sec));
   const val=r.val&&typeof r.val!=='number'?r.val:fmt(r._v);
-  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
+  const facts=[['Eligibility',r.el,1],['Size tier',r.t,1],['Ownership signal',r.ind],['Sector',r.sec],['Region',r.reg],['Entity',r.ent,0,1],['Finance signal',r.fs,1,1],['Evidence',r.ev,1,1],['NT presence check',r.ntp&&`${r.ntp.s==='confirmed'?'NT office confirmed':r.ntp.s==='none'?'No NT office found':'Unclear'}${r.ntp.p?' ('+r.ntp.p+')':''}${r.ntp.h?', based in '+r.ntp.h:''}. ${r.ntp.d||''} Checked ${r.ntp.dt||''}`,0,1],['Also known as',(r.aka||[]).join(', '),0,1],['Record ID',r.id]]
     .filter(([,v])=>v&&v!=='Unknown').map(([k,v,p,w])=>`<div class="fact${p?' priv':''}${w?' wide':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const sorted=r.sig.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')),isM=s=>/Contracts|Grants/.test(sigKind(s.ty)),mSig=sorted.filter(isM),oSig=sorted.filter(s=>!isM(s));
   const li=s=>`<li><span class="t ${esc(sigKind(s.ty))}">${esc(s.ty)}</span><span>${esc(s.d)}${safeUrl(s.u)?` <a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}${(s.us||[]).filter(safeUrl).map((u,k)=>` <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Source ${k+2}</a>`).join('')}</span><span class="val">${fmt(s.v)}</span>${s.dt?`<span class="dt">${esc(s.dt)}</span>`:''}</li>`,sigs=oSig.map(li).join(''),msigs=mSig.map(li).join('');
@@ -561,7 +561,7 @@ function detail(r){
   const sn=r.sig.find(g=>/Supply Nation/i.test(g.d)&&safeUrl(g.u)), ni=r.sig.find(g=>/NTIBN/.test(g.d)&&safeUrl(g.u)), snT=sn&&(sn.d.match(/\((Certified|Registered)\)/)||[])[1];
   const links=[safeUrl(r.wb)&&['Website',r.wb],
     abn?[`ABN ${abn.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/,'$1 $2 $3 $4')} on ABN Lookup`,'https://abr.business.gov.au/ABN/View?abn='+abn]:['Search ABN Lookup','https://abr.business.gov.au/Search/ResultsActive?SearchText='+encodeURIComponent(r.n)],
-    sn&&[`Supply Nation directory${snT?' ('+snT+')':''}`,sn.u], ni&&['NTIBN members list',ni.u]].filter(Boolean)
+    r.ntp&&safeUrl(r.ntp.u)&&['NT presence source',r.ntp.u],sn&&[`Supply Nation directory${snT?' ('+snT+')':''}`,sn.u], ni&&['NTIBN members list',ni.u]].filter(Boolean)
     .map(([t,u])=>`<a class="ghost" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('');
   const src=(r.src||[]).filter(s=>safeUrl(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||s.u)}</a></li>`).join('');
   const wx=(r.fx||[]).map(f=>`<p>${esc(f.d)} <span class="dt">${esc(f.dt||'')}</span>${safeUrl(f.u)?` <a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer">Source</a>`:''}</p>`).join('');
@@ -570,9 +570,9 @@ function detail(r){
     <p class="note">Public-source lead only. Check ownership, control and trading status (ABR, ASIC, Supply Nation, NTIBN) before relying on it.</p>`;
   $('#copyLink').onclick=e=>{navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copied')};
   if(!$('#dlg').open)$('#dlg').showModal(); $('#dlg').scrollTop=0}
-function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence'],['ai','AINT funded'],['fx','Watch points']].filter(c=>HAS_PRIV||!['el','t','fs','ev'].includes(c[0]));
+function csv(){const cols=[['id','ID'],['n','Business'],['l','List'],['el','Eligibility'],['sec','Sector'],['t','Size tier'],['reg','Region'],['loc','Locality'],['ent','Entity'],['_v','Contracts & grants (AUD)'],['y','Latest year'],['fs','Finance signal'],['ev','Evidence'],['ai','AINT funded'],['fx','Watch points'],['ntp','NT presence check']].filter(c=>HAS_PRIV||!['el','t','fs','ev'].includes(c[0]));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):k==='ai'?(r.ai?'Yes':''):k==='fx'?(r.fx||[]).map(f=>f.d).join('; '):r[k])).join(','))).join('\n');
+  const body=[cols.map(c=>q(c[1])).join(',')].concat(view.map(r=>cols.map(([k])=>q(k==='l'?(r.l==='A'?'Aboriginal':'Other NT'):k==='ai'?(r.ai?'Yes':''):k==='fx'?(r.fx||[]).map(f=>f.d).join('; '):k==='ntp'?(r.ntp?r.ntp.s+(r.ntp.p?' ('+r.ntp.p+')':''):''):r[k])).join(','))).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download='nt-businesses.csv';a.click()}
 
 const side=$('#side'),scrim=$('#scrim');
