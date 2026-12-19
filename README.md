@@ -8,7 +8,7 @@ Browser games and apps, served with GitHub Pages at https://xipetotec.github.io/
 | [`data/nt-business/`](https://xipetotec.github.io/data/nt-business/) | NT Business Finder, a search and filter page over Northern Territory businesses from public tenders, grants, news, awards and directories (data in `businesses.json`; eligibility and finance notes are kept out of the public data, see `data/nt-business/README.md`) |
 | [`meridian.html`](https://xipetotec.github.io/meridian.html) | Meridian, a world map quiz |
 | [`outline.html`](https://xipetotec.github.io/outline.html) | Outline, a daily country-shape guessing game with border distance and direction hints, practice by region, and capital and flag bonus questions. Country shapes come from Natural Earth (public domain) and flags from flagcdn |
-| [`rungs.html`](https://xipetotec.github.io/rungs.html) | Rungs, a word ladder game |
+| [`rungs.html`](https://xipetotec.github.io/rungs.html) | Rungs, a word ladder game: Daily Climb with past ladders to catch up on, Levels, Endless, Sprint, Par or Bust and Marathon, light and dark themes |
 | [`wordl/`](https://xipetotec.github.io/wordl/) | Wordl, a five-letter word game: Daily word, past puzzles to catch up on, endless Classic runs (Easy, Normal, Expert), levels and tiered badges, light and dark themes |
 | [`history.html`](https://xipetotec.github.io/history.html) | Year by Year, a history dates quiz (events load from `history-events.json`) |
 | [`tides.html`](https://xipetotec.github.io/tides.html) | Nightcliff Tides, a tides, fishing and weather dashboard |
