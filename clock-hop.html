@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clock Hop</title>
+<meta name="description" content="Clock Hop: guess what time it is right now in cities around the world. The closer you get, the more you score.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clock Hop">
+<meta property="og:title" content="Clock Hop">
+<meta property="og:description" content="What time is it in Kathmandu right now? Guess, and score by how close you get.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/geo/common.css">
+<style>
+/* Clock Hop: a city, your own clock as a reference, and a big adjustable time. A 24-hour strip shows how far off the guess was. */
+.city{display:flex;align-items:center;gap:12px;margin-top:4px;animation:pop .45s var(--spring)}
+.city img{width:44px;flex:none}
+.city h2{margin:0;font:800 1.9rem/1 var(--display);letter-spacing:-.03em;overflow-wrap:anywhere}
+.city small{display:block;color:var(--muted);margin-top:3px}
+.mine{margin-top:12px;color:var(--muted);font-size:.92rem;display:flex;align-items:center;gap:6px}
+.mine b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dial{margin-top:10px;text-align:center;padding:18px 14px 16px}
+.dial .t{font:800 3.4rem/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dial .t.wrong{color:var(--muted);text-decoration:line-through;text-decoration-thickness:3px;font-size:2rem}
+.dial .rel{color:var(--muted);font-size:.9rem;margin-top:6px;min-height:1.3em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.steps button{border:1px solid var(--edge);background:var(--bg);border-radius:12px;padding:11px 2px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.steps button:active{transform:scale(.95)}
+input[type=range]{width:100%;margin:14px 0 0;accent-color:var(--accent)}
+.strip{position:relative;height:30px;margin:16px 4px 6px;border-radius:999px;background:linear-gradient(90deg,#24344a 0%,#3b5a86 20%,#f2c766 35%,#9fd3ea 50%,#f2c766 70%,#3b5a86 82%,#24344a 100%)}
+.strip i{position:absolute;top:-6px;width:4px;height:42px;border-radius:2px;margin-left:-2px;transition:left .5s var(--ease)}
+.strip i.g{background:var(--near)}
+.strip i.a{background:var(--hit);box-shadow:0 0 0 2px var(--card)}
+.legend{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.key{display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:.85rem;color:var(--muted)}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.key .g::before{background:var(--near)}.key .a::before{background:var(--hit)}
+.pts{font:800 1.4rem var(--display);margin-top:6px}
+.pts.good{color:var(--hit)}
+.score{font:800 1.05rem var(--display)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke-linecap="round"><circle cx="15" cy="15" r="11.5" stroke="var(--accent)" stroke-width="3.2"/><path d="M15 8.5V15l4.5 3" stroke="var(--near)" stroke-width="3.2"/></svg>
+      <h1 class="logo">Clock Hop</h1>
+    </div>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <section id="intro" class="card intro" style="margin-top:8px">
+    <h2>What time is it there?</h2>
+    <p>Hop around the world and guess the local time right now in each city. The closer you get, the more you score. Ten cities a game.</p>
+    <p id="introMine"></p>
+    <div class="bar1" style="margin:12px 0 0"><span class="sub" id="introCount"></span><span class="chip" id="introBest"></span></div>
+    <button class="btn" id="startBtn">Start</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar1"><span class="sub" id="roundNo"></span><span class="chip" id="scoreChip"></span></div>
+    <div class="city" id="city"></div>
+    <div class="mine" id="mine"></div>
+    <div class="card dial">
+      <div class="t" id="guessT" aria-live="polite"></div>
+      <div class="rel" id="rel"></div>
+      <div id="setBox">
+        <div class="steps">
+          <button type="button" data-d="-60" aria-label="One hour earlier">−1 h</button>
+          <button type="button" data-d="-15" aria-label="15 minutes earlier">−15 m</button>
+          <button type="button" data-d="15" aria-label="15 minutes later">+15 m</button>
+          <button type="button" data-d="60" aria-label="One hour later">+1 h</button>
+        </div>
+        <input type="range" id="slider" min="0" max="1425" step="15" aria-label="Your guess">
+      </div>
+      <div id="showBox" hidden>
+        <div class="strip" id="strip"><i class="g"></i><i class="a"></i></div>
+        <div class="legend"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span><span>midnight</span></div>
+        <div class="key"><span class="g">Your guess</span><span class="a">Actual</span></div>
+        <div class="pts" id="pts"></div>
+      </div>
+    </div>
+    <button class="btn" id="lockBtn"></button>
+  </section>
+
+  <section id="end" hidden></section>
+  <nav class="more" id="more"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>You get a city. Set the clock to what you think the time is there <b>right now</b>, then lock it in.</p>
+  <ul>
+    <li>The clock starts at your own time. Move it with the buttons or the slider, in steps of 15 minutes.</li>
+    <li>Within 10 minutes scores the full <b>100</b>. After that you lose points the further off you are, down to 0 at six hours.</li>
+    <li>Only the time of day counts, not the date, so a guess an hour off counts as an hour off even across midnight.</li>
+    <li>Watch for daylight saving, and for the places that sit half an hour or 45 minutes off the hour.</li>
+  </ul>
+  <p>Ten cities make a game, for up to 1,000 points. Cities that share your own time are left out.</p>
+  <p class="foot">Times come from your device's clock and its time zone data, so they follow daylight saving automatically. Flags from flagcdn.</p>
+  <button class="btn" data-close>Play</button>
+</div></div>
+
+<script src="/geo/data.js"></script>
+<script src="/geo/common.js"></script>
+<script>
+"use strict";
+const ROUNDS=10;
+/* city, country code, time zone */
+const CITIES=[
+  ["Tokyo","JP","Asia/Tokyo"],["Seoul","KR","Asia/Seoul"],["Beijing","CN","Asia/Shanghai"],["Singapore","SG","Asia/Singapore"],
+  ["Bangkok","TH","Asia/Bangkok"],["Jakarta","ID","Asia/Jakarta"],["Manila","PH","Asia/Manila"],["Hanoi","VN","Asia/Ho_Chi_Minh"],
+  ["New Delhi","IN","Asia/Kolkata"],["Mumbai","IN","Asia/Kolkata"],["Kathmandu","NP","Asia/Kathmandu"],["Dhaka","BD","Asia/Dhaka"],
+  ["Yangon","MM","Asia/Yangon"],["Karachi","PK","Asia/Karachi"],["Kabul","AF","Asia/Kabul"],["Tehran","IR","Asia/Tehran"],
+  ["Dubai","AE","Asia/Dubai"],["Riyadh","SA","Asia/Riyadh"],["Tashkent","UZ","Asia/Tashkent"],["Almaty","KZ","Asia/Almaty"],
+  ["Colombo","LK","Asia/Colombo"],["Ulaanbaatar","MN","Asia/Ulaanbaatar"],["Istanbul","TR","Europe/Istanbul"],["Moscow","RU","Europe/Moscow"],
+  ["Vladivostok","RU","Asia/Vladivostok"],["Novosibirsk","RU","Asia/Novosibirsk"],["Cairo","EG","Africa/Cairo"],["Nairobi","KE","Africa/Nairobi"],
+  ["Lagos","NG","Africa/Lagos"],["Johannesburg","ZA","Africa/Johannesburg"],["Casablanca","MA","Africa/Casablanca"],["Accra","GH","Africa/Accra"],
+  ["Addis Ababa","ET","Africa/Addis_Ababa"],["Kinshasa","CD","Africa/Kinshasa"],["Dakar","SN","Africa/Dakar"],["London","GB","Europe/London"],
+  ["Paris","FR","Europe/Paris"],["Berlin","DE","Europe/Berlin"],["Madrid","ES","Europe/Madrid"],["Rome","IT","Europe/Rome"],
+  ["Athens","GR","Europe/Athens"],["Kyiv","UA","Europe/Kiev"],["Reykjavík","IS","Atlantic/Reykjavik"],["Lisbon","PT","Europe/Lisbon"],
+  ["Helsinki","FI","Europe/Helsinki"],["Warsaw","PL","Europe/Warsaw"],["New York","US","America/New_York"],["Chicago","US","America/Chicago"],
+  ["Denver","US","America/Denver"],["Los Angeles","US","America/Los_Angeles"],["Anchorage","US","America/Anchorage"],["Honolulu","US","Pacific/Honolulu"],
+  ["Toronto","CA","America/Toronto"],["Vancouver","CA","America/Vancouver"],["St. John's","CA","America/St_Johns"],["Mexico City","MX","America/Mexico_City"],
+  ["Havana","CU","America/Havana"],["Bogotá","CO","America/Bogota"],["Lima","PE","America/Lima"],["Caracas","VE","America/Caracas"],
+  ["Santiago","CL","America/Santiago"],["Buenos Aires","AR","America/Argentina/Buenos_Aires"],["São Paulo","BR","America/Sao_Paulo"],["Manaus","BR","America/Manaus"],
+  ["Nuuk","GL","America/Godthab"],["Sydney","AU","Australia/Sydney"],["Perth","AU","Australia/Perth"],["Adelaide","AU","Australia/Adelaide"],
+  ["Darwin","AU","Australia/Darwin"],["Brisbane","AU","Australia/Brisbane"],["Auckland","NZ","Pacific/Auckland"],["Suva","FJ","Pacific/Fiji"],
+  ["Port Moresby","PG","Pacific/Port_Moresby"],["Apia","WS","Pacific/Apia"],["Nukuʻalofa","TO","Pacific/Tongatapu"],["Kiritimati","KI","Pacific/Kiritimati"]
+].map(([n,c,tz])=>({n,c,tz}));
+const S=store("clockhop-v1",()=>({best:0,played:0,seen:false}));
+
+/* the time in a zone right now: minute of the day, and its offset from UTC in minutes */
+function zoneNow(tz,at=new Date()){
+  const p={};for(const x of new Intl.DateTimeFormat("en-GB",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(at))p[x.type]=+x.value;
+  const t=Math.floor(at.getTime()/60000)*60000,wall=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute);
+  return{min:(p.hour%24)*60+p.minute,off:Math.round((wall-t)/60000),day:Date.UTC(p.year,p.month-1,p.day)};
+}
+const myNow=()=>{const d=new Date();return{min:d.getHours()*60+d.getMinutes(),off:-d.getTimezoneOffset(),day:Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}};
+const tf=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",timeZone:"UTC"});
+const fmtT=m=>tf.format(new Date(Date.UTC(2020,0,1,0,((m%1440)+1440)%1440)));
+function fmtGap(m){m=Math.abs(m);const h=Math.floor(m/60),r=m%60;return[h?`${h} h`:"",r?`${r} min`:""].filter(Boolean).join(" ")||"0 min"}
+const wrapDiff=(a,b)=>{const d=Math.abs(a-b)%1440;return Math.min(d,1440-d)};
+const points=d=>d<=10?100:Math.max(0,Math.round(100*(1-(d-10)/350)));
+const usable=()=>{const off=myNow().off;return CITIES.filter(x=>{try{return zoneNow(x.tz).off!==off}catch(e){return false}})};
+
+let G=null;
+function start(){
+  const pool=usable(),picks=[];
+  /* keep a mix: at least one place off the whole hour when there is one */
+  const odd=shuffle(pool.filter(x=>zoneNow(x.tz).off%60)),rest=shuffle(pool.filter(x=>!odd.includes(x)));
+  picks.push(...odd.slice(0,2),...rest.slice(0,ROUNDS-Math.min(2,odd.length)));
+  G={list:shuffle(picks.slice(0,ROUNDS)),i:-1,score:0,log:[]};
+  $("intro").hidden=true;$("end").hidden=true;$("play").hidden=false;
+  next();
+}
+function next(){
+  G.i++;if(G.i>=G.list.length)return end();
+  const x=G.list[G.i];G.cur={x,guess:Math.round(myNow().min/15)*15%1440,locked:false};
+  const country=BY[x.c]?BY[x.c].n:"";
+  $("roundNo").textContent=`City ${G.i+1} of ${G.list.length}`;
+  $("scoreChip").innerHTML=`${svg("flame")}${G.score}`;
+  $("city").outerHTML=`<div class="city" id="city">${flagImg(x.c,80,44)}<div><h2>${esc(x.n)}</h2><small>${esc(country)}</small></div></div>`;
+  $("setBox").hidden=false;$("showBox").hidden=true;$("guessT").classList.remove("wrong");
+  $("lockBtn").innerHTML=`${svg("check")}Lock it in`;
+  setGuess(G.cur.guess);mine();
+}
+function mine(){$("mine").innerHTML=`${svg("globe")}Your time now <b>${fmtT(myNow().min)}</b>`}
+function setGuess(m){
+  if(!G||G.cur.locked)return;m=((m%1440)+1440)%1440;G.cur.guess=m;
+  $("guessT").textContent=fmtT(m);$("slider").value=m;
+  const d=(m-Math.round(myNow().min/15)*15+2160)%1440-720;
+  $("rel").textContent=d===0?"Same as you":d>0?`${fmtGap(d)} ahead of you`:`${fmtGap(d)} behind you`;
+}
+function lock(){
+  const c=G.cur;if(c.locked)return next();
+  c.locked=true;const z=zoneNow(c.x.tz),me=myNow(),d=wrapDiff(c.guess,z.min),p=points(d);
+  G.score+=p;G.log.push({x:c.x,guess:c.guess,actual:z.min,d,p});
+  const gap=z.off-me.off,dayGap=Math.round((z.day-me.day)/864e5);
+  $("guessT").textContent=fmtT(z.min);
+  $("rel").textContent=`${gap?`${fmtGap(gap)} ${gap>0?"ahead of":"behind"} you`:"Same as you"}${dayGap>0?", and already tomorrow":dayGap<0?", and still yesterday":""}`;
+  $("setBox").hidden=true;$("showBox").hidden=false;
+  const [g,a]=$("strip").children;g.style.left=(c.guess/1440*100)+"%";a.style.left=(z.min/1440*100)+"%";
+  $("pts").className="pts"+(p>=80?" good":"");
+  $("pts").textContent=d<=10?`Spot on · +${p}`:`You said ${fmtT(c.guess)}, ${fmtGap(d)} off · +${p}`;
+  $("scoreChip").innerHTML=`${svg("flame")}${G.score}`;$("scoreChip").classList.remove("bump");void $("scoreChip").offsetWidth;$("scoreChip").classList.add("bump");
+  $("lockBtn").innerHTML=G.i+1<G.list.length?`${svg("next")}Next city`:`${svg("trophy")}See your score`;
+  buzz(p>=80?[10,40,14]:p>0?12:30);
+}
+function end(){
+  const prev=S.best,isBest=G.score>prev;if(isBest)S.best=G.score;S.played++;S.save();
+  $("play").hidden=true;const e=$("end");e.hidden=false;
+  const recap=G.log.map(r=>`<li class="${r.p>=80?"ok":"no"}">${flagImg(r.x.c,40,22)}<span><b>${esc(r.x.n)}</b> ${fmtT(r.actual)} <small>you said ${fmtT(r.guess)} · +${r.p}</small></span></li>`).join("");
+  e.innerHTML=`<div class="card result" style="margin-top:8px">
+    <span class="sub">Ten cities</span>
+    <div class="big" style="margin-top:8px">${fmt(G.score)}</div><div>of ${fmt(G.log.length*100)} points</div>
+    <span class="sub" style="margin-top:8px">${isBest&&G.score?"New best":`Best ${fmt(Math.max(prev,G.score))}`}</span>
+    <ul class="recap">${recap}</ul>
+    <button class="btn" id="againBtn">${svg("play")}Play again</button></div>`;
+  $("againBtn").onclick=start;renderIntro();
+  if(isBest&&G.score>=500){confetti(e);buzz([12,60,18])}else buzz(30);
+  G=null;
+}
+function renderIntro(){
+  $("introMine").textContent=`It's ${fmtT(myNow().min)} where you are.`;
+  $("introCount").textContent=`${usable().length} cities`;$("introBest").innerHTML=`${svg("trophy")}Best ${fmt(S.best)}`;
+}
+
+document.querySelector(".steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&G)setGuess(G.cur.guess+ +b.dataset.d)});
+$("slider").addEventListener("input",e=>{if(G)setGuess(+e.target.value)});
+$("lockBtn").onclick=lock;
+$("startBtn").onclick=start;
+setInterval(()=>{if(G&&!$("play").hidden)mine();else if(!$("intro").hidden)$("introMine").textContent=`It's ${fmtT(myNow().min)} where you are.`},15000);
+setupPage("Clock Hop");
+renderIntro();
+if(!S.seen){S.seen=true;S.save();openSheet("help")}
+</script>
+</body>
+</html>

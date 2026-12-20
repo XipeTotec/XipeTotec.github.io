@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City Scramble</title>
+<meta name="description" content="City Scramble: unscramble the names of capitals and big cities against the clock.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="City Scramble">
+<meta property="og:title" content="City Scramble">
+<meta property="og:description" content="Unscramble capitals and big cities before the clock runs out.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/geo/common.css">
+<style>
+/* City Scramble: letter tiles for one city at a time, a 60-second run that right answers top up. */
+.score{font:800 1.05rem var(--display)}
+.timebox{display:flex;align-items:center;gap:10px}
+.timebox .clock{flex:1}
+.timebox b{font:800 1.1rem var(--display);font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+.board{margin-top:12px;padding:20px 12px 16px;text-align:center}
+.words{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px}
+.word{display:flex;gap:5px}
+.tile{width:clamp(30px,8.6vw,42px);height:clamp(36px,10vw,48px);display:grid;place-items:center;border-radius:10px;background:var(--bg);border:1px solid var(--edge);border-bottom-width:3px;font:800 clamp(1.1rem,5vw,1.45rem)/1 var(--display);animation:tileIn .35s var(--spring) both}
+.tile.first{background:color-mix(in srgb,var(--near) 22%,var(--card));border-color:var(--near)}
+.board.solved .tile{background:var(--hit);border-color:var(--hit);color:#fff}
+.board.missed .tile{background:color-mix(in srgb,var(--red) 18%,var(--card));border-color:var(--red)}
+@keyframes tileIn{from{opacity:0;transform:translateY(-8px) rotate(-6deg)}}
+.clue{margin-top:12px;color:var(--muted);font-size:.9rem;min-height:1.4em;display:flex;align-items:center;justify-content:center;gap:7px}
+.clue b{color:var(--ink)}
+.clue img{width:24px}
+.tools{display:flex;gap:8px;margin-top:8px}
+.tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:9px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--muted)}
+.tools button svg{width:17px;height:17px}
+.tools button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="8" width="12" height="14" rx="3.5" fill="var(--accent)" transform="rotate(-8 8 15)"/><rect x="16" y="8" width="12" height="14" rx="3.5" fill="var(--near)" transform="rotate(9 22 15)"/></svg>
+      <h1 class="logo">City Scramble</h1>
+    </div>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <div class="chips" id="modeChips" role="radiogroup" aria-label="Cities"></div>
+
+  <section id="intro" class="card intro" style="margin-top:12px">
+    <h2>Unscramble the city</h2>
+    <p>The letters of a city's name are jumbled. Type the city before the clock runs out. You start with 60 seconds, and every right answer adds 4 more.</p>
+    <div class="bar1" style="margin:12px 0 0"><span class="sub" id="introCount"></span><span class="chip" id="introBest"></span></div>
+    <button class="btn" id="startBtn">Start</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar1"><span class="score" id="score">0</span><span class="chip" id="bestChip"></span></div>
+    <div class="timebox"><div class="clock" id="clock"><i></i></div><b id="secs">60</b></div>
+    <div class="card board" id="board"><div class="words" id="words"></div><div class="clue" id="clue"></div></div>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="Type the city" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></div>
+      <button class="go" type="submit">Go</button>
+    </form>
+    <div class="tools"><button type="button" id="mixBtn"></button><button type="button" id="hintBtn"></button><button type="button" id="skipBtn"></button></div>
+  </section>
+
+  <section id="end" hidden></section>
+  <nav class="more" id="more"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>Each word of a city's name is jumbled on its own, so <b>NOLDON</b> is London and <b>WEN KORY</b> is New York. Type the city and press Go.</p>
+  <ul>
+    <li>You start with <b>60 seconds</b>. Each right answer adds <b>4 seconds</b>.</li>
+    <li>A city scores a point for each letter. Names start short and get longer.</li>
+    <li><b>Hint</b> shows the country and the first letter, and halves that city's points.</li>
+    <li><b>Skip</b> shows the answer and costs <b>5 seconds</b>.</li>
+    <li><b>Mix</b> jumbles the letters again, for free.</li>
+    <li>Accents, spaces and dashes don't matter when you type.</li>
+  </ul>
+  <p>Play capitals only, or capitals plus other big cities. Each keeps its own best score.</p>
+  <p class="foot">Capitals of 197 countries, the same list as Meridian and Outline. Flags from flagcdn.</p>
+  <button class="btn" data-close>Play</button>
+</div></div>
+
+<script src="/geo/data.js"></script>
+<script src="/geo/common.js"></script>
+<script>
+"use strict";
+const RUN_MS=60000,BONUS_MS=4000,SKIP_MS=5000;
+const MODES=[["caps","Capitals"],["all","Capitals and big cities"]];
+const BIG=[["Sydney","AU"],["Melbourne","AU"],["Brisbane","AU"],["Perth","AU"],["Adelaide","AU"],["Darwin","AU"],["Hobart","AU"],["Auckland","NZ"],
+  ["Toronto","CA"],["Montreal","CA"],["Vancouver","CA"],["New York","US"],["Los Angeles","US"],["Chicago","US"],["Houston","US"],["Seattle","US"],
+  ["Boston","US"],["Miami","US"],["San Francisco","US"],["Rio de Janeiro","BR"],["São Paulo","BR"],["Salvador","BR"],["Córdoba","AR"],["Medellín","CO"],
+  ["Guadalajara","MX"],["Shanghai","CN"],["Hong Kong","CN"],["Chengdu","CN"],["Osaka","JP"],["Kyoto","JP"],["Busan","KR"],["Mumbai","IN"],
+  ["Kolkata","IN"],["Chennai","IN"],["Bengaluru","IN"],["Karachi","PK"],["Lahore","PK"],["Istanbul","TR"],["Dubai","AE"],["Jeddah","SA"],
+  ["Lagos","NG"],["Johannesburg","ZA"],["Cape Town","ZA"],["Durban","ZA"],["Casablanca","MA"],["Marrakesh","MA"],["Alexandria","EG"],["Mombasa","KE"],
+  ["Timbuktu","ML"],["Zanzibar","TZ"],["Barcelona","ES"],["Seville","ES"],["Valencia","ES"],["Porto","PT"],["Milan","IT"],["Naples","IT"],
+  ["Venice","IT"],["Florence","IT"],["Munich","DE"],["Hamburg","DE"],["Frankfurt","DE"],["Manchester","GB"],["Liverpool","GB"],["Edinburgh","GB"],
+  ["Glasgow","GB"],["Marseille","FR"],["Lyon","FR"],["Geneva","CH"],["Zurich","CH"],["Rotterdam","NL"],["Antwerp","BE"],["Krakow","PL"],
+  ["Saint Petersburg","RU"],["Odesa","UA"],["Gothenburg","SE"],["Ho Chi Minh City","VN"],["Chiang Mai","TH"]];
+const words=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'ʻ.,]/g,"").toUpperCase().split(/[\s-]+/).filter(Boolean);
+const letters=s=>norm(s).replace(/[^a-z]/g,"");
+function entry(name,c,cap){const w=words(name);return{name,c,cap,w,k:letters(name),len:w.join("").length}}
+const CAPS=GEO.filter(g=>g.cap).map(g=>entry(g.cap.replace(/, D\.C\.$/," DC"),g.c,true)).filter(e=>e.len>=4&&e.len<=15&&e.w.length<=3);
+const ALL=CAPS.concat(BIG.map(([n,c])=>entry(n,c,false))).filter((e,i,a)=>a.findIndex(o=>o.k===e.k)===i);
+const poolFor=m=>m==="caps"?CAPS:ALL;
+const S=store("cityscramble-v1",()=>({mode:"caps",best:{},played:0,seen:false}));
+
+function jumble(w){if(w.length<2||new Set(w).size<2)return w;let s;do{s=shuffle(w.split("")).join("")}while(s===w);return s}
+const sortKey=s=>s.split("").sort().join("");
+
+let run=null,tick=null;
+const best=()=>S.best[S.mode]||0;
+function renderChips(){
+  $("modeChips").innerHTML=MODES.map(([k,n])=>`<button role="radio" data-m="${k}" aria-checked="${k===S.mode}">${n}</button>`).join("");
+  $("modeChips").hidden=!!run;
+  $("introCount").textContent=`${poolFor(S.mode).length} cities`;
+  $("introBest").innerHTML=`${svg("trophy")}Best ${best()}`;
+}
+$("modeChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||run)return;S.mode=b.dataset.m;S.save();renderChips();
+  if(!$("end").hidden){$("end").hidden=true;$("intro").hidden=false}});
+
+function start(){
+  /* short names first, then longer, with some shuffle inside */
+  const queue=shuffle(poolFor(S.mode).slice()).map(e=>[e.len+Math.random()*4,e]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  run={queue,i:-1,score:0,log:[],deadline:performance.now()+RUN_MS,busy:false,pausedLeft:null,mode:S.mode};
+  $("intro").hidden=true;$("end").hidden=true;$("play").hidden=false;renderChips();
+  $("score").textContent="0";$("bestChip").innerHTML=`${svg("trophy")}${best()}`;
+  next();clearInterval(tick);tick=setInterval(updateClock,100);updateClock();
+  setTimeout(()=>$("q").focus(),60);
+}
+const left=()=>run.pausedLeft!=null?run.pausedLeft:Math.max(0,run.deadline-performance.now());
+function updateClock(){
+  if(!run)return;const ms=left(),f=Math.min(1,ms/RUN_MS);
+  $("clock").firstElementChild.style.transform=`scaleX(${f})`;$("clock").classList.toggle("low",ms<10000);$("secs").textContent=Math.ceil(ms/1000);
+  if(ms<=0)end();
+}
+function bump(ms){run.deadline+=ms;const c=$("clock");c.classList.remove("bump");void c.offsetWidth;if(ms<0)c.classList.add("bump");updateClock()}
+function next(){
+  run.i++;if(run.i>=run.queue.length){run.queue=shuffle(run.queue);run.i=0}
+  const e=run.queue[run.i];run.cur={e,mix:e.w.map(jumble),hint:false,got:null};run.busy=false;
+  $("board").className="card board";drawTiles();drawClue();renderTools();
+}
+function drawTiles(show){
+  const c=run.cur,ws=show?c.e.w:c.mix;
+  $("words").innerHTML=ws.map((w,wi)=>`<div class="word">${w.split("").map((ch,i)=>`<span class="tile${!show&&c.hint&&wi===0&&ch===c.e.w[0][0]&&i===ws[0].indexOf(ch)?" first":""}" style="animation-delay:${reduced()?0:i*22}ms">${esc(ch)}</span>`).join("")}</div>`).join("");
+  $("words").setAttribute("aria-label",`Letters: ${ws.join(" ")}`);
+}
+function drawClue(){
+  const c=run.cur,e=c.e,n=e.w.length;
+  $("clue").innerHTML=c.hint?`${flagImg(e.c,40,24)}<span>${e.cap?"Capital of":"A city in"} <b>${esc(BY[e.c].n)}</b>, starts with <b>${e.w[0][0]}</b></span>`
+    :`${n>1?`${n} words · `:""}${e.len} letters`;
+}
+function renderTools(){
+  $("mixBtn").innerHTML=`${svg("skip")}Mix`;$("hintBtn").innerHTML=`${svg("bulb")}${run.cur.hint?"Hint used":"Hint"}`;$("hintBtn").disabled=run.cur.hint;
+  $("skipBtn").innerHTML=`${svg("next")}Skip (−5s)`;
+}
+function submit(text){
+  if(!run||run.busy)return;const c=run.cur,t=letters(text);if(!t)return;
+  const same=t===c.e.k||(sortKey(t)===sortKey(c.e.k)&&ALL.some(o=>o.k===t));
+  if(!same){shake($("ask"));toast(sortKey(t)===sortKey(c.e.k)?"Right letters, but not a city on the list":t.length!==c.e.k.length?`It has ${c.e.len} letters`:"Not quite",1200);return}
+  const pts=c.hint?Math.floor(c.e.len/2):c.e.len;
+  run.score+=pts;c.got=true;run.busy=true;run.log.push({e:c.e,pts,ok:true,hint:c.hint});
+  $("q").value="";$("score").textContent=run.score;bump(BONUS_MS);buzz(12);
+  $("board").classList.add("solved");drawTiles(true);
+  $("clue").innerHTML=`${flagImg(c.e.c,40,24)}<span><b>${esc(c.e.name)}</b>, ${esc(BY[c.e.c].n)} · +${pts}</span>`;
+  setTimeout(()=>{if(run)next()},reduced()?200:750);
+}
+function hint(){if(!run||run.busy||run.cur.hint)return;run.cur.hint=true;drawTiles();drawClue();renderTools();buzz(8)}
+function skip(){
+  if(!run||run.busy)return;run.busy=true;const c=run.cur;run.log.push({e:c.e,pts:0,ok:false});
+  $("board").classList.add("missed");drawTiles(true);
+  $("clue").innerHTML=`${flagImg(c.e.c,40,24)}<span><b>${esc(c.e.name)}</b>, ${esc(BY[c.e.c].n)}</span>`;
+  bump(-SKIP_MS);buzz(20);
+  setTimeout(()=>{if(run)next()},reduced()?300:1100);
+}
+function end(){
+  clearInterval(tick);const R=run;run=null;
+  if(R.cur&&!R.busy)R.log.push({e:R.cur.e,pts:0,ok:false,last:true});
+  const prev=S.best[R.mode]||0,isBest=R.score>prev;if(isBest)S.best[R.mode]=R.score;S.played++;S.save();
+  $("play").hidden=true;const e=$("end");e.hidden=false;
+  const solved=R.log.filter(r=>r.ok).length;
+  const recap=R.log.map(r=>`<li class="${r.ok?"ok":"no"}">${svg(r.ok?"check":"x")}${flagImg(r.e.c,40,22)}<span><b>${esc(r.e.name)}</b> <small>${esc(BY[r.e.c].n)}${r.ok?` · +${r.pts}${r.hint?" with a hint":""}`:r.last?" · time ran out":" · skipped"}</small></span></li>`).join("");
+  e.innerHTML=`<div class="card result" style="margin-top:12px">
+    <span class="sub">${esc(MODES.find(m=>m[0]===R.mode)[1])} · time's up</span>
+    <div class="big" style="margin-top:8px">${R.score}</div><div>points from ${solved} ${solved===1?"city":"cities"}</div>
+    <span class="sub" style="margin-top:8px">${isBest&&R.score?"New best":`Best ${Math.max(prev,R.score)}`}</span>
+    ${recap?`<ul class="recap">${recap}</ul>`:""}
+    <button class="btn" id="againBtn">${svg("play")}Play again</button></div>`;
+  $("againBtn").onclick=start;renderChips();
+  if(isBest&&R.score>0){confetti(e);buzz([12,60,18])}else buzz(30);
+}
+
+$("ask").addEventListener("submit",e=>{e.preventDefault();if($("q").value.trim())submit($("q").value)});
+$("mixBtn").onclick=()=>{if(!run||run.busy)return;run.cur.mix=run.cur.e.w.map(jumble);drawTiles()};
+$("hintBtn").onclick=hint;
+$("skipBtn").onclick=skip;
+$("startBtn").onclick=start;
+document.addEventListener("visibilitychange",()=>{if(!run)return;
+  if(document.hidden){run.pausedLeft=left()}else if(run.pausedLeft!=null){run.deadline=performance.now()+run.pausedLeft;run.pausedLeft=null}});
+setupPage("City Scramble");
+renderChips();
+if(!S.seen){S.seen=true;S.save();openSheet("help")}
+</script>
+</body>
+</html>

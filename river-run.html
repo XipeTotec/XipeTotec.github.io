@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>River Run</title>
+<meta name="description" content="River Run: name every country a great river flows through, in order from source to sea.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="River Run">
+<meta property="og:title" content="River Run">
+<meta property="og:description" content="Name every country a river flows through, from source to sea.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/geo/common.css">
+<style>
+/* River Run: one river at a time. The countries it passes are slots from source to sea; the map fills in as you name them. */
+.river{margin-top:4px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.river h2{margin:2px 0 0;font:800 2rem/1 var(--display);letter-spacing:-.03em;animation:pop .45s var(--spring)}
+.river small{display:block;color:var(--muted);margin-top:5px;line-height:1.3}
+.lives{display:flex;gap:5px;flex:none;padding-bottom:4px}
+.lives i{width:13px;height:13px;border-radius:50%;background:var(--accent);transition:background .3s,transform .3s}
+.lives i.lost{background:var(--edge);transform:scale(.8)}
+#mapBox{margin-top:12px}
+#mapBox .map{animation:rise .35s var(--ease) both}
+.flow{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;position:relative}
+.flow::before{content:"";position:absolute;left:19px;top:14px;bottom:14px;width:4px;border-radius:2px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.flow li{position:relative;display:flex;align-items:center;gap:8px}
+.flow .n{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--card);border:2px solid var(--edge);font:800 1rem var(--display);color:var(--muted);z-index:1}
+.flow li.now .n{border-color:var(--accent);color:var(--accent)}
+.flow li.full .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.slots{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slot{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 12px;border-radius:14px;background:var(--card);border:1px solid var(--edge);font:800 1rem/1.15 var(--display);min-width:0;overflow-wrap:anywhere}
+.slot.q{color:var(--muted);border-style:dashed;background:transparent;min-width:64px;justify-content:center}
+.slot.ok{border-color:var(--hit);animation:pop .4s var(--spring)}
+.slot.hint{border-color:var(--near);color:var(--muted)}
+.slot.miss{border-color:var(--red);color:var(--red)}
+.slot img{width:24px;flex:none}
+.either{font-size:.75rem;color:var(--muted);font-weight:700}
+.tools{display:flex;gap:8px;margin-top:8px}
+.tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:9px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--muted)}
+.tools button svg{width:17px;height:17px}
+.mouth{margin:8px 0 0 50px;color:var(--muted);font-size:.85rem;display:flex;align-items:center;gap:6px}
+.mouth svg{width:16px;height:16px;color:var(--accent)}
+.score{font:800 1.05rem var(--display)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M4 4c8 2 2 9 10 11s4 9 12 11" stroke="var(--accent)" stroke-width="3.6"/><circle cx="4.5" cy="4.5" r="3" fill="var(--hit)"/><circle cx="25.5" cy="25.5" r="3" fill="var(--near)"/></svg>
+      <h1 class="logo">River Run</h1>
+    </div>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <section id="intro" class="card intro" style="margin-top:8px">
+    <h2>From source to sea</h2>
+    <p>You get a river. Name every country it flows through, in order, starting where it rises. Five rivers a game, three wrong answers per river.</p>
+    <div class="bar1" style="margin:12px 0 0"><span class="sub" id="introCount"></span><span class="chip" id="introBest"></span></div>
+    <button class="btn" id="startBtn">Start</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar1"><span class="sub" id="roundNo"></span><span class="chip" id="scoreChip"></span></div>
+    <div class="river"><div><h2 id="riverName"></h2><small id="riverNote"></small></div><div class="lives" id="lives" aria-label="Wrong answers left"></div></div>
+    <div id="mapBox"></div>
+    <ol class="flow" id="flow"></ol>
+    <div class="mouth" id="mouth"></div>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="field">
+        <input id="q" type="text" placeholder="Next country downstream" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+        <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+      </div>
+    </form>
+    <div class="tools" id="tools"><button type="button" id="hintBtn"></button><button type="button" id="giveBtn"></button></div>
+    <button class="btn" id="nextBtn" hidden></button>
+  </section>
+
+  <section id="end" hidden></section>
+  <nav class="more" id="more"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>Each round is one river. Name the countries it flows through or along, <b>in order from its source to its mouth</b>. Start typing and pick from the list.</p>
+  <ul>
+    <li>Where the river forms a border, both countries on that stretch share one step, and you can name them in either order.</li>
+    <li>A country further downstream, or one the river never reaches, counts as a wrong answer. Three wrong answers end the river.</li>
+    <li><b>Hint</b> fills in the next country, but it scores nothing.</li>
+    <li>Each country counts once, even if the river comes back to it later.</li>
+  </ul>
+  <p>Five rivers make a game, and every country you name yourself scores a point.</p>
+  <p class="foot">Rivers are traced along their main stem; the Nile starts at Lake Victoria. Map from Natural Earth. Flags from flagcdn.</p>
+  <button class="btn" data-close>Play</button>
+</div></div>
+
+<script src="/geo/data.js"></script>
+<script src="/geo/common.js"></script>
+<script>
+"use strict";
+const PER_GAME=5,LIVES=3;
+/* name, where it ends, and the countries along it from source to mouth. A step with two countries is a stretch where the river is the border. */
+const RIVERS=[
+  ["Danube","the Black Sea",[["DE"],["AT"],["SK"],["HU"],["HR","RS"],["RO"],["BG"],["MD","UA"]]],
+  ["Rhine","the North Sea",[["CH"],["LI","AT"],["DE"],["FR"],["NL"]]],
+  ["Nile","the Mediterranean",[["UG"],["SS"],["SD"],["EG"]]],
+  ["Mekong","the South China Sea",[["CN"],["MM","LA"],["TH"],["KH"],["VN"]]],
+  ["Amazon","the Atlantic",[["PE"],["CO"],["BR"]]],
+  ["Zambezi","the Indian Ocean",[["ZM"],["AO"],["NA"],["BW","ZW"],["MZ"]]],
+  ["Niger","the Gulf of Guinea",[["GN"],["ML"],["NE"],["BJ"],["NG"]]],
+  ["Congo","the Atlantic",[["CD"],["CG"],["AO"]]],
+  ["Elbe","the North Sea",[["CZ"],["DE"]]],
+  ["Oder","the Baltic Sea",[["CZ"],["PL"],["DE"]]],
+  ["Rhône","the Mediterranean",[["CH"],["FR"]]],
+  ["Indus","the Arabian Sea",[["CN"],["IN"],["PK"]]],
+  ["Ganges","the Bay of Bengal",[["IN"],["BD"]]],
+  ["Brahmaputra","the Bay of Bengal",[["CN"],["IN"],["BD"]]],
+  ["Tigris","the Persian Gulf",[["TR"],["SY"],["IQ"]]],
+  ["Euphrates","the Persian Gulf",[["TR"],["SY"],["IQ"]]],
+  ["Paraná","the Río de la Plata",[["BR"],["PY"],["AR"]]],
+  ["Uruguay","the Río de la Plata",[["BR"],["AR"],["UY"]]],
+  ["Paraguay","the Paraná",[["BR"],["BO"],["PY"],["AR"]]],
+  ["Orinoco","the Atlantic",[["VE"],["CO"]]],
+  ["Senegal","the Atlantic",[["GN"],["ML"],["MR","SN"]]],
+  ["Gambia","the Atlantic",[["GN"],["SN"],["GM"]]],
+  ["Dnieper","the Black Sea",[["RU"],["BY"],["UA"]]],
+  ["Daugava","the Gulf of Riga",[["RU"],["BY"],["LV"]]],
+  ["Neman","the Baltic Sea",[["BY"],["LT"],["RU"]]],
+  ["Meuse","the North Sea",[["FR"],["BE"],["NL"]]],
+  ["Scheldt","the North Sea",[["FR"],["BE"],["NL"]]],
+  ["Moselle","the Rhine",[["FR"],["LU","DE"]]],
+  ["Inn","the Danube",[["CH"],["AT"],["DE"]]],
+  ["Drava","the Danube",[["IT"],["AT"],["SI"],["HR"],["HU"]]],
+  ["Sava","the Danube",[["SI"],["HR"],["BA"],["RS"]]],
+  ["Prut","the Danube",[["UA"],["RO","MD"]]],
+  ["Maritsa","the Aegean Sea",[["BG"],["GR","TR"]]],
+  ["Vardar","the Aegean Sea",[["MK"],["GR"]]],
+  ["Tagus","the Atlantic",[["ES"],["PT"]]],
+  ["Kura","the Caspian Sea",[["TR"],["GE"],["AZ"]]],
+  ["Syr Darya","the Aral Sea",[["KG"],["UZ"],["TJ"],["KZ"]]],
+  ["Amu Darya","the Aral Sea",[["AF","TJ"],["UZ"],["TM"]]],
+  ["Irtysh","the Ob",[["CN"],["KZ"],["RU"]]],
+  ["Salween","the Andaman Sea",[["CN"],["MM"],["TH"]]],
+  ["Red River","the Gulf of Tonkin",[["CN"],["VN"]]],
+  ["Limpopo","the Indian Ocean",[["ZA","BW"],["ZW"],["MZ"]]],
+  ["Orange","the Atlantic",[["LS"],["ZA"],["NA"]]],
+  ["Okavango","the Okavango Delta",[["AO"],["NA"],["BW"]]],
+  ["Ubangi","the Congo",[["CF","CD"],["CG"]]],
+  ["Jubba","the Indian Ocean",[["ET"],["SO"]]],
+  ["Columbia","the Pacific",[["CA"],["US"]]],
+  ["Yukon","the Bering Sea",[["CA"],["US"]]],
+  ["Colorado","the Gulf of California",[["US"],["MX"]]]
+].map(([n,to,s])=>({n,to,s,all:s.flat()}));
+const S=store("riverrun-v1",()=>({best:0,played:0,seen:false}));
+
+let G=null;
+function pickRivers(){
+  const long=shuffle(RIVERS.filter(r=>r.all.length>=4)),short=shuffle(RIVERS.filter(r=>r.all.length<4));
+  return shuffle([...long.slice(0,2),...short.slice(0,PER_GAME-2)]);
+}
+function start(){
+  G={rivers:pickRivers().map(r=>({r,got:{},wrong:0,done:false})),i:0,score:0};
+  $("intro").hidden=true;$("end").hidden=true;$("play").hidden=false;
+  show();
+}
+const R=()=>G.rivers[G.i];
+const stepNow=x=>x.r.s.findIndex(st=>st.some(c=>!x.got[c]));
+function show(){
+  const x=R();
+  $("roundNo").textContent=`River ${G.i+1} of ${PER_GAME}`;
+  $("riverName").textContent=x.r.n;
+  $("riverNote").textContent=`${x.r.all.length} countries, source to sea`;
+  $("mouth").innerHTML=`${svg("next")}Flows into ${esc(x.r.to)}`;
+  render(true);
+  picker.clear();setTimeout(()=>$("q").focus({preventScroll:true}),60);
+}
+function render(fresh){
+  const x=R(),now=x.done?-1:stepNow(x);
+  $("scoreChip").innerHTML=`${svg("flame")}${G.score}`;
+  $("lives").innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<x.wrong?"lost":""}"></i>`).join("");
+  $("flow").innerHTML=x.r.s.map((st,i)=>{
+    const full=st.every(c=>x.got[c]);
+    const slots=st.map(c=>{const g=x.got[c];if(!g)return`<span class="slot q">?</span>`;
+      return`<span class="slot ${g}">${flagImg(c,40,24)}${esc(BY[c].n)}</span>`}).join("");
+    return`<li class="${i===now?"now":""}${full?" full":""}"><span class="n">${i+1}</span><div class="slots">${slots}${st.length>1&&!full?`<span class="either">either order</span>`:""}</div></li>`}).join("");
+  const cls={};for(const c of x.r.all)if(x.got[c])cls[c]=x.got[c]==="ok"?"hit":x.got[c]==="hint"?"b":"miss";
+  $("mapBox").innerHTML=mapSVG(x.r.all,cls,`Map of the countries along the ${x.r.n}`);
+  if(!fresh)$("mapBox").firstElementChild.style.animation="none";
+  $("ask").hidden=$("tools").hidden=x.done;$("nextBtn").hidden=!x.done;
+  $("nextBtn").innerHTML=G.i+1<PER_GAME?`${svg("next")}Next river`:`${svg("trophy")}See your score`;
+  $("hintBtn").innerHTML=`${svg("bulb")}Hint`;$("giveBtn").innerHTML=`${svg("skip")}Show the rest`;
+}
+function answer(code){
+  const x=R();if(!x||x.done)return;
+  const C=BY[code];
+  if(x.got[code]){toast(`${C.n} is already in`);return}
+  const now=stepNow(x);
+  if(x.r.s[now].includes(code)){
+    x.got[code]="ok";G.score++;buzz(10);
+    if(stepNow(x)<0)return finishRiver(true);
+    render();return;
+  }
+  x.wrong++;shake($("ask"));
+  toast(x.r.all.includes(code)?`${C.n} is on the ${x.r.n}, but further downstream`:`The ${x.r.n} doesn't reach ${C.n}`,1600);
+  if(x.wrong>=LIVES)return finishRiver(false);
+  render();
+}
+function hint(){
+  const x=R();if(x.done)return;
+  const c=x.r.s[stepNow(x)].find(c=>!x.got[c]);x.got[c]="hint";buzz(8);
+  toast(`Next is ${BY[c].n}`,1200);
+  if(stepNow(x)<0)return finishRiver(true);
+  render();
+}
+function finishRiver(clean){
+  const x=R();x.done=true;picker.clear();
+  for(const c of x.r.all)if(!x.got[c])x.got[c]="miss";
+  const ok=x.r.all.filter(c=>x.got[c]==="ok").length;
+  if(clean&&ok===x.r.all.length){toast(`The whole ${x.r.n}!`);buzz([10,40,14])}
+  else if(!clean&&x.wrong>=LIVES)toast("Out of guesses",1300);
+  render();$("nextBtn").focus({preventScroll:true});
+}
+function next(){if(G.i+1<PER_GAME){G.i++;show()}else end()}
+function end(){
+  const total=G.rivers.reduce((a,x)=>a+x.r.all.length,0),prev=S.best,isBest=G.score>prev;
+  if(isBest)S.best=G.score;S.played++;S.save();
+  $("play").hidden=true;const e=$("end");e.hidden=false;
+  const recap=G.rivers.map(x=>{const ok=x.r.all.filter(c=>x.got[c]==="ok").length,all=ok===x.r.all.length;
+    return`<li class="${all?"ok":"no"}">${svg(all?"check":"x")}<span><b>${esc(x.r.n)}</b> ${ok} of ${x.r.all.length}<br><small>${x.r.s.map(st=>st.map(c=>esc(BY[c].n)).join(" / ")).join(" → ")}</small></span></li>`}).join("");
+  e.innerHTML=`<div class="card result" style="margin-top:8px">
+    <span class="sub">Five rivers</span>
+    <div class="big" style="margin-top:8px">${G.score}</div><div>of ${total} countries</div>
+    <span class="sub" style="margin-top:8px">${isBest&&G.score?"New best":`Best ${Math.max(prev,G.score)}`}</span>
+    <ul class="recap">${recap}</ul>
+    <button class="btn" id="againBtn">${svg("play")}Play again</button></div>`;
+  $("againBtn").onclick=start;renderIntro();
+  if(isBest&&G.score>=5){confetti(e);buzz([12,60,18])}else buzz(30);
+  G=null;
+}
+function renderIntro(){$("introCount").textContent=`${RIVERS.length} rivers`;$("introBest").innerHTML=`${svg("trophy")}Best ${S.best}`}
+
+const picker=countryPicker($("q"),$("sugg"),answer,$("ask"));
+$("hintBtn").onclick=hint;
+$("giveBtn").onclick=()=>{if(G&&!R().done)finishRiver(false)};
+$("nextBtn").onclick=next;
+$("startBtn").onclick=start;
+setupPage("River Run");
+renderIntro();
+if(!S.seen){S.seen=true;S.save();openSheet("help")}
+</script>
+</body>
+</html>
