@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* Layout: a single column of large tappable cards, each with a small drawn emblem for its game. */
+/* Layout: a header with jump links, then sections. Big cards sit in a responsive grid (one column on phones,
+   two on wider screens); the Geography quiz set is a grid of small cards (two across on phones, four on desktop). */
 :root{
   --bg:#eef1f4; --card:#ffffff; --edge:#d3dbe2; --ink:#16202a; --muted:#5b6977;
   --amber:#e0a526; --sea:#1f8fb3; --green:#2f8f6b; --tile:#ffffff;
@@ -28,92 +29,162 @@
   --amber:#f0b83a; --sea:#3fb4d8; --green:#3fae86; --tile:#22303c; color-scheme:dark}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
-html{background:var(--bg)}
+html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45;
-  padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
-main{max-width:560px;margin:0 auto}
-header{margin-bottom:10px}
-.eyebrow{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,9vw,3rem);letter-spacing:-.03em;line-height:.95;margin:0;text-wrap:balance}
-header p{margin:0;color:var(--muted);max-width:40ch}
-.list{display:flex;flex-direction:column;gap:12px}
-.section{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 4px 0}
-a.card{display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--edge);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-a.card:hover{border-color:var(--muted)}
+  padding:calc(env(safe-area-inset-top,0px) + 32px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
+main{max-width:1040px;margin:0 auto}
+header{margin:0 4px 8px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2.3rem,8vw,3.6rem);letter-spacing:-.035em;line-height:.95;margin:0;text-wrap:balance}
+.intro{margin:10px 0 0;color:var(--muted);font-size:1.02rem;max-width:46ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.jump a{font-weight:700;font-size:.88rem;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--edge);color:var(--ink);text-decoration:none}
+.jump a:hover{border-color:var(--muted)}
+.jump a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+section{margin-top:34px;scroll-margin-top:16px}
+.head{display:flex;align-items:baseline;gap:10px;margin:0 4px 12px}
+h2{font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.02em;margin:0}
+.count{font-size:.78rem;font-weight:700;color:var(--muted)}
+.head p{margin:0 0 0 auto;color:var(--muted);font-size:.88rem;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px}
+a.card{display:flex;align-items:flex-start;gap:16px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--edge);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+a.card:hover{border-color:var(--muted);box-shadow:0 6px 20px -12px rgba(0,0,0,.35)}
 a.card:active{transform:scale(.985)}
 a.card:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-.emblem{flex:none;width:76px;height:76px;border-radius:14px;display:grid;place-items:center;background:var(--bg)}
-.emblem svg{width:60px;height:60px;display:block}
+.emblem{flex:none;width:72px;height:72px;border-radius:14px;display:grid;place-items:center;background:var(--bg)}
+.emblem svg{width:56px;height:56px;display:block}
 .txt{flex:1;min-width:0}
-.txt b{display:block;font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
-.txt span{display:block;color:var(--muted);font-size:.92rem;margin-top:2px}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.txt b{display:block;font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.01em;line-height:1.2}
+.txt span{display:block;color:var(--muted);font-size:.92rem;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .tags i{font-style:normal;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
-.arrow{flex:none;font:800 1.2rem var(--display);color:var(--muted)}
-.subcat{display:flex;align-items:center;gap:10px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 4px -2px}
-.subcat::after{content:"";flex:1;height:1px;background:var(--edge)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-a.mini{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--edge);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-a.mini:hover{border-color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr));gap:10px}
+a.mini{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--edge);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+a.mini:hover{border-color:var(--muted);box-shadow:0 6px 20px -12px rgba(0,0,0,.35)}
 a.mini:active{transform:scale(.97)}
 a.mini:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .mini .emblem{width:44px;height:44px;border-radius:11px}
 .mini .emblem svg{width:36px;height:36px}
 .mini b{display:block;font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:-.01em;line-height:1.15}
 .mini span{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;margin-top:2px}
-footer{margin-top:28px;color:var(--muted);font-size:.8rem;text-align:center}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+footer{margin-top:40px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:520px){
+  body{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+  .head p{display:none}
+  a.card{gap:14px;padding:14px}
+  .emblem{width:60px;height:60px}
+  .emblem svg{width:48px;height:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>XipeProjec</h1>
+    <p class="intro">Games, quizzes and fishing tools that run in your browser, on phone or desktop.</p>
+    <nav class="jump" aria-label="Sections">
+      <a href="#games">Games</a>
+      <a href="#geo">Geography quiz</a>
+      <a href="#tools">Apps and data</a>
+    </nav>
   </header>
 
-  <div class="list">
-    <div class="section">Data</div>
+  <section id="games" aria-labelledby="games-h">
+    <div class="head"><h2 id="games-h">Games</h2><span class="count">5</span></div>
+    <div class="cards">
+      <a class="card" href="/bescaled.html">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <rect x="4" y="6" width="52" height="48" rx="9" fill="var(--sea)" opacity=".18"/>
+            <rect x="8" y="10" width="13" height="13" rx="4" fill="var(--tile)" stroke="var(--edge)"/><rect x="23.5" y="10" width="13" height="13" rx="4" fill="var(--tile)" stroke="var(--edge)"/><rect x="39" y="10" width="13" height="13" rx="4" fill="var(--tile)" stroke="var(--edge)"/>
+            <circle cx="14.5" cy="16.5" r="4.5" fill="var(--amber)"/><circle cx="30" cy="16.5" r="4.5" fill="var(--amber)"/><circle cx="45.5" cy="16.5" r="4.5" fill="var(--amber)"/>
+            <path d="M9 40c6-8 20-9 29-3l7-6v18l-7-6c-9 6-23 5-29-3z" fill="var(--sea)"/>
+            <circle cx="16" cy="38" r="2" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>Bescaled</b>
+          <span>Cartoon fishing match game. Fish 60 spots across five regions, beat a boss fish in each, level up for new perks and gear, and try a new weekly water.</span>
+          <div class="tags"><i>Daily trip</i><i>60 spots</i><i>Boss fish</i><i>Weekly</i></div>
+        </div>
+      </a>
+      <a class="card" href="/meridian.html">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <circle cx="30" cy="30" r="24" fill="var(--sea)" opacity=".18"/>
+            <circle cx="30" cy="30" r="24" stroke="var(--sea)" stroke-width="2.5"/>
+            <ellipse cx="30" cy="30" rx="11" ry="24" stroke="var(--sea)" stroke-width="2"/>
+            <line x1="30" y1="6" x2="30" y2="54" stroke="var(--amber)" stroke-width="3"/>
+            <path d="M8 22h44M6 30h48M8 38h44" stroke="var(--sea)" stroke-width="1.5" opacity=".7"/>
+            <circle cx="38" cy="24" r="3.5" fill="var(--amber)"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>Meridian</b>
+          <span>World map quiz. Find countries on the map and learn their flags and capitals.</span>
+          <div class="tags"><i>Countries</i><i>Flags</i><i>Capitals</i><i>Cities</i></div>
+        </div>
+      </a>
+      <a class="card" href="/rungs.html">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <rect x="6" y="2" width="4" height="56" rx="2" fill="var(--edge)"/>
+            <rect x="50" y="2" width="4" height="56" rx="2" fill="var(--edge)"/>
+            <g font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="8.5" text-anchor="middle">
+              <rect x="13" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="22" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="31" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="40" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/>
+              <text x="17" y="15" fill="var(--ink)">C</text><text x="26" y="15" fill="var(--ink)">O</text><text x="35" y="15" fill="var(--ink)">L</text><text x="44" y="15" fill="var(--ink)">D</text>
+              <rect x="13" y="25" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="22" y="25" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="31" y="25" width="8" height="10" rx="2" fill="var(--amber)"/><rect x="40" y="25" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/>
+              <text x="17" y="33" fill="var(--ink)">C</text><text x="26" y="33" fill="var(--ink)">O</text><text x="35" y="33" fill="#2a1d00">R</text><text x="44" y="33" fill="var(--ink)">D</text>
+              <rect x="13" y="43" width="8" height="10" rx="2" fill="var(--green)"/><rect x="22" y="43" width="8" height="10" rx="2" fill="var(--green)"/><rect x="31" y="43" width="8" height="10" rx="2" fill="var(--green)"/><rect x="40" y="43" width="8" height="10" rx="2" fill="var(--green)"/>
+              <text x="17" y="51" fill="#fff">W</text><text x="26" y="51" fill="#fff">A</text><text x="35" y="51" fill="#fff">R</text><text x="44" y="51" fill="#fff">M</text>
+            </g>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>Rungs</b>
+          <span>Word ladder. Change one letter at a time to climb from word to word.</span>
+          <div class="tags"><i>Daily</i><i>Past ladders</i><i>Levels</i><i>Sprint</i><i>Badges</i></div>
+        </div>
+      </a>
+      <a class="card" href="/wordl/">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <g font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="8" text-anchor="middle">
+              <rect x="4" y="10" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="15" y="10" width="9.5" height="11" rx="2" fill="var(--amber)"/><rect x="26" y="10" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="37" y="10" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="48" y="10" width="9.5" height="11" rx="2" fill="var(--green)"/>
+              <rect x="4" y="24" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="15" y="24" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="26" y="24" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="37" y="24" width="9.5" height="11" rx="2" fill="var(--amber)"/><rect x="48" y="24" width="9.5" height="11" rx="2" fill="var(--green)"/>
+              <rect x="4" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="15" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="26" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="37" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="48" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/>
+              <text x="8.75" y="46.5" fill="#fff">W</text><text x="19.75" y="46.5" fill="#fff">O</text><text x="30.75" y="46.5" fill="#fff">R</text><text x="41.75" y="46.5" fill="#fff">D</text><text x="52.75" y="46.5" fill="#fff">L</text>
+            </g>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>Wordl</b>
+          <span>Guess the five-letter word. A new word every day, every past day to catch up on, plus endless Classic runs.</span>
+          <div class="tags"><i>Daily</i><i>Past puzzles</i><i>Classic runs</i><i>Levels</i><i>Badges</i></div>
+        </div>
+      </a>
+      <a class="card" href="/history.html">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <line x1="4" y1="38" x2="56" y2="38" stroke="var(--edge)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M10 33v10M22 33v10M38 33v10M50 33v10" stroke="var(--edge)" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="30" cy="38" r="5.5" fill="var(--amber)"/>
+            <rect x="14" y="8" width="32" height="16" rx="3" fill="var(--tile)" stroke="var(--edge)"/>
+            <text x="30" y="20.5" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="11" text-anchor="middle" fill="var(--ink)">1066</text>
+            <path d="M30 24v8" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>Year by Year</b>
+          <span>History quiz. Guess the year an event happened, or what happened in a given year.</span>
+          <div class="tags"><i>History</i><i>Closest year</i><i>10,000+ events</i><i>Easy to Hard</i></div>
+        </div>
+      </a>
+    </div>
+  </section>
 
-    <a class="card" href="/data/nt-business/">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <rect x="8" y="34" width="8" height="18" rx="2" fill="var(--sea)" opacity=".5"/>
-          <rect x="20" y="24" width="8" height="28" rx="2" fill="var(--sea)" opacity=".75"/>
-          <rect x="32" y="14" width="8" height="38" rx="2" fill="var(--sea)"/>
-          <circle cx="44" cy="20" r="9" stroke="var(--amber)" stroke-width="3"/>
-          <line x1="50.5" y1="26.5" x2="56" y2="32" stroke="var(--amber)" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>NT Business Finder</b>
-        <span>Search and filter Northern Territory businesses from tenders, grants, news, awards and directories.</span>
-        <div class="tags"><i>Search</i><i>Filters</i><i>Aboriginal-owned</i><i>CSV export</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-
-    <div class="section">Games</div>
-
-    <a class="card" href="/meridian.html">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <circle cx="30" cy="30" r="24" fill="var(--sea)" opacity=".18"/>
-          <circle cx="30" cy="30" r="24" stroke="var(--sea)" stroke-width="2.5"/>
-          <ellipse cx="30" cy="30" rx="11" ry="24" stroke="var(--sea)" stroke-width="2"/>
-          <line x1="30" y1="6" x2="30" y2="54" stroke="var(--amber)" stroke-width="3"/>
-          <path d="M8 22h44M6 30h48M8 38h44" stroke="var(--sea)" stroke-width="1.5" opacity=".7"/>
-          <circle cx="38" cy="24" r="3.5" fill="var(--amber)"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>Meridian</b>
-        <span>World map quiz. Find countries on the map and learn their flags and capitals.</span>
-        <div class="tags"><i>Countries</i><i>Flags</i><i>Capitals</i><i>Cities</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-
-    <div class="subcat">Geography quiz</div>
+  <section id="geo" aria-labelledby="geo-h">
+    <div class="head"><h2 id="geo-h">Geography quiz</h2><span class="count">8</span><p>Short map and country games</p></div>
     <div class="grid">
       <a class="mini" href="/outline.html">
         <div class="emblem" aria-hidden="true">
@@ -169,106 +240,45 @@ footer{margin-top:28px;color:var(--muted);font-size:.8rem;text-align:center}
         <div><b>Manifest</b><span>Name the country from its top exports.</span></div>
       </a>
     </div>
+  </section>
 
-    <a class="card" href="/rungs.html">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <rect x="6" y="2" width="4" height="56" rx="2" fill="var(--edge)"/>
-          <rect x="50" y="2" width="4" height="56" rx="2" fill="var(--edge)"/>
-          <g font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="8.5" text-anchor="middle">
-            <rect x="13" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="22" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="31" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="40" y="7" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/>
-            <text x="17" y="15" fill="var(--ink)">C</text><text x="26" y="15" fill="var(--ink)">O</text><text x="35" y="15" fill="var(--ink)">L</text><text x="44" y="15" fill="var(--ink)">D</text>
-            <rect x="13" y="25" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="22" y="25" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/><rect x="31" y="25" width="8" height="10" rx="2" fill="var(--amber)"/><rect x="40" y="25" width="8" height="10" rx="2" fill="var(--tile)" stroke="var(--edge)"/>
-            <text x="17" y="33" fill="var(--ink)">C</text><text x="26" y="33" fill="var(--ink)">O</text><text x="35" y="33" fill="#2a1d00">R</text><text x="44" y="33" fill="var(--ink)">D</text>
-            <rect x="13" y="43" width="8" height="10" rx="2" fill="var(--green)"/><rect x="22" y="43" width="8" height="10" rx="2" fill="var(--green)"/><rect x="31" y="43" width="8" height="10" rx="2" fill="var(--green)"/><rect x="40" y="43" width="8" height="10" rx="2" fill="var(--green)"/>
-            <text x="17" y="51" fill="#fff">W</text><text x="26" y="51" fill="#fff">A</text><text x="35" y="51" fill="#fff">R</text><text x="44" y="51" fill="#fff">M</text>
-          </g>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>Rungs</b>
-        <span>Word ladder. Change one letter at a time to climb from word to word.</span>
-        <div class="tags"><i>Daily</i><i>Past ladders</i><i>Levels</i><i>Sprint</i><i>Badges</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-
-    <a class="card" href="/wordl/">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <g font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="8" text-anchor="middle">
-            <rect x="4" y="10" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="15" y="10" width="9.5" height="11" rx="2" fill="var(--amber)"/><rect x="26" y="10" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="37" y="10" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="48" y="10" width="9.5" height="11" rx="2" fill="var(--green)"/>
-            <rect x="4" y="24" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="15" y="24" width="9.5" height="11" rx="2" fill="var(--edge)"/><rect x="26" y="24" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="37" y="24" width="9.5" height="11" rx="2" fill="var(--amber)"/><rect x="48" y="24" width="9.5" height="11" rx="2" fill="var(--green)"/>
-            <rect x="4" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="15" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="26" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="37" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/><rect x="48" y="38" width="9.5" height="11" rx="2" fill="var(--green)"/>
-            <text x="8.75" y="46.5" fill="#fff">W</text><text x="19.75" y="46.5" fill="#fff">O</text><text x="30.75" y="46.5" fill="#fff">R</text><text x="41.75" y="46.5" fill="#fff">D</text><text x="52.75" y="46.5" fill="#fff">L</text>
-          </g>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>Wordl</b>
-        <span>Guess the five-letter word. A new word every day, every past day to catch up on, plus endless Classic runs.</span>
-        <div class="tags"><i>Daily</i><i>Past puzzles</i><i>Classic runs</i><i>Levels</i><i>Badges</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-
-    <a class="card" href="/history.html">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <line x1="4" y1="38" x2="56" y2="38" stroke="var(--edge)" stroke-width="3" stroke-linecap="round"/>
-          <path d="M10 33v10M22 33v10M38 33v10M50 33v10" stroke="var(--edge)" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="30" cy="38" r="5.5" fill="var(--amber)"/>
-          <rect x="14" y="8" width="32" height="16" rx="3" fill="var(--tile)" stroke="var(--edge)"/>
-          <text x="30" y="20.5" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="11" text-anchor="middle" fill="var(--ink)">1066</text>
-          <path d="M30 24v8" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>Year by Year</b>
-        <span>History quiz. Guess the year an event happened, or what happened in a given year.</span>
-        <div class="tags"><i>History</i><i>Closest year</i><i>10,000+ events</i><i>Easy to Hard</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-
-    <a class="card" href="/bescaled.html">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <rect x="4" y="6" width="52" height="48" rx="9" fill="var(--sea)" opacity=".18"/>
-          <rect x="8" y="10" width="13" height="13" rx="4" fill="var(--tile)" stroke="var(--edge)"/><rect x="23.5" y="10" width="13" height="13" rx="4" fill="var(--tile)" stroke="var(--edge)"/><rect x="39" y="10" width="13" height="13" rx="4" fill="var(--tile)" stroke="var(--edge)"/>
-          <circle cx="14.5" cy="16.5" r="4.5" fill="var(--amber)"/><circle cx="30" cy="16.5" r="4.5" fill="var(--amber)"/><circle cx="45.5" cy="16.5" r="4.5" fill="var(--amber)"/>
-          <path d="M9 40c6-8 20-9 29-3l7-6v18l-7-6c-9 6-23 5-29-3z" fill="var(--sea)"/>
-          <circle cx="16" cy="38" r="2" fill="#fff"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>Bescaled</b>
-        <span>Cartoon fishing match game. Fish 60 spots across five regions, beat a boss fish in each, level up for new perks and gear, and try a new weekly water.</span>
-        <div class="tags"><i>Daily trip</i><i>60 spots</i><i>Boss fish</i><i>Weekly</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-
-    <div class="section">Apps</div>
-
-    <a class="card" href="/tides.html">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 60 60" fill="none">
-          <path d="M4 34c7-14 14-14 21 0s14 14 21 0 7-7 10-5" stroke="var(--sea)" stroke-width="3" stroke-linecap="round"/>
-          <path d="M4 34c7-14 14-14 21 0s14 14 21 0 7-7 10-5V56H4Z" fill="var(--sea)" opacity=".16"/>
-          <circle cx="14.5" cy="23.5" r="3.5" fill="var(--amber)"/>
-          <line x1="14.5" y1="12" x2="14.5" y2="18" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
-          <path d="M42 12v12a4 4 0 0 1-8 0" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <b>Nightcliff Tides</b>
-        <span>Tides, fishing conditions and weather for Nightcliff, Darwin.</span>
-        <div class="tags"><i>Tides</i><i>Fishing</i><i>Weather</i><i>Catch log</i></div>
-      </div>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
-  </div>
+  <section id="tools" aria-labelledby="tools-h">
+    <div class="head"><h2 id="tools-h">Apps and data</h2><span class="count">2</span></div>
+    <div class="cards">
+      <a class="card" href="/tides.html">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <path d="M4 34c7-14 14-14 21 0s14 14 21 0 7-7 10-5" stroke="var(--sea)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M4 34c7-14 14-14 21 0s14 14 21 0 7-7 10-5V56H4Z" fill="var(--sea)" opacity=".16"/>
+            <circle cx="14.5" cy="23.5" r="3.5" fill="var(--amber)"/>
+            <line x1="14.5" y1="12" x2="14.5" y2="18" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M42 12v12a4 4 0 0 1-8 0" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>Nightcliff Tides</b>
+          <span>Tides, fishing conditions and weather for Nightcliff, Darwin.</span>
+          <div class="tags"><i>Tides</i><i>Fishing</i><i>Weather</i><i>Catch log</i></div>
+        </div>
+      </a>
+      <a class="card" href="/data/nt-business/">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 60 60" fill="none">
+            <rect x="8" y="34" width="8" height="18" rx="2" fill="var(--sea)" opacity=".5"/>
+            <rect x="20" y="24" width="8" height="28" rx="2" fill="var(--sea)" opacity=".75"/>
+            <rect x="32" y="14" width="8" height="38" rx="2" fill="var(--sea)"/>
+            <circle cx="44" cy="20" r="9" stroke="var(--amber)" stroke-width="3"/>
+            <line x1="50.5" y1="26.5" x2="56" y2="32" stroke="var(--amber)" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <b>NT Business Finder</b>
+          <span>Search and filter Northern Territory businesses from tenders, grants, news, awards and directories.</span>
+          <div class="tags"><i>Search</i><i>Filters</i><i>Aboriginal-owned</i><i>CSV export</i></div>
+        </div>
+      </a>
+    </div>
+  </section>
 
   <footer>Made with Claude</footer>
 </main>
