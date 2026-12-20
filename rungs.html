@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Rungs: a word ladder game. Change one letter at a time to climb from word to word.">
-<meta name="theme-color" content="#0d0a23">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rungs">
@@ -13,7 +14,8 @@
 <title>Rungs Word Ladder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<script>try{const t=(JSON.parse(localStorage.getItem("rungs-v2"))||{}).settings.theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Layout: arcade cabinet. Neon ladder on a midnight grid; chunky 3D tiles and keys. Home = logo, Daily button, one list of modes. Mode details live in a bottom sheet. */
 :root{
@@ -225,7 +227,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
 .stat-grid b{display:block;font:400 1.4rem var(--display);color:var(--yellow);font-variant-numeric:tabular-nums}
 .stat-grid span{font-size:.82rem;color:var(--muted)}
 .toggle{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:0;border-radius:14px;padding:14px;cursor:pointer;margin-bottom:12px}
-.toggle .txt{flex:1}.toggle b{display:block;font:400 .95rem var(--display)}.toggle small{color:var(--muted);font-size:.86rem}
+.toggle .txt{flex:1}.toggle b{display:block;font:800 .95rem var(--display)}.toggle small{color:var(--muted);font-size:.86rem}
 .sw{flex:none;width:50px;height:30px;border-radius:15px;background:var(--deep);position:relative;transition:background .2s;box-shadow:inset 0 0 0 2px var(--edge)}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
 .toggle[aria-checked="true"] .sw{background:var(--green);box-shadow:none}
@@ -328,6 +330,91 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
 @keyframes tout{to{opacity:0;transform:translateY(6px) scale(.96)}}
 .nums b.count{animation:fade .3s}
 .card .next-daily{display:block;text-align:center;margin-top:-4px;margin-bottom:12px;color:var(--cyan);font:600 .9rem var(--body)}
+
+/* ---------- SITE LOOK: light and dark themes in the site's palette (overrides the arcade colours above) ---------- */
+:root{
+  --bg:#eef1f4; --bg-2:#ffffff; --panel:#ffffff; --panel-hi:#e4eaf0; --edge:#d3dbe2; --deep:#c5d0da;
+  --ink:#16202a; --muted:#5b6977;
+  --yellow:#e0a526; --yellow-d:#a8770e; --pink:#d9557a; --pink-d:#a3304f; --cyan:#1f8fb3; --cyan-d:#146a86;
+  --green:#2f8f6b; --green-d:#1d644a; --violet:#6c6fd4; --violet-d:#4a4ca6; --red:#d64545;
+  --on-bright:#1f1400; --on-cool:#ffffff; --cur:#dfe6fb; --glow:transparent;
+  --display:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#10161c; --bg-2:#18212a; --panel:#1c2731; --panel-hi:#26333f; --edge:#2f3d4a; --deep:#0a0f14;
+  --ink:#e7edf2; --muted:#93a3b1;
+  --yellow:#e9b13a; --yellow-d:#9c7216; --pink:#e46a8c; --pink-d:#97344f; --cyan:#3aa9cc; --cyan-d:#1f6f88;
+  --green:#38a57c; --green-d:#1f6a4e; --violet:#8487e6; --violet-d:#5154a8; --red:#e05a5a; --cur:#2a3360;
+  color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#10161c; --bg-2:#18212a; --panel:#1c2731; --panel-hi:#26333f; --edge:#2f3d4a; --deep:#0a0f14;
+  --ink:#e7edf2; --muted:#93a3b1;
+  --yellow:#e9b13a; --yellow-d:#9c7216; --pink:#e46a8c; --pink-d:#97344f; --cyan:#3aa9cc; --cyan-d:#1f6f88;
+  --green:#38a57c; --green-d:#1f6a4e; --violet:#8487e6; --violet-d:#5154a8; --red:#e05a5a; --cur:#2a3360;
+  color-scheme:dark}
+body{font-weight:400;background-image:radial-gradient(ellipse 90% 40% at 50% -8%,color-mix(in srgb,var(--cyan) 14%,transparent),transparent 70%);background-size:auto;background-attachment:fixed;transition:background-color .25s,color .25s}
+.btn,.mrow b,.sec h2,.title,.lv b,.key,.gamebar-btn,.seg button,.lenpick button b,.nums b,.stat-grid b,.toggle b,.sheet-head h3,.badge-detail h3,.daily-in b,.hud .pill b,.tile,.ex span,.daily-go{font-weight:800!important}
+.logo{font-weight:800;letter-spacing:-.03em;background:none;color:var(--ink);filter:none;-webkit-background-clip:border-box;background-clip:border-box}
+.logo::after{content:"";display:block;width:1.1em;height:.12em;margin-top:.12em;border-radius:.06em;background:var(--yellow)}
+.neonlad i,.neonlad b,.ladder::before,.ladder::after,.row::before{box-shadow:none}
+.neonlad i,.ladder::before,.ladder::after{opacity:.55}
+.row::before{opacity:.35}
+.daily{background:var(--yellow);box-shadow:0 6px 0 var(--yellow-d)}
+.daily:active{box-shadow:0 2px 0 var(--yellow-d)}
+.daily-in .eyebrow{color:var(--yellow-d)}
+:root[data-theme=dark] .daily-in .eyebrow{color:var(--yellow)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .daily-in .eyebrow{color:var(--yellow)}}
+.chip{background:color-mix(in srgb,var(--pink) 15%,transparent)}
+.stars{text-shadow:none}
+.mrow .ico{box-shadow:0 4px 0 var(--cd)}
+.card{box-shadow:0 0 0 1px var(--edge),0 24px 60px rgba(0,0,0,.25)}
+.card h2{background:none;color:var(--ink);filter:none;-webkit-background-clip:border-box;background-clip:border-box;font-weight:800;letter-spacing:-.02em}
+.modal{background:color-mix(in srgb,var(--bg) 70%,rgba(0,0,0,.35))}
+.sheet-wrap{background:rgba(0,0,0,.35)}
+.sheet{box-shadow:0 -1px 0 var(--edge),0 -20px 50px rgba(0,0,0,.18)}
+.badge.got .medal{background:radial-gradient(circle at 35% 30%,#fff3cc,var(--yellow) 50%,var(--yellow-d));box-shadow:0 0 0 3px var(--bg-2),0 0 0 5px var(--yellow)}
+.lv.next{box-shadow:0 5px 0 var(--yellow-d)}
+.row.cur .tile{background:var(--cur);box-shadow:0 5px 0 var(--violet-d),inset 0 0 0 2px var(--violet)}
+.row.cur .tile.sel{box-shadow:0 11px 0 var(--pink-d),inset 0 0 0 3px var(--pink)}
+.row.goal .tile{color:var(--cyan);box-shadow:inset 0 0 0 2px var(--cyan);text-shadow:none}
+.lives svg{filter:none}
+.key.hintkey{box-shadow:0 4px 0 var(--cyan-d)}
+@keyframes keypulse{50%{transform:translateY(-2px)}}
+.tile.bad,.row.cur .tile.bad{box-shadow:0 5px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.countdown{background:color-mix(in srgb,var(--bg) 60%,transparent);text-shadow:0 6px 0 var(--yellow-d)}
+.countdown span.go{text-shadow:0 6px 0 var(--green-d)}
+.toast{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.toast.badge-t{box-shadow:0 4px 0 var(--yellow-d)}
+/* white text on the cool colours */
+.tile.on,.row.cur .tile.on,.row.goal .tile.on,.row.ghost.last .tile,.ex .r:last-child span,.daily-go.ok,.toast.good,
+.seg button[aria-checked="true"],.lenpick button[aria-checked="true"],.lenpick button[aria-checked="true"] span,.key.hintkey,.gamebar-btn.hint,.mrow .ico,.sheet-head .ico{color:var(--on-cool)}
+.mrow[style*="--yellow"] .ico,.sheet-head .ico.amber{color:var(--on-bright)}
+@keyframes winflip{0%{transform:none;background:var(--cur);color:var(--ink);box-shadow:0 5px 0 var(--violet-d)}49%{transform:rotateX(90deg);background:var(--cur);color:var(--ink);box-shadow:0 5px 0 var(--violet-d)}51%{transform:rotateX(90deg);background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-d)}100%{transform:none;background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-d)}}
+.tile{perspective:400px}
+/* past ladders */
+.pastbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);font:700 .95rem var(--body);padding:12px;cursor:pointer;box-shadow:0 4px 0 var(--deep);transition:transform .08s,box-shadow .08s}
+.pastbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.pastbtn svg{width:18px;height:18px;color:var(--cyan)}
+.pastbtn small{color:var(--muted);font-weight:400}
+.sheet.tall{max-height:86vh;display:flex;flex-direction:column}
+.arch{overflow-y:auto;min-height:0;margin:0 -4px;padding:0 4px 6px}
+.arch h4{margin:16px 2px 8px;font:800 .95rem var(--display)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font:700 .68rem var(--body);color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.cal button{aspect-ratio:1;border:0;border-radius:10px;background:var(--panel-hi);color:var(--ink);font:800 .9rem var(--display);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;box-shadow:0 3px 0 var(--deep)}
+.cal button small{font:700 .55rem var(--body);line-height:1;letter-spacing:.02em}
+.cal button.won{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-d)}
+.cal button.lost{background:var(--edge);color:var(--muted);box-shadow:none}
+.cal button.prog{box-shadow:inset 0 0 0 2px var(--yellow),0 3px 0 var(--deep)}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--cyan),0 3px 0 var(--deep)}
+.cal button.won.today{box-shadow:inset 0 0 0 2px #fff,0 3px 0 var(--green-d)}
+.akey{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 2px 2px;color:var(--muted);font-size:.82rem}
+.akey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.setrow{background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.setrow b{display:block;font:800 .95rem var(--display);margin-bottom:8px}
+.setrow .seg{background:var(--panel-hi)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-height:680px){.key{height:44px}.kb{gap:7px}.marquee{padding-block:4px 14px}.neonlad{transform:scale(.8)}}
 </style>
@@ -361,6 +448,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
       <span class="daily-go" id="dailyGo"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span>
     </div>
   </button>
+
+  <button class="pastbtn" id="goPast" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Past ladders</span><small id="pastCount"></small></button>
 
   <div class="sec"><h2>More ways to play</h2></div>
   <div class="modes" id="modeList"></div>
@@ -423,6 +512,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
   </div>
 </div>
 
+<!-- PAST LADDERS -->
+<div class="sheet-wrap" id="past" hidden>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="pastTitle">
+    <div class="grab"></div>
+    <div class="sheet-head" style="margin-bottom:6px"><div><h3 id="pastTitle">Past ladders</h3><p id="pastSum"></p></div></div>
+    <div class="akey"><span><i style="background:var(--green)"></i>Climbed</span><span><i style="background:var(--edge)"></i>Revealed</span><span><i style="box-shadow:inset 0 0 0 2px var(--yellow)"></i>Started</span><span><i style="box-shadow:inset 0 0 0 2px var(--cyan)"></i>Today</span></div>
+    <div class="arch" id="pastBody"></div>
+    <div class="row-btns" style="margin-top:12px"><button class="btn" type="button" id="pastRandom">Random unplayed</button><button class="btn ghost" type="button" id="pastClose">Close</button></div>
+  </div>
+</div>
+
 <!-- RESULT -->
 <div class="modal" id="result" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="rTitle">
@@ -460,6 +560,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
       <li>Green tiles already match the goal. Hard mode hides them.</li>
     </ol>
     <p><b>Sprint</b>: 3 minutes, as many ladders as you can. <b>Par or Bust</b>: 3 lives, over par costs one. <b>Marathon</b>: long ladders of 7+ steps.</p>
+    <p><b>Past ladders</b>: every Daily Climb since No. 1 is in the calendar on the home screen. Catching up doesn't change your streak.</p>
     <p>On a keyboard, type to replace the selected letter, use the arrow keys to move, and press Backspace to undo.</p>
     <button class="btn block" type="button" data-close>Let's climb</button>
   </div>
@@ -478,6 +579,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
 <div class="modal" id="settings" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2>
+    <div class="setrow"><b id="themeLbl">Theme</b>
+      <div class="seg" role="radiogroup" aria-labelledby="themeLbl" id="themeSeg">
+        <button type="button" role="radio" data-v="auto">Auto</button><button type="button" role="radio" data-v="light">Light</button><button type="button" role="radio" data-v="dark">Dark</button>
+      </div>
+    </div>
     <button class="toggle" id="hardToggle" type="button" role="switch" aria-checked="false">
       <div class="txt"><b>Hard mode</b><small>Hide the green tiles that show letters already in place</small></div>
       <span class="sw"></span>
@@ -544,7 +650,7 @@ const svg=(k,cls)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${cls?` class="${
 
 /* ---------- storage ---------- */
 function freshState(){return{
-  settings:{hard:false,len:4,fx:true},daily:{},levels:{4:{},5:{},6:{}},sessions:{},badges:{},
+  settings:{hard:false,len:4,fx:true,theme:"auto"},daily:{},levels:{4:{},5:{},6:{}},sessions:{},badges:{},
   stats:{solved:0,perfect:0,perfRun:0,bestPerfRun:0,noHint:0,hardSolved:0,streak:0,maxStreak:0,lastDaily:null,dailyCount:0,
     byLen:{4:0,5:0,6:0},run:{4:0,5:0,6:0},bestRun:{4:0,5:0,6:0},sprintBest:{4:0,5:0,6:0},bustBest:{4:0,5:0,6:0},
     marathons:0,fastest:0,steps:0,nightSolved:0,comebacks:0,hintsUsed:0},
@@ -686,9 +792,9 @@ function buzz(p){if(!S.settings.fx)return;try{navigator.vibrate&&navigator.vibra
 /* confetti */
 function confetti(power){
   if(!S.settings.fx||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const cv=$("fx"),ctx=cv.getContext("2d"),dpr=window.devicePixelRatio||1;
+  const cv=$("fx"),ctx=cv.getContext&&cv.getContext("2d");if(!ctx)return;const dpr=window.devicePixelRatio||1;
   cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.scale(dpr,dpr);
-  const cols=["#ffd23f","#ff4f9a","#3ee3ff","#3df5a0","#9b7bff"];const n=power||90;const P=[];
+  const cs=getComputedStyle(document.documentElement),cols=["--yellow","--pink","--cyan","--green","--violet"].map(v=>cs.getPropertyValue(v).trim()||"#e0a526");const n=power||90;const P=[];
   for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*1.6;const v=6+Math.random()*9;
     P.push({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.62,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]})}
   let t0=performance.now();
@@ -744,10 +850,43 @@ function renderHome(){
   else{$("dailyGo").innerHTML=play;$("dailyGo").classList.remove("ok");$("dailySub").textContent=d?"In progress. Pick up where you left off.":"One four-letter ladder. Same for everyone."}
   $("modeList").innerHTML=Object.entries(MODES).map(([id,m])=>`<button class="mrow" type="button" data-mode="${id}" style="--c:var(--${m.c});--cd:var(--${m.c}-d)"><span class="ico">${svg(m.icon)}</span><span class="txt"><b>${m.name}</b><small>${m.desc}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("");
   $("modeList").querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>openMode(b.dataset.mode));
-  $("badgeCount").textContent=BADGES.filter(b=>S.badges[b.id]).length
+  $("badgeCount").textContent=BADGES.filter(b=>S.badges[b.id]).length;
+  const todo=pastKeys().filter(k=>!(S.daily[k]&&S.daily[k].done)).length;
+  $("pastCount").textContent=todo?`· ${todo} to catch up`:"· all done";
 }
-$("goDaily").onclick=()=>{const k=todayKey(),d=S.daily[k];startGame({mode:"daily",key:k});if(d&&d.done)showResult()};
-function paintSettings(){$("hardToggle").setAttribute("aria-checked",S.settings.hard);$("fxToggle").setAttribute("aria-checked",S.settings.fx!==false)}
+/* past ladders: every Daily Climb since No. 1 */
+function pastKeys(){const out=[],t=todayKey();let k=t;while(dayNum(k)>=1){out.push(k);k=prevKey(k)}return out.slice(1)}
+function openPast(){
+  const t=todayKey(),keys=[t,...pastKeys()].reverse();
+  let won=0,lost=0;for(const k of keys){const d=S.daily[k];if(d&&d.done){d.gaveUp?lost++:won++}}
+  const todo=keys.length-won-lost;
+  $("pastSum").textContent=`${won} climbed · ${lost} revealed · ${todo} to play`;
+  const byMonth={};for(const k of keys){const m=k.slice(0,7);(byMonth[m]=byMonth[m]||[]).push(k)}
+  let h="";
+  for(const m of Object.keys(byMonth).reverse()){
+    const[y,mo]=m.split("-").map(Number),first=new Date(y,mo-1,1),lead=(first.getDay()+6)%7;
+    h+=`<h4>${first.toLocaleDateString("en-AU",{month:"long",year:"numeric"})}</h4><div class="cal">`+["M","T","W","T","F","S","S"].map(d=>`<span class="dow">${d}</span>`).join("");
+    const startDay=+byMonth[m][0].slice(8);for(let i=0;i<lead+startDay-1;i++)h+="<span></span>";
+    for(const k of byMonth[m]){const d=S.daily[k],day=+k.slice(8);
+      const cls=[d&&d.done?(d.gaveUp?"lost":"won"):d&&d.ladder&&d.ladder.length>1?"prog":"",k===t?"today":""].filter(Boolean).join(" ");
+      const sub=d&&d.done&&!d.gaveUp?"★".repeat(d.stars||1):`#${dayNum(k)}`;
+      h+=`<button type="button" data-k="${k}" class="${cls}" aria-label="Daily ${dayNum(k)}, ${new Date(y,mo-1,day).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}${d&&d.done?(d.gaveUp?", revealed":", climbed"):""}">${day}<small>${sub}</small></button>`}
+    h+="</div>"}
+  $("pastBody").innerHTML=h;
+  $("pastBody").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;closeModal($("past"),()=>openDaily(k))});
+  $("pastRandom").disabled=!keys.some(k=>k!==t&&!(S.daily[k]&&S.daily[k].done));
+  openModal($("past"));
+}
+function openDaily(k){const d=S.daily[k];startGame({mode:"daily",key:k});if(d&&d.done)showResult()}
+$("goPast").onclick=openPast;
+$("pastClose").onclick=()=>closeModal($("past"));
+$("past").addEventListener("click",e=>{if(e.target===$("past"))closeModal($("past"))});
+$("pastRandom").onclick=()=>{const t=todayKey(),open=pastKeys().filter(k=>!(S.daily[k]&&S.daily[k].done));if(!open.length)return;const k=open[Math.floor(Math.random()*open.length)];closeModal($("past"),()=>openDaily(k))};
+$("goDaily").onclick=()=>openDaily(todayKey());
+function applyTheme(){const t=S.settings.theme,r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme}
+function paintSettings(){$("hardToggle").setAttribute("aria-checked",S.settings.hard);$("fxToggle").setAttribute("aria-checked",S.settings.fx!==false);
+  $("themeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.v===(S.settings.theme||"auto"))))}
+$("themeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.settings.theme=b.dataset.v;save();applyTheme();paintSettings()});
 $("hardToggle").onclick=()=>{S.settings.hard=!S.settings.hard;save();paintSettings()};
 $("fxToggle").onclick=()=>{S.settings.fx=S.settings.fx===false;save();paintSettings()};
 $("openSettings").onclick=()=>{paintSettings();openModal($("settings"))};
@@ -763,7 +902,7 @@ $("openStats").onclick=()=>{
 };
 let sheetMode=null;
 function openMode(m){sheetMode=m;const M=MODES[m];
-  $("shIco").innerHTML=svg(M.icon);$("shIco").style.background=`var(--${M.c})`;$("shIco").style.boxShadow=`0 5px 0 var(--${M.c}-d)`;
+  $("shIco").innerHTML=svg(M.icon);$("shIco").classList.toggle("amber",M.c==="yellow");$("shIco").style.background=`var(--${M.c})`;$("shIco").style.boxShadow=`0 5px 0 var(--${M.c}-d)`;
   $("shTitle").textContent=M.name;$("shDesc").textContent=M.long;
   $("shGo").textContent=m==="levels"?"Open levels":"Start";paintLens();openModal($("sheet"));setTimeout(()=>$("shGo").focus(),50)}
 function paintLens(){const n=S.settings.len;
@@ -796,7 +935,7 @@ function newG(o,a,b,par,len){return{mode:o.mode,key:o.key,idx:o.idx,a,b,par,len,
 function startGame(o,fresh){
   let a,b,par,len=o.len||4;
   const sk=sessionKey(o);
-  if(o.mode==="daily"){[a,b,par]=dailyPuzzle(o.key);len=4;const saved=S.daily[o.key];G=saved&&saved.a===a&&saved.b===b?saved:newG(o,a,b,par,len);S.daily[o.key]=G}
+  if(o.mode==="daily"){[a,b,par]=dailyPuzzle(o.key);len=4;const saved=S.daily[o.key];G=saved&&saved.a===a&&saved.b===b?saved:newG(o,a,b,par,len);G.past=o.key!==todayKey();S.daily[o.key]=G}
   else if(o.mode==="level"){[a,b,par]=LEVELS[len][o.idx];const saved=S.sessions[sk];G=!fresh&&saved&&saved.a===a&&!saved.done?saved:newG(o,a,b,par,len);S.sessions[sk]=G}
   else{const saved=S.sessions[sk];
     if(!fresh&&saved&&!saved.done)G=saved;
@@ -865,7 +1004,7 @@ function flash(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.offsetW
 const keyEl=ch=>document.querySelector(`.key[data-k="${ch}"]`);
 function clearHint(){$("hintline").textContent="";document.querySelectorAll(".key.hintkey").forEach(k=>k.classList.remove("hintkey"))}
 function modeLabel(){
-  if(G.mode==="daily")return`Daily #${dayNum(G.key)}`;
+  if(G.mode==="daily")return`Daily #${dayNum(G.key)}`+(G.past?` · ${new Date(G.key+"T12:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"})} · catch-up`:"");
   if(G.mode==="level")return`Level ${G.idx+1} of ${LEVELS[G.len].length} · ${G.len} letters`;
   if(G.mode==="endless")return`Endless · ${G.len} letters`+(S.stats.run[G.len]?` · run ${S.stats.run[G.len]}`:"");
   if(G.mode==="marathon")return`Marathon · ${G.len} letters`;
@@ -953,7 +1092,8 @@ function finish(gaveUp){
   const st=S.stats;
   if(R){runLadderDone(gaveUp);return}
   stopClock();
-  if(G.mode==="daily"){
+  if(G.mode==="daily"&&G.past){if(!gaveUp)st.dailyCount++}
+  else if(G.mode==="daily"){
     if(!gaveUp){st.streak=st.lastDaily===prevKey(G.key)?st.streak+1:(st.lastDaily===G.key?st.streak:1);st.maxStreak=Math.max(st.maxStreak,st.streak);st.dailyCount++}else st.streak=0;
     st.lastDaily=G.key
   }else if(G.mode==="level"){
@@ -1036,13 +1176,15 @@ function showResult(){$("toasts").innerHTML="";
   const showBest=G.gaveUp||steps>G.par;
   $("rRoutes").innerHTML=`<div class="route"><div class="eyebrow">Your climb</div><div>${yours}</div></div>`+(showBest&&best?`<div class="route"><div class="eyebrow">A shortest route</div><div>${best.map(w=>w.toUpperCase()).join(" → ")}</div></div>`:"");
   const note=[];if(G.hints)note.push(`${G.hints} ${G.hints===1?"hint":"hints"} used.`);
-  if(G.mode==="daily")note.push(G.gaveUp?`Your streak resets. Next ladder in ${untilTomorrow()}.`:`Daily streak: ${S.stats.streak}. Daily #${dayNum(G.key)+1} arrives in ${untilTomorrow()}.`);
+  if(G.mode==="daily"&&G.past)note.push("Catch-up ladders don't change your streak.");
+  else if(G.mode==="daily")note.push(G.gaveUp?`Your streak resets. Next ladder in ${untilTomorrow()}.`:`Daily streak: ${S.stats.streak}. Daily #${dayNum(G.key)+1} arrives in ${untilTomorrow()}.`);
   if(G.mode==="endless")note.push(G.gaveUp?"Run reset to 0.":`Run: ${S.stats.run[G.len]} in a row.`);
   $("rNote").textContent=note.join(" ");$("rNote").hidden=!note.length;
   paintBadges();
   $("rShareText").hidden=true;
   const main=$("rMain"),alt=$("rAlt");const g=G;
-  if(g.mode==="daily"){main.textContent="Keep climbing: Endless";main.onclick=()=>{closeModal($("result"));startGame({mode:"endless",len:S.settings.len})};alt.hidden=true}
+  if(g.mode==="daily"&&g.past){main.textContent="More past ladders";main.onclick=()=>{closeModal($("result"),()=>{show("home");openPast()})};alt.hidden=true}
+  else if(g.mode==="daily"){main.textContent="Keep climbing: Endless";main.onclick=()=>{closeModal($("result"));startGame({mode:"endless",len:S.settings.len})};alt.hidden=true}
   else if(g.mode==="level"){const nx=g.idx+1,set=LEVELS[g.len];main.textContent=g.gaveUp?"Try again":nx<set.length?`Level ${nx+1}`:"All levels";
     main.onclick=()=>{closeModal($("result"));if(g.gaveUp)startGame({mode:"level",len:g.len,idx:g.idx},true);else if(nx<set.length)startGame({mode:"level",len:g.len,idx:nx},true);else{lvLen=g.len;show("levels")}};
     alt.hidden=false;alt.textContent=g.gaveUp?"Levels":"Retry";alt.onclick=()=>{closeModal($("result"));if(g.gaveUp){lvLen=g.len;show("levels")}else startGame({mode:"level",len:g.len,idx:g.idx},true)}}
@@ -1054,7 +1196,7 @@ $("rHome").onclick=()=>{closeModal($("result"));R=null;show("home")};
 function shareText(){
   if(R&&R.over)return`Rungs ${R.mode==="sprint"?"Sprint":"Par or Bust"} · ${R.len} letters\n${R.score} ${R.score===1?"ladder":"ladders"} climbed${R.mode==="sprint"?" in 3:00":""}\n${SITE}`;
   const steps=G.ladder.length-1;
-  const label=G.mode==="daily"?`Rungs Daily #${dayNum(G.key)}`:G.mode==="level"?`Rungs Level ${G.idx+1} (${G.len} letters)`:G.mode==="marathon"?`Rungs Marathon`:`Rungs Endless`;
+  const label=G.mode==="daily"?`Rungs Daily #${dayNum(G.key)}${G.past?" (catch-up)":""}`:G.mode==="level"?`Rungs Level ${G.idx+1} (${G.len} letters)`:G.mode==="marathon"?`Rungs Marathon`:`Rungs Endless`;
   const grid=G.ladder.slice(1).map((w,i)=>{const p=G.ladder[i];return[...w].map((c,j)=>c!==p[j]?(w===G.b?"🟩":"🟨"):"⬜").join("")}).join("\n");
   return`${label} · ${G.a.toUpperCase()} → ${G.b.toUpperCase()}\n${"⭐".repeat(G.stars)} ${steps} steps (par ${G.par}) · ${fmt(G.ms)}${S.settings.hard?" · hard":""}\n${grid}\n${SITE}`
 }
@@ -1081,7 +1223,7 @@ $("reveal").onclick=()=>{
   if(R){finish(true);return}
   const run=G.mode==="endless"?S.stats.run[G.len]:0;
   confirmBox({title:"Give up?",
-    text:G.mode==="daily"?"You'll see a way to the goal, and your Daily streak resets.":run?`You'll see a way to the goal, and your run of ${run} ends.`:"You'll see a shortest way to the goal.",
+    text:G.mode==="daily"&&G.past?"You'll see a way to the goal. Catch-up ladders don't touch your streak.":G.mode==="daily"?"You'll see a way to the goal, and your Daily streak resets.":run?`You'll see a way to the goal, and your run of ${run} ends.`:"You'll see a shortest way to the goal.",
     yes:"Show me the answer",no:"Keep climbing",onYes:()=>{if(G&&!G.done)finish(true)}})
 };
 $("undo").onclick=()=>{
@@ -1122,7 +1264,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!R)save()}
 window.addEventListener("resize",()=>{if(G&&!$("game").hidden)render()});
 
 /* boot */
-load();
+load();applyTheme();
 for(const w of S.words)wordSet.add(w);
 lvLen=S.settings.len;
 const quiet=checkBadges(); // badges earned by earlier play are awarded without a fanfare
