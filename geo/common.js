@@ -1,5 +1,5 @@
 "use strict";
-/* Shared helpers for the geography quiz games. Needs geo/data.js (the GEO array) loaded first. */
+/* Shared helpers for the geography quiz games (Borderline, Higher or Lower, Capital Chain, River Run, Clock Hop, City Scramble). Needs geo/data.js (the GEO array) loaded first. */
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString("en-AU");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -132,7 +132,7 @@ function confetti(fromEl){
 }
 
 /* ---------- page furniture: header icons, settings sheet, links to the other geography games ---------- */
-const GAMES=[["/outline.html","Outline"],["/borderline.html","Borderline"],["/higher-or-lower.html","Higher or Lower"],["/capital-chain.html","Capital Chain"]];
+const GAMES=[["/outline.html","Outline"],["/borderline.html","Borderline"],["/higher-or-lower.html","Higher or Lower"],["/capital-chain.html","Capital Chain"],["/river-run.html","River Run"],["/clock-hop.html","Clock Hop"],["/city-scramble.html","City Scramble"]];
 function setupPage(current){
   document.querySelectorAll("[data-icon]").forEach(el=>el.insertAdjacentHTML("afterbegin",svg(el.dataset.icon)));
   document.body.insertAdjacentHTML("beforeend",`<div class="veil" id="settings" hidden><div class="sheet" role="dialog" aria-labelledby="oT">
