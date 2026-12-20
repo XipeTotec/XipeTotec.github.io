@@ -253,6 +253,37 @@ svg.i{width:22px;height:22px;display:block}
 .spot.on{background:color-mix(in srgb,var(--accent) 14%,var(--card))}
 .mapintro{color:var(--muted);font-size:.9rem;margin:12px 2px 0}
 .stars{font-size:2rem;letter-spacing:4px;color:var(--near);-webkit-text-stroke:1px var(--line)}
+/* campaign map, boss bar, gear */
+.region{margin-top:16px}
+.region h3{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px;font:800 1.1rem var(--display)}
+.region h3 span{font:700 .78rem var(--body);color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.sp{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 2px 0 var(--line);cursor:pointer;font:800 1.05rem var(--display)}
+.sp small{font-size:.68rem;letter-spacing:1px;color:var(--near);-webkit-text-stroke:.4px var(--line)}
+.sp i{position:absolute;top:-7px;right:-5px;font-style:normal;font:800 .6rem var(--body);letter-spacing:.04em;text-transform:uppercase;padding:2px 5px;border-radius:999px;border:1.5px solid var(--line);background:var(--red);color:#fff}
+.sp.boss{background:color-mix(in srgb,var(--near) 30%,var(--card))}
+.sp.boss i{background:var(--near);color:#1b2433}
+.sp.on{outline:3px solid var(--accent);outline-offset:1px}
+.sp:disabled{opacity:.4;cursor:default}
+.lvl{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 2px 0 var(--line)}
+.lvl b{font:800 1.4rem var(--display)}
+.lvl .bar{flex:1;height:10px;border-radius:999px;background:var(--bg-2);overflow:hidden;border:1.5px solid var(--line)}
+.lvl .bar i{display:block;height:100%;background:var(--near)}
+.lvl span{font-size:.78rem;color:var(--muted)}
+.bossbar{display:flex;align-items:center;gap:10px;margin-top:10px;padding:6px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 2px 0 var(--line)}
+.bossbar svg{width:58px;height:36px;flex:none;overflow:visible}
+.bossbar .bx{flex:1;min-width:0}
+.bossbar b{display:block;font:800 .98rem var(--display)}
+.bossbar .hp{height:10px;border-radius:999px;background:var(--bg-2);border:1.5px solid var(--line);overflow:hidden;margin:3px 0}
+.bossbar .hp i{display:block;height:100%;background:linear-gradient(90deg,#ff5f4d,#ffb347);transition:width .4s var(--ease)}
+.bossbar span{font-size:.74rem;color:var(--muted)}
+.bossbar.hit{animation:shake .3s}
+.looks{display:flex;gap:8px;flex-wrap:wrap}
+.lk{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);cursor:pointer;box-shadow:inset 0 -5px 0 var(--d)}
+.lk[aria-checked="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.lk:disabled{opacity:.35;cursor:default}
+.unl{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+.unl li.no{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -281,6 +312,7 @@ svg.i{width:22px;height:22px;display:block}
 
   <div id="play">
     <div class="trip" id="trip"></div>
+    <div class="bossbar" id="boss" hidden></div>
     <div class="feed" id="feed" aria-label="Next tile to drop into each column"></div>
     <div class="box" id="box">
       <div class="water" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -332,7 +364,14 @@ svg.i{width:22px;height:22px;display:block}
   <h3>Treasure, algae and jellyfish</h3>
   <p>A <b>treasure chest</b> sits in the box. It can't be moved or blasted: clear the tiles under it so it sinks, and when it reaches the bottom you collect it. <b>Algae</b> sticks to tiles so they can't be swapped, and it spreads to a new tile on every cast that doesn't clear any. Match next to it to scrub it off. A <b>jellyfish</b> counts down each cast and stings you for 2 casts at zero, unless you clear it first with a match beside it or a blast.</p>
   <h3>Fishing spots</h3>
-  <p>The <b>Spots</b> tab is a map of eight places to fish, each with its own box shape, reef blocks, weather and goal. Finish the goal to earn a star and open the next spot; beat the score marks for up to three stars.</p>
+  <p>The <b>Spots</b> tab is a campaign of five regions with 12 spots each. Every spot has its own box shape, reef blocks, weather and goal. Finish the goal to earn a star and open the next spot; beat the score marks for up to three stars. The first spot of each region shows off its new feature.</p>
+  <ul>
+    <li><b>Hard spots</b> (the 4th and 8th of each region) give you fewer casts, but their stars count double toward your angler level.</li>
+    <li><b>Boss fish</b> end each region. Every tile you clear knocks down its health bar, and its favourite lure hits three times as hard. Every few casts it thrashes and throws snags, rocks, algae or jellyfish into the box. Land it before your casts run out; casts you have left are worth 100 each.</li>
+    <li><b>Weekly waters</b>: a remix of one spot with a twist, new every week, for a best score to beat.</li>
+  </ul>
+  <h3>Angler level and gear</h3>
+  <p>Spot stars (and every few trips) raise your <b>angler level</b>. New levels unlock extra perks, a third perk slot and new tackle box colours. See your level and pick a box colour in the logbook.</p>
   <h3>Bounties, gaff and fish</h3>
   <p>Each trip has three bounties. Finish one for <b>+3 casts</b>, 250 points and an extra gaff. The <b>gaff</b> hooks out any one tile without using a cast. The more tiles one cast clears and the longer its chain, the rarer the fish you land.</p>
   <p>The <b>Daily trip</b> is the same box, conditions, drops and bounties for everyone today, with 25 casts. A <b>Free trip</b> is a fresh box with 30 casts.</p>
@@ -401,7 +440,10 @@ const PERKS={
   gaff:{name:"Extra gaff",desc:"Start the trip with two gaffs."},
   line:{name:"Strong line",desc:"Your line holds up to 140 tension instead of 100."},
   reel:{name:"Spare reel",desc:"Three extra casts."},
-  berley:{name:"Berley",desc:"Twice the baitfish, and predators are worth 50% more."}};
+  berley:{name:"Berley",desc:"Twice the baitfish, and predators are worth 50% more."},
+  luck:{name:"Lucky charm",desc:"Fish bite two tiles sooner.",lv:2},
+  pockets:{name:"Deep pockets",desc:"Every lure starts a third charged.",lv:4},
+  steady:{name:"Steady hands",desc:"Jellyfish stings cost 1 cast instead of 2.",lv:8}};
 const PERK_KEYS=Object.keys(PERKS);
 /* Tackle charge: each lure's one-time power. aim: the power needs a tile picked. */
 const POWERS=[
@@ -411,16 +453,59 @@ const POWERS=[
   {name:"Wriggle",desc:"clears the whole column of the tile you pick",aim:1},
   {name:"Ink",desc:"clears every snag and jellyfish and scrubs off all the algae",aim:0},
   {name:"School",desc:"turns the tile you pick into a whirlpool",aim:1}];
-/* Fishing spots: fixed boxes with reef blocks, weather and a goal. Stars: goal done, then score marks. */
-const SPOTS=[
-  {id:"creek",name:"Mangrove Creek",cond:"calm",casts:20,goal:{k:"kind",t:1,n:20},marks:[4500,7500],feat:{chest:0,algae:0,jelly:0}},
-  {id:"jetty",name:"Jetty Pylons",cond:"sunny",casts:22,mask:["........","........","..#..#..","........","........","..#..#..","........","........"],goal:{k:"chest",n:1},marks:[3800,6000],feat:{chest:1,algae:0,jelly:0}},
-  {id:"flats",name:"Weedy Flats",cond:"sunny",casts:22,goal:{k:"algae",n:10},marks:[6000,10000],feat:{chest:0,algae:3,jelly:0}},
-  {id:"bommie",name:"Coral Bommie",cond:"windy",casts:22,mask:["##....##","#......#","........","........","........","........","#......#","##....##"],goal:{k:"snag",n:8},marks:[6000,10000],feat:{chest:0,algae:0,jelly:0}},
-  {id:"bay",name:"Jellyfish Bay",cond:"storm",casts:24,goal:{k:"jelly",n:4},marks:[8000,12000],feat:{chest:0,algae:0,jelly:2}},
-  {id:"river",name:"River Mouth",cond:"baitrun",casts:24,goal:{k:"pred",n:1},marks:[5800,8000],feat:{chest:1,algae:1,jelly:0}},
-  {id:"outer",name:"Outer Reef",cond:"night",casts:25,mask:["........","........","........","........",".##..##.","........","........","........"],goal:{k:"chest",n:1},marks:[6500,9500],feat:{chest:1,algae:1,jelly:1}},
-  {id:"drop",name:"The Deep Drop",cond:"storm",casts:26,mask:["........","........","........","...##...","...##...","........","........","........"],goal:{k:"fish",n:1},marks:[4800,7500],feat:{chest:1,algae:1,jelly:1}}];
+/* Campaign: five regions of 12 spots. Spot 1 of each region shows off its new feature, spots 4 and 8 are hard, spot 12 is a boss fish. */
+const MASKS={open:null,
+  pylons:["........","........","..#..#..","........","........","..#..#..","........","........"],
+  bommie:["##....##","#......#","........","........","........","........","#......#","##....##"],
+  ledge:["........","........","........","........",".##..##.","........","........","........"],
+  hole:["........","........","........","...##...","...##...","........","........","........"],
+  ring:["........",".#....#.","........","........","........","........",".#....#.","........"],
+  channel:["#......#","#......#","........","........","........","........","#......#","#......#"],
+  steps:["........","........","........","#......#","##....##","........","........","........"]};
+const REGIONS=[
+  {name:"Mangroves",conds:["sunny","calm","baitrun"],masks:["open","open","channel"],feat:{chest:0,algae:0,jelly:0},teach:{k:"snag",n:4},goals:["kind","snag","haul","chain","fish"],
+   names:["Mangrove Creek","Mud Bank","Root Tangle","Crab Hole","Low Tide Flats","Heron Bend","Oyster Rocks","Snag Corner","Tannin Pool","Mudskipper Run","Barra Gutter","Snapjaw's Hollow"],
+   boss:{name:"Old Snapjaw",col:"#d9733a",hp:110,fav:3,adds:"snag"}},
+  {name:"The Jetty",conds:["sunny","windy","night"],masks:["pylons","open","pylons","ring"],feat:{chest:1,algae:0,jelly:0},teach:{k:"chest",n:1},goals:["kind","chest","snag","combo","haul","fish"],
+   names:["Jetty Steps","Pylon Shade","Bait Bucket","Old Boat Ramp","Lamp Post","Cleaning Table","Rope Swing","Low Deck","Tyre Fenders","Ferry Wash","Far Pylons","Pylon Pete's Lair"],
+   boss:{name:"Pylon Pete",col:"#8ea0ae",hp:140,fav:0,adds:"rock"}},
+  {name:"Coral Reef",conds:["sunny","windy","calm","storm"],masks:["bommie","ring","ledge","open"],feat:{chest:1,algae:2,jelly:0},teach:{k:"algae",n:6},goals:["algae","chest","kind","snag","chain","fish"],
+   names:["Lagoon Edge","Staghorn Garden","Clam Bed","Bommie Field","Parrotfish Patch","Sea Fan Wall","Turtle Ledge","The Gutter","Coral Arch","Anemone Alley","Reef Crest","Coral King's Court"],
+   boss:{name:"The Coral King",col:"#ef7f6c",hp:170,fav:1,adds:"algae"}},
+  {name:"Blue Water",conds:["windy","storm","baitrun","night"],masks:["open","hole","channel","open"],feat:{chest:1,algae:1,jelly:2},teach:{k:"jelly",n:3},goals:["jelly","pred","fish","haul","combo","chest"],
+   names:["Drop Off","Current Line","Weed Raft","Bait Ball","Floating Log","Bird Pile","Shelf Edge","Blue Lane","Squid Patch","Sargasso Mat","Tuna Run","Sailor Sue's Run"],
+   boss:{name:"Sailor Sue",col:"#3a9fe0",hp:200,fav:4,adds:"jelly"}},
+  {name:"The Deep",conds:["baitrun","storm","night","night"],masks:["hole","steps","ring","ledge"],feat:{chest:1,algae:2,jelly:2},teach:{k:"pred",n:1},goals:["pred","fish","chest","jelly","algae","haul","chain"],
+   names:["Twilight Ledge","Glow Shelf","Black Sand","Wreck Deck","Lantern Hole","Pressure Point","Cold Seep","Trench Rim","Whale Fall","Ghost Net","Abyss Gate","The Abyss"],
+   boss:{name:"The Abyss Cod",col:"#7a62b8",hp:220,fav:5,adds:"mix"}}];
+function goalFor(kind,r,k,rnd){const st=r*2+Math.floor(k/3);
+  return{kind:{k:"kind",t:Math.floor(rnd()*KINDS),n:18+st*2},snag:{k:"snag",n:5+st},chest:{k:"chest",n:st>6?2:1},algae:{k:"algae",n:6+st},jelly:{k:"jelly",n:2+Math.floor(st/3)},
+    pred:{k:"pred",n:1},fish:{k:"fish",n:1},haul:{k:"haul",n:16+st},chain:{k:"chain",n:st>6?5:4},combo:{k:"combo",n:st>6?2:1}}[kind]}
+const SPOTS=[];
+REGIONS.forEach((R,r)=>{for(let k=0;k<12;k++){const rnd=mulberry(hashStr("gen"+r+"-"+k)),boss=k===11,hard=k===3||k===7;
+  let cond=boss?R.conds[1]:k===0?R.conds[0]:R.conds[Math.floor(rnd()*R.conds.length)];
+  const mask=MASKS[boss||k===0?R.masks[0]:R.masks[Math.floor(rnd()*R.masks.length)]];
+  const goal=boss?{k:"boss",n:1,name:R.boss.name}:k===0?R.teach:goalFor(R.goals[Math.floor(rnd()*R.goals.length)],r,k,rnd);
+  if(goal.k==="snag"&&cond==="calm")cond="sunny";
+  let casts=20+r+Math.floor(k/4);if(hard)casts-=4;
+  const per=(190+r*25)*(hard?1.1:1);
+  SPOTS.push({id:`r${r}s${k}`,r,k,name:R.names[k],cond,casts,mask,goal,marks:[Math.round(casts*per/100)*100,Math.round(casts*per*1.6/100)*100],casts:boss?casts+4:casts,feat:R.feat,hard,boss:boss?R.boss:null})}});
+/* Weekly waters: one non-boss spot remixed with a twist, new each week. */
+const TWISTS=[
+  {name:"Treasure rush",desc:"two chests at once, and the goal is three chests",f:sp=>{sp.feat=Object.assign({},sp.feat,{chest:2});sp.goal={k:"chest",n:3}}},
+  {name:"Jelly swarm",desc:"jellyfish everywhere, and the goal is five of them",f:sp=>{sp.feat=Object.assign({},sp.feat,{jelly:3});sp.goal={k:"jelly",n:5}}},
+  {name:"Storm front",desc:"storm weather all trip",f:sp=>{sp.cond="storm"}},
+  {name:"Night shift",desc:"fishing in the dark, with no preview",f:sp=>{sp.cond="night"}},
+  {name:"Bait frenzy",desc:"a bait run, and the goal is two predators",f:sp=>{sp.cond="baitrun";sp.goal={k:"pred",n:2}}},
+  {name:"Short trip",desc:"five fewer casts",f:sp=>{sp.casts-=5;sp.marks=sp.marks.map(m=>Math.round(m*.8/100)*100)}}];
+const WEEK=Math.floor((Date.now()/864e5+3)/7);
+function weekly(){const rnd=mulberry(hashStr("week"+WEEK)),pool=SPOTS.filter(s=>!s.boss),base=pool[Math.floor(rnd()*pool.length)],tw=TWISTS[Math.floor(rnd()*TWISTS.length)];
+  const sp=Object.assign({},base,{id:"wk"+WEEK,name:base.name+" remix",week:1,twist:tw,hard:false,boss:null,marks:base.marks.slice()});tw.f(sp);return sp}
+const getSpot=id=>SPOTS.find(s=>s.id===id)||(id&&id==="wk"+WEEK?weekly():null);
+/* Angler level: spot stars (hard spots and bosses count double) plus a point every three trips. */
+const LEVELS=[0,3,7,12,18,25,33,42,52,64,78];
+const LOOKS={orange:{name:"Orange",c:"#f2a43a",d:"#c97b16",lv:1},teal:{name:"Teal",c:"#2fb3a6",d:"#1d7f76",lv:3},camo:{name:"Camo",c:"#8a9a52",d:"#5c6a33",lv:5},gold:{name:"Gold",c:"#ffd23f",d:"#c9a114",lv:7},midnight:{name:"Midnight",c:"#4c5db0",d:"#2c3672",lv:10}};
+const UNLOCKS=[{lv:2,t:"Perk: Lucky charm"},{lv:3,t:"Teal tackle box"},{lv:4,t:"Perk: Deep pockets"},{lv:5,t:"Camo tackle box"},{lv:6,t:"A third perk slot"},{lv:7,t:"Gold tackle box"},{lv:8,t:"Perk: Steady hands"},{lv:10,t:"Midnight tackle box"}];
 const FULL_FEAT={chest:1,algae:1,jelly:1};
 function tripCfg(S){const c=CONDS[S.cond]||CONDS.sunny,p=S.perks||[];
   return{bait:Math.min(.3,c.bait*(p.includes("berley")?2:1)),snag:c.snag,cap:p.includes("line")?140:100,fish:c.fish,pred:c.fish*(p.includes("berley")?1.5:1),tide:c.tide}}
@@ -563,8 +648,8 @@ function makeBounties(r){const ix=BOUNTY_KINDS.map((_,i)=>i);for(let i=ix.length
 function bountyText(b){const s=b.n>1?"s":"";return{kind:`Clear ${b.n} ${PLURAL[b.t]}`,rip:`Make ${b.n} rips`,net:`Make ${b.n} nets`,whirl:"Make a whirlpool",
   combo:"Swap two specials together",chain:`Set off a ×${b.n} chain`,haul:`Clear ${b.n} tiles in one cast`,fish:"Land a Rare fish or better",
   snag:`Clear ${b.n} snags`,pred:"Land a predator",bank:`Bank ${b.n} in one go`,chest:b.n>1?`Sink ${b.n} treasure chests`:"Sink a treasure chest",
-  algae:`Scrub off ${b.n} algae`,jelly:`Clear ${b.n} jellyfish`}[b.k]}
-const newEv=(combo=0)=>({kinds:new Array(KINDS).fill(0),made:[0,0,0,0],combo:combo?1:0,chain:0,haul:0,tier:0,snags:0,preds:0,bait:0,bank:0,chests:0,algae:0,jelly:0});
+  algae:`Scrub off ${b.n} algae`,jelly:`Clear ${b.n} jellyfish`,boss:`Land ${b.name||"the boss"}`}[b.k]}
+const newEv=(combo=0)=>({kinds:new Array(KINDS).fill(0),made:[0,0,0,0],combo:combo?1:0,chain:0,haul:0,tier:0,snags:0,preds:0,bait:0,bank:0,chests:0,algae:0,jelly:0,boss:0});
 function bountyTick(list,ev){
   const fin=[];
   for(const b of list){if(b.done)continue;
@@ -574,7 +659,7 @@ function bountyTick(list,ev){
     else if(b.k==="chain")b.p=Math.max(b.p,ev.chain);else if(b.k==="haul")b.p=Math.max(b.p,ev.haul);
     else if(b.k==="fish")b.p+=ev.tier>=3?1:0;
     else if(b.k==="bank")b.p=Math.max(b.p,ev.bank);
-    else b.p+=ev[{snag:"snags",pred:"preds",chest:"chests",algae:"algae",jelly:"jelly"}[b.k]]||0;
+    else b.p+=ev[{snag:"snags",pred:"preds",chest:"chests",algae:"algae",jelly:"jelly",boss:"boss"}[b.k]]||0;
     if(b.p>=b.n){b.p=b.n;b.done=1;fin.push(b)}}
   return fin;
 }
@@ -615,6 +700,9 @@ const PIC={
   line:`<circle cx="9" cy="14" r="6.5" fill="#ff8a7a" stroke="${L}" stroke-width="1.8"/><circle cx="9" cy="14" r="2" fill="${L}"/><path d="M14 10L22 2" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>`,
   reel:`<rect x="4" y="6" width="14" height="12" rx="6" fill="#ffc531" stroke="${L}" stroke-width="1.8"/><circle cx="11" cy="12" r="2.4" fill="#fff" stroke="${L}" stroke-width="1.4"/><path d="M18 12h4" stroke="${L}" stroke-width="2.2" stroke-linecap="round"/>`,
   berley:`<path d="M5 9h14l-2 12H7z" fill="#9b6bff" stroke="${L}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="5" r="1.6" fill="#e8951a"/><circle cx="14" cy="4" r="1.3" fill="#e8951a"/><circle cx="12" cy="7" r="1.1" fill="#e8951a"/>`};
+PIC.luck=`<path d="M12 21C6 16 3 12.5 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3.5-3 7-9 12z" fill="#5ad16f" stroke="${L}" stroke-width="1.8" stroke-linejoin="round"/>`;
+PIC.pockets=`<rect x="4" y="6" width="16" height="14" rx="3" fill="#3e9bff" stroke="${L}" stroke-width="1.8"/><path d="M4 11h16" stroke="${L}" stroke-width="1.6"/><path d="M13 2l-3 6h3l-2 5" fill="none" stroke="#ffc531" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+PIC.steady=`<path d="M7 21V11a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v6a2 2 0 0 1 4 0v4c0 3-2 6-6 6z" fill="#ffd2b0" stroke="${L}" stroke-width="1.8" stroke-linejoin="round"/>`;
 const pic=(k,size=24)=>`<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${PIC[k]||""}</svg>`;
 
 const eye=(x,y,r=3.2)=>`<g class="blink" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${L}" stroke-width="1.5"/><circle cx="${x+.6}" cy="${y+.4}" r="${r*.48}" fill="${L}"/><circle cx="${x+1.1}" cy="${y-.6}" r="${r*.17}" fill="#fff"/></g>`;
@@ -663,7 +751,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 function applyLook(){const r=document.documentElement;if(DB.theme==="light"||DB.theme==="dark")r.dataset.theme=DB.theme;else delete r.dataset.theme}
 applyLook();
 const buzz=p=>{if(DB.buzz&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+["creek","jetty","flats","bommie","bay","river","outer","drop"].forEach((id,k)=>{if(DB.spots[id]){if(!DB.spots["r0s"+k])DB.spots["r0s"+k]=DB.spots[id];delete DB.spots[id]}delete DB.cur["spot:"+id]});
 const spotOpen=k=>k===0||((DB.spots[SPOTS[k-1].id]||{}).stars||0)>=1;
+function anglerPoints(){let p=0;SPOTS.forEach(s=>{p+=((DB.spots[s.id]||{}).stars||0)*(s.hard||s.boss?2:1)});return p+Math.floor((DB.trips||0)/3)}
+const anglerLevel=()=>LEVELS.filter(v=>anglerPoints()>=v).length;
+const perkOpen=k=>(PERKS[k].lv||1)<=anglerLevel();
+const perkSlots=()=>anglerLevel()>=6?3:2;
+function applyBoxLook(){const L2=LOOKS[DB.look]&&LOOKS[DB.look].lv<=anglerLevel()?LOOKS[DB.look]:LOOKS.orange,b=$("box");b.style.setProperty("--frame",L2.c);b.style.setProperty("--frame-d",L2.d)}
 
 /* ================= game state and screen ================= */
 const FAST=!!window.BAIT_FAST,RM=mm("(prefers-reduced-motion: reduce)");
@@ -671,11 +765,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:RM?Math.min(ms,80):ms));
 let S=null,rand=null,busy=false,sel=-1,cursor=-1,hintTimer=0,aim=null,tipMsg="",view="play";   // aim: "gaff", or 0-5 for a lure power
 const els=new Map(),tilesEl=$("tiles");
 const cfg=()=>tripCfg(S);
-const spotOf=S=>S&&S.spot?SPOTS.find(s=>s.id===S.spot):null;
+const spotOf=S=>S&&S.spot?getSpot(S.spot):null;
 const curKey=(mode,spot)=>mode==="spot"?"spot:"+spot:mode;
 
 function startTrip(mode,fresh,spotId){
-  const key=curKey(mode,spotId),c=DB.cur[key],sp=spotId?SPOTS.find(s=>s.id===spotId):null;
+  const key=curKey(mode,spotId),c=DB.cur[key],sp=spotId?getSpot(spotId):null;
   if(!fresh&&c&&c.grid&&c.casts>0&&(mode!=="daily"||c.date===TODAY)){
     rand=mulberry(0);rand.set(c.rng);
     S={mode,spot:spotId||null,date:c.date,score:c.score,casts:c.casts,catches:c.catches||[],cond:c.cond||"sunny",perks:c.perks===undefined?[]:c.perks,
@@ -685,7 +779,7 @@ function startTrip(mode,fresh,spotId){
     S.tideIn=c.tideIn===undefined?(CONDS[S.cond].tide||0):c.tideIn;
     S.q=(c.q||newQueues(rand,cfg())).map(q=>q.map(d=>typeof d==="number"?{t:d,n:0,b:0}:d));
     S.q.forEach(q=>{while(q.length<2)q.push(makeDrop(rand,cfg()))});
-    S.bounties=c.bounties||(sp?[Object.assign({},sp.goal,{p:0,done:0,main:1})]:makeBounties(rand));S.gaffs=c.gaffs===undefined?1:c.gaffs;
+    S.bounties=c.bounties||(sp?[Object.assign({},sp.goal,{p:0,done:0,main:1})]:makeBounties(rand));S.gaffs=c.gaffs===undefined?1:c.gaffs;S.boss=c.boss||(sp&&sp.boss?{hp:sp.boss.hp,max:sp.boss.hp,in:3}:null);
   }else{
     rand=mulberry(mode==="daily"?hashStr("bescaled"+TODAY):sp?hashStr("spot"+sp.id):(Math.random()*2**32)|0);
     const cond=sp?sp.cond:COND_KEYS[Math.floor(rand()*COND_KEYS.length)],feat=sp?sp.feat:FULL_FEAT;
@@ -693,7 +787,8 @@ function startTrip(mode,fresh,spotId){
       charge:[0,0,0,0,0,0],feat,chestIn:0,jellyIn:4,algaeIn:6};
     S.grid=newBoard(rand,CONDS[cond],sp&&sp.mask);S.q=newQueues(rand,cfg());
     S.bounties=sp?[Object.assign({},sp.goal,{p:0,done:0,main:1})]:makeBounties(rand);
-    if(feat.chest)plant(S.grid,rand,[0,1],i=>S.grid[i]=mk(-1,CHEST));
+    for(let n=0;n<(feat.chest||0);n++)plant(S.grid,rand,[0,1],i=>S.grid[i]=mk(-1,CHEST));
+    S.boss=sp&&sp.boss?{hp:sp.boss.hp,max:sp.boss.hp,in:3}:null;
     if(feat.algae)seedAlgae(S.grid,rand,1+feat.algae);
     if(feat.jelly)for(let k=0;k<feat.jelly-1;k++)plant(S.grid,rand,[1,2,3],i=>S.grid[i]=mk(-1,JELLY,{c:JELLY_TIME+1}));
     if(!findMove(S.grid))reshuffle(S.grid,rand);
@@ -702,25 +797,27 @@ function startTrip(mode,fresh,spotId){
 }
 function persist(){
   DB.cur[curKey(S.mode,S.spot)]={date:S.date,score:S.score,casts:S.casts,catches:S.catches,rng:rand.get(),q:S.q,bounties:S.bounties,gaffs:S.gaffs,
-    cond:S.cond,perks:S.perks,ten:S.ten,predCool:S.predCool,tideIn:S.tideIn,tideDir:S.tideDir,charge:S.charge,feat:S.feat,chestIn:S.chestIn,jellyIn:S.jellyIn,algaeIn:S.algaeIn,
+    cond:S.cond,perks:S.perks,ten:S.ten,predCool:S.predCool,tideIn:S.tideIn,tideDir:S.tideDir,charge:S.charge,feat:S.feat,chestIn:S.chestIn,jellyIn:S.jellyIn,algaeIn:S.algaeIn,boss:S.boss,
     grid:S.grid.map(t=>[t.t,t.s,t.d,t.b,t.h,t.r,t.e,t.a,t.g,t.c])};
   save();
 }
 function applyPerks(list){
-  S.perks=list.slice(0,2);DB.lastPerks=S.perks.slice();
+  S.perks=list.slice(0,perkSlots());DB.lastPerks=S.perks.slice();
   if(S.perks.includes("reel"))S.casts+=3;
   if(S.perks.includes("gaff"))S.gaffs+=1;
+  if(S.perks.includes("pockets"))S.charge=S.charge.map(v=>Math.max(v,6));
   persist();stats();renderFeed();armHint();
 }
 function openLoadout(){
-  let pick=(DB.lastPerks||[]).filter(k=>PERKS[k]).slice(0,2);
-  const C=CONDS[S.cond],sp=spotOf(S);
-  const draw=()=>{$("loadBody").innerHTML=`${sp?`<p style="margin:0 0 10px"><b>${esc(sp.name)}</b>: ${esc(bountyText(sp.goal))} to earn a star. ★★ at ${fmt(sp.marks[0])}, ★★★ at ${fmt(sp.marks[1])}.</p>`:""}<div class="cond">${pic(S.cond,34)}<div><b>${C.name}</b><span>${esc(C.desc)}</span></div></div>
-    <h3>Pick two perks</h3><div class="perks">${PERK_KEYS.map(k=>`<button class="perk" role="checkbox" aria-checked="${pick.includes(k)}" data-k="${k}">${pic(k,34)}<div><b>${PERKS[k].name}</b><span>${esc(PERKS[k].desc)}</span></div></button>`).join("")}</div>
-    <button class="btn" id="goTrip" ${pick.length===2?"":"disabled"}>${pick.length===2?"Start the trip":`Pick ${2-pick.length} more`}</button>`;
-    $("loadBody").querySelectorAll(".perk").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
-      if(pick.includes(k))pick=pick.filter(x=>x!==k);else{pick.push(k);if(pick.length>2)pick.shift()}draw()});
-    $("goTrip").onclick=()=>{if(pick.length!==2)return;$("load").hidden=true;applyPerks(pick)}};
+  const slots=perkSlots();let pick=(DB.lastPerks||[]).filter(k=>PERKS[k]&&perkOpen(k)).slice(0,slots);
+  const C=CONDS[S.cond],sp=spotOf(S),words=["","one","two","three"];
+  const info=sp?`<p style="margin:0 0 10px"><b>${esc(sp.name)}</b>${sp.hard?" (hard)":""}${sp.week?` · twist: ${esc(sp.twist.name)}, ${esc(sp.twist.desc)}`:""}. ${esc(bountyText(sp.goal))} to earn a star. ★★ at ${fmt(sp.marks[0])}, ★★★ at ${fmt(sp.marks[1])}.${sp.boss?` It has ${sp.boss.hp} health, and ${PLURAL[sp.boss.fav]} hit it three times as hard.`:""}${sp.hard?" Fewer casts, but its stars count double toward your angler level.":""}</p>`:"";
+  const draw=()=>{$("loadBody").innerHTML=`${info}<div class="cond">${pic(S.cond,34)}<div><b>${C.name}</b><span>${esc(C.desc)}</span></div></div>
+    <h3>Pick ${words[slots]} perks</h3><div class="perks">${PERK_KEYS.map(k=>{const open=perkOpen(k);return`<button class="perk" role="checkbox" aria-checked="${pick.includes(k)}" data-k="${k}" ${open?"":"disabled"}>${pic(k,34)}<div><b>${PERKS[k].name}${open?"":" · angler level "+PERKS[k].lv}</b><span>${esc(PERKS[k].desc)}</span></div></button>`}).join("")}</div>
+    <button class="btn" id="goTrip" ${pick.length===slots?"":"disabled"}>${pick.length===slots?"Start the trip":`Pick ${slots-pick.length} more`}</button>`;
+    $("loadBody").querySelectorAll(".perk:not(:disabled)").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      if(pick.includes(k))pick=pick.filter(x=>x!==k);else{pick.push(k);if(pick.length>slots)pick.shift()}draw()});
+    $("goTrip").onclick=()=>{if(pick.length!==slots)return;$("load").hidden=true;applyPerks(pick)}};
   draw();openSheet("load");
 }
 function setTile(el,tl,y){el.style.transform=`translate(${X(tl._i)*100}%,${(y===undefined?Y(tl._i):y)*100}%)`}
@@ -749,7 +846,7 @@ function renderTrip(){
   if(!S||!S.cond){$("trip").innerHTML="";return}
   const C=CONDS[S.cond],sp=spotOf(S),tide=C.tide?`<span class="chip tide${S.tideIn<=1?" soon":""}" data-say="tide">${pic("calm",17)}Tide in ${S.tideIn} ${S.tideDir>0?"→":"←"}</span>`:"";
   const perks=(S.perks||[]).map(k=>`<span class="chip" data-say="perk:${k}">${pic(k,17)}${PERKS[k].name}</span>`).join("");
-  $("trip").innerHTML=(sp?`<span class="chip" data-say="map">${icon("map")}${esc(sp.name)}</span>`:"")+`<span class="chip" data-say="cond">${pic(S.cond,17)}${C.name}</span>${tide}${perks}`;
+  $("trip").innerHTML=(sp?`<span class="chip" data-say="map">${icon("map")}${sp.week?"Weekly":esc(REGIONS[sp.r].name)+" "+(sp.k+1)}${sp.hard?" · hard":""}</span>`:"")+`<span class="chip" data-say="cond">${pic(S.cond,17)}${C.name}</span>${tide}${perks}`;
 }
 const redraw=tl=>{const e=els.get(tl.id);if(e){e._art=tileSVG(tl);e.innerHTML=e._art}};
 function bump(id){const e=$(id);e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
@@ -778,6 +875,13 @@ function renderTools(){
     :"Swipe a tile, or tap two side by side, to swap them.");
   $("tip").textContent=tip;$("tip").classList.toggle("warn",!tipMsg&&aim===null&&!!(S.ten&&S.casts<=2||jel||pred));
 }
+const bossSVG=B=>`<svg viewBox="0 0 64 40" aria-hidden="true">${fishSVG(B.col).replace(/^<svg[^>]*>|<\/svg>$/g,"")}<path d="M9 12l9 3" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/><path d="M26 4l3-4 3 4 3-4 3 4v4h-12z" fill="#ffd23f" stroke="${L}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function renderBoss(hit){
+  const el=$("boss"),sp=spotOf(S);if(!S.boss||!sp||!sp.boss){el.hidden=true;return}
+  const B=sp.boss;el.hidden=false;
+  el.innerHTML=`${bossSVG(B)}<div class="bx"><b>${esc(B.name)}</b><div class="hp"><i style="width:${S.boss.hp/S.boss.max*100}%"></i></div><span>${S.boss.hp?`${S.boss.hp}/${S.boss.max} · ${KIND_NAMES[B.fav].toLowerCase()} ×3 · thrashes in ${S.boss.in}`:"Landed!"}</span></div><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">${ART[B.fav]}</svg>`;
+  if(hit){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}
+}
 function stats(){
   $("stScore").lastElementChild.textContent="Score";$("stCasts").lastElementChild.textContent="Casts left";$("stBest").lastElementChild.textContent="Best";
   $("stScore").firstElementChild.textContent=fmt(S.score);
@@ -787,7 +891,7 @@ function stats(){
   $("stBest").firstElementChild.textContent=fmt(Math.max(best,0));
   $("keep").innerHTML=S.catches.length?S.catches.map(c=>c.pred?`<span title="Predator">${predSVG()}</span>`:c.chest?`<span title="Treasure">${art(CHEST_ART)}</span>`:`<span title="${esc(c.n)}">${fishSVG(TIERS[c.tier].col)}</span>`).join(""):'<em>Empty so far</em>';
   $("keep").scrollLeft=1e6;
-  renderTools();renderTrip();
+  renderTools();renderTrip();renderBoss();
 }
 function say(msg){tipMsg=msg;renderTools();clearTimeout(say.t);say.t=setTimeout(()=>{tipMsg="";if(S&&S.grid.length)renderTools()},FAST?0:3500)}
 const pct=v=>((v+.5)*12.5)+"%";
@@ -890,6 +994,9 @@ async function waves(clear,make,skip,ev){
       if(o.s===PRED){ev.preds++;const v=predValue(o,C);pts+=v;S.catches.push({pred:1,n:"Predator",tier:0});DB.preds=(DB.preds||0)+1;
         banner(`${predSVG()}<div><b>Predator landed!</b><span>+${fmt(v)}${o.e?" · it ate "+o.e+" baitfish":""}</span></div>`,"#c4462f");buzz([40,40,80])}});
     S.score+=pts;ev.haul+=clear.size;
+    if(S.boss&&S.boss.hp>0){const B=spotOf(S).boss;let dmg=0;clear.forEach(i=>{const o=g[i];if(o&&o.t>=0)dmg+=o.t===B.fav?3:1});
+      S.boss.hp=Math.max(0,S.boss.hp-dmg);renderBoss(true);
+      if(!S.boss.hp){ev.boss=1;S.score+=1500;banner(`${bossSVG(B)}<div><b>${esc(B.name)} landed!</b><span>+1,500 · casts left pay 100 each</span></div>`,"#c98a10","bounty");buzz([50,50,120])}}
     floatPts([...clear],ev.chain>1?`+${pts} ×${ev.chain}`:ev.combo&&ev.chain===1?`Combo! +${pts}`:`+${pts}`,ev.chain>1||ev.combo);
     beams(g,clear);splash(clear);
     clear.forEach(i=>{const e=els.get(g[i].id);if(e)e.classList.add("pop")});
@@ -918,7 +1025,7 @@ async function refill(){const g=S.grid;els.forEach(e=>e.classList.add("drop"));c
 /* After a cast settles: fish, tension, bounties, predator, chest, jellyfish, algae and tide. Gaffs and powers skip the per-cast parts. */
 async function afterCast(ev,isCast){
   const g=S.grid,C=cfg();
-  ev.tier=tierFor(ev.haul,ev.chain);
+  ev.tier=tierFor(ev.haul+((S.perks||[]).includes("luck")?2:0),ev.chain);
   if(ev.tier){const T=TIERS[ev.tier],c={n:T.fish[Math.floor(rand()*T.fish.length)],tier:ev.tier},bonus=Math.round(T.bonus*C.fish/10)*10;
     S.catches.push(c);S.score+=bonus;DB.log[c.n]=(DB.log[c.n]||0)+1;
     banner(`${fishSVG(T.col)}<div><b>${esc(c.n)}!</b><span>${T.name} · +${fmt(bonus)}</span></div>`,T.col);buzz([20,40,20,40,60])}
@@ -942,24 +1049,30 @@ async function afterCast(ev,isCast){
         const j=plant(g,rand,[0,1],i=>g[i]=mk(-1,PRED));
         if(j>=0){render();const e=els.get(g[j].id);if(e)e.classList.add("born");banner(`${predSVG()}<div><b>A predator!</b><span>Blast it before it swims off</span></div>`,"#c4462f","bad");buzz([30,30,30])}}}
     /* jellyfish count down and sting; new ones drift in */
-    if(S.feat.jelly){
+    if(S.feat.jelly||g.some(o=>o&&o.s===JELLY)){
       for(let i=0;i<g.length;i++){const o=g[i];if(!o||o.s!==JELLY)continue;o.c--;redraw(o);
-        if(o.c<=0){S.casts=Math.max(0,S.casts-2);const e=els.get(o.id);if(e)e.classList.add("pop");
-          banner(`<svg viewBox="0 0 40 40" aria-hidden="true">${JELLY_ART(0)}</svg><div><b>Stung!</b><span>−2 casts</span></div>`,"#c4462f","bad");buzz([60,30,60]);
+        if(o.c<=0){const cost=(S.perks||[]).includes("steady")?1:2;S.casts=Math.max(0,S.casts-cost);const e=els.get(o.id);if(e)e.classList.add("pop");
+          banner(`<svg viewBox="0 0 40 40" aria-hidden="true">${JELLY_ART(0)}</svg><div><b>Stung!</b><span>−${cost} cast${cost>1?"s":""}</span></div>`,"#c4462f","bad");buzz([60,30,60]);
           await wait(260);g[i]=null;await refill()}}
-      if(--S.jellyIn<=0&&g.filter(o=>o&&o.s===JELLY).length<2){const j=plant(g,rand,[0,1,2],i=>g[i]=mk(-1,JELLY,{c:JELLY_TIME}));if(j>=0){render();const e=els.get(g[j].id);if(e)e.classList.add("born")}S.jellyIn=6}}
+      if(S.feat.jelly&&--S.jellyIn<=0&&g.filter(o=>o&&o.s===JELLY).length<2){const j=plant(g,rand,[0,1,2],i=>g[i]=mk(-1,JELLY,{c:JELLY_TIME}));if(j>=0){render();const e=els.get(g[j].id);if(e)e.classList.add("born")}S.jellyIn=6}}
     /* algae spreads when a cast scrubbed none, and reseeds once it's all gone */
-    if(S.feat.algae){const n=g.filter(o=>o&&o.g).length;
+    {const n=g.filter(o=>o&&o.g).length;
       if(n&&!ev.algae){const j=spreadAlgae(g,rand);if(j>=0)redraw(g[j])}
-      else if(!n&&--S.algaeIn<=0){seedAlgae(g,rand,2);S.algaeIn=8;render()}}
+      else if(S.feat.algae&&!n&&--S.algaeIn<=0){seedAlgae(g,rand,2);S.algaeIn=8;render()}}
     /* a new chest after the last one was collected */
     if(S.feat.chest&&!g.some(o=>o&&o.s===CHEST)&&--S.chestIn<=0){const j=plant(g,rand,[0],i=>g[i]=mk(-1,CHEST));if(j>=0){render();const e=els.get(g[j].id);if(e)e.classList.add("born")}}
+    if(S.boss&&S.boss.hp>0&&--S.boss.in<=0){const B=spotOf(S).boss,kinds=B.adds==="mix"?["snag","rock","algae","jelly"]:[B.adds,B.adds];S.boss.in=3;
+      kinds.slice(0,B.adds==="mix"?2+Math.floor(rand()*2):2).forEach(a=>{
+        if(a==="algae")seedAlgae(g,rand,2);
+        else plant(g,rand,[2,3,4,5],i=>g[i]=a==="jelly"?mk(-1,JELLY,{c:JELLY_TIME}):mk(-1,SNAG,{h:a==="rock"?2:1,r:a==="rock"?1:0}))});
+      render();banner(`${bossSVG(B)}<div><b>${esc(B.name)} thrashes!</b><span>Junk flies into the box</span></div>`,"#c4462f","bad");buzz([40,20,40]);$("boss").classList.remove("hit");void $("boss").offsetWidth;$("boss").classList.add("hit")}
     if(C.tide){S.tideIn--;if(S.tideIn<=0){tideShift(g,S.tideDir);S.tideDir*=-1;S.tideIn=C.tide;say("The tide turned and the top rows slid along.");render();await wait(380);
       const r=matchStep(g,[]);if(r.clear.size)await waves(r.clear,r.make,[],newEv())}}
   }
   const fin=bountyTick(S.bounties,ev);giveBounties(fin);renderBounties(fin);
   if(fin.some(b=>b.main))banner(`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M32 3l[REDACTED-PAN]L32 37.3l-13.4 7.1 2.6-15L10.3 18.8l15-2.2z" fill="#ffd75a" stroke="${L}" stroke-width="2.4" stroke-linejoin="round" transform="translate(5 1) scale(.85)"/></svg><div><b>Goal done!</b><span>Star earned. Keep going for more</span></div>`,"#c98a10","bounty");
   DB.bestCast=Math.max(DB.bestCast,ev.haul);
+  if(S.boss&&!S.boss.hp&&!S.boss.paid){S.boss.paid=1;S.score+=S.casts*100;S.casts=0}
   if(!findMove(g)){reshuffle(g,rand);await wait(200);render();await wait(260)}
   stats();bump("stCasts");persist();
   busy=false;
@@ -973,7 +1086,7 @@ function bank(){
 }
 
 function endTrip(){
-  DB.trips++;
+  const lv0=anglerLevel();DB.trips++;
   const sp=spotOf(S);let best,isBest=false,stars=0,newStar=false;
   if(sp){const rec=DB.spots[sp.id]||(DB.spots[sp.id]={stars:0,best:0});stars=spotStars(sp,S.score,S.bounties[0].done);
     newStar=stars>rec.stars;isBest=S.score>rec.best;rec.best=Math.max(rec.best,S.score);rec.stars=Math.max(rec.stars,stars);best=rec.best}
@@ -985,17 +1098,18 @@ function endTrip(){
   const top=fish.reduce((m,c)=>!m||c.tier>m.tier?c:m,null),bdone=S.bounties.filter(b=>b.done).length;
   const counts={};fish.forEach(c=>{counts[c.n]=counts[c.n]||{n:c.n,tier:c.tier,k:0};counts[c.n].k++});
   const list=Object.values(counts).sort((a,b)=>b.tier-a.tier||b.k-a.k);
-  const k=sp?SPOTS.indexOf(sp):-1,next=k>=0&&k<SPOTS.length-1&&stars>=1?SPOTS[k+1]:null;
+  const k=sp?SPOTS.indexOf(sp):-1,next=k>=0&&k<SPOTS.length-1&&stars>=1?SPOTS[k+1]:null,lv1=anglerLevel(),gained=UNLOCKS.filter(u=>u.lv>lv0&&u.lv<=lv1).map(u=>u.t);
   const extras=[preds?`${preds} predator${preds>1?"s":""}`:"",chests?`${chests} chest${chests>1?"s":""}`:""].filter(Boolean).join(" · ");
   $("overBody").innerHTML=`<div style="text-align:center"><span class="sub">${sp?esc(sp.name):S.mode==="daily"?"Daily trip done":"Trip over"} · ${CONDS[S.cond].name}</span>
     ${sp?`<div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>`:""}
     <div class="big">${fmt(S.score)}</div><p style="margin:0;color:var(--muted)">${sp?(stars?(newStar?"New star!":"Stars kept"):"Goal not done: "+esc(bountyText(sp.goal))):(isBest&&S.score>0?"New best!":"Best "+fmt(best))+` · ${bdone} of 3 bounties`}${extras?" · "+extras:""}${top?` · Biggest catch: ${esc(top.n)}`:""}</p></div>
+    ${lv1>lv0?`<p style="text-align:center;margin:10px 0 0"><b>Angler level ${lv1}!</b>${gained.length?" Unlocked: "+esc(gained.join(", "))+".":""}</p>`:""}
     ${list.length?`<h3>${fish.length} fish in the keepnet</h3><ul class="fishlist">${list.map(c=>`<li style="--tc:${TIERS[c.tier].col}">${fishSVG(TIERS[c.tier].col)}<b>${esc(c.n)}${c.k>1?" ×"+c.k:""}</b><small>${TIERS[c.tier].name}</small></li>`).join("")}</ul>`:""}
     <div class="btnrow">${sp?`<button class="btn alt" id="eMap">Map</button><button class="btn" id="eAgain">${next?"Next: "+esc(next.name):"Try again"}</button>`:`<button class="btn alt" id="eLog">Logbook</button><button class="btn" id="eAgain">${S.mode==="daily"?"Free trip":"Fish again"}</button>`}</div>`;
   if(sp){$("eMap").onclick=()=>{closeVeil($("over"));setMode("spot")};$("eAgain").onclick=()=>{closeVeil($("over"));startSpot(next?next.id:sp.id,true)}}
   else{$("eLog").onclick=()=>{closeVeil($("over"));openLog()};$("eAgain").onclick=()=>{closeVeil($("over"));setMode("free",true)}}
   openSheet("over");
-  if((isBest&&S.score>0&&!sp)||newStar)confetti();
+  if((isBest&&S.score>0&&!sp)||newStar||lv1>lv0)confetti();
   if(!sp)showView();
 }
 function showView(){
@@ -1007,14 +1121,18 @@ function showView(){
   if(map)renderMap();
 }
 function renderMap(){
-  const total=SPOTS.reduce((a,s)=>a+((DB.spots[s.id]||{}).stars||0),0),open=SPOTS.filter((s,k)=>spotOpen(k)).length;
+  const total=SPOTS.reduce((a,s)=>a+((DB.spots[s.id]||{}).stars||0),0),open=SPOTS.filter((s,k)=>spotOpen(k)).length,lv=anglerLevel(),pts=anglerPoints();
   $("stScore").firstElementChild.textContent=total;$("stScore").lastElementChild.textContent="Stars";
   $("stCasts").firstElementChild.textContent=open+"/"+SPOTS.length;$("stCasts").lastElementChild.textContent="Spots open";$("stCasts").classList.remove("low");
-  $("stBest").firstElementChild.textContent=fmt(SPOTS.reduce((a,s)=>a+((DB.spots[s.id]||{}).best||0),0));$("stBest").lastElementChild.textContent="Total best";
+  $("stBest").firstElementChild.textContent=lv;$("stBest").lastElementChild.textContent="Angler level";
   $("keep").innerHTML='<em>Pick a spot to fish</em>';
-  $("spots").innerHTML=`<p class="mapintro">Each spot has its own box, weather and goal. Finish the goal for a star and the next spot opens.</p><div class="spotlist">${SPOTS.map((s,k)=>{const r=DB.spots[s.id]||{},on=!!DB.cur["spot:"+s.id],st=r.stars||0;
-    return`<button class="spot${on?" on":""}" data-id="${s.id}" ${spotOpen(k)?"":"disabled"}><span class="n">${k+1}</span><span class="tx"><b>${esc(s.name)}</b><span>${CONDS[s.cond].name} · ${esc(bountyText(s.goal))}${on?" · in progress":r.best?" · best "+fmt(r.best):""}</span></span><span class="st">${"★".repeat(st)}${"☆".repeat(3-st)}</span></button>`}).join("")}</div>`;
-  $("spots").querySelectorAll(".spot").forEach(b=>b.onclick=()=>startSpot(b.dataset.id,false));
+  const W=weekly(),wr=DB.spots[W.id]||{},won=!!DB.cur["spot:"+W.id],next=LEVELS[lv],prev=LEVELS[lv-1];
+  $("spots").innerHTML=`<div class="lvl"><b>${lv}</b><div style="flex:1;min-width:0"><span>Angler level${next!==undefined?` · ${pts-prev}/${next-prev} to level ${lv+1}`:" · top level"}</span><div class="bar"><i style="width:${next!==undefined?(pts-prev)/(next-prev)*100:100}%"></i></div></div></div>
+    <div class="region"><h3>Weekly waters <span>New every week</span></h3><button class="spot${won?" on":""}" data-id="${W.id}"><span class="n">★</span><span class="tx"><b>${esc(W.name)}</b><span>Twist: ${esc(W.twist.name)} · ${CONDS[W.cond].name} · ${esc(bountyText(W.goal))}${wr.best?" · best "+fmt(wr.best):""}</span></span><span class="st">${"★".repeat(wr.stars||0)}${"☆".repeat(3-(wr.stars||0))}</span></button></div>
+    ${REGIONS.map((R,r)=>{const sps=SPOTS.filter(s=>s.r===r),got=sps.reduce((a,s)=>a+((DB.spots[s.id]||{}).stars||0),0);
+      return`<div class="region"><h3>${esc(R.name)} <span>★ ${got}/36</span></h3><div class="sgrid">${sps.map(s=>{const k=SPOTS.indexOf(s),st=(DB.spots[s.id]||{}).stars||0,on=!!DB.cur["spot:"+s.id];
+        return`<button class="sp${s.boss?" boss":""}${on?" on":""}" data-id="${s.id}" ${spotOpen(k)?"":"disabled"} title="${esc(s.name)}: ${esc(bountyText(s.goal))}">${s.k+1}<small>${"★".repeat(st)}${"☆".repeat(3-st)}</small>${s.boss?"<i>Boss</i>":s.hard?"<i>Hard</i>":""}</button>`}).join("")}</div></div>`}).join("")}`;
+  $("spots").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>startSpot(b.dataset.id,false));
 }
 function startSpot(id,fresh){
   if(busy)return;view="play";DB.mode="spot";save();
@@ -1079,9 +1197,14 @@ function openSheet(id){const v=$(id);v.hidden=false;const f=v.querySelector(".bt
 function closeVeil(v){if(v.hasAttribute("data-stay"))return;v.hidden=true}
 function openLog(){
   const total=Object.values(DB.log).reduce((a,b)=>a+b,0),species=ALLFISH.filter(f=>DB.log[f.n]).length,stars=SPOTS.reduce((a,s)=>a+((DB.spots[s.id]||{}).stars||0),0);
-  $("logBody").innerHTML=`<div class="tot"><div><b>${fmt(total)}</b><span>Fish</span></div><div><b>${species}/${ALLFISH.length}</b><span>Species</span></div><div><b>${DB.preds||0}</b><span>Predators</span></div><div><b>${DB.chests||0}</b><span>Chests</span></div><div><b>${stars}/${SPOTS.length*3}</b><span>Spot stars</span></div><div><b>${DB.bestCast}</b><span>Best cast</span></div></div>
+  const lv=anglerLevel();
+  $("logBody").innerHTML=`<div class="lvl" style="margin:0 0 10px"><b>${lv}</b><div style="flex:1"><span>Angler level · ${anglerPoints()} points</span></div></div>
+    <h3>Unlocks</h3><ul class="unl">${UNLOCKS.map(u=>`<li class="${u.lv<=lv?"":"no"}">${u.lv<=lv?"✓":"Level "+u.lv+":"} ${esc(u.t)}</li>`).join("")}</ul>
+    <h3>Tackle box colour</h3><div class="looks" id="looks">${Object.entries(LOOKS).map(([k,o])=>`<button class="lk" role="radio" aria-checked="${(DB.look||"orange")===k}" data-k="${k}" style="background:${o.c};--d:${o.d}" ${o.lv<=lv?"":"disabled"} aria-label="${o.name}${o.lv<=lv?"":", level "+o.lv}"></button>`).join("")}</div>
+    <h3>Catches</h3><div class="tot"><div><b>${fmt(total)}</b><span>Fish</span></div><div><b>${species}/${ALLFISH.length}</b><span>Species</span></div><div><b>${DB.preds||0}</b><span>Predators</span></div><div><b>${DB.chests||0}</b><span>Chests</span></div><div><b>${stars}/${SPOTS.length*3}</b><span>Spot stars</span></div><div><b>${DB.bestCast}</b><span>Best cast</span></div></div>
     <ul class="fishlist">${ALLFISH.map(f=>{const k=DB.log[f.n]||0,T=TIERS[f.tier];return`<li class="${k?"":"locked"}" style="--tc:${T.col}">${fishSVG(T.col,!k)}<b>${k?esc(f.n)+" ×"+k:"Not caught yet"}</b><small>${T.name}</small></li>`}).join("")}</ul>
     <p class="foot">Best free trip: ${fmt(DB.bestFree)} · Bounties: ${DB.bounties||0} · Trips: ${DB.trips}. Best cast counts the tiles cleared in one cast.</p>`;
+  $("looks").querySelectorAll(".lk:not(:disabled)").forEach(b=>b.onclick=()=>{DB.look=b.dataset.k;save();applyBoxLook();$("looks").querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b))});
   openSheet("log");
 }
 function confetti(){
@@ -1114,9 +1237,10 @@ $("hLog").onclick=openLog;
 $("modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m!==S.mode||view!=="map"&&b.dataset.m==="spot")setMode(b.dataset.m)});
 document.querySelectorAll(".veil").forEach(v=>v.addEventListener("click",e=>{if(e.target===v||e.target.closest("[data-close]"))closeVeil(v)}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const v=[...document.querySelectorAll(".veil:not([hidden])")].pop();if(v)closeVeil(v)}});
+applyBoxLook();
 setMode(["free","spot"].includes(DB.mode)?DB.mode:"daily");
-if(!localStorage.getItem(KEY+"-seen4")){try{localStorage.setItem(KEY+"-seen4","1")}catch(e){}openSheet("help")}
-window.__bait={get S(){return S},cast,gaff,bank,power,applyPerks,startSpot,findMove,findGroups,matchStep,expand,snagHits,scrubFixed,gravity,whirlClear,comboClear,newBoard,newQueues,makeDrop,reshuffle,tideShift,
+if(!localStorage.getItem(KEY+"-seen5")){try{localStorage.setItem(KEY+"-seen5","1")}catch(e){}openSheet("help")}
+window.__bait={REGIONS,weekly,getSpot,anglerPoints,anglerLevel,perkSlots,LEVELS,TWISTS,get S(){return S},cast,gaff,bank,power,applyPerks,startSpot,findMove,findGroups,matchStep,expand,snagHits,scrubFixed,gravity,whirlClear,comboClear,newBoard,newQueues,makeDrop,reshuffle,tideShift,
   chestLanded,spreadAlgae,seedAlgae,spotStars,tierFor,tensionGain,bankValue,predValue,tripCfg,makeBounties,bountyTick,mk,mulberry,setMode,DB,SPOTS,POWERS,CHARGE,JELLY_TIME,
   N,NET,WHIRL,RIP,PRED,SNAG,CHEST,JELLY,REEF,PRED_LIFE,CONDS,PERKS,tap,afterCast,newEv,get busy(){return busy},get view(){return view}};
 </script>
