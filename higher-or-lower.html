@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Higher or Lower</title>
+<meta name="description" content="Higher or Lower: pick which of two countries has more people, more land or more coastline, and keep your streak going.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Higher or Lower">
+<meta property="og:title" content="Higher or Lower">
+<meta property="og:description" content="Which country has more people, area or coastline? Keep the streak going.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/geo/common.css">
+<style>
+/* Higher or Lower: two country cards side by side. The left one shows its number; tap the one with more.
+   Get it right and the right card slides over to become the next left card. */
+.ask-q{text-align:center;font:800 1.35rem/1.2 var(--display);letter-spacing:-.01em;margin:14px 0 12px;text-wrap:balance}
+.ask-q b{color:var(--accent)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:14px 10px 16px;border:2px solid var(--edge);border-radius:22px;background:var(--card);box-shadow:var(--shadow);cursor:pointer;text-align:center;transition:transform .12s,border-color .2s,background .3s}
+.side:hover{border-color:var(--muted)}
+.side:active{transform:scale(.97)}
+.side:disabled{cursor:default}
+.side .shape{display:block;width:100%;height:110px}
+.side .shape path{fill:var(--shape);filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+.side .nm{display:flex;align-items:center;justify-content:center;gap:7px;font:800 1.08rem/1.15 var(--display);min-height:2.4em;overflow-wrap:anywhere}
+.side .nm img{width:26px;flex:none}
+.side .val{font:800 1.25rem/1.1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.side .val small{display:block;font:700 .7rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.side .val.hidden{color:var(--muted)}
+.side.ok{border-color:var(--hit);background:color-mix(in srgb,var(--hit) 14%,var(--card))}
+.side.ok .shape path{fill:var(--hit)}
+.side.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.side.no .shape path{fill:var(--red)}
+.side.enter{animation:slideIn .45s var(--spring) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px) scale(.96)}}
+.vs{position:absolute;left:50%;top:69px;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--edge);font:800 .8rem var(--display);color:var(--muted);z-index:2}
+.tip{text-align:center;color:var(--muted);font-size:.85rem;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="14" width="10" height="13" rx="2.5" fill="var(--near)"/><rect x="17" y="4" width="10" height="23" rx="2.5" fill="var(--accent)"/><path d="M22 0.5l3 3h-6z" fill="var(--hit)"/></svg>
+      <h1 class="logo">Higher or Lower</h1>
+    </div>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <div class="seg" id="catSeg" role="radiogroup" aria-label="Compare">
+    <button role="radio" data-k="p">People</button><button role="radio" data-k="a">Area</button><button role="radio" data-k="co">Coastline</button><button role="radio" data-k="mix">Mix</button>
+  </div>
+  <div class="bar1"><span class="chip" id="streakChip"></span><span class="chip" id="bestChip"></span></div>
+
+  <div class="ask-q" id="askQ"></div>
+  <div class="pair" id="pair"></div>
+  <p class="tip" id="tip">Tap the country with more.</p>
+  <div id="end"></div>
+  <nav class="more" id="more"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>Two countries, one question: which has more? The left card shows its number. Tap the country you think has more.</p>
+  <p>Get it right and your streak grows. The country on the right moves across and a new one comes in. One wrong pick ends the run.</p>
+  <ul>
+    <li><b>People</b>: population.</li>
+    <li><b>Area</b>: total area in square kilometres.</li>
+    <li><b>Coastline</b>: length of coast in kilometres, islands included. Landlocked countries have none, and inland seas like the Caspian don't count.</li>
+    <li><b>Mix</b>: a different question each time.</li>
+  </ul>
+  <p>The longer your streak, the closer the numbers get. Each mode keeps its own best streak.</p>
+  <p class="foot">Population (2025 estimates), area and coastline from the CIA World Factbook. Flags from flagcdn.</p>
+  <button class="btn" data-close>Play</button>
+</div></div>
+
+<script src="/geo/data.js"></script>
+<script src="/geo/common.js"></script>
+<script>
+"use strict";
+const CATS={p:{word:"people",q:"Which has more <b>people</b>?",unit:"people"},a:{word:"area",q:"Which is <b>bigger</b> by area?",unit:"km²"},co:{word:"coastline",q:"Which has more <b>coastline</b>?",unit:"km of coast"}};
+const S=store("higherlower-v1",()=>({mode:"p",best:{},played:0,seen:false}));
+const POOL=GEO.filter(c=>c.ans&&c.p>0&&c.a>0&&c.co!=null);
+const val=(c,k)=>k==="p"?c.p:k==="a"?c.a:c.co;
+function show(v,k){
+  if(k==="p"){if(v>=1e9)return[(v/1e9).toFixed(2),"billion people"];if(v>=1e6)return[(v/1e6).toFixed(v>=1e8?0:1),"million people"];return[fmt(v),"people"]}
+  if(k==="a")return[fmt(v),"km²"];
+  return v?[fmt(v),"km of coast"]:["0 km","landlocked"];
+}
+let R=null;
+
+function gap(a,b){return a===0||b===0?(a===b?0:9):Math.abs(Math.log(a/b))}
+function nextRight(L,k){
+  const v=val(L,k),recent=new Set(R.recent.slice(-40)),s=R.streak;
+  const base=POOL.filter(c=>c!==L&&!recent.has(c.c)&&gap(v,val(c,k))>=.03);
+  const band=s<4?g=>g>=Math.log(2):s<10?g=>g>=Math.log(1.3)&&g<=Math.log(4):g=>g<=Math.log(1.8);
+  const c=base.filter(c=>band(gap(v,val(c,k))));
+  return pick(c.length?c:base.length?base:POOL.filter(c=>c!==L&&gap(v,val(c,k))>=.03));
+}
+function catFor(){if(S.mode!=="mix")return S.mode;const ks=["p","a","co"].filter(k=>k!==R.k);return pick(ks)}
+
+function start(){
+  R={streak:0,recent:[],k:null,done:false};
+  R.k=catFor();
+  R.L=pick(POOL);R.recent.push(R.L.c);
+  R.R=nextRight(R.L,R.k);R.recent.push(R.R.c);
+  $("end").innerHTML="";$("tip").hidden=false;render(true);
+}
+function cardHTML(c,k,id,shown){
+  const[v,u]=show(val(c,k),k);
+  return`<button class="side" id="${id}" aria-label="${esc(c.n)}">${shapeSVG(c)}<span class="nm">${flagImg(c.c,80,26)}<span>${esc(c.n)}</span></span>
+    <span class="val${shown?"":" hidden"}">${shown?v:"?"}<small>${shown?u:CATS[k].word}</small></span></button>`;
+}
+function render(fresh){
+  $("catSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.k===S.mode));
+  $("askQ").innerHTML=CATS[R.k].q;
+  $("pair").innerHTML=cardHTML(R.L,R.k,"sL",true)+`<span class="vs" aria-hidden="true">OR</span>`+cardHTML(R.R,R.k,"sR",false);
+  if(!fresh&&!reduced())$("sR").classList.add("enter");
+  $("sL").onclick=()=>choose("L");$("sR").onclick=()=>choose("R");
+  renderChips();
+}
+function renderChips(){
+  $("streakChip").innerHTML=`${svg("flame")}${R?R.streak:0}`;$("streakChip").setAttribute("aria-label",`Streak ${R?R.streak:0}`);
+  $("bestChip").innerHTML=`${svg("trophy")}Best ${S.best[S.mode]||0}`;
+}
+function countUp(el,to,k){
+  const t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/650),e=1-Math.pow(1-p,3);el.firstChild.textContent=show(to*e,k)[0];if(p<1)requestAnimationFrame(f)};
+  if(reduced())el.firstChild.textContent=show(to,k)[0];else requestAnimationFrame(f);
+}
+function choose(side){
+  if(!R||R.done||R.busy)return;R.busy=true;
+  const vl=val(R.L,R.k),vr=val(R.R,R.k),right=side==="L"?vl>=vr:vr>=vl;
+  const card=$("s"+side),rv=$("sR").querySelector(".val");
+  const[,u]=show(vr,R.k);rv.classList.remove("hidden");rv.innerHTML=`0<small>${u}</small>`;countUp(rv,vr,R.k);
+  $("sL").disabled=$("sR").disabled=true;
+  setTimeout(()=>{
+    card.classList.add(right?"ok":"no");
+    if(!right)$(side==="L"?"sR":"sL").classList.add("ok");
+    if(right){
+      R.streak++;buzz(12);renderChips();const ch=$("streakChip");ch.classList.remove("bump");void ch.offsetWidth;ch.classList.add("bump");
+      if(R.streak%10===0)toast(`${R.streak} in a row`);
+      setTimeout(()=>{R.L=R.R;R.k=catFor();R.R=nextRight(R.L,R.k);R.recent.push(R.R.c);R.busy=false;render(false)},reduced()?400:1100);
+    }else lose();
+  },reduced()?0:700);
+}
+function compare(big,small,k){
+  const vb=val(big,k),vs=val(small,k);
+  if(k==="co"&&!vs)return`${big.n} has ${fmt(vb)} km of coast and ${small.n} is landlocked.`;
+  const r=vb/vs,pc=Math.round((r-1)*100),x=r>=10?fmt(r):r.toFixed(1),small2=r<1.95;
+  if(k==="p")return small2?`${big.n} has ${pc}% more people than ${small.n}.`:`${big.n} has ${x} times as many people as ${small.n}.`;
+  if(k==="a")return small2?`${big.n} is ${pc}% bigger than ${small.n}.`:`${big.n} is ${x} times the size of ${small.n}.`;
+  return small2?`${big.n} has ${pc}% more coastline than ${small.n}.`:`${big.n} has ${x} times as much coastline as ${small.n}.`;
+}
+function lose(){
+  R.done=true;S.played++;
+  const prev=S.best[S.mode]||0,isBest=R.streak>prev;if(isBest)S.best[S.mode]=R.streak;S.save();renderChips();buzz(30);
+  const big=val(R.L,R.k)>val(R.R,R.k)?R.L:R.R,small=big===R.L?R.R:R.L;
+  $("tip").hidden=true;
+  $("end").innerHTML=`<div class="card result" style="margin-top:14px">
+    <span class="sub">${S.mode==="mix"?"Mix":esc(CATS[S.mode].word[0].toUpperCase()+CATS[S.mode].word.slice(1))} · run over</span>
+    <div class="big" style="margin-top:8px">${R.streak}</div><div>in a row</div>
+    <span class="sub" style="margin-top:8px">${isBest&&R.streak?"New best":`Best ${Math.max(prev,R.streak)}`}</span>
+    <p style="margin:12px 0 0;color:var(--muted)">${esc(compare(big,small,R.k))}</p>
+    <button class="btn" id="againBtn">${svg("play")}Play again</button></div>`;
+  $("againBtn").onclick=()=>{start();scrollTo({top:0,behavior:reduced()?"auto":"smooth"})};
+  if(isBest&&R.streak>=3)confetti($("end"));
+  setTimeout(()=>{const el=$("end").firstElementChild;if(el)el.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"nearest"})},200);
+}
+$("catSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.k===S.mode)return;
+  if(R&&!R.done&&R.streak>0&&!confirm("Switch? This run will end."))return;
+  S.mode=b.dataset.k;S.save();start()});
+document.addEventListener("keydown",e=>{if(document.querySelector(".veil:not([hidden])"))return;
+  if(e.key==="ArrowLeft"||e.key==="1")choose("L");else if(e.key==="ArrowRight"||e.key==="2")choose("R");
+  else if(e.key==="Enter"&&R&&R.done)start()});
+
+setupPage("Higher or Lower");
+start();
+if(!S.seen){S.seen=true;S.save();openSheet("help")}
+</script>
+</body>
+</html>
