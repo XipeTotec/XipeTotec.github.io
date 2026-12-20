@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bescaled</title>
+<meta name="description" content="Bescaled: a fishing swap-and-match game. Swap lures and shells in the tackle box, match three or more, and chain big combos to reel in rarer fish.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bescaled">
+<meta property="og:title" content="Bescaled">
+<meta property="og:description" content="Swap lures in the tackle box, match three, and chain combos to land a marlin.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Bescaled: an 8x8 tackle box. Tiles are absolutely placed and moved with transforms, so swaps and falls animate.
+   The game logic (matching, nets, whirlpools, gravity, catches) is plain functions near the top of the script. */
+:root{
+  --bg:#eef1f4; --bg-2:#e2e8ee; --card:#ffffff; --edge:#d3dbe2; --ink:#16202a; --muted:#5b6977;
+  --hit:#2f8f6b; --near:#d9a21f; --red:#c4462f; --accent:#1f8fb3;
+  --box:#c9d8e2; --slot:#f4f8fb; --slot-edge:#b7c8d4;
+  --shadow:0 1px 2px rgba(20,32,44,.06),0 6px 18px rgba(20,32,44,.07);
+  --display:"Bricolage Grotesque","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.4,.5,1);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{--bg:#10161c; --bg-2:#1a232c; --card:#18212a; --edge:#2b3743; --ink:#e7edf2; --muted:#93a2b0;
+  --hit:#3aa47d; --near:#d9a627; --red:#e2735c; --accent:#3fb4d8; --box:#1d2c38; --slot:#14202a; --slot-edge:#2a3b48;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.25); color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10161c; --bg-2:#1a232c; --card:#18212a; --edge:#2b3743; --ink:#e7edf2; --muted:#93a2b0;
+  --hit:#3aa47d; --near:#d9a627; --red:#e2735c; --accent:#3fb4d8; --box:#1d2c38; --slot:#14202a; --slot-edge:#2a3b48;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.25); color-scheme:dark}}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 6px) 14px calc(env(safe-area-inset-bottom,0px) + 40px)}
+header{display:flex;align-items:center;gap:2px;padding:4px 0 8px}
+header .grow{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.logo{margin:0;font:800 clamp(1.3rem,6.2vw,1.7rem)/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
+.mark{width:30px;height:30px;flex:none}
+.ib{position:relative;flex:none;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;cursor:pointer;color:var(--ink);text-decoration:none;transition:background .15s}
+.ib:hover{background:var(--bg-2)}
+.ib:active{transform:scale(.94)}
+svg.i{width:22px;height:22px;display:block}
+.sub{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--bg-2)}
+.seg button{flex:1;border:0;border-radius:10px;padding:9px 4px;cursor:pointer;background:transparent;font-weight:700;font-size:.92rem;color:var(--muted);transition:background .2s,color .2s}
+.seg button[aria-checked="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.stat{padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--edge);text-align:center;min-width:0}
+.stat b{display:block;font:800 1.35rem/1.1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{display:block;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.stat.bump b{animation:pop .4s var(--spring)}
+.stat.low b{color:var(--red)}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.1)}100%{transform:none}}
+
+/* the tackle box */
+.box{position:relative;width:100%;max-width:460px;margin:12px auto 0;aspect-ratio:1;padding:7px;border-radius:22px;background:var(--box);box-shadow:var(--shadow),inset 0 0 0 1px var(--slot-edge)}
+.slots,.tiles{position:absolute;inset:7px}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.slots i{margin:2px;border-radius:9px;background:var(--slot);box-shadow:inset 0 2px 0 rgba(0,0,0,.05),inset 0 0 0 1px var(--slot-edge)}
+.tiles{overflow:hidden;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;outline:none}
+.t{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform .19s var(--ease);will-change:transform;pointer-events:none}
+.t.drop{transition:transform .32s cubic-bezier(.35,0,.4,1.25)}
+.t svg{position:absolute;inset:7%;width:86%;height:86%;overflow:visible;transition:transform .15s var(--ease)}
+.t.sel svg{transform:scale(1.14)}
+.t.sel::before{content:"";position:absolute;inset:3px;border-radius:10px;background:color-mix(in srgb,var(--accent) 24%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+.t.cur::after{content:"";position:absolute;inset:2px;border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);opacity:.5}
+.t.pop svg{animation:gone .22s ease-in forwards}
+@keyframes gone{40%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}}
+.t.born svg{animation:born .35s var(--spring)}
+@keyframes born{from{transform:scale(.2) rotate(-40deg)}}
+.t.hint svg{animation:wig 1s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:none}25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(12deg) scale(1.08)}}
+.net-o{animation:netglow 1.6s ease-in-out infinite}
+@keyframes netglow{50%{opacity:.55}}
+.whirl{animation:spin 3s linear infinite;transform-origin:20px 20px;transform-box:view-box}
+@keyframes spin{to{transform:rotate(360deg)}}
+.box.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pts{position:absolute;transform:translate(-50%,-50%);font:800 1.05rem var(--display);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 8px rgba(0,0,0,.35);pointer-events:none;animation:float .9s var(--ease) forwards;white-space:nowrap;z-index:3}
+.pts.x{font-size:1.25rem;color:#ffe08a}
+@keyframes float{from{opacity:0;transform:translate(-50%,-20%) scale(.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}to{opacity:0;transform:translate(-50%,-170%)}}
+
+/* catch banner, shown over the top of the box */
+.reel{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:16px;background:var(--card);box-shadow:0 10px 28px rgba(0,0,0,.25);border:2px solid var(--tc,var(--edge));pointer-events:none;animation:reel 2.1s var(--ease) forwards;white-space:nowrap}
+.reel svg{width:54px;height:30px;flex:none}
+.reel b{display:block;font:800 1.08rem/1.1 var(--display)}
+.reel span{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tc,var(--muted))}
+@keyframes reel{0%{opacity:0;transform:translate(-50%,40px) scale(.9)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+
+.keep{display:flex;align-items:center;gap:8px;margin:12px 2px 0;min-height:34px}
+.keep .sub{flex:none}
+.keep div{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.keep div::-webkit-scrollbar{display:none}
+.keep svg{width:34px;height:20px;flex:none}
+.keep em{font-style:normal;color:var(--muted);font-size:.86rem}
+.tip{text-align:center;color:var(--muted);font-size:.85rem;margin:8px 0 0}
+
+.card{border:1px solid var(--edge);border-radius:22px;background:var(--card);padding:16px;box-shadow:var(--shadow);margin-top:12px;text-align:center}
+.card h2{font:800 1.4rem/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
+.card p{margin:0;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;margin-top:10px;cursor:pointer;font:700 1rem var(--body);background:var(--accent);color:#fff;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:var(--bg-2);color:var(--ink)}
+.btnrow{display:flex;gap:8px}.btnrow .btn{flex:1}
+.big{font:800 3.2rem/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+
+/* sheets */
+.veil{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,16,22,.45);animation:in .24s ease-out}
+@media (min-width:600px){.veil{align-items:center}}
+.sheet{width:100%;max-width:470px;max-height:90dvh;overflow-y:auto;background:var(--card);border-radius:24px 24px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 20px);animation:up .4s var(--ease);overscroll-behavior:contain;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+@media (min-width:600px){.sheet{border-radius:24px}}
+@keyframes in{from{opacity:0}}@keyframes up{from{transform:translateY(70px);opacity:0}}
+.sheet h2{font:800 1.55rem/1.1 var(--display);margin:0 0 12px;letter-spacing:-.02em}
+.sheet h3{font:700 .74rem var(--body);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.sheet p,.sheet li{line-height:1.45}
+.sheet ul{padding-left:18px;margin:6px 0}
+.close{float:right;margin:-8px -8px 0 0}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0}
+.legend div{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.legend svg{width:30px;height:30px;flex:none}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--edge)}
+.opt b{display:block}.opt span{font-size:.85rem;color:var(--muted)}
+.opt .seg{flex:none;min-width:170px}
+.sw{flex:none;position:relative;width:50px;height:30px;border:0;border-radius:15px;background:var(--edge);cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s var(--ease)}
+.sw[aria-checked="true"]{background:var(--hit)}
+.sw[aria-checked="true"]::after{left:23px}
+.foot{font-size:.78rem;color:var(--muted);margin-top:16px}
+.fishlist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fishlist li{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:12px;background:var(--bg);text-align:left}
+.fishlist li svg{width:44px;height:24px;flex:none}
+.fishlist li b{flex:1;min-width:0;font-weight:700}
+.fishlist li small{font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.fishlist li.locked{opacity:.55}
+.fishlist li.locked b{color:var(--muted)}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.tot div{padding:8px;border-radius:12px;background:var(--bg);text-align:center}
+.tot b{display:block;font:800 1.2rem var(--display);font-variant-numeric:tabular-nums}
+.tot span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="26" height="18" rx="4" fill="var(--accent)"/><path d="M10 9V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M15 12v8a3 3 0 0 1-6 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="21" cy="17" r="3.2" fill="var(--near)"/></svg>
+      <h1 class="logo">Bescaled</h1>
+    </div>
+    <button class="ib" id="hLog" aria-label="Logbook" data-icon="book"></button>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <div class="seg" id="modeSeg" role="radiogroup" aria-label="Trip">
+    <button role="radio" data-m="daily">Daily trip</button><button role="radio" data-m="free">Free trip</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat" id="stScore"><b>0</b><span>Score</span></div>
+    <div class="stat" id="stCasts"><b>0</b><span>Casts left</span></div>
+    <div class="stat" id="stBest"><b>0</b><span>Best</span></div>
+  </div>
+
+  <div class="box" id="box">
+    <div class="slots" id="slots" aria-hidden="true"></div>
+    <div class="tiles" id="tiles" tabindex="0" role="application" aria-label="Tackle box. Use arrow keys to move, Enter to pick a tile, then an arrow key to swap it."></div>
+  </div>
+  <div id="done" hidden></div>
+  <div class="keep"><span class="sub">Keepnet</span><div id="keep"></div></div>
+  <p class="tip" id="tip">Swipe a tile, or tap two side by side, to swap them.</p>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>Swap two tiles side by side to line up three or more of the same lure or shell. They clear, everything above drops down, and new tackle falls in from the top.</p>
+  <div class="legend" id="legend"></div>
+  <h3>Special tackle</h3>
+  <ul>
+    <li><b>Net</b>: line up four, or make an L or T shape. Clear the net later and it scoops up everything around it.</li>
+    <li><b>Whirlpool</b>: line up five. Swap it with any tile to clear every tile of that kind. Two whirlpools together clear the whole box.</li>
+  </ul>
+  <h3>Reeling in fish</h3>
+  <p>Each swap is one cast. The more tiles a cast clears, and the longer the chain of drops it sets off, the rarer the fish you land. Small fish come from five or more tiles; a marlin needs a huge chain.</p>
+  <p>The <b>Daily trip</b> is the same box for everyone today, with 25 casts. A <b>Free trip</b> is a fresh box with 30 casts, as often as you like. Every fish goes in your logbook.</p>
+</div></div>
+
+<div class="veil" id="settings" hidden><div class="sheet" role="dialog" aria-labelledby="oT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="oT">Settings</h2>
+  <div class="opt"><div><b>Theme</b></div><div class="seg" id="oTheme" role="radiogroup" aria-label="Theme"><button role="radio" data-v="auto">Auto</button><button role="radio" data-v="light">Light</button><button role="radio" data-v="dark">Dark</button></div></div>
+  <div class="opt"><div><b>Vibration</b><span>A small buzz for matches and catches, on phones that support it.</span></div><button class="sw" id="oBuzz" role="switch" aria-label="Vibration"></button></div>
+  <div class="opt"><div><b>Start a new free trip</b><span>Throws back the box you're on.</span></div><button class="btn alt" id="oNew" style="width:auto;margin:0;padding:10px 14px">New trip</button></div>
+  <p class="foot">Scores and your logbook are kept in this browser on this device.</p>
+</div></div>
+
+<div class="veil" id="log" hidden><div class="sheet" role="dialog" aria-labelledby="lT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="lT">Logbook</h2>
+  <div id="logBody"></div>
+</div></div>
+
+<div class="veil" id="over" hidden><div class="sheet" role="dialog" aria-labelledby="eT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <div id="overBody"></div>
+</div></div>
+
+<script>
+"use strict";
+/* ================= game logic (no DOM) ================= */
+const N=8,KINDS=6,NET=1,WHIRL=2;
+function mulberry(seed){let t=seed|0;const f=()=>{t=(t+0x6D2B79F5)|0;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296};f.get=()=>t;f.set=v=>{t=v|0};return f}
+function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h|0}
+let uid=0;
+const mk=(t,s=0)=>({t,s,id:++uid});                 // t: kind 0-5 (-1 for a whirlpool), s: 0 plain, 1 net, 2 whirlpool
+const idx=(x,y)=>y*N+x, X=i=>i%N, Y=i=>Math.floor(i/N);
+const same=(a,b)=>!!(a&&b&&a.t>=0&&a.t===b.t);
+const adjacent=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))===1;
+
+/* Runs of 3+ in rows and columns, merged into groups where they share a tile (so L and T shapes are one group). */
+function findGroups(g){
+  const runs=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;){let e=x;while(e+1<N&&same(g[idx(x,y)],g[idx(e+1,y)]))e++;
+    if(e-x>=2){const c=[];for(let k=x;k<=e;k++)c.push(idx(k,y));runs.push({c,h:1})}x=e+1}
+  for(let x=0;x<N;x++)for(let y=0;y<N;){let e=y;while(e+1<N&&same(g[idx(x,y)],g[idx(x,e+1)]))e++;
+    if(e-y>=2){const c=[];for(let k=y;k<=e;k++)c.push(idx(x,k));runs.push({c,h:0})}y=e+1}
+  const par=runs.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),owner={};
+  runs.forEach((r,i)=>r.c.forEach(c=>{if(owner[c]!==undefined)par[f(i)]=f(owner[c]);else owner[c]=i}));
+  const out={};runs.forEach((r,i)=>{const k=f(i),G=out[k]||(out[k]={cells:new Set(),max:0,h:0,v:0,t:g[r.c[0]].t});
+    r.c.forEach(c=>G.cells.add(c));G.max=Math.max(G.max,r.c.length);if(r.h)G.h=1;else G.v=1});
+  return Object.values(out);
+}
+/* Which tiles a set of matches clears and which special tiles it leaves behind. focus = the two swapped cells. */
+function matchStep(g,focus=[]){
+  const clear=new Set(),make=[];
+  for(const G of findGroups(g)){
+    G.cells.forEach(c=>clear.add(c));
+    const kind=G.max>=5?WHIRL:(G.max===4||(G.h&&G.v))?NET:0;
+    if(!kind)continue;
+    let spot=focus.find(f=>G.cells.has(f));
+    if(spot===undefined){const cs=[...G.cells].sort((a,b)=>a-b);spot=cs[Math.floor(cs.length/2)]}
+    make.push({i:spot,t:kind===WHIRL?-1:G.t,s:kind});
+  }
+  return{clear,make};
+}
+/* Nets in the clear set blow up their 3x3; a whirlpool caught in the blast takes out the commonest kind on the board. */
+function expand(g,clear){
+  const done=new Set(),queue=[...clear];
+  while(queue.length){const i=queue.pop(),tl=g[i];if(!tl||done.has(i))continue;done.add(i);
+    if(tl.s===NET){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=X(i)+dx,y=Y(i)+dy;if(x<0||y<0||x>=N||y>=N)continue;const j=idx(x,y);if(!clear.has(j)){clear.add(j);queue.push(j)}}}
+    else if(tl.s===WHIRL){const n=new Array(KINDS).fill(0);g.forEach((o,j)=>{if(o&&o.t>=0&&!clear.has(j))n[o.t]++});const k=n.indexOf(Math.max(...n));
+      g.forEach((o,j)=>{if(o&&o.t===k&&!clear.has(j)){clear.add(j);queue.push(j)}})}
+  }
+  return clear;
+}
+/* A whirlpool swapped with tile b clears every tile of b's kind (or everything, if b is a whirlpool too). */
+function whirlClear(g,a,b){
+  const A=g[a],B=g[b],clear=new Set([a,b]);
+  if(A.s===WHIRL&&B.s===WHIRL)g.forEach((o,j)=>clear.add(j));
+  else{const k=(A.s===WHIRL?B:A).t;g.forEach((o,j)=>{if(o&&o.t===k)clear.add(j)})}
+  return clear;
+}
+/* Drop tiles down each column and fill from the top. Returns the new tiles with the row they fall from. */
+function gravity(g,rand){
+  const born=[];
+  for(let x=0;x<N;x++){
+    const col=[];for(let y=N-1;y>=0;y--)if(g[idx(x,y)])col.push(g[idx(x,y)]);
+    const miss=N-col.length;
+    for(let y=N-1,k=0;y>=0;y--,k++){
+      if(k<col.length)g[idx(x,y)]=col[k];
+      else{const tl=mk(Math.floor(rand()*KINDS));g[idx(x,y)]=tl;born.push({tl,from:y-miss})}
+    }
+  }
+  return born;
+}
+function swapMakesMatch(g,a,b){
+  if(g[a].s===WHIRL||g[b].s===WHIRL)return true;
+  [g[a],g[b]]=[g[b],g[a]];const ok=findGroups(g).length>0;[g[a],g[b]]=[g[b],g[a]];return ok;
+}
+function findMove(g){
+  for(let i=0;i<N*N;i++){if(X(i)<N-1&&swapMakesMatch(g,i,i+1))return[i,i+1];if(Y(i)<N-1&&swapMakesMatch(g,i,i+N))return[i,i+N]}
+  return null;
+}
+function newBoard(rand){
+  for(;;){const g=[];
+    for(let i=0;i<N*N;i++){const x=X(i),y=Y(i);let t;
+      do t=Math.floor(rand()*KINDS);
+      while((x>1&&g[i-1].t===t&&g[i-2].t===t)||(y>1&&g[i-N].t===t&&g[i-2*N].t===t));
+      g.push(mk(t))}
+    if(findMove(g))return g}
+}
+/* Shuffle in place (keeping every tile) until there are no ready-made matches and at least one move. */
+function reshuffle(g,rand){
+  for(let n=0;n<200;n++){for(let i=g.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[g[i],g[j]]=[g[j],g[i]]}
+    if(!findGroups(g).length&&findMove(g))return g}
+  const fresh=newBoard(rand);fresh.forEach((t,i)=>g[i]=t);return g;
+}
+
+/* Fish: rarer tiers need a bigger haul (tiles cleared in one cast) or a longer chain of drops. */
+const TIERS=[null,
+  {name:"Common",col:"#7d8f9e",bonus:50,haul:5,chain:2,fish:["Bream","Whiting","Mullet"]},
+  {name:"Good",col:"#2f8f6b",bonus:120,haul:9,chain:3,fish:["Queenfish","Mangrove jack","Golden snapper"]},
+  {name:"Rare",col:"#1f8fb3",bonus:300,haul:14,chain:4,fish:["Barramundi","Coral trout","Threadfin salmon"]},
+  {name:"Trophy",col:"#d9a21f",bonus:700,haul:22,chain:5,fish:["Spanish mackerel","Black jewfish","Giant trevally"]},
+  {name:"Legend",col:"#b55bd6",bonus:1500,haul:34,chain:6,fish:["Sailfish","Black marlin"]}];
+function tierFor(haul,chain){let t=0;for(let k=1;k<TIERS.length;k++)if(haul>=TIERS[k].haul||chain>=TIERS[k].chain)t=k;return t}
+const ALLFISH=TIERS.slice(1).flatMap((T,k)=>T.fish.map(n=>({n,tier:k+1})));
+
+/* ================= drawing ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const fmt=n=>Math.round(n).toLocaleString("en-AU");
+const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);
+const ICONS={
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/>',
+  sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.3"/><circle cx="8" cy="17" r="2.3"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>', back:'<path d="M15 5l-7 7 7 7"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/><path d="M9 8h7M9 11.5h5"/>'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+/* Tile art, drawn in a 40x40 box. Each kind has its own shape and colour so they read apart without colour too. */
+const ART=[
+  // 0 spoon lure (gold)
+  '<path d="M20 4.5c6.5 0 9.5 7.5 9.5 14.5S25.5 31.5 20 31.5 10.5 26 10.5 19 13.5 4.5 20 4.5z" fill="#e7b02a" stroke="#9c6f0a" stroke-width="1.5"/><ellipse cx="17" cy="15" rx="3" ry="6" fill="#fff5cf" opacity=".75" transform="rotate(-12 17 15)"/><circle cx="20" cy="4" r="2" fill="none" stroke="#6c7a86" stroke-width="1.6"/><path d="M20 31.5v5M16.5 35.5q3.5 3 7 0" fill="none" stroke="#6c7a86" stroke-width="1.8" stroke-linecap="round"/>',
+  // 1 scallop shell (coral)
+  '<path d="M20 34L7.5 20.5C6 14 11.5 7 20 7s14 7 12.5 13.5z" fill="#f08474" stroke="#b6483a" stroke-width="1.5" stroke-linejoin="round"/><path d="M20 34L12 10.5M20 34l-3.5-26M20 34V7.2M20 34l3.5-26M20 34l8-23.5" stroke="#b6483a" stroke-width="1.3" opacity=".7"/><path d="M15 31.5h10l-5 4z" fill="#d9665a"/>',
+  // 2 float (red and white)
+  '<path d="M20 2.5v8" stroke="#5c6b78" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 21.5a11.5 11.5 0 0 1 23 0z" fill="#de4532"/><path d="M8.5 21.5a11.5 11.5 0 0 0 23 0z" fill="#fbfbf7"/><circle cx="20" cy="21.5" r="11.5" fill="none" stroke="#7a2a20" stroke-width="1.5"/><path d="M20 33v4.5" stroke="#5c6b78" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="15.5" cy="16" rx="2.5" ry="1.6" fill="#fff" opacity=".6"/>',
+  // 3 curly-tail soft plastic on a jig head (green)
+  '<path d="M14 15c4 1 8 4 10.5 9 2.5 4.5 7 6 8.5 2.5 1-2.5-1.5-4.5-3.5-3" fill="none" stroke="#2f9e57" stroke-width="6" stroke-linecap="round"/><path d="M14 15c4 1 8 4 10.5 9" fill="none" stroke="#7fd39a" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="11.5" cy="13.5" r="5.5" fill="#56606a" stroke="#2c333a" stroke-width="1.3"/><circle cx="10.2" cy="12.4" r="1.6" fill="#fff"/><path d="M9 8.5Q7 4 10.5 3" fill="none" stroke="#56606a" stroke-width="2" stroke-linecap="round"/>',
+  // 4 squid jig (blue) with a crown of pins
+  '<path d="M20 3.5c5.2 0 7.2 8.5 7.2 16S24.6 30 20 30s-7.2-3-7.2-10.5S14.8 3.5 20 3.5z" fill="#3c8de0" stroke="#1d4f8a" stroke-width="1.5"/><path d="M14.3 11.5l11.4 3M14 17l12 3M14 22.5l12 3" stroke="#a9d1fb" stroke-width="1.4" opacity=".8"/><path d="M14 30l-3 6M17 31l-1.5 6M20 31.5v6M23 31l1.5 6M26 30l3 6" stroke="#5c6b78" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="8" r="1.8" fill="#fff"/>',
+  // 5 diving minnow lure (purple) with a bib
+  '<path d="M7.5 20C13 11.5 25 10.5 31.5 16.5L36 12v16l-4.5-4.5C25 29.5 13 28.5 7.5 20z" fill="#8a5ad8" stroke="#4d2c8a" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20.5L2.5 26l7-2.5z" fill="#c9b5f0" stroke="#4d2c8a" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 22.5c5 2.5 11 2.5 16-.5" stroke="#d8c8fa" stroke-width="1.6" fill="none" opacity=".8"/><circle cx="13.5" cy="18" r="2.6" fill="#fff"/><circle cx="13.9" cy="18" r="1.3" fill="#1a1030"/>'];
+const KIND_NAMES=["Spoon","Shell","Float","Soft plastic","Squid jig","Minnow"];
+const NET_ART='<g class="net-o"><circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="18" fill="none" stroke="var(--ink)" stroke-width="1.4"/><path d="M6 12l28 16M6 28l28-16M20 2v36M2 20h36" stroke="var(--ink)" stroke-width="1" opacity=".55"/></g>';
+const WHIRL_ART='<circle cx="20" cy="20" r="17" fill="#0e5a72"/><g class="whirl"><path d="M20 20c0-2 2-3 3.5-2s2 4-.5 6-7 1.5-8-2.5 1.5-9 7-9.5 11 3.5 10.5 10-5.5 11-12 10.5" fill="none" stroke="#9fe6f7" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="20" cy="20" r="17" fill="none" stroke="#5ed0ee" stroke-width="1.5"/>';
+function tileSVG(tl){
+  const body=tl.s===WHIRL?WHIRL_ART:(tl.s===NET?'<circle cx="20" cy="20" r="17.5" fill="var(--near)" opacity=".28"/>':"")+ART[tl.t]+(tl.s===NET?NET_ART:"");
+  return`<svg viewBox="0 0 40 40" aria-hidden="true">${body}</svg>`;
+}
+const FISH_PATH="M4 18c8-10 26-12 38-4l8-7v22l-8-7C30 30 12 28 4 18z";
+const fishSVG=(col,lock)=>`<svg viewBox="0 0 54 36" aria-hidden="true"><path d="${FISH_PATH}" fill="${lock?"var(--edge)":col}"/>${lock?"":'<circle cx="13" cy="15.5" r="2.4" fill="#fff"/><path d="M22 10c3 5 3 11 0 16" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/>'}</svg>`;
+
+/* ================= saved data ================= */
+const KEY="bescaled-v1",TODAY=new Date().toLocaleDateString("en-CA"),CASTS={daily:25,free:30};
+const DB=(()=>{let v={};try{v=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  return Object.assign({theme:"auto",buzz:true,mode:"daily",bestFree:0,daily:{},log:{},bestCast:0,trips:0,cur:{}},v)})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+function applyLook(){const r=document.documentElement;if(DB.theme==="light"||DB.theme==="dark")r.dataset.theme=DB.theme;else delete r.dataset.theme}
+applyLook();
+const buzz=p=>{if(DB.buzz&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+
+/* ================= game state and screen ================= */
+const FAST=!!window.BAIT_FAST,RM=mm("(prefers-reduced-motion: reduce)");
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:RM?Math.min(ms,80):ms));
+let S=null,rand=null,busy=false,sel=-1,cursor=-1,hintTimer=0;
+const els=new Map(),tilesEl=$("tiles");
+
+function startTrip(mode,fresh){
+  const c=DB.cur[mode];
+  if(!fresh&&c&&c.grid&&c.casts>0&&(mode!=="daily"||c.date===TODAY)){
+    rand=mulberry(0);rand.set(c.rng);
+    S={mode,date:c.date,score:c.score,casts:c.casts,catches:c.catches||[],grid:c.grid.map(([t,s])=>mk(t,s))};
+  }else{
+    rand=mulberry(mode==="daily"?hashStr("bescaled"+TODAY):(Math.random()*2**32)|0);
+    S={mode,date:TODAY,score:0,casts:CASTS[mode],catches:[],grid:newBoard(rand)};
+  }
+  persist();
+}
+function persist(){
+  DB.cur[S.mode]={date:S.date,score:S.score,casts:S.casts,catches:S.catches,rng:rand.get(),grid:S.grid.map(t=>[t.t,t.s])};
+  save();
+}
+function setTile(el,tl,y){el.style.transform=`translate(${X(tl._i)*100}%,${(y===undefined?Y(tl._i):y)*100}%)`}
+function render(spawn){
+  const live=new Set();
+  S.grid.forEach((tl,i)=>{tl._i=i;live.add(tl.id);let el=els.get(tl.id);
+    if(!el){el=document.createElement("div");el.className="t";el.innerHTML=tileSVG(tl);tilesEl.appendChild(el);els.set(tl.id,el);
+      const sp=spawn&&spawn.get(tl.id);setTile(el,tl,sp!==undefined?sp:Y(i));if(sp!==undefined){void el.offsetWidth;el.classList.add("drop")}}
+    el.dataset.k=tl.s===WHIRL?"whirl":KIND_NAMES[tl.t];
+    el.classList.toggle("sel",i===sel);el.classList.toggle("cur",i===cursor&&document.activeElement===tilesEl);
+    setTile(el,tl)});
+  for(const[id,el]of els)if(!live.has(id)){el.remove();els.delete(id)}
+}
+function bump(id){const e=$(id);e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
+function stats(){
+  $("stScore").firstElementChild.textContent=fmt(S.score);
+  $("stCasts").firstElementChild.textContent=S.casts;
+  $("stCasts").classList.toggle("low",S.casts<=5);
+  const best=S.mode==="daily"?((DB.daily[TODAY]||{}).best||0):DB.bestFree;
+  $("stBest").firstElementChild.textContent=fmt(Math.max(best,0));
+  $("keep").innerHTML=S.catches.length?S.catches.map(c=>`<span title="${esc(c.n)}">${fishSVG(TIERS[c.tier].col)}</span>`).join(""):'<em>Empty so far</em>';
+  $("keep").scrollLeft=1e6;
+}
+function floatPts(cells,text,big){
+  let sx=0,sy=0;cells.forEach(i=>{sx+=X(i);sy+=Y(i)});
+  const d=document.createElement("div");d.className="pts"+(big?" x":"");d.textContent=text;
+  d.style.left=((sx/cells.length+.5)*12.5)+"%";d.style.top=((sy/cells.length+.5)*12.5)+"%";
+  tilesEl.appendChild(d);setTimeout(()=>d.remove(),950);
+}
+function showCatch(c){
+  const T=TIERS[c.tier],d=document.createElement("div");d.className="reel";d.style.setProperty("--tc",T.col);
+  d.innerHTML=`${fishSVG(T.col)}<div><b>${esc(c.n)}!</b><span>${T.name} · +${fmt(T.bonus)}</span></div>`;
+  $("box").appendChild(d);setTimeout(()=>d.remove(),2200);
+}
+function clearHint(){clearTimeout(hintTimer);els.forEach(e=>e.classList.remove("hint"))}
+function armHint(){clearHint();if(!S||S.casts<=0)return;hintTimer=setTimeout(()=>{const m=findMove(S.grid);if(m&&!busy)m.forEach(i=>{const e=els.get(S.grid[i].id);if(e)e.classList.add("hint")})},FAST?1e9:8000)}
+
+/* One cast: swap, then clear matches and let tiles fall until the box settles. */
+async function cast(a,b){
+  if(busy||S.casts<=0||!adjacent(a,b))return false;
+  busy=true;sel=-1;clearHint();
+  const g=S.grid;[g[a],g[b]]=[g[b],g[a]];render();await wait(190);
+  let clear,make=[];
+  if(g[a].s===WHIRL||g[b].s===WHIRL)clear=whirlClear(g,a,b);
+  else{const r=matchStep(g,[a,b]);clear=r.clear;make=r.make}
+  if(!clear.size){[g[a],g[b]]=[g[b],g[a]];render();await wait(190);
+    $("box").classList.remove("shake");void $("box").offsetWidth;$("box").classList.add("shake");buzz(20);busy=false;armHint();return false}
+  S.casts--;let chain=0,haul=0;
+  while(clear.size){
+    chain++;expand(g,clear);
+    const pts=clear.size*10*chain;S.score+=pts;haul+=clear.size;
+    floatPts([...clear],chain>1?`+${pts} ×${chain}`:`+${pts}`,chain>1);
+    clear.forEach(i=>{const e=els.get(g[i].id);if(e)e.classList.add("pop")});
+    buzz(chain>1?[12,30,12]:12);
+    await wait(230);
+    clear.forEach(i=>g[i]=null);
+    const made=[];for(const m of make){if(g[m.i])continue;g[m.i]=mk(m.t,m.s);made.push(g[m.i].id)}
+    const born=gravity(g,rand),spawn=new Map(born.map(o=>[o.tl.id,o.from]));
+    els.forEach(e=>e.classList.add("drop"));render(spawn);made.forEach(id=>{const e=els.get(id);if(e)e.classList.add("born")});
+    stats();bump("stScore");
+    await wait(330);
+    els.forEach(e=>e.classList.remove("drop","born"));
+    const r=matchStep(g,[]);clear=r.clear;make=r.make;
+  }
+  const tier=tierFor(haul,chain);
+  if(tier){const T=TIERS[tier],c={n:T.fish[Math.floor(rand()*T.fish.length)],tier};
+    S.catches.push(c);S.score+=T.bonus;DB.log[c.n]=(DB.log[c.n]||0)+1;showCatch(c);buzz([20,40,20,40,60])}
+  DB.bestCast=Math.max(DB.bestCast,haul);
+  if(!findMove(g)){reshuffle(g,rand);await wait(200);render();await wait(260)}
+  stats();bump("stCasts");persist();
+  busy=false;
+  if(S.casts<=0){await wait(tier?1500:400);endTrip()}else armHint();
+  return true;
+}
+
+function endTrip(){
+  DB.trips++;
+  let best,isBest=false;
+  if(S.mode==="daily"){const d=DB.daily[TODAY]||(DB.daily[TODAY]={best:0});isBest=S.score>d.best;d.best=Math.max(d.best,S.score);d.done=1;best=d.best}
+  else{isBest=S.score>DB.bestFree;DB.bestFree=Math.max(DB.bestFree,S.score);best=DB.bestFree}
+  // keep only the last 60 days of daily results
+  Object.keys(DB.daily).sort().slice(0,-60).forEach(k=>delete DB.daily[k]);
+  delete DB.cur[S.mode];save();
+  const top=S.catches.reduce((m,c)=>!m||c.tier>m.tier?c:m,null);
+  const counts={};S.catches.forEach(c=>{counts[c.n]=counts[c.n]||{n:c.n,tier:c.tier,k:0};counts[c.n].k++});
+  const list=Object.values(counts).sort((a,b)=>b.tier-a.tier||b.k-a.k);
+  $("overBody").innerHTML=`<div style="text-align:center"><span class="sub">${S.mode==="daily"?"Daily trip done":"Trip over"}</span>
+    <div class="big">${fmt(S.score)}</div><p style="margin:0;color:var(--muted)">${isBest&&S.score>0?"New best!":"Best "+fmt(best)}${top?` · Biggest catch: ${esc(top.n)}`:""}</p></div>
+    ${list.length?`<h3>${S.catches.length} fish in the keepnet</h3><ul class="fishlist">${list.map(c=>`<li style="--tc:${TIERS[c.tier].col}">${fishSVG(TIERS[c.tier].col)}<b>${esc(c.n)}${c.k>1?" ×"+c.k:""}</b><small>${TIERS[c.tier].name}</small></li>`).join("")}</ul>`:`<p style="text-align:center;color:var(--muted)">No fish this time. Clear five or more tiles in one cast to land one.</p>`}
+    <div class="btnrow"><button class="btn alt" id="eLog">Logbook</button><button class="btn" id="eAgain">${S.mode==="daily"?"Free trip":"Fish again"}</button></div>`;
+  $("eLog").onclick=()=>{closeVeil($("over"));openLog()};
+  $("eAgain").onclick=()=>{closeVeil($("over"));setMode("free",true)};
+  openSheet("over");
+  if(isBest&&S.score>0)confetti();
+  showView();
+}
+/* Daily already played today: show the result in place of the box. */
+function showView(){
+  const doneToday=S.mode==="daily"&&!DB.cur.daily&&(DB.daily[TODAY]||{}).done;
+  $("box").hidden=!!doneToday;$("tip").hidden=!!doneToday;$("done").hidden=!doneToday;
+  if(doneToday){$("done").innerHTML=`<div class="card"><span class="sub">Today's trip</span><div class="big">${fmt(DB.daily[TODAY].best)}</div><p>A new daily box opens tomorrow.</p><button class="btn" id="dFree">Go on a free trip</button></div>`;
+    $("dFree").onclick=()=>setMode("free");
+    $("stScore").firstElementChild.textContent=fmt(DB.daily[TODAY].best);$("stCasts").firstElementChild.textContent=0;$("keep").innerHTML='<em>See your logbook</em>'}
+}
+function setMode(m,fresh){
+  if(busy)return;DB.mode=m;save();
+  $("modeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.m===m));
+  els.forEach(e=>e.remove());els.clear();sel=-1;cursor=-1;clearHint();
+  if(m==="daily"&&!DB.cur.daily&&(DB.daily[TODAY]||{}).done){S={mode:"daily",score:0,casts:0,catches:[],grid:[]};stats();showView();return}
+  startTrip(m,fresh);showView();render();stats();armHint();
+}
+
+/* ---------- input: swipe a tile, tap two neighbours, or use the keyboard ---------- */
+function cellAt(e){const r=tilesEl.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);
+  return x<0||y<0||x>=N||y>=N?-1:idx(x,y)}
+let drag=null;
+tilesEl.addEventListener("pointerdown",e=>{if(busy||!S||S.casts<=0)return;const i=cellAt(e);if(i<0)return;
+  drag={i,x:e.clientX,y:e.clientY,moved:false};try{tilesEl.setPointerCapture(e.pointerId)}catch(_){}});
+tilesEl.addEventListener("pointermove",e=>{if(!drag||drag.moved)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,r=tilesEl.getBoundingClientRect(),th=r.width/N*.33;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<th)return;drag.moved=true;
+  const x=X(drag.i)+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):0),y=Y(drag.i)+(Math.abs(dx)>Math.abs(dy)?0:Math.sign(dy));
+  if(x>=0&&y>=0&&x<N&&y<N)cast(drag.i,idx(x,y))});
+tilesEl.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved)return;tap(d.i)});
+tilesEl.addEventListener("pointercancel",()=>{drag=null});
+function tap(i){
+  if(busy||S.casts<=0)return;
+  if(sel<0||sel===i){sel=sel===i?-1:i;render();return}
+  if(adjacent(sel,i)){const a=sel;cast(a,i);return}
+  sel=i;render();
+}
+tilesEl.addEventListener("focus",()=>{if(cursor<0)cursor=idx(3,3);render()});
+tilesEl.addEventListener("blur",()=>render());
+tilesEl.addEventListener("keydown",e=>{
+  const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(D){e.preventDefault();const x=X(cursor)+D[0],y=Y(cursor)+D[1];if(x<0||y<0||x>=N||y>=N)return;const j=idx(x,y);
+    if(sel>=0){const a=sel;cursor=j;cast(a,j)}else{cursor=j;render()}}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();sel=sel===cursor?-1:cursor;render()}
+  else if(e.key==="Escape"){sel=-1;render()}
+});
+
+/* ---------- sheets ---------- */
+function openSheet(id){const v=$(id);v.hidden=false;const f=v.querySelector(".btn,[data-close]");if(f)f.focus({preventScroll:true})}
+function closeVeil(v){v.hidden=true}
+function openLog(){
+  const total=Object.values(DB.log).reduce((a,b)=>a+b,0),species=ALLFISH.filter(f=>DB.log[f.n]).length;
+  $("logBody").innerHTML=`<div class="tot"><div><b>${fmt(total)}</b><span>Fish</span></div><div><b>${species}/${ALLFISH.length}</b><span>Species</span></div><div><b>${DB.bestCast}</b><span>Best cast</span></div></div>
+    <ul class="fishlist">${ALLFISH.map(f=>{const k=DB.log[f.n]||0,T=TIERS[f.tier];return`<li class="${k?"":"locked"}" style="--tc:${T.col}">${fishSVG(T.col,!k)}<b>${k?esc(f.n)+" ×"+k:"Not caught yet"}</b><small>${T.name}</small></li>`}).join("")}</ul>
+    <p class="foot">Best free trip: ${fmt(DB.bestFree)} · Trips: ${DB.trips}. Best cast counts the tiles cleared in one cast.</p>`;
+  openSheet("log");
+}
+function confetti(){
+  if(RM||FAST)return;const c=$("fx"),x=c.getContext&&c.getContext("2d");if(!x)return;
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  const cols=["#e7b02a","#3c8de0","#2f9e57","#f08474","#8a5ad8","#fff"],P=[];
+  for(let i=0;i<110;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=7+Math.random()*9;P.push({x:W*(.2+.6*Math.random()),y:H*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:5+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.35,c:cols[i%cols.length]})}
+  const t0=performance.now();(function f(t){const k=(t-t0)/1700;x.clearRect(0,0,W,H);if(k>=1)return;
+    for(const p of P){p.vy+=.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k*k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- start ---------- */
+document.querySelectorAll("[data-icon]").forEach(el=>el.insertAdjacentHTML("afterbegin",icon(el.dataset.icon)));
+$("slots").innerHTML="<i></i>".repeat(N*N);
+$("legend").innerHTML=ART.map((a,k)=>`<div><svg viewBox="0 0 40 40" aria-hidden="true">${a}</svg>${KIND_NAMES[k]}</div>`).join("")+
+  `<div>${tileSVG({t:1,s:NET})}Net</div><div>${tileSVG({t:-1,s:WHIRL})}Whirlpool</div>`;
+const renderSet=()=>{$("oTheme").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===DB.theme));$("oBuzz").setAttribute("aria-checked",DB.buzz);applyLook()};
+$("oTheme").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DB.theme=b.dataset.v;save();renderSet()});
+$("oBuzz").onclick=()=>{DB.buzz=!DB.buzz;save();renderSet();buzz(15)};
+$("oNew").onclick=()=>{if(busy)return;closeVeil($("settings"));setMode("free",true)};
+$("hSet").onclick=()=>{renderSet();openSheet("settings")};
+$("hHelp").onclick=()=>openSheet("help");
+$("hLog").onclick=openLog;
+$("modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.m!==S.mode)setMode(b.dataset.m)});
+document.querySelectorAll(".veil").forEach(v=>v.addEventListener("click",e=>{if(e.target===v||e.target.closest("[data-close]"))closeVeil(v)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const v=[...document.querySelectorAll(".veil:not([hidden])")].pop();if(v)closeVeil(v)}});
+setMode(DB.mode==="free"?"free":"daily");
+if(!localStorage.getItem(KEY+"-seen")){try{localStorage.setItem(KEY+"-seen","1")}catch(e){}openSheet("help")}
+window.__bait={get S(){return S},cast,findMove,findGroups,matchStep,expand,gravity,whirlClear,newBoard,reshuffle,tierFor,mk,mulberry,setMode,DB,N,NET,WHIRL,tap,get busy(){return busy}};
+</script>
+</body>
+</html>
