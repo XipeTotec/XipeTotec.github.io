@@ -8,11 +8,14 @@ Browser games and apps, served with GitHub Pages at https://xipetotec.github.io/
 | [`data/nt-business/`](https://xipetotec.github.io/data/nt-business/) | NT Business Finder, a search and filter page over Northern Territory businesses from public tenders, grants, news, awards and directories (data in `businesses.json`; eligibility and finance notes are kept out of the public data, see `data/nt-business/README.md`) |
 | [`meridian.html`](https://xipetotec.github.io/meridian.html) | Meridian, a world map quiz |
 | [`outline.html`](https://xipetotec.github.io/outline.html) | Outline, a daily country-shape guessing game with border distance and direction hints, practice by region, and capital and flag bonus questions. Country shapes come from Natural Earth (public domain) and flags from flagcdn |
+| [`borderline.html`](https://xipetotec.github.io/borderline.html) | Borderline, a 60-second geography quiz: name a country that borders both of two countries, with a map of the pair and a best score per region |
+| [`higher-or-lower.html`](https://xipetotec.github.io/higher-or-lower.html) | Higher or Lower: pick which of two countries has more people, area or coastline and keep a streak going |
+| [`capital-chain.html`](https://xipetotec.github.io/capital-chain.html) | Capital Chain: each capital city must start with the last letter of the one before, with an optional clock and hints |
 | [`rungs.html`](https://xipetotec.github.io/rungs.html) | Rungs, a word ladder game: Daily Climb with past ladders to catch up on, Levels, Endless, Sprint, Par or Bust and Marathon, light and dark themes |
 | [`wordl/`](https://xipetotec.github.io/wordl/) | Wordl, a five-letter word game: Daily word, past puzzles to catch up on, endless Classic runs (Easy, Normal, Expert), levels and tiered badges, light and dark themes |
 | [`history.html`](https://xipetotec.github.io/history.html) | Year by Year, a history dates quiz (events load from `history-events.json`) |
 | [`tides.html`](https://xipetotec.github.io/tides.html) | Nightcliff Tides, a tides, fishing and weather dashboard |
 
-Each page is a single self-contained HTML file (Wordl lives in its own folder as `wordl/index.html`). Pushing to `main` deploys the site through `.github/workflows/pages.yml`.
+Each page is a single self-contained HTML file (Wordl lives in its own folder as `wordl/index.html`), except that Borderline, Higher or Lower and Capital Chain share `geo/data.js` (country data: Natural Earth shapes and borders; CIA World Factbook population, area and coastline), `geo/common.js` and `geo/common.css`. On the home page, Outline and these three sit together as smaller cards under Geography quiz. Pushing to `main` deploys the site through `.github/workflows/pages.yml`.
 
 To add a new game, put its HTML file in the root and add a card for it in `index.html`.

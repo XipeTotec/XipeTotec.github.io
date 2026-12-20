@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Borderline</title>
+<meta name="description" content="Borderline: name a country that borders both of two countries, against the clock.">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Borderline">
+<meta property="og:title" content="Borderline">
+<meta property="og:description" content="Name a country that borders both. 60 seconds on the clock.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/geo/common.css">
+<style>
+/* Borderline: two countries, name one that touches both. A 60-second run; the map shows the pair in blue and amber. */
+.duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:12px 0 10px}
+.duo .c{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;border-radius:16px;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow);animation:pop .4s var(--spring)}
+.duo .c.b{border-color:var(--near)}
+.duo .c img{width:30px;flex:none}
+.duo .c b{font:800 1.02rem/1.15 var(--display);overflow-wrap:anywhere}
+.duo .plus{font:800 1.3rem var(--display);color:var(--muted)}
+.score{font:800 1.05rem var(--display)}
+.timebox{display:flex;align-items:center;gap:10px}
+.timebox .clock{flex:1}
+.timebox b{font:800 1.1rem var(--display);font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+#mapBox .map{animation:rise .35s var(--ease) both}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 8l8-4 3 9-7 5z" fill="var(--accent)"/><path d="M27 9l-9-4-4 8 7 6z" fill="var(--near)"/><path d="M7 18l7-5 7 6-3 8-9-1z" fill="var(--hit)"/></svg>
+      <h1 class="logo">Borderline</h1>
+    </div>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <div class="chips" id="regionChips" role="radiogroup" aria-label="Region"></div>
+
+  <section id="intro" class="card intro" style="margin-top:12px">
+    <h2>Name a country that borders both</h2>
+    <p>You get two countries. Type one that shares a land border with each of them. Get as many as you can in 60 seconds.</p>
+    <p>A wrong answer costs 3 seconds and a skip costs 5.</p>
+    <div class="bar1" style="margin:12px 0 0"><span class="sub" id="introRegion"></span><span class="chip" id="introBest"></span></div>
+    <button class="btn" id="startBtn">Start</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar1"><span class="score" id="score">0</span><span class="chip" id="bestChip"></span></div>
+    <div class="timebox"><div class="clock" id="clock"><i></i></div><b id="secs">60</b></div>
+    <div class="duo" id="duo"></div>
+    <div id="mapBox"></div>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="field">
+        <input id="q" type="text" placeholder="A country that borders both" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+        <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+      </div>
+      <button class="go alt" id="skipBtn" type="button" aria-label="Skip, costs 5 seconds">Skip</button>
+    </form>
+  </section>
+
+  <section id="end" hidden></section>
+  <nav class="more" id="more"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>You see two countries, one in blue and one in amber. Name a country that shares a land border with <b>both</b> of them.</p>
+  <p>Start typing and pick from the list. Often more than one country works; any of them counts.</p>
+  <ul>
+    <li>You have <b>60 seconds</b> to get as many as you can.</li>
+    <li>A wrong answer costs <b>3 seconds</b>.</li>
+    <li><b>Skip</b> shows the answer and costs <b>5 seconds</b>.</li>
+  </ul>
+  <p>Pick a region to keep the pairs in one part of the world. Each region keeps its own best score.</p>
+  <p class="foot">Only land borders count, not sea crossings. Borders and map from Natural Earth. Flags from flagcdn.</p>
+  <button class="btn" data-close>Play</button>
+</div></div>
+
+<script src="/geo/data.js"></script>
+<script src="/geo/common.js"></script>
+<script>
+"use strict";
+const RUN_MS=60000,WRONG_MS=3000,SKIP_MS=5000;
+const REGIONS=[["world","World"],["Africa","Africa"],["Americas","Americas"],["Asia","Asia"],["Europe","Europe"]];
+const S=store("borderline-v1",()=>({region:"world",best:{},played:0,seen:false}));
+
+/* every pair of countries that has at least one country bordering both */
+const PAIRS=(()=>{const ok=c=>c.ans||c.cap,m=new Map();
+  for(const C of GEO){const nb=C.nb.filter(x=>BY[x]&&ok(BY[x]));
+    for(let i=0;i<nb.length;i++)for(let j=i+1;j<nb.length;j++){const[a,b]=[nb[i],nb[j]].sort(),k=a+b;if(!m.has(k))m.set(k,{a,b,ans:new Set()});m.get(k).ans.add(C.c)}}
+  return[...m.values()].map(p=>({a:p.a,b:p.b,ans:[...p.ans]}));})();
+const pairsFor=r=>r==="world"?PAIRS:PAIRS.filter(p=>BY[p.a].r===r&&BY[p.b].r===r);
+
+let run=null,tick=null;
+const regionName=()=>REGIONS.find(r=>r[0]===S.region)[1];
+const best=()=>S.best[S.region]||0;
+
+function renderChips(){
+  $("regionChips").innerHTML=REGIONS.map(([k,n])=>`<button role="radio" data-r="${k}" aria-checked="${k===S.region}">${n}</button>`).join("");
+  $("regionChips").hidden=!!run;
+  $("introRegion").textContent=`${regionName()} · ${pairsFor(S.region).length} pairs`;
+  $("introBest").innerHTML=`${svg("trophy")}Best ${best()}`;
+}
+$("regionChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||run)return;S.region=b.dataset.r;S.save();renderChips();
+  if(!$("end").hidden){$("end").hidden=true;$("intro").hidden=false}});
+
+function start(){
+  const pool=shuffle(pairsFor(S.region).slice());
+  run={pool,i:-1,score:0,rounds:[],deadline:performance.now()+RUN_MS,busy:false,pausedLeft:null};
+  $("intro").hidden=true;$("end").hidden=true;$("play").hidden=false;renderChips();
+  $("score").textContent="0";$("bestChip").innerHTML=`${svg("trophy")}${best()}`;
+  next();clearInterval(tick);tick=setInterval(updateClock,100);updateClock();
+  setTimeout(()=>$("q").focus(),60);
+}
+function left(){return run.pausedLeft!=null?run.pausedLeft:Math.max(0,run.deadline-performance.now())}
+function updateClock(){
+  if(!run)return;const ms=left();
+  $("clock").firstElementChild.style.transform=`scaleX(${ms/RUN_MS})`;
+  $("clock").classList.toggle("low",ms<10000);$("secs").textContent=Math.ceil(ms/1000);
+  if(ms<=0)end();
+}
+function penalty(ms){run.deadline-=ms;const c=$("clock");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");updateClock()}
+
+function next(){
+  run.i++;if(run.i>=run.pool.length){run.pool=shuffle(run.pool);run.i=0}
+  const p=run.pool[run.i];run.cur={a:p.a,b:p.b,ans:p.ans,got:null};run.rounds.push(run.cur);run.busy=false;
+  const A=BY[p.a],B=BY[p.b];
+  $("duo").innerHTML=`<div class="c">${flagImg(A.c,80,30)}<b>${esc(A.n)}</b></div><span class="plus">+</span><div class="c b">${flagImg(B.c,80,30)}<b>${esc(B.n)}</b></div>`;
+  $("mapBox").innerHTML=mapSVG([p.a,p.b],{[p.a]:"a",[p.b]:"b"},`Map showing ${A.n} and ${B.n}`);
+}
+function mark(codes,cls){codes.forEach(c=>{const el=$("mapBox").querySelector(`path[data-c="${c}"]`);if(el){el.classList.add(cls);el.parentNode.appendChild(el)}})}
+
+function answer(code){
+  if(!run||run.busy)return;
+  const r=run.cur,C=BY[code];
+  if(r.ans.includes(code)){
+    r.got=code;run.score++;run.busy=true;
+    $("score").textContent=run.score;
+    mark([code],"hit");buzz(12);
+    const others=r.ans.filter(c=>c!==code);
+    toast(others.length?`Yes. ${others.map(c=>BY[c].n).join(", ")} ${others.length>1?"work":"works"} too`:`Yes, ${C.n}`,1300);
+    setTimeout(()=>{if(run)next()},reduced()?150:650);
+    return;
+  }
+  const na=C.nb.includes(r.a),nbb=C.nb.includes(r.b);
+  toast(code===r.a||code===r.b?`${C.n} is one of the two`:na?`${C.n} borders ${BY[r.a].n}, not ${BY[r.b].n}`:nbb?`${C.n} borders ${BY[r.b].n}, not ${BY[r.a].n}`:`${C.n} borders neither`,1500);
+  shake($("ask"));penalty(WRONG_MS);
+}
+function skip(){
+  if(!run||run.busy)return;run.busy=true;
+  const r=run.cur;mark(r.ans,"miss");toast(`${r.ans.map(c=>BY[c].n).join(" or ")}`,1300);penalty(SKIP_MS);buzz(20);
+  setTimeout(()=>{if(run)next()},reduced()?300:1000);
+}
+
+function end(){
+  clearInterval(tick);const R=run;run=null;picker.clear();
+  const prev=S.best[S.region]||0,isBest=R.score>prev;
+  if(isBest)S.best[S.region]=R.score;S.played++;S.save();
+  $("play").hidden=true;
+  const recap=R.rounds.map(r=>{const A=BY[r.a].n,B=BY[r.b].n;
+    return r.got?`<li class="ok">${svg("check")}<span>${esc(A)} + ${esc(B)}: <b>${esc(BY[r.got].n)}</b></span></li>`:
+      `<li class="no">${svg("x")}<span>${esc(A)} + ${esc(B)}: <small>${esc(r.ans.map(c=>BY[c].n).join(", "))}</small></span></li>`}).reverse().join("");
+  const e=$("end");e.hidden=false;
+  e.innerHTML=`<div class="card result" style="margin-top:12px">
+    <span class="sub">${esc(regionName())} · time's up</span>
+    <div class="big" style="margin-top:8px">${R.score}</div>
+    <div>${R.score===1?"pair":"pairs"} named</div>
+    <span class="sub" style="margin-top:8px">${isBest&&R.score?"New best":`Best ${Math.max(prev,R.score)}`}</span>
+    <ul class="recap">${recap}</ul>
+    <button class="btn" id="againBtn">${svg("play")}Play again</button>
+  </div>`;
+  $("againBtn").onclick=start;renderChips();
+  if(isBest&&R.score>0){confetti(e);buzz([12,60,18])}else buzz(30);
+}
+
+const picker=countryPicker($("q"),$("sugg"),answer,$("ask"));
+$("skipBtn").onclick=skip;
+$("startBtn").onclick=start;
+document.addEventListener("visibilitychange",()=>{if(!run)return;
+  if(document.hidden){run.pausedLeft=left()}else if(run.pausedLeft!=null){run.deadline=performance.now()+run.pausedLeft;run.pausedLeft=null}});
+
+setupPage("Borderline");
+renderChips();
+if(!S.seen){S.seen=true;S.save();openSheet("help")}
+</script>
+</body>
+</html>

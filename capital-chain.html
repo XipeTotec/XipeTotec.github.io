@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Capital Chain</title>
+<meta name="description" content="Capital Chain: name a capital city that starts with the last letter of the one before. How long can you keep the chain going?">
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capital Chain">
+<meta property="og:title" content="Capital Chain">
+<meta property="og:description" content="Each capital starts with the last letter of the one before.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://flagcdn.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="/geo/common.css">
+<style>
+/* Capital Chain: a big letter tile shows the letter the next capital must start with; the chain grows underneath, newest first. */
+.need{display:flex;align-items:center;gap:14px;margin-top:4px}
+.tile{flex:none;width:74px;height:82px;border-radius:18px;display:grid;place-items:center;background:var(--near);color:#2a1d00;font:800 2.8rem/1 var(--display);box-shadow:var(--shadow);text-transform:uppercase}
+.tile.pop{animation:pop .45s var(--spring)}
+.need .sub{display:block}
+.need b{display:block;font:800 1.3rem/1.15 var(--display);margin-top:3px}
+.need small{display:block;color:var(--muted);font-size:.84rem;margin-top:3px;line-height:1.3}
+#clockBox{margin-top:12px}
+.tools{display:flex;gap:8px;margin-top:8px}
+.tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:9px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--muted)}
+.tools button svg{width:17px;height:17px}
+.tools button:disabled{opacity:.45;cursor:default}
+.hintline{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--near) 16%,var(--card));border:1px solid color-mix(in srgb,var(--near) 45%,var(--edge));display:flex;align-items:center;gap:8px;font-weight:700;animation:pop .4s var(--spring)}
+.chain{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.chain li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--card);border:1px solid var(--edge)}
+.chain li.new{animation:rowIn .4s var(--spring) both}
+.chain li img{width:26px;flex:none}
+.chain li .cap{font:800 1.05rem var(--display);min-width:0;overflow-wrap:anywhere}
+.chain li .cap em{font-style:normal;color:var(--near)}
+.chain li small{margin-left:auto;color:var(--muted);font-size:.8rem;text-align:right}
+.chain li.start{background:var(--bg-2)}
+.chain li.helped .cap{color:var(--muted)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="ib" href="/" aria-label="All games" data-icon="back"></a>
+    <div class="grow">
+      <svg class="mark" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke-width="3.2"><rect x="2.5" y="9" width="14" height="10" rx="5" stroke="var(--accent)"/><rect x="13.5" y="11" width="14" height="10" rx="5" stroke="var(--near)"/></svg>
+      <h1 class="logo">Capital Chain</h1>
+    </div>
+    <button class="ib" id="hHelp" aria-label="How to play" data-icon="help"></button>
+    <button class="ib" id="hSet" aria-label="Settings" data-icon="sliders"></button>
+  </header>
+
+  <section id="intro" class="card intro" style="margin-top:8px">
+    <h2>Keep the chain going</h2>
+    <p>Each capital city must start with the last letter of the one before. Kyiv, then Vienna, then Accra, and so on. No capital twice.</p>
+    <p id="introClock"></p>
+    <div class="bar1" style="margin:12px 0 0"><span class="sub" id="introCount"></span><span class="chip" id="introBest"></span></div>
+    <button class="btn" id="startBtn">Start</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="bar1"><span class="chip" id="lenChip"></span><span class="chip" id="bestChip"></span></div>
+    <div class="need"><div class="tile" id="tile"></div><div><span class="sub">Next capital starts with</span><b id="needWord"></b><small id="needNote"></small></div></div>
+    <div id="clockBox"><div class="clock" id="clock"><i></i></div></div>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="field"><input id="q" type="text" placeholder="Type a capital city" aria-label="Your capital" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></div>
+      <button class="go" type="submit">Go</button>
+    </form>
+    <div class="tools"><button type="button" id="hintBtn"></button><button type="button" id="endBtn"></button></div>
+    <div id="hintBox"></div>
+    <ol class="chain" id="chain" reversed></ol>
+  </section>
+
+  <section id="end" hidden></section>
+  <nav class="more" id="more"></nav>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="veil" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
+  <button class="ib close" data-close aria-label="Close" data-icon="x"></button>
+  <h2 id="hT">How to play</h2>
+  <p>The chain starts with one capital city. Type a capital that starts with its <b>last letter</b>, then the next one starts with yours, and so on.</p>
+  <p>For example: Kyiv, Vienna, Accra, Ankara, Amman, Nairobi, Islamabad…</p>
+  <ul>
+    <li>Each capital can only be used once.</li>
+    <li>If no capital is left that starts with the last letter, use the letter before it. Lots of capitals end in E and none start with it, so Rome leads to M.</li>
+    <li>Small typos and missing accents are fine. Kiev, Delhi and Washington DC work too.</li>
+    <li><b>Hint</b> names a country whose capital fits. With the clock on it costs 10 seconds.</li>
+  </ul>
+  <p>The clock restarts for each capital. If it runs out, the chain ends. You can turn the clock off in Settings.</p>
+  <p class="foot">Capitals of 197 countries, the same list as Meridian and Outline. Flags from flagcdn.</p>
+  <button class="btn" data-close>Play</button>
+</div></div>
+
+<script src="/geo/data.js"></script>
+<script src="/geo/common.js"></script>
+<script>
+"use strict";
+const HINT_MS=10000;
+const S=store("capitalchain-v1",()=>({clock:30,best:{},played:0,seen:false}));
+const letters=s=>norm(s).replace(/[^a-z]/g,"");
+/* names people may type for a capital, besides its own */
+const CALIAS={US:["Washington DC","Washington"],UA:["Kiev"],IN:["Delhi"],YE:["Sanaa"],LK:["Kotte","Sri Jayawardenapura Kotte"],MM:["Naypyitaw","Nay Pyi Taw"],
+  MN:["Ulan Bator"],VA:["Vatican"],KW:["Kuwait"],MX:["Mexico"],PA:["Panama"],GT:["Guatemala"],BN:["Bandar Seri Begawan","Bandar"],CV:["Praia"],
+  BI:["Gitega"],TO:["Nukualofa"],MD:["Chisinau"],KZ:["Nur-Sultan"],GL:[],AG:["St Johns"],GD:["St Georges"],TT:["Port-of-Spain"],ST:["Sao Tome"]};
+const CHAIN_NAME={US:"Washington"};
+const CAPS=GEO.filter(c=>c.cap).map(c=>{const name=CHAIN_NAME[c.c]||c.cap;
+  return{c:c.c,n:c.n,cap:c.cap,name,k:letters(name),keys:[c.cap,name,...(CALIAS[c.c]||[])].map(x=>letters(x.replace(/^St\.? /,"Saint ")))}});
+const CBY={};CAPS.forEach(x=>CBY[x.c]=x);
+
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const q=[i];let lo=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,q[j])}if(lo>max)return max+1;p=q}return p[b.length]}
+function findCap(text){
+  const t=letters(text.replace(/^\s*st\.? /i,"Saint "));if(t.length<2)return null;
+  const exact=CAPS.find(x=>x.keys.includes(t));if(exact)return exact;
+  const max=t.length>=9?2:t.length>=5?1:0;if(!max)return null;
+  let best=null,bd=max+1,tie=false;
+  for(const x of CAPS)for(const k of x.keys){const d=lev(t,k,max);if(d<bd){bd=d;best=x;tie=false}else if(d===bd&&best!==x)tie=true}
+  return bd<=max&&!tie?best:null;
+}
+const options=(L,used)=>CAPS.filter(x=>x.k[0]===L&&!used.has(x.c));
+/* the letter the next capital must start with: the last letter that still has an unused capital */
+function needFor(prev,used){const k=prev.k;for(let i=k.length-1;i>=0;i--)if(options(k[i],used).length)return{L:k[i],skipped:i<k.length-1?k.slice(i+1):""};return null}
+
+let C=null,tick=null;
+const clockKey=()=>String(C&&!C.done?C.clock:S.clock);
+const best=()=>S.best[clockKey()]||0;
+function renderIntro(){
+  $("introClock").textContent=S.clock?`You have ${S.clock} seconds for each capital.`:"The clock is off, so take your time.";
+  $("introCount").textContent=`${CAPS.length} capitals`;
+  $("introBest").innerHTML=`${svg("trophy")}Best ${best()}`;
+}
+function start(){
+  const used=new Set(),starts=CAPS.filter(x=>{const n=needFor(x,new Set([x.c]));return n&&!n.skipped&&options(n.L,new Set([x.c])).length>=3});
+  const first=pick(starts);used.add(first.c);
+  C={chain:[{c:first.c,start:true}],used,score:0,hints:0,hinted:null,done:false,clock:S.clock};
+  $("intro").hidden=true;$("end").hidden=true;$("play").hidden=false;
+  $("chain").innerHTML="";addRow(C.chain[0],false);
+  setNeed();renderBar();
+  setTimeout(()=>$("q").focus(),60);
+}
+function renderBar(){
+  $("lenChip").innerHTML=`${svg("flame")}${C.score}`;$("lenChip").setAttribute("aria-label",`Chain ${C.score}`);
+  $("bestChip").innerHTML=`${svg("trophy")}Best ${best()}`;
+  $("hintBtn").innerHTML=`${svg("bulb")}${C.hinted?"Hint used":C.clock?"Hint (−10s)":"Hint"}`;$("hintBtn").disabled=!!C.hinted;
+}
+function prevCap(){return CBY[C.chain[C.chain.length-1].c]}
+function setNeed(){
+  const prev=prevCap(),n=needFor(prev,C.used);
+  if(!n){finish("complete");return}
+  C.need=n.L;C.hinted=null;$("hintBox").innerHTML="";
+  const t=$("tile");t.textContent=n.L;t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop");
+  $("needWord").textContent=n.L.toUpperCase();
+  $("needNote").textContent=n.skipped?`No capitals left that start with ${n.skipped.slice(-1).toUpperCase()}, so use the letter before it.`:`After ${prev.name}`;
+  C.deadline=C.clock?performance.now()+C.clock*1000:null;C.pausedLeft=null;
+  $("clockBox").hidden=!C.clock;clearInterval(tick);if(C.clock){tick=setInterval(updateClock,100);updateClock()}
+  renderBar();
+}
+const left=()=>C.pausedLeft!=null?C.pausedLeft:Math.max(0,C.deadline-performance.now());
+function updateClock(){if(!C||C.done||!C.clock)return;const ms=left(),f=ms/(C.clock*1000);
+  $("clock").firstElementChild.style.transform=`scaleX(${f})`;$("clock").classList.toggle("low",ms<5000);
+  if(ms<=0)finish("time")}
+function addRow(link,animate){
+  const x=CBY[link.c],k=x.name;
+  const li=document.createElement("li");if(animate)li.className="new";if(link.start)li.classList.add("start");if(link.helped)li.classList.add("helped");
+  li.innerHTML=`${flagImg(x.c,80,26)}<span class="cap">${esc(k.slice(0,-1))}<em>${esc(k.slice(-1))}</em></span><small>${esc(x.n)}${link.start?"<br>start":""}</small>`;
+  $("chain").prepend(li);
+}
+function submit(text){
+  if(!C||C.done)return;
+  const x=findCap(text);
+  if(!x){toast("That's not a capital on the list");shake($("ask"));return}
+  if(C.used.has(x.c)){toast(`${x.name} is already in the chain`);shake($("ask"));return}
+  if(x.k[0]!==C.need){toast(`${x.name} starts with ${x.k[0].toUpperCase()}, not ${C.need.toUpperCase()}`);shake($("ask"));return}
+  $("q").value="";
+  const link={c:x.c};if(C.hinted===x.c)link.helped=true;
+  C.chain.push(link);C.used.add(x.c);C.score++;buzz(10);
+  if(letters(text)!==x.keys[0]&&!x.keys.includes(letters(text)))toast(`${x.name}, capital of ${x.n}`,1300);
+  if(C.score%10===0)toast(`${C.score} in the chain`);
+  addRow(link,!reduced());setNeed();
+}
+function hint(){
+  if(!C||C.done||C.hinted)return;
+  const o=options(C.need,C.used),h=pick(o);C.hinted=h.c;C.hints++;
+  if(C.clock){C.deadline-=HINT_MS;const c=$("clock");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");updateClock()}
+  if(C.done)return;
+  $("hintBox").innerHTML=`<div class="hintline">${svg("bulb")}Try the capital of ${flagImg(h.c,40,22)} ${esc(h.n)}</div>`;renderBar();buzz(8);
+}
+function finish(why){
+  if(!C||C.done)return;C.done=true;clearInterval(tick);
+  const ck=String(C.clock),prev=S.best[ck]||0,isBest=C.score>prev;if(isBest)S.best[ck]=C.score;S.played++;S.save();
+  const could=why==="complete"?[]:options(C.need,C.used).slice(0,6).map(x=>x.name);
+  $("play").hidden=true;const e=$("end");e.hidden=false;
+  const title=why==="time"?"Out of time":why==="complete"?"No capitals left to use":"Chain ended";
+  e.innerHTML=`<div class="card result" style="margin-top:8px">
+    <span class="sub">${title}</span>
+    <div class="big" style="margin-top:8px">${C.score}</div><div>${C.score===1?"capital":"capitals"} in the chain${C.hints?` · ${C.hints} hint${C.hints>1?"s":""}`:""}</div>
+    <span class="sub" style="margin-top:8px">${isBest&&C.score?"New best":`Best ${Math.max(prev,C.score)}`}</span>
+    ${could.length?`<p style="margin:12px 0 0;color:var(--muted)">Capitals starting with ${C.need.toUpperCase()} you could still have used: <b style="color:var(--ink)">${could.map(esc).join(", ")}</b>.</p>`:""}
+    <ul class="recap">${C.chain.map(l=>`<li>${flagImg(l.c,40,22)}<span><b>${esc(CBY[l.c].name)}</b> <small>${esc(CBY[l.c].n)}${l.start?" · start":l.helped?" · hint":""}</small></span></li>`).join("")}</ul>
+    <button class="btn" id="againBtn">${svg("play")}Play again</button></div>`;
+  $("againBtn").onclick=start;
+  if(isBest&&C.score>=3){confetti(e);buzz([12,60,18])}else buzz(30);
+}
+
+$("ask").addEventListener("submit",e=>{e.preventDefault();if($("q").value.trim())submit($("q").value)});
+$("hintBtn").onclick=hint;
+$("endBtn").innerHTML=`${svg("stop")}End chain`;$("endBtn").onclick=()=>finish("ended");
+$("startBtn").onclick=start;
+document.addEventListener("visibilitychange",()=>{if(!C||C.done||!C.clock)return;
+  if(document.hidden)C.pausedLeft=left();else if(C.pausedLeft!=null){C.deadline=performance.now()+C.pausedLeft;C.pausedLeft=null}});
+
+setupPage("Capital Chain");
+/* clock length lives in this game's settings */
+$("oExtra").innerHTML=`<div class="opt"><div><b>Clock</b><span>Seconds for each capital.</span></div><div class="seg" id="oClock" role="radiogroup" aria-label="Clock"><button role="radio" data-v="30">30s</button><button role="radio" data-v="15">15s</button><button role="radio" data-v="0">Off</button></div></div>`;
+const renderClockOpt=()=>$("oClock").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(S.clock)===b.dataset.v));
+renderClockOpt();
+$("oClock").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(C&&!C.done){toast("The new clock starts with your next chain")}
+  S.clock=+b.dataset.v;S.save();renderClockOpt();renderIntro()});
+renderIntro();
+if(!S.seen){S.seen=true;S.save();openSheet("help")}
+</script>
+</body>
+</html>
