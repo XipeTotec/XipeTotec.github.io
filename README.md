@@ -14,6 +14,7 @@ Browser games and apps, served with GitHub Pages at https://xipetotec.github.io/
 | [`rungs.html`](https://xipetotec.github.io/rungs.html) | Rungs, a word ladder game: Daily Climb with past ladders to catch up on, Levels, Endless, Sprint, Par or Bust and Marathon, light and dark themes |
 | [`wordl/`](https://xipetotec.github.io/wordl/) | Wordl, a five-letter word game: Daily word, past puzzles to catch up on, endless Classic runs (Easy, Normal, Expert), levels and tiered badges, light and dark themes |
 | [`history.html`](https://xipetotec.github.io/history.html) | Year by Year, a history dates quiz (events load from `history-events.json`) |
+| [`bescaled.html`](https://xipetotec.github.io/bescaled.html) | Bescaled, a fishing swap-and-match game: swap lures and shells on a tackle-box grid, match three or more, make nets and whirlpools, and chain combos to reel in rarer fish. Daily trip (same box for everyone, 25 casts), free trips and a logbook |
 | [`tides.html`](https://xipetotec.github.io/tides.html) | Nightcliff Tides, a tides, fishing and weather dashboard |
 
 Each page is a single self-contained HTML file (Wordl lives in its own folder as `wordl/index.html`), except that Borderline, Higher or Lower and Capital Chain share `geo/data.js` (country data: Natural Earth shapes and borders; CIA World Factbook population, area and coastline), `geo/common.js` and `geo/common.css`. On the home page, Outline and these three sit together as smaller cards under Geography quiz. Pushing to `main` deploys the site through `.github/workflows/pages.yml`.
