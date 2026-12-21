@@ -1906,7 +1906,7 @@ class MapView {
       const g=c.createLinearGradient(0,0,0,PROJ.h); g.addColorStop(0,PAL.seaTop); g.addColorStop(1,PAL.ocean);
       c.fillStyle=g; c.fill(PROJ.outline);                                   // the sea, shaped like the projection
       if(settings.grid){ c.strokeStyle=PAL.grid; c.lineWidth=.8/s; c.stroke(PROJ.grid); }
-      const bw=(PAL.coast?.55:1.1)/s; c.strokeStyle=PAL.border; c.lineWidth=bw; c.lineJoin="round";
+      const bw=(PAL.coast?1.05:1.2)/s; c.strokeStyle=PAL.border; c.lineWidth=bw; c.lineJoin="round";
       if(PAL.coast&&!nb) this.coastHalo(c,s,k=>(!solo||k.iso===solo)&&vis(k));
       for(const k of this.world.countries){ if(this.marks[k.iso]||(solo&&k.iso!==solo)||!vis(k)) continue;
         c.fillStyle=this.done[k.iso]?(nb?nbDone():PAL.done):toneOf(k,sel,nb,dl); c.fill(k.path,"evenodd"); if(nb){ c.strokeStyle=c.fillStyle; c.stroke(k.path); c.strokeStyle=PAL.border; } else c.stroke(k.edge); }
@@ -1958,7 +1958,7 @@ class MapView {
       for(let lo=-180;lo<180;lo+=30){ let pen=false; for(let la=-80;la<=80;la+=5) pen=seg(lo,la,!pen); }
       for(let la=-60;la<=60;la+=30){ let pen=false; for(let lo=-180;lo<=180;lo+=5) pen=seg(lo,la,!pen); }
       c.stroke(); }
-    const bwG=PAL.coast?.6:1; c.strokeStyle=PAL.border; c.lineWidth=bwG; c.lineJoin="round";
+    const bwG=PAL.coast?1.05:1.2; c.strokeStyle=PAL.border; c.lineWidth=bwG; c.lineJoin="round";
     const sel=activeSel(), solo=this.solo, nb=!!this.noBorders, paths=new Map(), info=[], dl=!!this.dull;
     for(const k of this.world.countries){ if(k.iso==="AQ") continue;
       const v=k.gc.v, rho=k.gc.rho, cz=B.cb*B.ca*v[0]+B.cb*B.sa*v[1]+B.sb*v[2];
@@ -3300,7 +3300,7 @@ function openYourMap(from){ ymFrom=from||"home"; ymSel=null; show("yourmap"); re
 /* ---- appearance: theme, colour-blind colours, reduced motion ---- */
 const THEMES={
   ATLAS:{label:"Atlas",vars:{"--ocean-deep":"#F1E7CE","--ocean":"#EADDBE","--panel":"#E8DBB8","--panel-hi":"#DACB9F","--text":"#2A2620","--dim":"#5A5140","--on-accent":"#F7EFD9","--hair":"rgba(42,38,32,.16)","--lift":"rgba(42,38,32,.04)","--serif":"'Cormorant Garamond',Georgia,serif"},
-    pal:{lake:"#9CC3C8",river:"#3E7C93",peak:"#4A4030",nb:"#2D5B6B",done:"#BDB08C",seaTop:"#B9D1CD",ocean:"#B9D1CD",deep:"#B9D1CD",grid:"rgba(42,38,32,.18)",border:"rgba(74,64,48,.62)",coast:"#4A4030",water:"rgba(61,112,122,.16)",rim:"rgba(42,38,32,.5)",sel:"#2A2620",tones:["#DCCB9C","#E2D3A6","#D6C595","#E6D8AE"],mapAmber:"#C58A12",dull:"#DCCFAE",nbDone:"#C4B792",nbLand:"#D9C58F",tint:"#EAD9A6"},
+    pal:{lake:"#9CC3C8",river:"#3E7C93",peak:"#4A4030",nb:"#2D5B6B",done:"#BDB08C",seaTop:"#B9D1CD",ocean:"#B9D1CD",deep:"#B9D1CD",grid:"rgba(42,38,32,.18)",border:"rgba(58,48,34,.82)",coast:"#4A4030",water:"rgba(61,112,122,.16)",rim:"rgba(42,38,32,.5)",sel:"#2A2620",tones:["#DCCB9C","#E2D3A6","#D6C595","#E6D8AE"],mapAmber:"#C58A12",dull:"#DCCFAE",nbDone:"#C4B792",nbLand:"#D9C58F",tint:"#EAD9A6"},
     dim:"#D8CBA4",unseen:"#CDBF98",nonquiz:"#DDD0A8",
     ink:"#A33A22",inkCb:"#8A4B00",
     fb:{amber:"#A33A22",ok:"#2F6B4F",bad:"#B3261E"},fbCb:{amber:"#8A5A00",ok:"#0072B2",bad:"#D55E00"},
