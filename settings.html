@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settings · XipeProjec</title>
+<meta name="theme-color" content="#eef1e8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+/* Site settings: pick the colours every page uses. Saved on this device only. */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--x-bg)}
+body{margin:0;min-height:100vh;background:var(--x-bg);color:var(--x-ink);font-family:var(--x-body);line-height:1.45}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--x-accent);outline-offset:2px}
+.top{border-bottom:1px solid var(--x-edge);padding-top:env(safe-area-inset-top,0px)}
+.top div,main{max-width:640px;margin:0 auto;padding:0 12px}
+.top div{display:flex;align-items:center;gap:6px;height:64px}
+.top b{font:800 1.35rem var(--x-display)}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+main{padding:22px 16px 40px}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.14em;color:var(--x-accent);text-transform:uppercase}
+h1{margin:6px 0 4px;font:800 2rem/1.05 var(--x-display);letter-spacing:-.02em}
+p{margin:0;color:var(--x-muted)}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:14px;border:2px solid var(--x-edge);background:var(--x-card);color:var(--x-ink);font:inherit;text-align:left;cursor:pointer}
+.opt[aria-checked="true"]{border-color:var(--x-accent)}
+.opt .t{flex:1}
+.opt b{display:block;font:800 1.15rem var(--x-display)}
+.opt span{font-size:.86rem;color:var(--x-muted)}
+.sw{flex:none;width:64px;height:44px;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:2fr 1fr 1fr;border:1px solid var(--x-edge)}
+.sw.split{grid-template-columns:1fr 1fr}
+.tick{flex:none;width:24px;height:24px;border-radius:999px;border:2px solid var(--x-edge);display:grid;place-items:center}
+.opt[aria-checked="true"] .tick{background:var(--x-accent);border-color:var(--x-accent)}
+.opt[aria-checked="true"] .tick::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--x-on-accent)}
+.note{margin-top:18px;font-size:.86rem}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="ib" href="/" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <b>Settings</b>
+</div></header>
+<main>
+  <div class="eyebrow">Colours</div>
+  <h1>Pick your colours</h1>
+  <p>Every game and page uses this.</p>
+  <div class="opts" role="radiogroup" aria-label="Colours" id="opts">
+    <button class="opt" role="radio" data-v="auto"><span class="sw split" aria-hidden="true"><i style="background:#eef1e8"></i><i style="background:#0f1b24"></i></span><span class="t"><b>Match my phone</b><span>Mangrove by day, Night water when your phone is in dark mode</span></span><span class="tick" aria-hidden="true"></span></button>
+    <button class="opt" role="radio" data-v="mangrove"><span class="sw" aria-hidden="true"><i style="background:#eef1e8"></i><i style="background:#2b7349"></i><i style="background:#1d2e24"></i></span><span class="t"><b>Mangrove</b><span>Pale sage, deep green and mud brown</span></span><span class="tick" aria-hidden="true"></span></button>
+    <button class="opt" role="radio" data-v="night"><span class="sw" aria-hidden="true"><i style="background:#0f1b24"></i><i style="background:#38aeb5"></i><i style="background:#e8eef2"></i></span><span class="t"><b>Night water</b><span>Dark navy with bright teal</span></span><span class="tick" aria-hidden="true"></span></button>
+  </div>
+  <p class="note">Saved on this device.</p>
+</main>
+<script>
+"use strict";
+const opts=[...document.querySelectorAll("#opts .opt")];
+function paint(){const c=XPColours.choice();opts.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.v===c)))}
+opts.forEach(b=>b.addEventListener("click",()=>{try{localStorage.setItem(XPColours.KEY,b.dataset.v)}catch(e){}XPColours.apply();paint()}));
+paint();
+</script>
+</body>
+</html>
