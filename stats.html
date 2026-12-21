@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your stats · XipeProjec</title>
+<meta name="theme-color" content="#eef1e8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+/* Stats: daily streaks, Bescaled progress and best scores from every game, read from this device's saved data (xp-stats.js). */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--x-bg)}
+body{margin:0;min-height:100vh;background:var(--x-bg);color:var(--x-ink);font-family:var(--x-body);line-height:1.45;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--x-accent);outline-offset:2px}
+.top{border-bottom:1px solid var(--x-edge);padding-top:env(safe-area-inset-top,0px)}
+.top div,main{max-width:760px;margin:0 auto;padding:0 12px}
+.top div{display:flex;align-items:center;gap:6px;height:64px}
+.top b{font:800 1.35rem var(--x-display)}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+main{padding:22px 16px 20px}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.14em;color:var(--x-accent);text-transform:uppercase}
+h1{margin:6px 0 4px;font:800 2rem/1.05 var(--x-display);letter-spacing:-.02em}
+p{margin:0;color:var(--x-muted)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--x-ink);padding-bottom:6px;margin:30px 0 4px}
+.sh h2{margin:0;font:800 1.45rem var(--x-display);letter-spacing:-.02em}
+.sh a,.sh span{font-size:.8rem;font-weight:800;color:var(--x-accent)}
+.streaks{width:100%;border-collapse:collapse;font-size:.9rem}
+.streaks th{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--x-muted);text-align:right;padding:8px 4px}
+.streaks th:first-child,.streaks td:first-child{text-align:left}
+.streaks td{padding:11px 4px;border-bottom:1px solid var(--x-edge);text-align:right;font-variant-numeric:tabular-nums}
+.streaks td:first-child b{display:block;font:800 1.05rem/1.2 var(--x-display)}
+.streaks td:first-child span{font-size:.78rem;color:var(--x-muted)}
+.streaks .now{font-weight:800;color:var(--x-accent2)}
+.streaks .ok{color:var(--x-accent)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.big div{padding:12px;border-radius:12px;background:var(--x-card);border:1px solid var(--x-edge)}
+.big b{display:block;font:800 1.6rem/1.1 var(--x-display)}
+.big span{font-size:.78rem;color:var(--x-muted)}
+.regions{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.reg{display:grid;grid-template-columns:7.5em 1fr 3.4em;align-items:center;gap:10px;font-size:.88rem}
+.reg i{height:8px;border-radius:9px;background:var(--x-bg2);overflow:hidden}
+.reg i::after{content:"";display:block;height:100%;width:var(--w);background:var(--x-accent2)}
+.reg em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:10px}
+.facts div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--x-edge);font-size:.9rem}
+.facts span{color:var(--x-muted)}
+.facts b{font-variant-numeric:tabular-nums;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.card{padding:12px 14px;border-radius:12px;background:var(--x-card);border:1px solid var(--x-edge)}
+.card h3{margin:0 0 4px;font:800 1.1rem var(--x-display)}
+.card h3 a:hover{color:var(--x-accent)}
+.card div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--x-edge);font-size:.84rem}
+.card div:first-of-type{border-top:0}
+.card span{color:var(--x-muted)}
+.card b{text-align:right;font-variant-numeric:tabular-nums}
+.empty{margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--x-edge)}
+.note{margin-top:28px;font-size:.84rem}
+@media (max-width:520px){.facts{grid-template-columns:1fr}.streaks .hide{display:none}.big b{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="ib" href="/" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <b>Stats</b>
+</div></header>
+<main>
+  <div class="eyebrow">Your stats</div>
+  <h1>How you're going</h1>
+  <p>Streaks and best scores from every game, kept on this device.</p>
+
+  <div class="sh"><h2>Daily streaks</h2><span id="dCount"></span></div>
+  <table class="streaks">
+    <thead><tr><th scope="col">Game</th><th scope="col">Streak</th><th scope="col">Best</th><th scope="col" class="hide">Played</th><th scope="col">Won</th></tr></thead>
+    <tbody id="streaks"></tbody>
+  </table>
+
+  <div class="sh"><h2>Bescaled</h2><a href="/bescaled.html">Play ›</a></div>
+  <div id="bescaled"></div>
+
+  <div class="sh"><h2>Best scores</h2></div>
+  <div id="bests"></div>
+
+  <p class="note">Saved in this browser only. Clearing your browser data, or playing on another phone or computer, starts these from zero.</p>
+</main>
+<script src="/xp-stats.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const S=XPStats,fmt=S.fmt;
+function draw(){
+  const today=S.today(),done=today.filter(d=>d.state==="won"||d.state==="lost").length;
+  $("dCount").textContent=`${done} of ${today.length} done today`;
+  $("streaks").innerHTML=today.map(d=>`<tr><td><a href="${d.href}"><b>${esc(d.name)}</b><span class="${d.state==="won"?"ok":""}">${d.state==="won"||d.state==="lost"?"Done today":d.state==="started"?"In progress today":"Not played today"}</span></a></td>`+
+    `<td class="now">${d.streak?d.streak+" day"+(d.streak>1?"s":""):"–"}</td><td>${d.best||"–"}</td><td class="hide">${d.played||"–"}</td><td>${d.noWinRate?"–":S.pct(d.won,d.played)}</td></tr>`).join("");
+
+  const B=S.bescaled();
+  $("bescaled").innerHTML=!B?`<div class="empty"><p>No trips yet. Your stars and catches show up here after your first trip.</p></div>`:
+    `<div class="big"><div><b>${B.stars}<small style="font-size:.55em;color:var(--x-muted)">/180</small></b><span>Spot stars</span></div><div><b>${B.level}</b><span>Angler level</span></div><div><b>${B.bosses}<small style="font-size:.55em;color:var(--x-muted)">/5</small></b><span>Boss fish landed</span></div></div>`+
+    `<div class="regions">${B.regions.map(r=>`<div class="reg"><span>${esc(r.name)}</span><i style="--w:${Math.round(100*r.stars/36)}%"></i><em>${r.stars}/36</em></div>`).join("")}</div>`+
+    `<div class="facts">${[["Best daily trip",fmt(B.bestDaily)],["Best free trip",fmt(B.bestFree)],["Best weekly waters",B.weekly?fmt(B.weekly):"–"],["Biggest cast",`${fmt(B.bestCast)} tiles`],
+      ["Trips",fmt(B.trips)],["Bounties done",fmt(B.bounties)],["Predators landed",fmt(B.preds)],["Treasure chests",fmt(B.chests)],["Fish in the logbook",`${B.species} of 14 kinds`],["Spots with a star",`${B.cleared} of 60`]]
+      .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>`;
+
+  const list=S.bests();
+  $("bests").innerHTML=list.length?`<div class="cards">${list.map(g=>`<section class="card"><h3><a href="${g.href}">${esc(g.name)}</a></h3>${g.rows.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</section>`).join("")}</div>`
+    :`<div class="empty"><p>Nothing saved yet. Play a game and your best scores show up here.</p></div>`;
+}
+draw();
+window.addEventListener("pageshow",draw);
+window.addEventListener("storage",draw);
+</script>
+</body>
+</html>
