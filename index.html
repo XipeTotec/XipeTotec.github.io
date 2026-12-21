@@ -32,13 +32,24 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--x-accent);outline-o
 .hero>div{flex:1 1 320px}
 .eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.14em;color:var(--x-accent);text-transform:uppercase}
 h1{margin:8px 0 0;font:800 clamp(2.1rem,7vw,3.3rem)/1.02 var(--x-display);letter-spacing:-.03em;text-wrap:balance}
-.dailies{flex:1 1 360px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.daily{padding:12px;border-radius:12px;background:var(--x-card);border:1px solid var(--x-edge)}
-.daily small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--x-accent);text-transform:uppercase}
-.daily b{display:block;font:800 1.1rem/1.2 var(--x-display);margin-top:4px}
-.daily span{font-size:.8rem;color:var(--x-muted)}
-.daily.strong{background:var(--x-strong);border-color:var(--x-strong);color:var(--x-on-strong)}
-.daily.strong small,.daily.strong span{color:inherit;opacity:.85}
+.today{flex:1 1 360px}
+.thead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.thead h2{margin:0;font:800 1.2rem var(--x-display)}
+.thead .cnt{flex:1;font-size:.8rem;font-weight:800;color:var(--x-muted)}
+.thead a{font-size:.85rem;font-weight:800;color:var(--x-accent)}
+.bar{height:5px;border-radius:9px;background:var(--x-bg2);overflow:hidden;margin:-2px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--x-accent);transition:width .4s}
+.dailies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.daily{position:relative;padding:11px 12px;border-radius:12px;background:var(--x-card);border:1px solid var(--x-edge);min-width:0}
+.daily small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--x-accent);text-transform:uppercase}
+.daily b{display:block;font:800 1.08rem/1.2 var(--x-display);margin-top:4px}
+.daily span{display:block;font-size:.78rem;color:var(--x-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily .fl{position:absolute;font-style:normal;top:9px;right:10px;display:flex;align-items:center;gap:2px;font-size:.75rem;font-weight:800;color:var(--x-accent2)}
+.daily .fl svg{width:13px;height:13px}
+.daily.started{border-color:var(--x-accent)}
+.daily.done{background:var(--x-bg2);border-color:var(--x-bg2)}
+.daily.done small{color:var(--x-muted)}
+
 .wave{display:block;width:100%;height:28px;margin:18px 0 6px;color:var(--x-accent)}
 .cols{display:grid;grid-template-columns:1fr;gap:30px}
 @media (min-width:900px){.cols{grid-template-columns:1.1fr 1fr;gap:48px}}
@@ -74,6 +85,7 @@ footer a{text-decoration:underline}
   <div class="wrap">
     <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><circle cx="15" cy="15" r="13" stroke="currentColor" stroke-width="1.6"/><path d="M15 3l3 12-3 12-3-12z" fill="var(--x-accent)"/><path d="M15 3l3 12h-6z" fill="var(--x-accent2)"/></svg>
     <div class="name">XipeProjec</div>
+    <a class="ib" href="/stats.html" aria-label="Your stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></a>
     <a class="ib" href="/settings.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
   </div>
 </header>
@@ -84,11 +96,18 @@ footer a{text-decoration:underline}
       <div class="eyebrow">Games · quizzes · tides</div>
       <h1>Play something today.</h1>
     </div>
-    <nav class="dailies" aria-label="Dailies">
-      <a class="daily" href="/wordl/"><small>Daily</small><b>Wordl</b><span>New word</span></a>
-      <a class="daily" href="/rungs.html"><small>Daily</small><b>Rungs</b><span>New ladder</span></a>
-      <a class="daily strong" href="/bescaled.html"><small>Trip</small><b>Bescaled</b><span>Daily trip</span></a>
-    </nav>
+    <section class="today" aria-labelledby="today-h">
+      <div class="thead"><h2 id="today-h">Today</h2><span class="cnt" id="todayCnt"></span><a href="/stats.html">Your stats ›</a></div>
+      <div class="bar" id="todayBar" hidden><i></i></div>
+      <nav class="dailies" id="dailies" aria-label="Today's daily puzzles">
+        <a class="daily" href="/wordl/"><small>Daily</small><b>Wordl</b><span>New word</span></a>
+        <a class="daily" href="/rungs.html"><small>Daily</small><b>Rungs</b><span>New ladder</span></a>
+        <a class="daily" href="/outline.html"><small>Daily</small><b>Outline</b><span>New shape</span></a>
+        <a class="daily" href="/manifest.html"><small>Daily</small><b>Manifest</b><span>New exports</span></a>
+        <a class="daily" href="/meridian.html"><small>Daily</small><b>Meridian</b><span>10 questions</span></a>
+        <a class="daily" href="/bescaled.html"><small>Daily</small><b>Bescaled</b><span>25 casts</span></a>
+      </nav>
+    </section>
   </div>
 
   <svg class="wave" viewBox="0 0 1120 28" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0 14c35-12 58-12 93 0s58 12 93 0 58-12 93 0 58 12 93 0 58-12 93 0 58 12 93 0 58-12 93 0 58 12 93 0 58-12 93 0 58 12 93 0 58-12 93 0 58 12 93 0" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
@@ -128,7 +147,30 @@ footer a{text-decoration:underline}
     </div>
   </div>
 
-  <footer>Made with Claude · <a href="/settings.html">Colours</a></footer>
+  <footer>Made with Claude · <a href="/stats.html">Your stats</a> · <a href="/settings.html">Colours</a></footer>
 </main>
+<script src="/xp-stats.js"></script>
+<script>
+"use strict";
+/* Today panel: which dailies are done on this device, and live streaks. */
+(function(){
+  const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z" fill="currentColor"/></svg>';
+  const LABEL={new:"Not played",started:"In progress",won:"Done ✓",lost:"Done"};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  function draw(){
+    if(!window.XPStats)return;
+    const list=XPStats.today(),done=list.filter(d=>d.state==="won"||d.state==="lost").length;
+    document.getElementById("dailies").innerHTML=list.map(d=>{const fin=d.state==="won"||d.state==="lost";
+      return`<a class="daily${fin?" done":d.state==="started"?" started":""}" href="${d.href}" aria-label="${esc(d.name)}: ${LABEL[d.state]}, ${esc(d.note)}${d.streak?`, ${d.streak} day streak`:""}">`+
+        `<small>${LABEL[d.state]}</small><b>${esc(d.name)}</b><span>${esc(d.note)}</span>${d.streak?`<em class="fl">${FLAME}${d.streak}</em>`:""}</a>`}).join("");
+    document.getElementById("todayCnt").textContent=`${done} of ${list.length} done`;
+    const bar=document.getElementById("todayBar");bar.hidden=false;bar.firstElementChild.style.width=(100*done/list.length)+"%";
+  }
+  draw();
+  window.addEventListener("pageshow",draw);
+  window.addEventListener("storage",draw);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
+})();
+</script>
 </body>
 </html>

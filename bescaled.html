@@ -370,6 +370,9 @@ svg.i{width:22px;height:22px;display:block}
   <ul>
     <li><b>Hard spots</b> (the 4th and 8th of each region) give you fewer casts, but their stars count double toward your angler level.</li>
     <li><b>Boss fish</b> end each region. Every tile you clear knocks down its health bar, and its favourite lure hits three times as hard. Every few casts it thrashes and throws snags, rocks, algae or jellyfish into the box. Land it before your casts run out; casts you have left are worth 100 each.</li>
+    <li><b>Catch orders</b> (the 3rd spot of each region): clear the lures on the order ticket line by line. Only the current line counts.</li>
+    <li><b>Buried fish</b> (the 6th spot): fish stuck in the sand at the bottom of the box. They don't move or fall, so tiles drop past them. Match next to one or catch it in a blast to dig it out.</li>
+    <li><b>Algae blooms</b> (the 10th spot): algae spreads on every cast, and twice when you scrub none. Keep it under the limit for enough casts in a row; if it grows past the limit, the count starts again.</li>
     <li><b>Weekly waters</b>: a remix of one spot with a twist, new every week, for a best score to beat.</li>
   </ul>
   <h3>Angler level and gear</h3>
@@ -407,18 +410,18 @@ svg.i{width:22px;height:22px;display:block}
 <script>
 "use strict";
 /* ================= game logic (no DOM) ================= */
-const N=8,KINDS=6,NET=1,WHIRL=2,RIP=3,PRED=4,SNAG=5,CHEST=6,JELLY=7,REEF=8,PRED_LIFE=7,CHARGE=18,JELLY_TIME=5;
+const N=8,KINDS=6,NET=1,WHIRL=2,RIP=3,PRED=4,SNAG=5,CHEST=6,JELLY=7,REEF=8,SAND=9,PRED_LIFE=7,CHARGE=18,JELLY_TIME=5;
 function mulberry(seed){let t=seed|0;const f=()=>{t=(t+0x6D2B79F5)|0;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296};f.get=()=>t;f.set=v=>{t=v|0};return f}
 function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h|0}
 let uid=0;
 /* A tile. t: kind 0-5, or -1 for anything that isn't a lure. s: 0 plain, 1 net, 2 whirlpool, 3 rip, 4 predator, 5 snag,
    6 treasure chest, 7 jellyfish, 8 reef (fixed). d: rip sweeps its row (0) or column (1). b: carries a baitfish.
    h: hits a snag can still take; r: the snag is a rock. e/a: baitfish a predator ate / casts it has been in.
-   g: covered in algae. c: casts until a jellyfish stings. */
+   g: covered in algae. c: casts until a jellyfish stings. 9: a fish buried in sand (stays put like reef until dug out). */
 const mk=(t,s=0,o)=>Object.assign({t,s,d:0,b:0,h:0,r:0,e:0,a:0,g:0,c:0,id:++uid},o);
 const isSpec=o=>!!o&&(o.s===NET||o.s===WHIRL||o.s===RIP);
 const isBlock=o=>!!o&&o.s>=PRED;
-const isFixed=o=>!!o&&o.s===REEF;
+const isFixed=o=>!!o&&(o.s===REEF||o.s===SAND);
 const stuck=o=>isBlock(o)||!!(o&&o.g);
 const idx=(x,y)=>y*N+x, X=i=>i%N, Y=i=>Math.floor(i/N);
 const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
@@ -481,17 +484,26 @@ const REGIONS=[
    names:["Twilight Ledge","Glow Shelf","Black Sand","Wreck Deck","Lantern Hole","Pressure Point","Cold Seep","Trench Rim","Whale Fall","Ghost Net","Abyss Gate","The Abyss"],
    boss:{name:"The Abyss Cod",col:"#7a62b8",hp:220,fav:5,adds:"mix"}}];
 function goalFor(kind,r,k,rnd){const st=r*2+Math.floor(k/3);
-  return{kind:{k:"kind",t:Math.floor(rnd()*KINDS),n:18+st*2},snag:{k:"snag",n:5+st},chest:{k:"chest",n:st>6?2:1},algae:{k:"algae",n:6+st},jelly:{k:"jelly",n:2+Math.floor(st/3)},
+  if(kind==="order"){const ks=[];while(ks.length<3){const t=Math.floor(rnd()*KINDS);if(!ks.includes(t))ks.push(t)}const each=4+Math.floor(st/2);
+    return{k:"order",list:ks.map(t=>({t,n:each})),n:each*3,at:0,got:0}}
+  return{sand:{k:"sand",n:4+Math.floor(st/2)},hold:{k:"hold",n:10+Math.floor(st/2),lim:9-Math.floor(st/4)},kind:{k:"kind",t:Math.floor(rnd()*KINDS),n:18+st*2},snag:{k:"snag",n:5+st},chest:{k:"chest",n:st>6?2:1},algae:{k:"algae",n:6+st},jelly:{k:"jelly",n:2+Math.floor(st/3)},
     pred:{k:"pred",n:1},fish:{k:"fish",n:1},haul:{k:"haul",n:16+st},chain:{k:"chain",n:st>6?5:4},combo:{k:"combo",n:st>6?2:1}}[kind]}
+/* 3rd spot: fill a catch order. 6th: dig out buried fish. 10th: hold back an algae bloom. */
+const NEW_GOALS={2:"order",5:"sand",9:"hold"};
 const SPOTS=[];
 REGIONS.forEach((R,r)=>{for(let k=0;k<12;k++){const rnd=mulberry(hashStr("gen"+r+"-"+k)),boss=k===11,hard=k===3||k===7;
   let cond=boss?R.conds[1]:k===0?R.conds[0]:R.conds[Math.floor(rnd()*R.conds.length)];
   const mask=MASKS[boss||k===0?R.masks[0]:R.masks[Math.floor(rnd()*R.masks.length)]];
-  const goal=boss?{k:"boss",n:1,name:R.boss.name}:k===0?R.teach:goalFor(R.goals[Math.floor(rnd()*R.goals.length)],r,k,rnd);
+  let goal=boss?{k:"boss",n:1,name:R.boss.name}:k===0?R.teach:goalFor(R.goals[Math.floor(rnd()*R.goals.length)],r,k,rnd);
+  let feat=R.feat;
+  /* Newer goal types sit on set spots, so the other spots keep the goals they always had. */
+  if(NEW_GOALS[k]){goal=goalFor(NEW_GOALS[k],r,k,mulberry(hashStr("goal"+r+"-"+k)));
+    if(goal.k==="sand")feat=Object.assign({},feat,{sand:goal.n+2});
+    if(goal.k==="hold")feat=Object.assign({},feat,{algae:Math.max(2,feat.algae||0),grow:1})}
   if(goal.k==="snag"&&cond==="calm")cond="sunny";
   let casts=20+r+Math.floor(k/4);if(hard)casts-=4;
   const per=(190+r*25)*(hard?1.1:1);
-  SPOTS.push({id:`r${r}s${k}`,r,k,name:R.names[k],cond,casts,mask,goal,marks:[Math.round(casts*per/100)*100,Math.round(casts*per*1.6/100)*100],casts:boss?casts+4:casts,feat:R.feat,hard,boss:boss?R.boss:null})}});
+  SPOTS.push({id:`r${r}s${k}`,r,k,name:R.names[k],cond,casts,mask,goal,marks:[Math.round(casts*per/100)*100,Math.round(casts*per*1.6/100)*100],casts:boss?casts+4:casts,feat,hard,boss:boss?R.boss:null})}});
 /* Weekly waters: one non-boss spot remixed with a twist, new each week. */
 const TWISTS=[
   {name:"Treasure rush",desc:"two chests at once, and the goal is three chests",f:sp=>{sp.feat=Object.assign({},sp.feat,{chest:2});sp.goal={k:"chest",n:3}}},
@@ -537,13 +549,13 @@ function matchStep(g,focus=[]){
   }
   return{clear,make};
 }
-/* Matches knock what sits beside them: weed and jellyfish break at once, a rock cracks first, algae gets scrubbed off.
+/* Matches knock what sits beside them: weed, jellyfish and buried fish break at once, a rock cracks first, algae gets scrubbed off.
    Returns blockers broken free, rocks only cracked, and tiles scrubbed clean. */
 function snagHits(g,clear){
   const hit=new Set(),scrub=new Set();
   clear.forEach(i=>{if(!g[i]||g[i].t<0)return;sides(i).forEach(j=>{const o=g[j];if(!o||clear.has(j))return;
-    if(o.s===SNAG||o.s===JELLY)hit.add(j);else if(o.g)scrub.add(j)})});
-  const out=[],dmg=[];hit.forEach(j=>{const o=g[j];if(o.s===JELLY){out.push(j);return}o.h--;(o.h<=0?out:dmg).push(j)});
+    if(o.s===SNAG||o.s===JELLY||o.s===SAND)hit.add(j);else if(o.g)scrub.add(j)})});
+  const out=[],dmg=[];hit.forEach(j=>{const o=g[j];if(o.s===JELLY||o.s===SAND){out.push(j);return}o.h--;(o.h<=0?out:dmg).push(j)});
   scrub.forEach(j=>g[j].g=0);
   return{out,dmg,scrub:[...scrub]};
 }
@@ -631,7 +643,7 @@ const tensionGain=ev=>Math.max(0,ev.haul-4)*3+Math.max(0,ev.chain-1)*8+(ev.combo
 const bankValue=t=>Math.round(t*t/10);
 const predValue=(p,cfg)=>Math.round((500+250*p.e)*cfg.pred/10)*10;
 /* A chest is collected once nothing open is left below it. */
-function chestLanded(g,i){for(let y=Y(i)+1;y<N;y++)if(!isFixed(g[idx(X(i),y)]))return false;return true}
+function chestLanded(g,i){for(let y=Y(i)+1;y<N;y++){const o=g[idx(X(i),y)];if(!o||o.s!==REEF)return false}return true}
 /* Plant a feature on a random plain tile in the given rows. Returns the cell, or -1. */
 function plant(g,rand,rows,fn){const spots=[];for(const y of rows)for(const i of rowCells(y)){const o=g[i];if(o&&o.t>=0&&!o.s&&!o.g&&!o.b)spots.push(i)}
   if(!spots.length)return -1;const i=spots[Math.floor(rand()*spots.length)];fn(i);return i}
@@ -650,8 +662,10 @@ function makeBounties(r){const ix=BOUNTY_KINDS.map((_,i)=>i);for(let i=ix.length
 function bountyText(b){const s=b.n>1?"s":"";return{kind:`Clear ${b.n} ${PLURAL[b.t]}`,rip:`Make ${b.n} rips`,net:`Make ${b.n} nets`,whirl:"Make a whirlpool",
   combo:"Swap two specials together",chain:`Set off a ×${b.n} chain`,haul:`Clear ${b.n} tiles in one cast`,fish:"Land a Rare fish or better",
   snag:`Clear ${b.n} snags`,pred:"Land a predator",bank:`Bank ${b.n} in one go`,chest:b.n>1?`Sink ${b.n} treasure chests`:"Sink a treasure chest",
-  algae:`Scrub off ${b.n} algae`,jelly:`Clear ${b.n} jellyfish`,boss:`Land ${b.name||"the boss"}`}[b.k]}
-const newEv=(combo=0)=>({kinds:new Array(KINDS).fill(0),made:[0,0,0,0],combo:combo?1:0,chain:0,haul:0,tier:0,snags:0,preds:0,bait:0,bank:0,chests:0,algae:0,jelly:0,boss:0});
+  algae:`Scrub off ${b.n} algae`,jelly:`Clear ${b.n} jellyfish`,boss:`Land ${b.name||"the boss"}`,
+  order:b.list?`Fill the order in turn: ${b.list.map(o=>o.n+" "+PLURAL[o.t]).join(", then ")}`:"",sand:`Dig out ${b.n} buried fish`,
+  hold:`Keep the algae to ${b.lim} tiles or fewer for ${b.n} casts in a row`}[b.k]}
+const newEv=(combo=0)=>({kinds:new Array(KINDS).fill(0),made:[0,0,0,0],combo:combo?1:0,chain:0,haul:0,tier:0,snags:0,preds:0,bait:0,bank:0,chests:0,algae:0,jelly:0,boss:0,sand:0,cast:0,algaeLeft:-1});
 function bountyTick(list,ev){
   const fin=[];
   for(const b of list){if(b.done)continue;
@@ -661,7 +675,11 @@ function bountyTick(list,ev){
     else if(b.k==="chain")b.p=Math.max(b.p,ev.chain);else if(b.k==="haul")b.p=Math.max(b.p,ev.haul);
     else if(b.k==="fish")b.p+=ev.tier>=3?1:0;
     else if(b.k==="bank")b.p=Math.max(b.p,ev.bank);
-    else b.p+=ev[{snag:"snags",pred:"preds",chest:"chests",algae:"algae",jelly:"jelly",boss:"boss"}[b.k]]||0;
+    else if(b.k==="order"){const left=ev.kinds.slice();   // lines fill one at a time; a cast that finishes a line also counts toward the next
+      while(b.at<b.list.length){const L=b.list[b.at],take=Math.min(left[L.t],L.n-b.got);b.got+=take;left[L.t]-=take;if(b.got<L.n)break;b.at++;b.got=0}
+      b.p=b.list.slice(0,b.at).reduce((a,L)=>a+L.n,0)+b.got}
+    else if(b.k==="hold"){if(!ev.cast)continue;if(ev.algaeLeft<=b.lim)b.p++;else{if(b.p)b.reset=1;b.p=0}}
+    else b.p+=ev[{snag:"snags",pred:"preds",chest:"chests",algae:"algae",jelly:"jelly",boss:"boss",sand:"sand"}[b.k]]||0;
     if(b.p>=b.n){b.p=b.n;b.done=1;fin.push(b)}}
   return fin;
 }
@@ -721,6 +739,7 @@ const ALGAE_ART=`<path d="M1 9c4-6 10 0 14-4s9-4 12 0 9 1 12 5v9c-3 2-1 7-4 8s-3
 const NET_ART=`<g class="net-o"><circle cx="20" cy="20" r="18.5" fill="none" stroke="${L}" stroke-width="4"/><circle cx="20" cy="20" r="18.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 12l30 16M5 28l30-16M20 1.5v37M1.5 20h37" stroke="#fff" stroke-width="1.3" opacity=".8"/></g>`;
 const RIP_ART=d=>`<g class="rip-o" transform="rotate(${d?90:0} 20 20)"><path d="M1 20h38" stroke="${L}" stroke-width="7" stroke-linecap="round"/><path d="M1.5 20h37" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M6.5 14.5L1.5 20l5 5.5M33.5 14.5l5 5.5-5 5.5" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 const WHIRL_ART=`<circle cx="20" cy="20" r="17.5" fill="#1a6f8c" stroke="${L}" stroke-width="2.4"/><g class="whirl"><path d="M20 20c0-2 2-3 3.5-2s2 4-.5 6-7 1.5-8-2.5 1.5-9 7-9.5 11 3.5 10.5 10-5.5 11-12 10.5" fill="none" stroke="#c4f3ff" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="13" cy="12" r="2" fill="#fff" opacity=".7"/>`;
+const SAND_ART=`<path d="M2 38c0-9 5-15 9-17 2-6 7-9 12-8 7 1 13 7 15 14v11z" fill="#e9c98a" stroke="${L}" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 14c-2-5 0-10 4-12l1 6 5-3c0 5-3 9-8 10z" fill="#5fb3e0" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="31" r="1.3" fill="#b9935a"/><circle cx="18" cy="26" r="1.1" fill="#b9935a"/><circle cx="27" cy="31" r="1.4" fill="#b9935a"/><circle cx="31" cy="24" r="1" fill="#b9935a"/><path d="M7 35q4-2 8 0M22 36q4-2 8 0" stroke="#b9935a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
 const WEED_ART=`<path d="M11 37c-3-8 3-11 0-19s4-11 1-16M20 38c1-9-4-12 0-20s-2-12 2-15M29 37c2-8-3-11 0-18s-3-11 0-15" fill="none" stroke="${L}" stroke-width="6.4" stroke-linecap="round"/><path d="M11 37c-3-8 3-11 0-19s4-11 1-16M20 38c1-9-4-12 0-20s-2-12 2-15M29 37c2-8-3-11 0-18s-3-11 0-15" fill="none" stroke="#45b35f" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="20" cy="37" rx="13" ry="3" fill="#7a5a2e" stroke="${L}" stroke-width="1.6"/>`;
 const ROCK_ART=crack=>`<path d="M4 34l2.5-14 9-10 12.5 1.5 8 10.5-2 12z" fill="#9aa6b2" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 21l6-7 7 .8" fill="none" stroke="#d7dee5" stroke-width="2" stroke-linecap="round"/><ellipse cx="27" cy="29" rx="4" ry="2" fill="#7d8995"/>${crack?`<path d="M18 11l2.5 8-5.5 5 3.5 8.5M26 12.5l-2.4 7 6 4.5" fill="none" stroke="${L}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`:""}`;
 const PRED_ART=(left,e)=>`<circle cx="20" cy="20" r="19" fill="#ff5f4d" opacity=".22"/><path d="M1.5 21C5 9 21 3.5 31 8.5l6.5-5.5v32l-6.5-5.5C21 35 5 33 1.5 21z" fill="#5f7480" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><path d="M3.5 25c8 5 19 6 27 1" stroke="#a9bccb" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M3 22.5h15l-1.6 3.4-1.9-3.2-1.9 3.2-1.9-3.2-1.9 3.2-1.9-3.2-1.9 3.2z" fill="#fff" stroke="${L}" stroke-width="1.1" stroke-linejoin="round"/><path d="M19.5 9.5c3 4.5 3 13 0 18" stroke="${L}" stroke-width="1.8" fill="none"/>${eye(11,15,3.6)}<path d="M5.5 10.5l9.5 2.2" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/>${e?`<rect x="22" y="12" width="12" height="8" rx="4" fill="#fff" stroke="${L}" stroke-width="1.4"/><text x="28" y="18.3" font-size="6.6" font-weight="800" text-anchor="middle" fill="${L}" font-family="system-ui,sans-serif">+${e}</text>`:""}<circle cx="33" cy="33" r="6.5" fill="#ff5f4d" stroke="${L}" stroke-width="2"/><text x="33" y="36.3" font-size="9" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">${left}</text>`;
@@ -735,6 +754,7 @@ function tileSVG(tl){
   else if(tl.s===CHEST)body=CHEST_ART;
   else if(tl.s===JELLY)body=JELLY_ART(tl.c);
   else if(tl.s===REEF)body=REEF_ART;
+  else if(tl.s===SAND)body=SAND_ART;
   else body=(tl.s===NET?'<circle cx="20" cy="20" r="18.5" fill="#ffd75a" opacity=".45"/>':tl.s===RIP?'<circle cx="20" cy="20" r="18.5" fill="#fff" opacity=".35"/>':"")+ART[tl.t]+(tl.b?BAIT_ART:"")+(tl.s===NET?NET_ART:tl.s===RIP?RIP_ART(tl.d):"")+(tl.g?ALGAE_ART:"");
   return`<svg viewBox="0 0 40 40" aria-hidden="true">${body}</svg>`;
 }
@@ -792,6 +812,8 @@ function startTrip(mode,fresh,spotId){
     for(let n=0;n<(feat.chest||0);n++)plant(S.grid,rand,[0,1],i=>S.grid[i]=mk(-1,CHEST));
     S.boss=sp&&sp.boss?{hp:sp.boss.hp,max:sp.boss.hp,in:3}:null;
     if(feat.algae)seedAlgae(S.grid,rand,1+feat.algae);
+    if(feat.grow)seedAlgae(S.grid,rand,3);
+    for(let n=0;n<(feat.sand||0);n++)plant(S.grid,rand,[5,6,7],i=>S.grid[i]=mk(-1,SAND));
     if(feat.jelly)for(let k=0;k<feat.jelly-1;k++)plant(S.grid,rand,[1,2,3],i=>S.grid[i]=mk(-1,JELLY,{c:JELLY_TIME+1}));
     if(!findMove(S.grid))reshuffle(S.grid,rand);
   }
@@ -829,7 +851,7 @@ function render(spawn){
     if(!el){el=document.createElement("div");el.className="t";el.innerHTML=tileSVG(tl);el._art=el.innerHTML;tilesEl.appendChild(el);els.set(tl.id,el);
       const sp=spawn&&spawn.get(tl.id);setTile(el,tl,sp!==undefined?sp:Y(i));if(sp!==undefined){void el.offsetWidth;el.classList.add("drop")}}
     else{const a=tileSVG(tl);if(a!==el._art){el.innerHTML=a;el._art=a}}
-    el.dataset.k=tl.s===WHIRL?"whirl":tl.s>=PRED?["predator","snag","chest","jellyfish","reef"][tl.s-PRED]:KIND_NAMES[tl.t]+(tl.g?" algae":"");
+    el.dataset.k=tl.s===WHIRL?"whirl":tl.s>=PRED?["predator","snag","chest","jellyfish","reef","buried fish"][tl.s-PRED]:KIND_NAMES[tl.t]+(tl.g?" algae":"");
     el.classList.toggle("pred",tl.s===PRED);
     el.classList.toggle("sel",i===sel);el.classList.toggle("cur",i===cursor&&document.activeElement===tilesEl);
     setTile(el,tl)});
@@ -852,9 +874,13 @@ function renderTrip(){
 }
 const redraw=tl=>{const e=els.get(tl.id);if(e){e._art=tileSVG(tl);e.innerHTML=e._art}};
 function bump(id){const e=$(id);e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
+function goalNow(b){
+  if(b.k==="order"&&b.list){const L=b.list[b.at];return L?`Line ${b.at+1} of 3: ${b.got} / ${L.n} ${PLURAL[L.t]}`:b.p+" / "+b.n}
+  if(b.k==="hold")return`${b.p} / ${b.n} casts · algae ${S.grid.filter(o=>o&&o.g).length} / ${b.lim}`;
+  return b.p+" / "+b.n}
 function renderBounties(flash=[]){
   const sp=spotOf(S);$("bounties").classList.toggle("goal",!!sp);
-  $("bounties").innerHTML=S.bounties.map(b=>`<div class="bty${b.done?" done":""}${flash.includes(b)?" flash":""}" style="--p:${Math.round(b.p/b.n*100)}%"><b>${sp?"Goal: ":""}${esc(bountyText(b))}${sp?` · ★★ ${fmt(sp.marks[0])} · ★★★ ${fmt(sp.marks[1])}`:""}</b><small>${b.done?(b.main?"✓ star earned":"✓ +3 casts"):b.p+" / "+b.n}</small></div>`).join("");
+  $("bounties").innerHTML=S.bounties.map(b=>`<div class="bty${b.done?" done":""}${flash.includes(b)?" flash":""}" style="--p:${Math.round(b.p/b.n*100)}%"><b>${sp?"Goal: ":""}${esc(bountyText(b))}${sp?` · ★★ ${fmt(sp.marks[0])} · ★★★ ${fmt(sp.marks[1])}`:""}</b><small>${b.done?(b.main?"✓ star earned":"✓ +3 casts"):goalNow(b)}</small></div>`).join("");
 }
 function renderCharge(){
   $("charge").innerHTML=S.charge.map((v,k)=>{const full=v>=CHARGE;return`<button class="pw${full?" full":""}" data-k="${k}" style="--f:${Math.round(v/CHARGE*100)}%" aria-pressed="${aim===k}" ${full&&ready()?"":"disabled"} aria-label="${KIND_NAMES[k]} charge ${v} of ${CHARGE}: ${POWERS[k].name}">${art(ART[k])}</button>`}).join("");
@@ -930,7 +956,7 @@ function armHint(){clearHint();if(!S||S.casts<=0||!S.perks)return;hintTimer=setT
 function shakeBox(){$("box").classList.remove("shake");void $("box").offsetWidth;$("box").classList.add("shake");buzz(20)}
 const ready=()=>!!(S&&S.perks&&!busy&&S.casts>0&&S.grid.length);
 function whyStuck(o){return o.s===PRED?"The predator won't budge. Blast it to land it.":o.s===CHEST?"The chest is too heavy to move. Clear the tiles under it so it sinks."
-  :o.s===JELLY?"Jellyfish won't move. Match beside it or blast it before it stings.":o.s===REEF?"That's solid reef.":o.g?"Algae has stuck that tile down. Match next to it to scrub it off."
+  :o.s===JELLY?"Jellyfish won't move. Match beside it or blast it before it stings.":o.s===REEF?"That's solid reef.":o.s===SAND?"That fish is buried in sand. Match next to it or blast it to dig it out.":o.g?"Algae has stuck that tile down. Match next to it to scrub it off."
   :"Snags won't move. Make a match next to them to break them free."}
 
 /* One cast: swap, then clear and let tiles fall until the box settles. */
@@ -968,7 +994,7 @@ async function power(k,i){
   const g=S.grid,P=POWERS[k];
   if(P.aim&&(i===undefined||i<0))return false;
   if(P.aim&&(k===1||k===5)&&(!g[i]||g[i].t<0||g[i].s||g[i].g)){say("Pick a plain lure or shell for that.");return false}
-  if(P.aim&&isFixed(g[i])){say("That's solid reef.");return false}
+  if(P.aim&&g[i]&&g[i].s===REEF){say("That's solid reef.");return false}
   busy=true;aim=null;sel=-1;clearHint();S.charge[k]=0;buzz([20,20,40]);
   const ev=newEv();ev.fromPower=1;let clear=new Set();
   if(k===0)g.forEach((o,j)=>{if(o&&o.t===0)clear.add(j)});
@@ -992,7 +1018,7 @@ async function waves(clear,make,skip,ev){
     if(!clear.size)break;
     let pts=clear.size*10*ev.chain+sh.scrub.length*15;
     clear.forEach(i=>{const o=g[i];if(!o)return;if(o.t>=0){ev.kinds[o.t]++;if(!(ev.fromPower&&ev.chain===1))S.charge[o.t]=Math.min(CHARGE,S.charge[o.t]+1)}
-      if(o.b){ev.bait++;pts+=20}if(o.g){ev.algae++;pts+=15}if(o.s===SNAG){ev.snags++;pts+=40}if(o.s===JELLY){ev.jelly++;pts+=100}
+      if(o.b){ev.bait++;pts+=20}if(o.g){ev.algae++;pts+=15}if(o.s===SNAG){ev.snags++;pts+=40}if(o.s===JELLY){ev.jelly++;pts+=100}if(o.s===SAND){ev.sand++;pts+=150}
       if(o.s===PRED){ev.preds++;const v=predValue(o,C);pts+=v;S.catches.push({pred:1,n:"Predator",tier:0});DB.preds=(DB.preds||0)+1;
         banner(`${predSVG()}<div><b>Predator landed!</b><span>+${fmt(v)}${o.e?" · it ate "+o.e+" baitfish":""}</span></div>`,"#c4462f");buzz([40,40,80])}});
     S.score+=pts;ev.haul+=clear.size;
@@ -1059,7 +1085,10 @@ async function afterCast(ev,isCast){
       if(S.feat.jelly&&--S.jellyIn<=0&&g.filter(o=>o&&o.s===JELLY).length<2){const j=plant(g,rand,[0,1,2],i=>g[i]=mk(-1,JELLY,{c:JELLY_TIME}));if(j>=0){render();const e=els.get(g[j].id);if(e)e.classList.add("born")}S.jellyIn=6}}
     /* algae spreads when a cast scrubbed none, and reseeds once it's all gone */
     {const n=g.filter(o=>o&&o.g).length;
-      if(n&&!ev.algae){const j=spreadAlgae(g,rand);if(j>=0)redraw(g[j])}
+      if(S.feat.grow){   // an algae bloom: spreads every cast, twice when the cast scrubbed none, and regrows fast
+        for(let k=ev.algae?1:2;k>0;k--){const j=spreadAlgae(g,rand);if(j>=0)redraw(g[j])}
+        if(!n&&--S.algaeIn<=0){seedAlgae(g,rand,3);S.algaeIn=2;render()}}
+      else if(n&&!ev.algae){const j=spreadAlgae(g,rand);if(j>=0)redraw(g[j])}
       else if(S.feat.algae&&!n&&--S.algaeIn<=0){seedAlgae(g,rand,2);S.algaeIn=8;render()}}
     /* a new chest after the last one was collected */
     if(S.feat.chest&&!g.some(o=>o&&o.s===CHEST)&&--S.chestIn<=0){const j=plant(g,rand,[0],i=>g[i]=mk(-1,CHEST));if(j>=0){render();const e=els.get(g[j].id);if(e)e.classList.add("born")}}
@@ -1071,7 +1100,9 @@ async function afterCast(ev,isCast){
     if(C.tide){S.tideIn--;if(S.tideIn<=0){tideShift(g,S.tideDir);S.tideDir*=-1;S.tideIn=C.tide;say("The tide turned and the top rows slid along.");render();await wait(380);
       const r=matchStep(g,[]);if(r.clear.size)await waves(r.clear,r.make,[],newEv())}}
   }
+  if(isCast){ev.cast=1;ev.algaeLeft=g.filter(o=>o&&o.g).length}
   const fin=bountyTick(S.bounties,ev);giveBounties(fin);renderBounties(fin);
+  const reset=S.bounties.find(b=>b.reset);if(reset){delete reset.reset;say(`The algae grew past ${reset.lim} tiles, so the count starts again.`)}
   if(fin.some(b=>b.main))banner(`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M32 3l[REDACTED-PAN]L32 37.3l-13.4 7.1 2.6-15L10.3 18.8l15-2.2z" fill="#ffd75a" stroke="${L}" stroke-width="2.4" stroke-linejoin="round" transform="translate(5 1) scale(.85)"/></svg><div><b>Goal done!</b><span>Star earned. Keep going for more</span></div>`,"#c98a10","bounty");
   DB.bestCast=Math.max(DB.bestCast,ev.haul);
   if(S.boss&&!S.boss.hp&&!S.boss.paid){S.boss.paid=1;S.score+=S.casts*100;S.casts=0}
@@ -1225,7 +1256,7 @@ $("slots").innerHTML="<i></i>".repeat(N*N);
 $("legend").innerHTML=ART.map((a,k)=>`<div>${art(a)}${KIND_NAMES[k]}</div>`).join("")+
   `<div>${tileSVG({t:4,s:RIP,d:0})}Rip</div><div>${tileSVG({t:1,s:NET})}Net</div><div>${tileSVG({t:-1,s:WHIRL})}Whirlpool</div>`+
   `<div>${tileSVG({t:2,s:0,b:1})}Baitfish</div><div>${tileSVG({t:-1,s:PRED,a:2,e:1})}Predator</div><div>${tileSVG({t:-1,s:SNAG,h:1})}Weed</div><div>${tileSVG({t:-1,s:SNAG,h:2,r:1})}Rock</div>`+
-  `<div>${tileSVG({t:-1,s:CHEST})}Treasure</div><div>${tileSVG({t:3,s:0,g:1})}Algae</div><div>${tileSVG({t:-1,s:JELLY,c:3})}Jellyfish</div><div>${tileSVG({t:-1,s:REEF})}Reef</div>`;
+  `<div>${tileSVG({t:-1,s:CHEST})}Treasure</div><div>${tileSVG({t:3,s:0,g:1})}Algae</div><div>${tileSVG({t:-1,s:JELLY,c:3})}Jellyfish</div><div>${tileSVG({t:-1,s:REEF})}Reef</div><div>${tileSVG({t:-1,s:SAND})}Buried fish</div>`;
 $("helpConds").innerHTML=COND_KEYS.map(k=>`<li><b>${CONDS[k].name}</b>: ${esc(CONDS[k].desc)}</li>`).join("")+
   `<li><b>Perks</b>: ${PERK_KEYS.map(k=>PERKS[k].name.toLowerCase()).join(", ")}.</li>`;
 $("helpPowers").innerHTML=POWERS.map((p,k)=>`<li><b>${KIND_NAMES[k]}, ${p.name}</b>: ${esc(p.desc)}.</li>`).join("");
@@ -1244,7 +1275,7 @@ setMode(["free","spot"].includes(DB.mode)?DB.mode:"daily");
 if(!localStorage.getItem(KEY+"-seen5")){try{localStorage.setItem(KEY+"-seen5","1")}catch(e){}openSheet("help")}
 window.__bait={REGIONS,weekly,getSpot,anglerPoints,anglerLevel,perkSlots,LEVELS,TWISTS,get S(){return S},cast,gaff,bank,power,applyPerks,startSpot,findMove,findGroups,matchStep,expand,snagHits,scrubFixed,gravity,whirlClear,comboClear,newBoard,newQueues,makeDrop,reshuffle,tideShift,
   chestLanded,spreadAlgae,seedAlgae,spotStars,tierFor,tensionGain,bankValue,predValue,tripCfg,makeBounties,bountyTick,mk,mulberry,setMode,DB,SPOTS,POWERS,CHARGE,JELLY_TIME,
-  N,NET,WHIRL,RIP,PRED,SNAG,CHEST,JELLY,REEF,PRED_LIFE,CONDS,PERKS,tap,afterCast,newEv,get busy(){return busy},get view(){return view}};
+  N,NET,WHIRL,RIP,PRED,SNAG,CHEST,JELLY,REEF,SAND,NEW_GOALS,goalFor,bountyText,PRED_LIFE,CONDS,PERKS,tap,afterCast,newEv,get busy(){return busy},get view(){return view}};
 </script>
 </body>
 </html>
