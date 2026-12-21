@@ -5,6 +5,7 @@ Browser games and apps, served with GitHub Pages at https://xipetotec.github.io/
 | Page | What it is |
 | --- | --- |
 | [`index.html`](https://xipetotec.github.io/) | Home page that links to everything below |
+| [`settings.html`](https://xipetotec.github.io/settings.html) | Site settings: pick the colours (Match my phone, Mangrove or Night water), saved on the device |
 | [`data/nt-business/`](https://xipetotec.github.io/data/nt-business/) | NT Business Finder, a search and filter page over Northern Territory businesses from public tenders, grants, news, awards and directories (data in `businesses.json`; eligibility and finance notes are kept out of the public data, see `data/nt-business/README.md`) |
 | [`meridian.html`](https://xipetotec.github.io/meridian.html) | Meridian, a world map quiz |
 | [`outline.html`](https://xipetotec.github.io/outline.html) | Outline, a daily country-shape guessing game with border distance and direction hints, practice by region, and capital and flag bonus questions. Country shapes come from Natural Earth (public domain) and flags from flagcdn |
@@ -19,5 +20,7 @@ Browser games and apps, served with GitHub Pages at https://xipetotec.github.io/
 | [`tides.html`](https://xipetotec.github.io/tides.html) | Nightcliff Tides, a tides, fishing and weather dashboard |
 
 Each page is a single self-contained HTML file (Wordl lives in its own folder as `wordl/index.html`), except that Borderline, Higher or Lower and Capital Chain share `geo/data.js` (country data: Natural Earth shapes and borders; CIA World Factbook population, area and coastline; Manifest also loads `geo/exports.js`), `geo/common.js` and `geo/common.css`. On the home page, Outline and these three sit together as smaller cards under Geography quiz. Pushing to `main` deploys the site through `.github/workflows/pages.yml`.
+
+The site look ("Tide chart": Fraunces headings, Nunito Sans text) lives in `site.css` and `site.js`. Each page loads both first in `<head>`. `site.js` sets `data-colour` (mangrove or night) and `data-page` on `<html>` and keeps each game's own light/dark switch in step; `site.css` points each page's colour variables at the shared tokens. Meridian, Nightcliff Tides and NT Business Finder keep their own looks for now.
 
 To add a new game, put its HTML file in the root and add a card for it in `index.html`.
