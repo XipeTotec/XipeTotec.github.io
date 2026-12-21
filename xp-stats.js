@@ -74,7 +74,8 @@ function bescaledStats(){
   return{stars,cleared,bosses,level,regions:BS_REGIONS.map((n,r)=>({name:n,stars:reg[r]})),
     bestDaily:Math.max(0,...days.map(x=>num(x&&x.best))),bestFree:num(s.bestFree),bestCast:num(s.bestCast),
     trips:num(s.trips),bounties:num(s.bounties),preds:num(s.preds),chests:num(s.chests),species:Object.keys(s.log||{}).length,
-    weekly:Math.max(0,...Object.keys(spots).filter(k=>/^wk/.test(k)).map(k=>num(spots[k].best)))};
+    weekly:Math.max(0,...Object.keys(spots).filter(k=>/^wk/.test(k)).map(k=>num(spots[k].best))),
+    endDepth:num((s.endless||{}).depth),endFish:num((s.endless||{}).fish),endRuns:num((s.endless||{}).runs)};
 }
 /* a section is {name, href, rows:[[label, value]]}; sections with no saved data are left out */
 function bests(){
