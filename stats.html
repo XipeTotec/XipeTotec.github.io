@@ -105,7 +105,8 @@ function draw(){
     `<div class="big"><div><b>${B.stars}<small style="font-size:.55em;color:var(--x-muted)">/180</small></b><span>Spot stars</span></div><div><b>${B.level}</b><span>Angler level</span></div><div><b>${B.bosses}<small style="font-size:.55em;color:var(--x-muted)">/5</small></b><span>Boss fish landed</span></div></div>`+
     `<div class="regions">${B.regions.map(r=>`<div class="reg"><span>${esc(r.name)}</span><i style="--w:${Math.round(100*r.stars/36)}%"></i><em>${r.stars}/36</em></div>`).join("")}</div>`+
     `<div class="facts">${[["Best daily trip",fmt(B.bestDaily)],["Best free trip",fmt(B.bestFree)],["Best weekly waters",B.weekly?fmt(B.weekly):"–"],["Biggest cast",`${fmt(B.bestCast)} tiles`],
-      ["Trips",fmt(B.trips)],["Bounties done",fmt(B.bounties)],["Predators landed",fmt(B.preds)],["Treasure chests",fmt(B.chests)],["Fish in the logbook",`${B.species} of 14 kinds`],["Spots with a star",`${B.cleared} of 60`]]
+      ["Trips",fmt(B.trips)],["Bounties done",fmt(B.bounties)],["Predators landed",fmt(B.preds)],["Treasure chests",fmt(B.chests)],["Fish in the logbook",`${B.species} of 14 kinds`],["Spots with a star",`${B.cleared} of 60`],
+      ["Best endless dive",B.endDepth?`Depth ${fmt(B.endDepth)}, ${fmt(B.endFish)} fish`:"–"],["Endless dives",fmt(B.endRuns)]]
       .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>`;
 
   const list=S.bests();
