@@ -296,9 +296,9 @@ button:focus:not(:focus-visible){outline:none}
 .sk:disabled{opacity:.4}
 .sk{background:var(--panel-hi);color:var(--dim);font-weight:600;padding:6px 14px;border-radius:999px;font-size:13px;margin-left:8px}
 #status .sk{padding:6px 14px}
-.mtabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:3;margin:0 -2px 12px;padding:2px 2px 8px;background:var(--panel);scrollbar-width:none}
+.mtabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:3;margin:0 -2px 12px;padding:2px 2px 8px;background:var(--panel)}
 .mtabs::-webkit-scrollbar{display:none}
-.mtabs{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+/* every tab wraps onto the screen, so More (with No borders and the other round options) is never hidden off the edge */
 .mtabs button{flex:none;padding:8px 14px;border-radius:999px;background:var(--panel-hi);color:var(--dim);font-size:13.5px;font-weight:600;border:1px solid transparent}
 .mtabs button.has:not(.sel){border-color:var(--amber);color:var(--text)}
 .mtabs button.sel{background:var(--amber);color:var(--on-accent)}
