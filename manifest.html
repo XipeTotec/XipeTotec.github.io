@@ -40,7 +40,8 @@
 .tree .t:nth-child(n+4) .nm{font-size:.74rem;line-height:1.05;padding-right:10px}
 .t .ct{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .tree .t:nth-child(n+3) .ct{display:none}
-.t.e{background:var(--ce)}.t.m{background:var(--cm)}.t.f{background:var(--cf)}.t.g{background:var(--cg)}.t.c{background:var(--cc)}.t.t{background:var(--ct)}
+/* category classes are prefixed with cat- so "g" and "t" never meet the guess-row (.g) and block (.t) classes */
+.t.cat-e{background:var(--ce)}.t.cat-m{background:var(--cm)}.t.cat-f{background:var(--cf)}.t.cat-g{background:var(--cg)}.t.cat-c{background:var(--cc)}.t.cat-t{background:var(--ct)}
 .mnote{margin:8px 2px 0;color:var(--muted);font-size:.76rem}
 .clues{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .clue{border-radius:14px;background:var(--bg);border:1px solid var(--edge);padding:10px 12px}
@@ -231,7 +232,7 @@ function renderTree(animate){
   const E=EXPORTS[G.a];
   $("mYear").textContent=`By value, ${E.y||2023}`;
   const t=$("tree");
-  t.innerHTML=E.x.map((x,i)=>`<div class="t ${E.k[i]}" role="listitem" aria-label="${i+1}. ${esc(cap1(x))}, ${CATS[E.k[i]]}"><span class="rk">${i+1}</span><span class="nm">${esc(cap1(x))}</span><span class="ct">${CATS[E.k[i]]}</span></div>`).join("");
+  t.innerHTML=E.x.map((x,i)=>`<div class="t cat-${E.k[i]}" role="listitem" aria-label="${i+1}. ${esc(cap1(x))}, ${CATS[E.k[i]]}"><span class="rk">${i+1}</span><span class="nm">${esc(cap1(x))}</span><span class="ct">${CATS[E.k[i]]}</span></div>`).join("");
   if(!animate)t.querySelectorAll(".t").forEach(el=>el.style.animation="none");
   fitTree();
 }
