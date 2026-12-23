@@ -47,6 +47,7 @@ body { background: var(--sand); color: var(--ink); font-family: 'Outfit', system
 .clock { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(22px,4vw,36px); color: var(--ink-soft); letter-spacing: 0.02em; line-height: 1; }
 .clock-date { font-size: 9px; color: var(--stone-dark); margin-top: 5px; letter-spacing: 0.12em; text-transform: uppercase; }
 .header-controls { display: flex; gap: 10px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.home-btn { text-decoration:none; display:inline-block; }
 .refresh-btn { background: none; border: 1px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 11px; font-family: 'Outfit', sans-serif; color: var(--stone-dark); cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase; transition: all 0.2s; }
 .refresh-btn:hover { background: var(--sand-dark); color: var(--ink); }
 .refresh-btn:disabled { opacity: 0.4; cursor: default; }
@@ -443,6 +444,7 @@ body { background: var(--sand); color: var(--ink); font-family: 'Outfit', system
         <div class="sub">Darwin NT &nbsp;·&nbsp; <span id="date">—</span></div>
         <div class="header-controls">
           <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">↻ Refresh</button>
+          <a class="refresh-btn home-btn" href="/" aria-label="All games and apps">‹ Home</a>
           <span class="last-updated" id="lastUpdated"></span>
         </div>
       </div>
@@ -1263,6 +1265,11 @@ async function fetchWeather() {
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LNG}&current=surface_pressure,wind_speed_10m,wind_direction_10m,uv_index,temperature_2m,relative_humidity_2m&hourly=surface_pressure,temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation_probability&daily=sunrise,sunset,uv_index_max,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_direction_10m_dominant,weather_code&forecast_days=7&timezone=Australia%2FDarwin`);
     if(!r.ok)return null;
     const d=await r.json();
+    // Open-Meteo gives Darwin local times with no offset ("2026-12-22T06:20"). Add Darwin's fixed +09:30 so
+    // every new Date() below means the same moment whatever time zone the phone is set to.
+    const dz=t=>typeof t==='string'&&/T\d\d:\d\d(:\d\d)?$/.test(t)?t+'+09:30':t;
+    if(d.hourly?.time)d.hourly.time=d.hourly.time.map(dz);
+    if(d.daily){if(d.daily.sunrise)d.daily.sunrise=d.daily.sunrise.map(dz);if(d.daily.sunset)d.daily.sunset=d.daily.sunset.map(dz);}
     const p=d.current?.surface_pressure;
     const hourly=d.hourly?.surface_pressure||[];
     const hr=parseInt(new Date().toLocaleTimeString('en-AU',{timeZone:TZ,hour:'numeric',hour12:false}));
@@ -2191,7 +2198,7 @@ function renderApp({tideData,solunar,weather,marine,airQuality,stormglass}) {
       ].filter(w=>w&&w.ms>nowMs).sort((a,b)=>a.ms-b.ms);
       const nxt=candidates[0];
       if(nxt){
-        goldenHTML=`<div style="font-size:13px;font-weight:600;color:${nxt.color}">${nxt.label}</div><div class="stat-sub">${fmtW(nxt.start)} – ${fmtW(nxt.end)}</div><div style="margin-top:5px;font-size:11px;color:var(--stone-dark)">In <span style="color:${nxt.color}">${fmtCountdown(nxt.ms-nowMs)}</span></div>`;
+        goldenHTML=`<div style="font-size:13px;font-weight:600;color:${nxt.color}">${nxt.label}</div><div class="stat-sub">${fmtW(nxt.start)} – ${fmtW(nxt.end)}</div><div style="margin-top:5px;font-size:11px;color:var(--stone-dark)">Starts <span style="color:${nxt.color}">${fmtCountdown(nxt.ms-nowMs)}</span></div>`;
       }
     }
   }

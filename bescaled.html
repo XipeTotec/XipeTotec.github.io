@@ -1340,7 +1340,10 @@ document.querySelectorAll(".veil").forEach(v=>v.addEventListener("click",e=>{if(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const v=[...document.querySelectorAll(".veil:not([hidden])")].pop();if(v)closeVeil(v)}});
 applyBoxLook();
 setMode(["free","endless","spot"].includes(DB.mode)?DB.mode:"daily");
-if(!localStorage.getItem(KEY+"-seen5")){try{localStorage.setItem(KEY+"-seen5","1")}catch(e){}openSheet("help")}
+if(!localStorage.getItem(KEY+"-seen5")){try{localStorage.setItem(KEY+"-seen5","1")}catch(e){}
+  // First visit: show How to play on its own, then the perk picker once it's closed (they used to open on top of each other)
+  const L=$("load"),wasOpen=!L.hidden&&!!window.MutationObserver;if(wasOpen)L.hidden=true;openSheet("help");
+  if(wasOpen){const H=$("help"),o=new MutationObserver(()=>{if(H.hidden){o.disconnect();if(L.hidden)openSheet("load")}});o.observe(H,{attributes:true,attributeFilter:["hidden"]})}}
 window.__bait={REGIONS,weekly,getSpot,anglerPoints,anglerLevel,perkSlots,LEVELS,TWISTS,get S(){return S},cast,gaff,bank,power,applyPerks,startSpot,findMove,findGroups,matchStep,expand,snagHits,scrubFixed,gravity,whirlClear,comboClear,newBoard,newQueues,makeDrop,reshuffle,tideShift,
   chestLanded,spreadAlgae,seedAlgae,spotStars,tierFor,tensionGain,bankValue,predValue,tripCfg,makeBounties,bountyTick,mk,mulberry,setMode,DB,SPOTS,POWERS,CHARGE,JELLY_TIME,
   N,NET,WHIRL,RIP,PRED,SNAG,CHEST,JELLY,REEF,SAND,NEW_GOALS,goalFor,bountyText,PRED_LIFE,CONDS,PERKS,tap,afterCast,newEv,DIVE,dive,pickOptions,applyPick,openPick,get busy(){return busy},get view(){return view}};

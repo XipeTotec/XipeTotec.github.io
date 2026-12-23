@@ -60,6 +60,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
 /* ---------- HOME ---------- */
 #home{overflow-y:auto}
 .hometop{display:flex;justify-content:flex-end;gap:10px;padding-block:14px 0}
+.hometop .site-home{margin-right:auto;text-decoration:none}
 .marquee{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px 22px}
 .logo{margin:0;font:400 clamp(3.2rem,17vw,4.6rem)/.85 var(--display);letter-spacing:-.01em;
   background:linear-gradient(180deg,var(--yellow) 10%,var(--pink) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -428,6 +429,7 @@ body{font-weight:400;background-image:radial-gradient(ellipse 90% 40% at 50% -8%
 <!-- HOME -->
 <section class="screen" id="home">
   <div class="hometop">
+    <a class="icon-btn site-home" href="/" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <button class="icon-btn" id="openBadges" type="button" aria-label="Badges"><svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="count" id="badgeCount">0</span></button>
     <button class="icon-btn" id="openStats" type="button" aria-label="Stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
     <button class="icon-btn" id="openSettings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="10" cy="17" r="2.4" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button>
