@@ -135,6 +135,15 @@ h1 em{font-style:normal;color:#d68aa0}
 .keys button{min-height:44px;background:#57564f;border:1px solid #0b0a08;border-radius:12px;font-weight:600;font-size:11.5px;color:#e4ddc8;box-shadow:0 3px 0 #16150f}
 .keys button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #16150f}.keys button:disabled{opacity:.4}
 .keys .call{background:#4f7a3a}.keys .end{background:#8a3a2a}
+.empc{max-width:460px}.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:8px}.tabs button{min-height:36px;background:#2c2a22;border:1px solid #3a382f;font-size:10px;font-weight:600;letter-spacing:1px}.tabs button[aria-pressed=true]{background:#e8b13a;color:#16150f}
+.empc .panel{margin-bottom:6px}.sm{font-size:10.5px;color:#c9c2ad;margin:0 0 5px}.mapw{position:relative;margin-bottom:5px}.mapw canvas{display:block;width:100%;image-rendering:pixelated;border:1px solid #3a382f}
+.mapg{position:absolute;inset:1.6% 1%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2%}.mapg button{background:transparent}.mapg button:focus-visible{outline:2px solid #e8b13a}
+.key{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:9.5px;color:#a8a18c;margin-bottom:6px;align-items:center}.key span{display:inline-block;width:9px;height:9px;border:1px solid #0b0a08}
+.eb{display:block;height:7px;background:#0e0d0a;border:1px solid #3a382f}.eb i{display:block;height:100%}.bars{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;font-size:9px;color:#a8a18c;margin-bottom:6px}
+.row2{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:11px}.row2 button{min-width:44px;min-height:36px;background:#3a382f;border:1px solid #57534a;font-weight:600}.row2 b{min-width:28px;text-align:center}
+.row3{display:flex;gap:5px;flex-wrap:wrap}.row3 button,.row3 select{flex:1 1 30%;min-height:38px;background:#3a382f;border:1px solid #57534a;color:#e4ddc8;font:inherit;font-size:11px}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:5px}.moves button{min-height:48px;background:#3a382f;border:1px solid #57534a;font-weight:600;font-size:11px;padding:4px;line-height:1.2}.moves button span{display:block;font-weight:400;font-size:9.5px;color:#a8a18c}.moves button[aria-pressed=true]{background:#e8b13a;color:#16150f}.moves button[aria-pressed=true] span{color:#3a2a0a}.moves button:disabled{opacity:.4}
+.ev .row button[aria-pressed=true]{background:#2f4a3a}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -173,6 +182,7 @@ h1 em{font-style:normal;color:#d68aa0}
     <div class="panel" style="margin-bottom:8px"><div class="hd">HIDDEN STOCK <span id="capTxt"></span></div><div class="spots" id="spots"></div></div>
     <div class="panel" style="margin-bottom:8px"><div class="hd">ON THE WAY <span>order on the burner</span></div><div id="pendList"></div></div>
     <div class="panel" style="margin-bottom:8px"><div class="hd">SHOP UPGRADES</div><div id="ups"></div></div>
+    <button class="go green" id="empBtn" type="button" hidden>CITY MAP · EMPIRE</button>
     <button class="go" id="openBtn" type="button">OPEN DAY 2</button>
   </div>
 
@@ -189,11 +199,13 @@ h1 em{font-style:normal;color:#d68aa0}
     <li><b>Heat</b> brings raids. When one comes, bribe the sergeant or scramble to hide the stock before they're in.</li>
     <li><b>Keep the books believable.</b> A big gap between lolly sales and real takings fills the audit meter.</li>
     <li>Chop chop goes stale, vapes can be duds, lollies expire. Rent rises every week. Each day has a small target for a bonus.</li>
+    <li><b>Build an empire.</b> From week 2 a second shop opens the city map. Each night, hire a crew, open fronts in 9 suburbs, run stock out to them and fight Lucky Lollies for turf. Win as Kingpin of the city, retire clean, or sell out to Mr Gold.</li>
   </ul>
   <button class="go" id="helpOk" type="button">OPEN THE SHOP</button>
 </div></div>
 <div class="ov" id="nb" hidden><div class="card nb" id="nbCard"></div></div>
 <div class="ov" id="ph" hidden><div class="phone"><div class="ear"></div><div class="lcd" id="lcd"></div><div class="keys" id="keys"></div></div></div>
+<div class="ov" id="emp" hidden><div class="card empc"><div class="hd" id="empHd"></div><div class="tabs" id="empTabs"></div><div id="empBody"></div><button class="go" id="empX" type="button">BACK TO THE BACK ROOM</button></div></div>
 <div class="ov" id="over" hidden><div class="card" id="overCard"></div></div>
 
 <script>
@@ -206,15 +218,15 @@ const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
 const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const PROD={chop:{n:'Chop chop',u:'pouch',p:28},imp:{n:'Import packs',u:'pack',p:24},vape:{n:'Vapes',u:'vape',p:32}};
 const PK=['chop','imp','vape'];
-const SPOTS={comp:{n:'Counter compartment',cap:10,find:.15},floor:{n:'Under the floor',cap:50,find:.08},freezer:{n:'Fake freezer',cap:30,find:.35},shelf:{n:'Lolly shelf',cap:24,find:.7}};
-const SPOT_ORDER=['floor','comp','freezer','shelf'];
+const SPOTS={comp:{n:'Counter compartment',cap:10,find:.15},floor:{n:'Under the floor',cap:50,find:.08},freezer:{n:'Fake freezer',cap:30,find:.35},shelf:{n:'Lolly shelf',cap:24,find:.7},shop2:{n:'Docks 2 back room',cap:25,find:.3}};
+const SPOT_ORDER=['floor','comp','shop2','freezer','shelf'];
 const UPS={comp:{n:'Hidden compartment',d:'+10 space inside the counter, rarely found',cost:180},freezer:{n:'Fake freezer',d:'+30 hidden space',cost:250},floor:{n:'Under-floor stash',d:'+50 space, raids rarely find it',cost:600},
   backdoor:{n:'Back door',d:'Raids: shove stock out the back. Drops are seen less',cost:300},cctv:{n:'Better CCTV',d:'Checks take 10 min, not 30, and show more',cost:200},
   books:{n:"Cousin's books",d:'Real takings can be 8x lolly sales before the audit meter moves (not 4x)',cost:350},
   fridge:{n:'Better fridge',d:'Lollies last 14 days, not 8, and sell a bit more',cost:220},
-  second:{n:'Second shop',d:'A cousin runs a second counter and sells your stock each night. +4 heat a night',cost:1500,wk:2}};
+  second:{n:'Second shop',d:'Cousin Lyosha runs a second counter in the Docks with a back room (+25 space). The city map opens: your empire starts here',cost:1500,wk:2}};
 const RENT=[350,450,550,700];
-const rentFor=w=>w<=4?RENT[w-1]:700+(w-4)*100;
+const rentFor=w=>w<=4?RENT[w-1]:Math.min(900,700+(w-4)*50);
 const MARK=[[-1,'Cheap','-20%, more buyers, street +'],[0,'Normal','street price'],[1,'Dear','+25%, fewer buyers']];
 const GOALS=[{id:'lol',t:'Sell lollies to 6 customers',n:6,rw:60},{id:'reg',t:'Serve 2 regulars under the counter',n:2,rw:50},{id:'dumb',t:'Turn away 2 people who turn out to be trouble',n:2,rw:70},
   {id:'sold',t:'Sell 10 units under the counter',n:10,rw:80},{id:'cool',t:'Close with heat under 35',n:1,rw:70},{id:'cctv',t:'Use the CCTV 3 times',n:3,rw:40}];
@@ -354,8 +366,9 @@ const total=()=>PK.reduce((a,k)=>a+cnt(k),0);
 const lolN=()=>S.lol.reduce((a,b)=>a+b.q,0);
 const duds=()=>S.inv.vape.reduce((a,b)=>a+b.d,0);
 const stale=()=>S.inv.chop.filter(b=>b.a>=6).reduce((a,b)=>a+b.q,0);
-const spotOn=k=>k==='shelf'||!!S.own[k];
+const spotOn=k=>k==='shelf'||(k==='shop2'?!!S.emp:!!S.own[k]);
 const cap=()=>SPOT_ORDER.reduce((a,k)=>a+(spotOn(k)?SPOTS[k].cap:0),0);
+const lockFree=()=>S.emp&&S.emp.lock?S.emp.lock.cap-S.emp.lock.q:0;
 const pendN=()=>S.pend.filter(p=>p.k!=='lol').reduce((a,p)=>a+p.q,0);
 function allocN(n){const a={};SPOT_ORDER.forEach(k=>{if(!spotOn(k)){a[k]=0;return}a[k]=Math.min(n,SPOTS[k].cap);n-=a[k]});a.shelf+=n;return a}
 const alloc=()=>allocN(total());
@@ -403,7 +416,7 @@ function mkCust(id){
   else{c.want=pick(d.want);c.ask=pick(d.lines[c.want])}
   const tl=d.tells.slice().sort(()=>rnd()-.5);let n=d.kind==='regular'?2:3;if(S.wx==='fog'&&d.kind==='threat')n=2;c.tells=tl.slice(0,n);
   if(['buyer','threat','nosy'].includes(d.kind)&&rnd()<.35){const pool=[].concat(...CAST.filter(x=>x.kind==='threat'||x.kind==='buyer').map(x=>x.tells)).filter(x=>!d.tells.includes(x));c.tells[ri(0,c.tells.length-1)]=pick(pool)}
-  if(d.kind==='threat'&&S.own.lookout)c.tells.push('Your lookout kid whistles twice');
+  if(d.kind==='threat'&&(S.own.lookout||(S.emp&&S.emp.crew.some(x=>x.role==='lookout'&&x.at==='docks'))))c.tells.push('Your lookout kid whistles twice');
   if(S.hint&&id!=='complaint'&&d.kind!=='regular'){c.tells.push(S.hint.who+(d.kind==='threat'?' frowned at this one on the way out':' nodded at this one on the way out'));S.hint=null}
   if(d.kind==='regular'){const r=S.reg[id]||(S.reg[id]={t:5,v:0});r.v++;c.q=r.t>=8?3:2;if(r.t<=2)c.ask='Last chance, friend. '+c.ask}else c.q=id==='docker'?ri(2,3):ri(1,2);
   return c}
@@ -486,7 +499,8 @@ function arrive(p){ // a delivery lands: may be short, seized or a sting
   if(p.seize&&rnd()<p.seize){msg.push(['Customs seized the '+p.who.toLowerCase()+' load','r']);return msg}
   if(p.short&&rnd()<p.short){q=Math.max(1,Math.round(q*(.55+rnd()*.25)));msg.push([p.who+' came up short: '+q+' of '+p.q,'y'])}
   if(p.k==='lol'){S.lol.push({q,a:0});msg.push(['Delivered: '+q+' lollies','g']);return msg}
-  const room=Math.max(0,cap()-total());if(q>room){msg.push(['No room for '+(q-room)+', sent back','r']);q=room}
+  const room=Math.max(0,cap()-total());if(q>room&&S.emp&&S.emp.lock){const lk=Math.min(q-room,S.emp.lock.cap-S.emp.lock.q);S.emp.lock.q+=lk;q-=lk;if(lk)msg.push([lk+' went to the lock-up','g'])}
+  if(q>room){msg.push(['No room for '+(q-room)+', sent back','r']);q=room}
   const d=p.dud?Math.min(q,Math.round(q*p.dud*(.6+rnd()*.8))):0;addInv(p.k,q,d);if(q)msg.push(['Delivered: '+q+' '+PROD[p.k].n.toLowerCase()+' ('+p.who+')','g']);
   const sp=supRec(p.sup);sp.loy=(sp.loy||0)+1;return msg}
 function drops(){ // daytime arrivals through the back door
@@ -504,7 +518,7 @@ function next(){
   if(S.min>=close(S.day)){closeUp();return'close'}
   spawn();save();return'cust'}
 function startRaid(src){const out=Math.min(total(),12);const b=allocN(total()-out);const free={};SPOT_ORDER.forEach(k=>free[k]=spotOn(k)?SPOTS[k].cap-b[k]:0);
-  S.raid={st:'warn',src,out,base:b,free,put:{comp:0,floor:0,freezer:0,shelf:0},back:0,flush:0,tl:0,bribe:100+S.heat*4-(S.camp.land==='pay'?60:0)};S.stats.raids++}
+  S.raid={st:'warn',src,out,base:b,free,put:{comp:0,floor:0,freezer:0,shelf:0,shop2:0},back:0,flush:0,tl:0,bribe:100+S.heat*4-(S.camp.land==='pay'?60:0)};S.stats.raids++}
 function raidBribe(){const R=S.raid;if(!R||R.st!=='warn')return null;const c=R.bribe;if(S.cash<c)return'poor';S.cash-=c;
   if(rnd()<(S.camp.land==='pay'?.75:.55)){S.raid=null;addHeat(-5);feed('The sergeant took the envelope. -$'+c);S.raidMsg={t:'The sergeant counts the envelope, nods and leaves. The raid "found nothing".',fx:[['-$'+c+' bribe','r'],['Heat -5','g']],tone:'meh'};save();return'paid'}
   addHeat(10);R.st='scramble';R.tl=5;R.failed=1;save();return'failed'}
@@ -535,7 +549,7 @@ function closeUp(){
   if(S.mods.tip){addHeat(S.mods.tip);sum.notes.push(['Lucky Lollies tipped off the cops: +'+S.mods.tip+' heat','r']);S.mods.tip=0}
   if(S.own.lookout){S.cash-=20;sum.notes.push(['Lookout kid paid: -$20','y'])}
   if(S.camp.land==='pay'){S.cash-=50;sum.notes.push(['Landlord\u2019s "insurance": -$50','y'])}
-  if(S.own.second){let n=0,v=0;for(let i=0;i<8;i++){const ks=PK.filter(k=>cnt(k)>0);if(!ks.length)break;const k=pick(ks);take(k,1);n++;v+=Math.round(price(k)*.8)}S.cash+=v;S.under+=v;sum.under=S.under;addHeat(4);sum.notes.push(['Second shop sold '+n+' units: +$'+v+', +4 heat',n?'g':'y'])}
+  if(S.emp&&empNight(sum)==='end'){S.sum=sum;S.cust=null;return}
   if(S.mark>0){addHeat(2);sum.notes.push(['Dear prices get talked about: +2 heat','y'])}
   addHeat(-8);sum.notes.push(['Quiet night: -8 heat','g']);
   PK.forEach(k=>S.inv[k].forEach(b=>b.a++));
@@ -550,9 +564,10 @@ function closeUp(){
   delete S.mods.sweep;
   if((S.cash<0&&sum.rent)||S.cash<-200){end('broke');return}
   if(S.heat>=100){end('busted');return}
-  if(S.day===28&&!S.endless){end(S.own.second&&S.cash>=2500&&S.heat<70?'kingpin':'survived');return}
+  if(S.day===28&&S.emp)sum.notes.push(['Four weeks done. The empire carries on: the city ledger has the endings now','y']);
+  if(S.day===28&&!S.endless&&!S.emp){end(S.own.second&&S.cash>=2500&&S.heat<70?'kingpin':'survived');return}
   if(S.cash<0)sum.notes.push(['In the red. Get above $0 before rent day','r']);
-  S.phase='back';S.evq=mkEvents();prices();save()}
+  S.phase='back';S.evq=mkEvents();if(S.emp)empPrep();prices();save()}
 function end(id){S.over={id};S.phase='over';S.best=Math.max(S.best||0,S.day);S.raid=null;S.call=null;save()}
 function mkEvents(){
   const ev=[],d=S.day+1;
@@ -575,10 +590,12 @@ function mkEvents(){
     fake:{h:'Lucky Lollies plays dirty',p:'Their owner was seen handing his nephews cash and a list of shops. Expect fake customers.',o:[['Watch for them','fake']]},
     power:{h:'Power cut',p:'The block lost power overnight. The fridge died for hours.',o:[['Check the lollies','power']]}}[k];
     ev.push(Object.assign({id:k},E))}
+  if(S.emp)empEvents(ev);
   return ev}
 const buyout=()=>1500+Math.max(0,Math.round(S.cash/4));
 function evPick(v){
   const e=S.evq.find(x=>!x.done);if(!e||!e.o.some(o=>o[1]===v))return false;let msg='';
+  if(e.id==='gold'||e.id==='loy'){const m=empEv(v);e.done=1;e.msg=m==='end'?'':m;save();return true}
   if(v==='story'){addHeat(10);S.mods.boostN=2;delete S.mods.story;msg='+10 heat. But more buyers know where you are now.'}
   if(v==='rival'){S.riv.open=1;msg='Their plants will start coming in.'}
   if(v==='pay'){S.camp.land='pay';msg='Boris shakes your hand. Bribes work better now, and he may talk off a dawn raid.'}
@@ -637,13 +654,13 @@ function haggle(){const c=S.call;if(!c||c.hag)return null;const rec=supRec(c.id)
 function cost(){const c=S.call;return c?Math.round(c.unit*c.q*(c.rush?1.25:1)):0}
 function order(){
   const c=S.call;if(!c)return null;const s=SUP[c.id],o=supOffer(c.id);const $$=cost();
-  if(S.cash<$$)return'poor';if(o.k!=='lol'&&total()+pendN()+c.q>cap())return'room';
+  if(S.cash<$$)return'poor';if(o.k!=='lol'&&total()+pendN()+c.q>cap()+lockFree())return'room';
   S.cash-=$$;addHeat(o.risk);const rec=supRec(c.id);
   let day=S.day,min=0;
   if(s.days)day=S.day+s.days;
   else if(!dayTime())day=S.day+1;
   else{min=S.min+Math.round(o.eta*(c.rush?.5:1)*(rec.mood===0?1.3:1));if(min>=close(S.day)){day=S.day+1;min=0}}
-  const p={k:o.k,q:c.q,day,min,who:s.n,sup:c.id,seize:s.seize||0,short:s.short||0,dud:s.dud||0,sting:c.id==='mystery'&&!!S.px.sting};
+  const p={k:o.k,q:c.q,day,min,who:s.n,sup:c.id,seize:s.seize?(S.emp&&S.emp.docker?.05:s.seize):0,short:s.short||0,dud:s.dud||0,sting:c.id==='mystery'&&!!S.px.sting};
   S.pend.push(p);S.call=null;feed('Ordered '+p.q+' '+(o.k==='lol'?'lollies':PROD[o.k].n.toLowerCase())+' from '+s.n+(min?', due '+hhmm(min):day>S.day+1?', due day '+day:', by morning'));
   save();return'ok'}
 
@@ -651,7 +668,7 @@ function order(){
 function openDay(){
   if(S.phase!=='back'||S.evq.some(e=>!e.done))return false;
   S.day++;S.min=open(S.day);S.candy=0;S.under=0;S.sum=null;S.raidMsg=null;S.hint=null;S.feed=[];S.leave=null;S.dropMsg=null;S.evq=[];S.goal=mkGoal();
-  const arr=[];S.pend=S.pend.filter(p=>{if(p.day<=S.day){arr.push(...arrive(p));return false}return true});
+  const arr=S.emp?empRuns():[];S.pend=S.pend.filter(p=>{if(p.day<=S.day){arr.push(...arrive(p));return false}return true});
   const wx=[['rain',4],['sleet',2],['fog',2],['clear',3],['snow',1]];let t=rnd()*wx.reduce((a,x)=>a+x[1],0);for(const [k,w] of wx){if((t-=w)<0){S.wx=k;break}}
   prices();S.paper=paper();S.arr=arr;S.morning=1;S.phase='shop';
   if(S.heat>=50&&rnd()<(S.heat-40)/70){if(S.camp.land==='pay'&&rnd()<.4)S.paper.tip='Boris whispered: a raid nearly came for you this morning. He talked them out of it.';else startRaid('dawn')}
@@ -672,13 +689,129 @@ function paper(){const d=dow(S.day),m=S.mods,h=[];
   if(!h.length)h.push(pick([['TRACTOR QUOTA EXCEEDED AGAIN','Workers celebrate with a moment of silence.'],['CITY BUDGET: MORE GREY PAINT','The council says beige was "too cheerful".'],['BREAD QUEUE NOW "VERY ORDERLY"','A spokesman thanked citizens for their patience.']]));
   const W={rain:'Rain all day. Fewer people out.',sleet:'Sleet. Miserable. Fewer people out.',fog:'Thick fog. Hard to read faces: threats show fewer tells.',clear:'A rare clear day. Busy streets.',snow:'Snow. Hardly anyone out.'}[S.wx];
   return{h:h[0][0],s:h[0][1],more:h.slice(1,3).map(x=>x[0]),wx:W}}
-function upgrade(k){const u=UPS[k];if(!u||S.phase!=='back'||S.own[k]||S.cash<u.cost||(u.wk&&week(S.day)<u.wk))return false;S.cash-=u.cost;S.own[k]=1;save();return true}
+function upgrade(k){const u=UPS[k];if(!u||S.phase!=='back'||S.own[k]||S.cash<u.cost||(u.wk&&week(S.day)<u.wk))return false;S.cash-=u.cost;S.own[k]=1;if(k==='second'){empStart();empPrep()}save();return true}
 function setMark(v){if(S.phase!=='back'||![-1,0,1].includes(v))return false;S.mark=v;save();return true}
 function restart(){const b=S.best,n=S.note;S=fresh();S.best=b;S.note=n||{};prices();S.paper=paper();spawn();save()}
 function keepGoing(){if(!S.over||!['survived','kingpin'].includes(S.over.id))return false;S.endless=1;S.over=null;S.phase='back';S.evq=mkEvents();prices();save();return true}
 
+
+/* ---------- empire: second shop, crew, turf, supply lines, turf war, weekly ledger ---------- */
+const SUBS={port:{n:'Port',d:30,pol:50,lk:0,note:'Warehouse land by the wharves. Build the lock-up here.'},docks:{n:'Docks',d:60,pol:40,lk:0,note:'Home. Your first counter is here.'},flats:{n:'The Flats',d:70,pol:45,lk:0,note:'Tower blocks. Huge demand, nosy neighbours.'},
+  riverside:{n:'Riverside',d:45,pol:25,lk:1,note:'Quiet streets, one Lucky Lollies already.'},centre:{n:'Centre',d:0,pol:100,lk:0,note:'Task force HQ. Nobody opens a front here.',hq:1},market:{n:'Market',d:65,pol:40,lk:1,note:'Busy stalls and a Lucky Lollies on the corner.'},
+  uni:{n:'Uni',d:55,pol:20,lk:2,note:'Students and vapes. Lucky Lollies has two shops.'},oldtown:{n:'Old Town',d:70,pol:30,lk:0,note:'Pensioners and tourists. Council office nearby.'},suburbs:{n:'Suburbs',d:50,pol:20,lk:0,note:'Pension day queues. Slow but safe.'}};
+const SUBK=['port','docks','flats','riverside','centre','market','uni','oldtown','suburbs'];
+const FRONTS={lolly:{n:'Lolly shop',c:1500,cover:.75,sell:1,d:'safe cover'},laund:{n:'Laundromat',c:2000,cover:.9,sell:.6,wash:300,d:'washes cash'},servo:{n:'Servo',c:2600,cover:1,sell:1.25,van:1,d:'late trade, a van'},barber:{n:'Barber',c:1200,cover:.6,sell:.7,d:'regulars only, low heat'}};
+const ROLES={manager:{n:'Shop manager',pay:0,d:'Runs a shop for 15% of its takings'},runner:{n:'Runner',pay:30,d:'Moves 15 units a night'},lookout:{n:'Lookout',pay:20,d:'Cuts heat in one suburb'},muscle:{n:'Muscle',pay:60,d:'Turf war moves, stops plants. Adds heat'},bookkeeper:{n:'Bookkeeper',pay:50,d:'Washes more cash, lowers audit risk'}};
+const NAMES=['Tima','Masha','Aunt Vera','Kostya','Zhenya','Oksana','Gleb','Rita','Fedya','Sveta','Yura','Lena','Misha','Dasha','Arkady','Nina'];
+const MOVES={und:'Undercut',poach:'Poach regulars',tip:'Tip off the cops',muscle:'Send muscle',truce:'Offer a truce',buy:'Buy them out'};
+const E=()=>S.emp;
+function crewMk(role){const used=(E()?E().crew.map(c=>c.nm):[]).concat((E()?E().hire:[]).map(c=>c.nm));const nm=pick(NAMES.filter(n=>!used.includes(n)).concat(['Vanya']));
+  return{id:'c'+Math.floor(rnd()*1e9),nm,role,sk:ri(3,9),loy:ri(45,75),pay:ROLES[role].pay+(role==='manager'?0:ri(-5,10)),at:null}}
+function hireBoard(){E().hire=[0,1,2].map(i=>crewMk(i===0?'manager':pick(['runner','lookout','muscle','bookkeeper','runner','manager'])))}
+function empStart(){if(S.emp)return;S.emp={on:1,shops:[],crew:[],hire:[],lock:null,vans:0,city:10,cityB:0,heat:{},lucky:{},war:{},washed:0,scout:{docks:1},sends:{},moves:{},log:[],wk:{take:{},cuts:0,wash:0},hist:[],gold:0,rbt:0,avoid:0,docker:0,sel:'docks',tab:'map',stake:null,cont:0};
+  SUBK.forEach(k=>{S.emp.heat[k]=SUBS[k].pol/2;S.emp.lucky[k]=SUBS[k].lk});
+  const ly={id:'c_ly',nm:'Cousin Lyosha',role:'manager',sk:6,loy:60,pay:0,at:'s1'};S.emp.crew.push(ly);
+  S.emp.shops.push({id:'s1',sub:'docks',type:'lolly',mgr:'c_ly',stock:0,price:0,last:0,closed:0});hireBoard()}
+const owned=()=>{const o=new Set(['docks']);if(E())E().shops.forEach(s=>o.add(s.sub));return o};
+const crewBy=id=>E().crew.find(c=>c.id===id);
+const capMove=()=>{const e=E();return 10+e.crew.filter(c=>c.role==='runner').length*15+(e.vans+e.shops.filter(s=>s.type==='servo').length)*40};
+const lockQ=()=>E()&&E().lock?E().lock.q:0;
+function empSend(id,d){const e=E();if(!e)return false;const sh=e.shops.find(s=>s.id===id);if(!sh)return false;const cur=e.sends[id]||0;
+  const used=Object.values(e.sends).reduce((a,b)=>a+b,0)-cur;const pool=total()+(e.avoid&&e.rbt?0:lockQ());const nv=clamp(cur+d,0,Math.min(capMove()-used,pool-used));e.sends[id]=nv;save();return true}
+function empPrice(id,v){const sh=E()&&E().shops.find(s=>s.id===id);if(!sh||![-1,0,1].includes(v))return false;sh.price=v;save();return true}
+function empOpen(sub,type){const e=E(),f=FRONTS[type],s=SUBS[sub];if(!e||!f||!s||s.hq||S.phase!=='back'||S.cash<f.c)return false;if(e.shops.some(x=>x.sub===sub&&x.type===type))return false;
+  S.cash-=f.c;const id='s'+(e.shops.length+1)+Math.floor(rnd()*1e4);e.shops.push({id,sub,type,mgr:null,stock:0,price:0,last:0,closed:0});
+  if(e.lucky[sub]>0&&!e.war[sub])e.war[sub]={share:30,ten:10,und:0,truce:0};e.log.unshift('Opened a '+f.n.toLowerCase()+' in '+s.n+'.');save();return id}
+function empScout(sub){const e=E();if(!e||e.scout[sub]||!e.crew.some(c=>c.role==='runner'))return false;e.scout[sub]=2;save();return true}
+function empHire(i){const e=E(),c=e&&e.hire[i];if(!c||e.crew.length>=8||S.cash<c.pay*2+40)return false;S.cash-=c.pay*2+40;e.crew.push(c);e.hire.splice(i,1);save();return true}
+function empFire(id){const e=E();const c=e&&crewBy(id);if(!c)return false;e.crew=e.crew.filter(x=>x!==c);e.shops.forEach(s=>{if(s.mgr===id)s.mgr=null});if(c.loy<35&&rnd()<.3){e.cityB+=15;e.log.unshift(c.nm+' left angry and talked to someone. City heat +15.')}save();return true}
+function empRaise(id){const c=E()&&crewBy(id);if(!c||c.raised)return false;c.pay+=15;c.loy=clamp(c.loy+20,0,100);c.raised=1;save();return true}
+function empAssign(id,where){const e=E(),c=e&&crewBy(id);if(!c)return false;
+  if(c.role==='manager'){const sh=e.shops.find(s=>s.id===where);e.shops.forEach(s=>{if(s.mgr===id)s.mgr=null});if(sh){if(sh.mgr){const o=crewBy(sh.mgr);if(o)o.at=null}sh.mgr=id;c.at=sh.id}else c.at=null}
+  else c.at=where&&SUBS[where]?where:null;save();return true}
+function empMove(sub,m){const e=E(),w=e&&e.war[sub];if(!w||!MOVES[m]||w.done)return false;
+  if(m==='poach'&&S.rep<60)return false;if(m==='muscle'&&!e.crew.some(c=>c.role==='muscle'))return false;if(m==='buy'&&S.cash<3000*e.lucky[sub])return false;
+  e.moves[sub]=e.moves[sub]===m?null:m;save();return true}
+function empLock(){const e=E();if(!e||e.lock||S.cash<1200)return false;S.cash-=1200;e.lock={q:0,cap:300};save();return true}
+function empVan(){const e=E();if(!e||S.cash<1200||e.vans>=3)return false;S.cash-=1200;e.vans++;save();return true}
+function empDocker(){const e=E();if(!e||e.docker||S.cash<200)return false;S.cash-=200;e.docker=7;save();return true}
+function empPrep(){const e=E();if(!e)return;e.rbt=rnd()<.25?1:0;e.avoid=0;e.sends={};e.moves={}}
+function empNight(sum){
+  const e=E(),N=(t,c)=>{sum.notes.push([t,c]);e.log.unshift(t)};const morn=S.day%7===0;
+  // shops trade
+  let take=0,cuts=0;
+  e.shops.forEach(sh=>{const f=FRONTS[sh.type],s=SUBS[sh.sub],m=sh.mgr&&crewBy(sh.mgr),w=e.war[sh.sub];sh.last=0;
+    if(sh.closed>0){sh.closed--;N(SUBS[sh.sub].n+' '+f.n.toLowerCase()+' is staked out. No trade.','y');return}
+    if(!m){N(SUBS[sh.sub].n+' '+f.n.toLowerCase()+' has no manager.','y');return}
+    const pf=sh.price<0?1.3:sh.price>0?.75:1,lk=e.lucky[sh.sub]>0&&!(w&&w.truce)?.75:1;
+    let n=Math.min(sh.stock,Math.round((4+s.d/8)*f.sell*(.55+m.sk/10)*pf*lk*(w&&w.und?1.25:1)*(.8+rnd()*.4)));
+    const unit=26*(sh.price<0?.8:sh.price>0?1.25:1)*(w&&w.und?.8:1);let rev=Math.round(n*unit);sh.stock-=n;
+    if(m.loy<40&&rev){const sk=Math.round(rev*.2);rev-=sk;if(rnd()<.5)N(m.nm+' seems to be skimming from the till.','y')}
+    const cut=Math.round(rev*.15);rev-=cut;cuts+=cut;sh.last=rev;take+=rev;e.wk.take[sh.id]=(e.wk.take[sh.id]||0)+rev;
+    const look=e.crew.some(c=>c.role==='lookout'&&c.at===sh.sub);
+    e.heat[sh.sub]=clamp(e.heat[sh.sub]+n*.9*f.cover*(look?.6:1)+(sh.price>0?2:0),0,100);
+    if(e.lucky[sh.sub]>0&&!(w&&w.truce)&&!e.crew.some(c=>c.role==='muscle'&&c.at===sh.sub)&&rnd()<.25){e.heat[sh.sub]=clamp(e.heat[sh.sub]+12,0,100);if(m.loy<50)N('Lucky Lollies sent a plant into '+SUBS[sh.sub].n+' and '+m.nm+' sold to him. Heat +12.','r')}});
+  S.cash+=take;S.under+=take;sum.under=S.under;if(take)N('Your other shops took $'+take+' after the managers\u2019 cut ($'+cuts+').','g');e.wk.cuts+=cuts;
+  // washing and the books
+  const bk=e.crew.some(c=>c.role==='bookkeeper');
+  e.shops.filter(s=>s.type==='laund'&&!s.closed).forEach(()=>{const a=Math.min(Math.max(0,S.cash),Math.round(FRONTS.laund.wash*(bk?1.5:1)));if(a>0){S.cash-=Math.round(a*.1);e.washed+=a;e.wk.wash+=a;S.audit=Math.max(0,S.audit-8)}});
+  if(bk)S.audit=Math.max(0,S.audit-6);
+  // crew pay and loyalty
+  const pay=e.crew.reduce((a,c)=>a+c.pay,0);if(pay){if(S.cash>=pay){S.cash-=pay;e.crew.forEach(c=>c.loy=clamp(c.loy+1,0,100));e.wk.cuts+=pay}else{e.crew.forEach(c=>c.loy=clamp(c.loy-15,0,100));N('You couldn\u2019t pay the crew. Loyalty drops.','r')}}
+  // raids on the other shops
+  e.shops.forEach(sh=>{const h=e.heat[sh.sub];if(sh.closed||h<60||rnd()>(h-50)/90)return;const f=Math.min(Math.max(0,S.cash),150+Math.min(sh.stock,40)*10);S.cash-=f;const lost=sh.stock;sh.stock=0;e.heat[sh.sub]=clamp(h-25,0,100);
+    N('Police raided your '+SUBS[sh.sub].n+' '+FRONTS[sh.type].n.toLowerCase()+': '+lost+' units gone, $'+f+' fine.','r');const m=sh.mgr&&crewBy(sh.mgr);
+    if(m){if(m.loy<35&&rnd()<.4){e.cityB+=35;e.crew=e.crew.filter(x=>x!==m);sh.mgr=null;N(m.nm+' talked to the police. City heat +35.','r')}else m.loy=clamp(m.loy-10,0,100)}});
+  // cool down and the city
+  SUBK.forEach(k=>{if(k!=='docks')e.heat[k]=clamp(e.heat[k]-6,SUBS[k].pol/4,100)});e.heat.docks=S.heat;
+  Object.keys(e.scout).forEach(k=>{if(e.scout[k]===2)e.scout[k]=1});
+  if(e.docker)e.docker--;
+  e.cityB=Math.max(0,e.cityB-3);
+  const own=[...owned()];e.city=clamp(Math.round(own.reduce((a,k)=>a+e.heat[k],0)/own.length*.7+e.shops.length*4+(S.mods.tf?10:0)+e.cityB),0,100);
+  if(morn){
+    if(e.lock){S.cash-=120;N('Lock-up rent: -$120','y')}
+    e.hist.unshift({wk:week(S.day),take:Object.assign({},e.wk.take),cuts:e.wk.cuts,wash:e.wk.wash,city:e.city,cash:S.cash});e.hist=e.hist.slice(0,6);e.wk={take:{},cuts:0,wash:0};
+    if(e.city>80&&e.shops.length){const sh=e.shops.slice().sort((a,b)=>e.heat[b.sub]-e.heat[a.sub])[0];sh.closed=7;N('The task force is staking out your '+SUBS[sh.sub].n+' shop for a week.','r')}
+    if(rnd()<.3){const open=SUBK.filter(k=>!SUBS[k].hq&&k!=='docks'&&e.lucky[k]<2);if(open.length){const k=pick(open);e.lucky[k]++;if(owned().has(k)&&!e.war[k])e.war[k]={share:30,ten:10,und:0,truce:0};else if(e.war[k])e.war[k].done=0;N('Lucky Lollies opened another shop in '+SUBS[k].n+'.','y')}}
+    hireBoard();e.crew.forEach(c=>c.raised=0);
+    if(own.length>=6&&e.city<50){end('cking');return 'end'}}
+  if(e.city>=100){end('cbust');return 'end'}
+  e.log=e.log.slice(0,30)}
+function empRuns(){ // the night's moves land when the next day opens
+  const e=E(),out=[],N=(t,c)=>{out.push([t,c]);e.log.unshift(t)};
+  // supply runs
+  let moved=0;const tot=Object.values(e.sends).reduce((a,b)=>a+b,0);
+  e.shops.forEach(sh=>{let n=e.sends[sh.id]||0;if(!n)return;let fromLock=Math.min(n,e.avoid&&e.rbt?0:lockQ());if(e.lock)e.lock.q-=fromLock;const fromCounter=Math.min(n-fromLock,total());loseRandom(fromCounter);n=fromLock+fromCounter;
+    if(fromLock&&e.rbt&&!e.avoid&&rnd()<.3){const lost=Math.ceil(n*.4);n-=lost;e.cityB+=5;N('Breath test on the port road: police searched a van. Lost '+lost+' units to '+SUBS[sh.sub].n+'.','r')}
+    sh.stock+=n;moved+=n});
+  if(moved)N('Runs moved '+moved+' units to the shops.','g');
+  e.sends={};
+  // turf war
+  Object.keys(e.war).forEach(k=>{const w=e.war[k];if(w.done)return;const mv=e.moves[k];const nm=SUBS[k].n;if(w.und)w.und--;
+    if(mv==='und'){w.und=3;w.share+=10}
+    if(mv==='poach')w.share+=8;
+    if(mv==='tip'){if(rnd()<.45){e.lucky[k]=Math.max(0,e.lucky[k]-1);N('Your tip-off closed a Lucky Lollies in '+nm+'.','g')}else N('The tip-off in '+nm+' went nowhere.','y');if(rnd()<.3){e.cityB+=10;N('The cops traced the tip back to you. City heat +10.','r')}}
+    if(mv==='muscle'){w.share+=15;w.ten+=25;e.heat[k]=clamp(e.heat[k]+15,0,100)}
+    if(mv==='truce'){w.ten=Math.max(0,w.ten-40);w.share=Math.max(w.share,50);w.truce=1;N('Mr Gold agrees to split '+nm+'.','g')}
+    if(mv==='buy'){const c=3000*e.lucky[k];if(S.cash>=c){S.cash-=c;e.lucky[k]=0;N('You bought out Lucky Lollies in '+nm+' for $'+c+'.','g')}}
+    if(!w.truce){w.ten+=5;if(!mv)w.share-=2}w.share=clamp(w.share,0,100);
+    if(w.share>=80&&e.lucky[k]>0){e.lucky[k]--;w.share=50;N('Lucky Lollies shut a shop in '+nm+'.','g')}
+    if(w.ten>=100){w.ten=40;const at=e.crew.filter(c=>c.role!=='manager'&&(c.at===k||c.role==='muscle'));if(at.length&&rnd()<.6){const c=pick(at);e.crew=e.crew.filter(x=>x!==c);N('A street fight in '+nm+': '+c.nm+' got hurt and quit.','r')}else{e.heat[k]=clamp(e.heat[k]+30,0,100);N('A street fight in '+nm+'. Heat +30.','r')}}
+    if(e.lucky[k]<=0){w.done=1;N(nm+' is yours. Lucky Lollies is out.','g')}});
+  e.moves={};return out}
+function empEvents(ev){const e=E();if(!e)return;
+  if(owned().size>=3&&!e.gold)ev.push({id:'gold',h:'Mr Gold makes an offer',p:'The owner of Lucky Lollies wants the lot: every shop, every corner, tonight. $'+goldOffer()+', and you walk away.',o:[['Take the money','gold'],['Not for sale','nogold']]});
+  const low=e.crew.filter(c=>c.loy<35).sort((a,b)=>a.loy-b.loy)[0];
+  if(low&&rnd()<.6)ev.push({id:'loy',h:'Loyalty check: '+low.nm,p:low.nm+' is unhappy and the task force is asking around. Give them a bigger cut, or let them go before they talk.',o:[['Raise their cut ($15 a night)','raise:'+low.id],['Let them go','fire:'+low.id]]})}
+const goldOffer=()=>Math.round(2500*E().shops.length+E().washed/2+Math.max(0,S.cash)/3);
+function empEv(v){const e=E();if(v==='gold'){S.cash+=goldOffer();end('gbought');return 'end'}
+  if(v==='nogold'){e.gold=1;Object.values(e.war).forEach(w=>{if(!w.done)w.ten+=20});return '"Then we fight for every street." Turf war tension +20.'}
+  if(v.startsWith('raise:')){const c=crewBy(v.slice(6));if(c){c.pay+=15;c.loy=clamp(c.loy+20,0,100)}return 'Loyalty +20.'}
+  if(v.startsWith('fire:')){empFire(v.slice(5));return 'Gone.'}}
+function empRetire(){const e=E();if(!e||e.washed<8000||S.phase!=='back')return false;S.cash+=e.shops.length*1200;end('retire');return true}
+
 window.CandySto={get S(){return S},set S(v){S=v},fresh,migrate,sane,act,next,opts,openDay,evPick,closeUp,spawn,mkCust,alloc,cap,total,cnt,price,CAST,SUP,UPS,upgrade,setMark,restart,keepGoing,
-  dial,haggle,order,setQty,supOffer,phoneOpen,startRaid,raidBribe,raidGo,raidStash,raidTick,raidEnd,lolN,setRnd:f=>{rnd=f},render:()=>render(),draw:t=>draw(t),take,addInv,stale,duds,pendN};
+  dial,haggle,order,setQty,empStart,empNight,empSend,empPrice,empOpen,empScout,empHire,empFire,empRaise,empAssign,empMove,empLock,empVan,empDocker,empRetire,owned,capMove,SUBS,FRONTS,renderEmp:()=>renderEmp(),supOffer,phoneOpen,startRaid,raidBribe,raidGo,raidStash,raidTick,raidEnd,lolN,setRnd:f=>{rnd=f},render:()=>render(),draw:t=>draw(t),take,addInv,stale,duds,pendN};
 
 /* ---------- pixel drawing: 320x180 units at 2x, so .5 steps are real pixels ---------- */
 const W=320,H=180,cv=document.getElementById('cv'),X=cv.getContext('2d');
@@ -962,6 +1095,7 @@ function render(){
   if(sh)renderCounter();else $('bub').hidden=true;
   if(S.phase==='back')renderBack();
   if(S.phase==='over')renderOver();else $('over').hidden=true;
+  if(!$('emp').hidden){if(S.phase!=='back')$('emp').hidden=true;else renderEmp()}
   if(!$('ph').hidden){if(S.phase==='over'||S.raid)$('ph').hidden=true;else renderPhone()}}
 function renderCounter(){
   const bub=$('bub'),mo=$('morning'),rb=$('raidBox'),res=$('res');mo.hidden=true;rb.hidden=true;res.hidden=true;
@@ -999,7 +1133,7 @@ function renderBack(){
   const s=S.sum||{notes:[],candy:0,under:0};const lim=S.own.books?8:4;
   $('night').innerHTML='<div class="hd">DAY '+S.day+' LEDGER <span>'+DOW[dow(S.day)]+'</span></div><div class="ledger"><div>Front books (lollies)<b>$'+s.candy+'</b>'+(s.under>Math.max(40,s.candy*lim)?'too small to explain your takings':'believable for a lolly shop')+'</div><div class="real">Real books<b>$'+(s.candy+s.under)+'</b>$'+s.under+' under the counter</div></div>'+
     '<div class="mt h" style="margin-bottom:6px">AUDIT RISK <div class="m"><i style="width:'+S.audit+'%"></i></div><b>'+S.audit+'</b></div>'+fx(s.notes)+
-    '<p style="font-size:10.5px;color:#e8b13a;margin:0">Rent of $'+(rentFor(week(S.day+1))+(S.camp.land==='refuse'?150:0))+' is due '+(S.day%7===6?'tomorrow night':'in '+(7-S.day%7)+' days')+'.</p>'+(S.day===27&&!S.endless?'<p style="font-size:10.5px;color:#e8b13a;margin:0">Tomorrow is the last day of the four weeks. To end as kingpin: second shop, $2500 and heat under 70.</p>':'');
+    '<p style="font-size:10.5px;color:#e8b13a;margin:0">Rent of $'+(rentFor(week(S.day+1))+(S.camp.land==='refuse'?150:0))+' is due '+(S.day%7===6?'tomorrow night':'in '+(7-S.day%7)+' days')+'.</p>'+(S.day===27&&!S.endless&&!S.emp?'<p style="font-size:10.5px;color:#e8b13a;margin:0">Tomorrow is the last day of the four weeks. To end as kingpin: second shop, $2500 and heat under 70.</p>':'');
   const e=S.evq.find(x=>!x.done);
   $('evBox').innerHTML=S.evq.filter(x=>x.done).map(x=>'<div class="ev old"><h3>'+esc(x.h)+'</h3><p>'+esc(x.msg||'Noted.')+'</p></div>').join('')+
     (e?'<div class="ev"><h3>'+esc(e.h)+'</h3><p>'+esc(e.p)+'</p>'+(e.msg?'<p style="color:#e2574c">'+esc(e.msg)+'</p>':'')+'<div class="row">'+e.o.map(([l,v])=>'<button data-e="'+v+'" type="button">'+esc(l)+'</button>').join('')+'</div></div>':'');
@@ -1007,11 +1141,12 @@ function renderBack(){
   $('markSeg').innerHTML=MARK.map(([v,l,d])=>'<button type="button" data-m="'+v+'" aria-pressed="'+(S.mark===v)+'">'+l+'<span>'+d+'</span></button>').join('');
   $('markSeg').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{setMark(+b.dataset.m);render()});
   const a=alloc();$('capTxt').textContent=total()+(pendN()?' (+'+pendN()+' due)':'')+' / '+cap();
-  $('spots').innerHTML=['shelf','freezer','comp','floor'].map(k=>{const on=spotOn(k);return'<div class="spot'+(on?'':' off')+'"><span>'+SPOTS[k].n+(on?'':' (not built)')+'</span><span>'+(on?a[k]+' / '+SPOTS[k].cap+' · raids find '+Math.round(SPOTS[k].find*100)+'%':'')+'</span><div class="m"><i style="width:'+(on?a[k]/SPOTS[k].cap*100:0)+'%"></i></div></div>'}).join('');
+  $('spots').innerHTML=['shelf','freezer','comp','floor'].concat(S.emp?['shop2']:[]).map(k=>{const on=spotOn(k);return'<div class="spot'+(on?'':' off')+'"><span>'+SPOTS[k].n+(on?'':' (not built)')+'</span><span>'+(on?a[k]+' / '+SPOTS[k].cap+' · raids find '+Math.round(SPOTS[k].find*100)+'%':'')+'</span><div class="m"><i style="width:'+(on?a[k]/SPOTS[k].cap*100:0)+'%"></i></div></div>'}).join('');
   $('pendList').innerHTML=S.pend.length?S.pend.map(p=>'<div style="font-size:11px;margin-bottom:3px">'+p.q+' '+(p.k==='lol'?'lollies':PROD[p.k].n.toLowerCase())+' from '+esc(p.who)+' · '+(p.day>S.day+1?'day '+p.day:'by morning')+'</div>').join(''):'<div style="font-size:11px;color:#a8a18c">Nothing ordered. Use the burner phone to call suppliers.</div>';
   $('ups').innerHTML=Object.keys(UPS).map(k=>{const u=UPS[k],own=S.own[k],lock=u.wk&&week(S.day)<u.wk;return'<div class="offer"><div class="nm"><b>'+u.n+'</b><span>'+u.d+(lock?' · from week '+u.wk:'')+'</span></div><button class="buy'+(own?' done':'')+'" data-u="'+k+'" type="button"'+(own||lock||S.cash<u.cost?' disabled':'')+'>'+(own?'Built':'$'+u.cost)+'</button></div>'}).join('');
   $('ups').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{upgrade(b.dataset.u);render()});
-  $('openBtn').disabled=!!e;$('openBtn').className='go'+(e?' grey':'');$('openBtn').textContent=e?'DEAL WITH THE NEWS FIRST':'OPEN DAY '+(S.day+1)}
+  $('empBtn').hidden=!S.emp;$('openBtn').disabled=!!e;$('openBtn').className='go'+(e?' grey':'');$('openBtn').textContent=e?'DEAL WITH THE NEWS FIRST':'OPEN DAY '+(S.day+1)}
+$('empBtn').onclick=()=>{$('emp').hidden=false;render()};$('empX').onclick=()=>{$('emp').hidden=true;render()};
 $('openBtn').onclick=()=>{if(openDay()){render();window.scrollTo&&window.scrollTo(0,0)}};
 function renderPhone(){
   const L=$('lcd'),Kp=$('keys'),c=S.call,day=dayTime();
@@ -1022,7 +1157,7 @@ function renderPhone(){
       '<p style="margin-top:6px">'+(day?'Each call takes 10 minutes of shop time.':'Night orders arrive by morning.')+' Stars mean a loyal supplier with better prices.</p>';
     Kp.innerHTML='<button class="end" type="button" id="phX">CLOSE</button><button type="button" id="phT" disabled>'+(day?hhmm(S.min):'NIGHT')+'</button>';
     L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{dial(b.dataset.c);render()});$('phX').onclick=()=>{$('ph').hidden=true;S.call=null;render()};return}
-  const s=SUP[c.id],o=supOffer(c.id),room=cap()-total()-pendN(),fits=o.k==='lol'||c.q<=room;
+  const s=SUP[c.id],o=supOffer(c.id),room=cap()-total()-pendN()+lockFree(),fits=o.k==='lol'||c.q<=room;
   L.innerHTML='<h3>'+esc(s.n.toUpperCase())+'<span>'+o.mood+'</span></h3><p>'+esc(s.note)+'.</p>'+(o.k==='any'?'<p>Today it\u2019s '+PROD[S.px.mysteryK].n.toLowerCase()+'.</p>':'')+(c.msg?'<p><b>'+esc(c.msg)+'</b></p>':'')+
     '<div class="q">'+o.lots.map(q=>'<button type="button" data-q="'+q+'" aria-pressed="'+(c.q===q)+'"'+(o.k!=='lol'&&q>room?' disabled':'')+'>'+q+'</button>').join('')+'</div>'+
     '<p>$'+c.unit.toFixed(2)+' each'+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
@@ -1039,7 +1174,7 @@ function renderNb(){$('nbCard').innerHTML='<h2>NOTEBOOK</h2><p style="font-size:
 $('nbBtn').onclick=()=>{renderNb();$('nb').hidden=false};
 function renderOver(){
   const o=S.over||{id:'busted'};const E={busted:['BUSTED','The heat hit 100. The council padlocked the door and your face is on the evening news.'],broke:['BROKE','You couldn\u2019t cover the bills. The landlord changed the locks.'],
-    bought:['BOUGHT OUT','You took Lucky Lollies\u2019 envelope and walked away. Somewhere warm, maybe.'],kingpin:['KINGPIN','Four weeks, two shops and a stack of cash. The whole block buys from you now.'],survived:['SMALL TIME','Four weeks and you\u2019re still standing. Not rich, not caught.']}[o.id]||['SHUT','The shop is shut.'];
+    bought:['BOUGHT OUT','You took Lucky Lollies\u2019 envelope and walked away. Somewhere warm, maybe.'],kingpin:['KINGPIN','Four weeks, two shops and a stack of cash. The whole block buys from you now.'],survived:['SMALL TIME','Four weeks and you\u2019re still standing. Not rich, not caught.'],cking:['KINGPIN OF THE CITY','Six suburbs, and the task force can\u2019t touch you. Every lolly in town goes through your hands.'],retire:['RETIRED CLEAN','The money is washed, the fronts are sold. Nobody can prove a thing.'],gbought:['BOUGHT OUT','Mr Gold bought the lot. You walk away rich, and he gets the headache.'],cbust:['BUSTED','The task force kicked in every door on the same night. Someone talked.']}[o.id]||['SHUT','The shop is shut.'];
   const cont=o.id==='survived'||o.id==='kingpin';
   $('overCard').innerHTML='<h2>'+E[0]+'</h2><p>'+E[1]+'</p><div class="sum"><span class="t">Days open</span><b>'+S.day+'</b><span class="t">Total takings</span><b>$'+Math.round(S.tot)+'</b><span class="t">Cash</span><b>'+money(S.cash)+'</b><span class="t">Units sold</span><b>'+S.stats.sold+'</b><span class="t">Raids survived clean</span><b>'+S.stats.clean+' of '+S.stats.raids+'</b><span class="t">Best run</span><b>'+S.best+' days</b></div><br>'+
     (cont?'<button class="go green" id="contBtn" type="button">KEEP PLAYING (ENDLESS)</button>':'')+'<button class="go" id="againBtn" type="button">START AGAIN</button>';
@@ -1047,6 +1182,79 @@ function renderOver(){
   if($('contBtn'))$('contBtn').onclick=()=>{keepGoing();render()};
   $('againBtn').onclick=()=>{restart();render()}}
 $('helpBtn').onclick=()=>{$('help').hidden=false};$('helpOk').onclick=()=>{$('help').hidden=true;try{localStorage.setItem(SEEN,'1')}catch(e){}};
+
+
+/* ---------- empire screens ---------- */
+const TABS=[['map','MAP'],['shops','SHOPS'],['crew','CREW'],['supply','SUPPLY'],['turf','TURF'],['ledger','LEDGER']];
+const bar=(v,c)=>'<span class="eb"><i style="width:'+clamp(v,0,100)+'%;background:'+c+'"></i></span>';
+const subState=k=>{const e=E();if(SUBS[k].hq)return'hq';const o=owned().has(k),l=e.lucky[k]>0;return o&&l?'war':o?'own':l?'luck':'open'};
+function drawMap(cv){const c=cv.getContext('2d'),e=E();c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};const T=(s,x,y,col)=>{s=String(s).toUpperCase();c.fillStyle=col;for(let i=0;i<s.length;i++){const g=FONT[s[i]]||FONT[' '];for(let j=0;j<15;j++)if(g[j]==='1')c.fillRect(x+i*4+j%3,y+Math.floor(j/3),1,1)}};
+  R(0,0,300,186,'#15140f');for(let i=0;i<300;i+=3)for(let j=(i/3)%2;j<186;j+=6)R(i,j,1,1,'#1c1b15');
+  const COL={own:'#8a6a22',war:'#7c2a23',luck:'#2f4a2a',open:'#34322a',hq:'#26303a'};
+  SUBK.forEach((k,i)=>{const x=6+(i%3)*98,y=6+Math.floor(i/3)*60,w=92,h=54,st=subState(k),sel=e.sel===k;
+    R(x-1,y-1,w+2,h+2,sel?'#e8b13a':'#0b0a08');R(x,y,w,h,COL[st]);
+    for(let b=0;b<7;b++){const bx=x+4+((b*29+i*13)%78),by=y+12+((b*17+i*7)%26),bw=6+(b*5%8),bh=8+(b*7%12);R(bx,by,bw,bh,'rgba(0,0,0,.35)');for(let wy=by+2;wy<by+bh-1;wy+=3)for(let wx=bx+1;wx<bx+bw-1;wx+=2)if(hash(wx*7+wy*13+i)>.6)R(wx,wy,1,1,'rgba(240,200,110,.55)')}
+    if(k==='port'){for(let n=0;n<4;n++)R(x+8+n*10,y+40,8,6,['#a8332b','#3a6a8a','#c8a03a','#5a7a4a'][n]);R(x+60,y+14,2,30,'#8a8574');R(x+48,y+14,26,2,'#8a8574')}
+    if(k==='riverside'||k==='centre'){R(x,y+44,w,6,'#2a3a4a');for(let n=0;n<w;n+=5)R(x+n,y+46,2,1,'#3a5068')}
+    if(k==='centre'){R(x+34,y+14,24,24,'#3a4450');R(x+42,y+8,8,6,'#3a4450');T('TF',x+40,y+22,'#9fb6c8')}
+    T(SUBS[k].n,x+3,y+3,'#e4ddc8');
+    const sh=e.shops.filter(s=>s.sub===k).length+(k==='docks'?1:0);for(let n=0;n<sh;n++)R(x+w-8-n*7,y+3,5,5,'#e8b13a');
+    for(let n=0;n<e.lucky[k];n++)R(x+w-8-n*7,y+h-8,5,5,'#5d9a3a');
+    if(!SUBS[k].hq){const hh=Math.round(e.heat[k]/100*(w-8));R(x+4,y+h-3,w-8,1,'#0b0a08');R(x+4,y+h-3,hh,1,e.heat[k]>60?'#e2574c':'#e8b13a')}
+    if(k==='port'&&e.lock)T('LOCK-UP',x+3,y+10,'#e8b13a');if(e.scout[k]===2)T('SCOUTING',x+3,y+10,'#9cc25a')})}
+function renderEmp(){const e=E(),B=$('empBody');if(!e){$('emp').hidden=true;return}
+  $('empTabs').innerHTML=TABS.map(([k,l])=>'<button type="button" data-t="'+k+'" aria-pressed="'+(e.tab===k)+'">'+l+'</button>').join('');
+  $('empTabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{e.tab=b.dataset.t;renderEmp()});
+  $('empHd').innerHTML='CITY · WEEK '+week(S.day)+'<span>'+money(S.cash)+' · city heat '+e.city+'</span>';
+  let h='';const own=owned();
+  if(e.tab==='map'){const k=e.sel,s=SUBS[k],st=subState(k),sc=e.scout[k]||own.has(k);
+    h='<div class="mapw"><canvas id="mapCv" width="600" height="372"></canvas><div class="mapg">'+SUBK.map(x=>'<button type="button" data-s="'+x+'" aria-label="'+SUBS[x].n+'"></button>').join('')+'</div></div>'+
+      '<div class="key"><span style="background:#8a6a22"></span>yours<span style="background:#2f4a2a"></span>Lucky Lollies<span style="background:#7c2a23"></span>turf war<span style="background:#34322a"></span>open</div>'+
+      '<div class="panel"><div class="hd">'+s.n.toUpperCase()+'<span>'+({own:'yours',war:'turf war',luck:'Lucky Lollies x'+e.lucky[k],open:'nobody here yet',hq:'task force HQ'})[st]+'</span></div><p class="sm">'+s.note+'</p>'+
+      (s.hq?'':'<p class="sm">Demand '+(sc?s.d:'?')+' · Police '+(sc?s.pol:'?')+' · Heat '+Math.round(e.heat[k])+' · Lucky shops '+e.lucky[k]+'</p>')+
+      (k==='port'&&!e.lock?'<div class="offer"><div class="nm"><b>Lock-up</b><span>Holds 300 units. $120 a week rent. Night orders that don\u2019t fit go here</span></div><button class="buy" type="button" id="bLock"'+(S.cash<1200?' disabled':'')+'>$1200</button></div>':'')+
+      (s.hq?'':(!sc?'<button class="go grey" type="button" id="bScout"'+(e.crew.some(c=>c.role==='runner')?'':' disabled')+'>'+(e.crew.some(c=>c.role==='runner')?'SEND A RUNNER TO SCOUT (1 NIGHT)':'HIRE A RUNNER TO SCOUT')+'</button>':'')+
+        '<div class="hd" style="margin-top:8px">PUT A FRONT HERE</div>'+Object.keys(FRONTS).map(t=>{const f=FRONTS[t],has=e.shops.some(x=>x.sub===k&&x.type===t);return'<div class="offer"><div class="nm"><b>'+f.n+'</b><span>'+f.d+'</span></div><button class="buy'+(has?' done':'')+'" type="button" data-f="'+t+'"'+(has||S.cash<f.c?' disabled':'')+'>'+(has?'Open':'$'+f.c)+'</button></div>'}).join(''))+'</div>'}
+  if(e.tab==='shops'){const pool=total()+lockQ(),used=Object.values(e.sends).reduce((a,b)=>a+b,0);
+    h='<p class="sm">Tonight\u2019s runs: '+used+' of '+capMove()+' units can move. You have '+total()+' under the counter'+(e.lock?' and '+lockQ()+' in the lock-up':'')+'.</p>'+
+      (e.shops.length?e.shops.map(sh=>{const m=sh.mgr&&crewBy(sh.mgr);return'<div class="panel shop"><div class="hd">'+SUBS[sh.sub].n.toUpperCase()+' · '+FRONTS[sh.type].n.toUpperCase()+'<span>'+(sh.closed?'staked out '+sh.closed+' nights':'last night $'+sh.last)+'</span></div>'+
+        '<p class="sm">Manager: <b>'+(m?esc(m.nm)+'</b> (skill '+m.sk+', loyalty '+m.loy+')':'none</b>. Give one a job on the crew screen')+' · stock '+sh.stock+' · heat '+Math.round(e.heat[sh.sub])+'</p>'+
+        '<div class="row2"><span>Send</span><button type="button" data-sd="'+sh.id+'" data-v="-5">-5</button><b>'+(e.sends[sh.id]||0)+'</b><button type="button" data-sd="'+sh.id+'" data-v="5">+5</button></div>'+
+        '<div class="seg">'+MARK.map(([v,l])=>'<button type="button" data-pr="'+sh.id+'" data-v="'+v+'" aria-pressed="'+(sh.price===v)+'">'+l+'</button>').join('')+'</div></div>'}).join(''):'<p class="sm">No other shops yet. Open a front on the map.</p>')}
+  if(e.tab==='crew'){const free=e.shops.filter(s=>!s.mgr);
+    h='<p class="sm">'+e.crew.length+' of 8 slots. Paid each night: $'+e.crew.reduce((a,c)=>a+c.pay,0)+' plus managers\u2019 15% cut.</p>'+e.crew.map(c=>{const where=c.role==='manager'?(c.at?SUBS[(e.shops.find(s=>s.id===c.at)||{sub:'docks'}).sub].n:'no shop'):c.role==='runner'||c.role==='bookkeeper'?'everywhere':c.at?SUBS[c.at].n:'not placed';
+      const opts=c.role==='manager'?e.shops.filter(s=>!s.mgr||s.mgr===c.id).map(s=>[s.id,SUBS[s.sub].n+' '+FRONTS[s.type].n.toLowerCase()]):(c.role==='lookout'||c.role==='muscle')?[...own].map(k=>[k,SUBS[k].n]):[];
+      return'<div class="panel crew"><div class="hd">'+esc(c.nm).toUpperCase()+'<span>'+ROLES[c.role].n+' · '+where+'</span></div><p class="sm">'+ROLES[c.role].d+'. '+(c.pay?'$'+c.pay+' a night.':'')+'</p>'+
+        '<div class="bars"><span>SKILL</span>'+bar(c.sk*10,'#6aa0b0')+'<span>LOYALTY</span>'+bar(c.loy,c.loy<35?'#e2574c':'#9cc25a')+'</div><div class="row3">'+
+        (opts.length?'<select data-as="'+c.id+'"><option value="">Give a job…</option>'+opts.map(([v,l])=>'<option value="'+v+'"'+((c.at===v)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>':'')+
+        '<button type="button" data-ra="'+c.id+'"'+(c.raised?' disabled':'')+'>Raise cut</button><button type="button" data-fi="'+c.id+'">Let go</button></div></div>'}).join('')+
+      '<div class="hd" style="margin-top:6px">HIRE BOARD<span>new faces each week</span></div>'+e.hire.map((c,i)=>'<div class="offer"><div class="nm"><b>'+esc(c.nm)+' · '+ROLES[c.role].n+'</b><span>Skill '+c.sk+' · loyalty '+c.loy+(c.pay?' · $'+c.pay+' a night':'')+'</span></div><button class="buy" type="button" data-hi="'+i+'"'+(e.crew.length>=8||S.cash<c.pay*2+40?' disabled':'')+'>$'+(c.pay*2+40)+'</button></div>').join('')+(free.length?'<p class="sm" style="color:#e8b13a">'+free.length+' shop'+(free.length>1?'s need':' needs')+' a manager.</p>':'')}
+  if(e.tab==='supply'){h='<div class="panel"><div class="hd">ROUTES TONIGHT<span>'+capMove()+' units a night</span></div><p class="sm">Every night you can move 10 units yourself, 15 per runner and 40 per van (a servo comes with one). Set what goes where on the shops screen.</p>'+
+      '<p class="sm">Lock-up: '+(e.lock?lockQ()+' / 300 units':'not built. Build it in the Port on the map')+' · Vans: '+e.vans+'</p>'+
+      (e.rbt?'<div class="ev"><h3>Breath test on the port road</h3><p>Police have a checkpoint on the port road tonight. Each van from the lock-up has a 30% chance of a search.</p><div class="row"><button type="button" id="bAvoid" aria-pressed="'+!!e.avoid+'">'+(e.avoid?'Avoiding it: lock-up stock stays put':'Avoid the port road tonight')+'</button></div></div>':'')+
+      '<div class="offer"><div class="nm"><b>Second van</b><span>+40 units a night. Up to 3</span></div><button class="buy" type="button" id="bVan"'+(S.cash<1200||e.vans>=3?' disabled':'')+'>$1200</button></div>'+
+      '<div class="offer"><div class="nm"><b>Bribe a docker</b><span>Port container customs risk drops to 5% for a week</span></div><button class="buy'+(e.docker?' done':'')+'" type="button" id="bDock"'+(e.docker||S.cash<200?' disabled':'')+'>'+(e.docker?e.docker+' nights left':'$200')+'</button></div></div>'}
+  if(e.tab==='turf'){const ws=Object.keys(e.war).filter(k=>!e.war[k].done);
+    h=ws.length?ws.map(k=>{const w=e.war[k];return'<div class="panel"><div class="hd">'+SUBS[k].n.toUpperCase()+' · YOU VS LUCKY<span>'+e.lucky[k]+' Lucky shop'+(e.lucky[k]>1?'s':'')+(w.truce?' · truce':'')+'</span></div>'+
+      '<div class="bars"><span>SHARE</span>'+bar(w.share,'#e8b13a')+'<span>TENSION</span>'+bar(w.ten,'#e2574c')+'</div><p class="sm">At 80% share they shut a shop. At 100 tension there\u2019s a street fight.</p><div class="moves">'+
+      Object.keys(MOVES).map(m=>{const dis=(m==='poach'&&S.rep<60)||(m==='muscle'&&!e.crew.some(c=>c.role==='muscle'))||(m==='buy'&&S.cash<3000*e.lucky[k])||(w.truce&&m!=='buy');
+        return'<button type="button" data-mv="'+m+'" data-sub="'+k+'" aria-pressed="'+(e.moves[k]===m)+'"'+(dis?' disabled':'')+'>'+MOVES[m]+'<span>'+({und:'-20% here for 3 nights, wins share',poach:'needs street 60',tip:'may close a shop, may trace back',muscle:'big share, big tension, +heat',truce:'split the suburb',buy:'$'+(3000*e.lucky[k])+', ends it'})[m]+'</span></button>'}).join('')+'</div></div>'}).join(''):'<p class="sm">No turf war. Open a front where Lucky Lollies trades to start one.</p>'}
+  if(e.tab==='ledger'){const wk=e.wk;h='<div class="panel"><div class="hd">THIS WEEK SO FAR<span>week '+week(S.day)+'</span></div><div class="sum">'+e.shops.map(sh=>'<span class="t">'+SUBS[sh.sub].n+' · '+FRONTS[sh.type].n+' (heat '+Math.round(e.heat[sh.sub])+')</span><b>$'+(wk.take[sh.id]||0)+'</b>').join('')+'<span class="t">Crew pay and cuts</span><b>-$'+wk.cuts+'</b><span class="t">Washed through laundromats</span><b>$'+wk.wash+'</b><span class="t">Washed in total</span><b>$'+e.washed+'</b></div></div>'+
+      '<div class="panel"><div class="hd">TASK FORCE ATTENTION<span>'+e.city+'</span></div>'+bar(e.city,e.city>80?'#e2574c':'#e8b13a')+'<p class="sm">Over 80 at the week\u2019s end, they stake out one shop for a week. At 100 you\u2019re busted.</p></div>'+
+      '<div class="panel"><div class="hd">HOW IT CAN END</div><p class="sm"><b>Kingpin of the city:</b> shops in 6 suburbs ('+own.size+' now) and task force under 50 at a week\u2019s end.<br><b>Retire clean:</b> wash $8000 ($'+e.washed+' now), then sell every front.<br><b>Bought out:</b> Mr Gold makes an offer once you hold 3 suburbs.<br><b>Busted:</b> task force hits 100, or someone talks.</p>'+
+      (e.washed>=8000?'<button class="go green" type="button" id="bRetire">RETIRE CLEAN</button>':'')+'</div>'+
+      (e.hist.length?'<div class="panel"><div class="hd">PAST WEEKS</div><div class="sum">'+e.hist.map(x=>'<span class="t">Week '+x.wk+' · task force '+x.city+'</span><b>$'+Object.values(x.take).reduce((a,b)=>a+b,0)+'</b>').join('')+'</div></div>':'')+
+      (e.log.length?'<div class="panel"><div class="hd">LAST NIGHT</div>'+e.log.slice(0,6).map(t=>'<p class="sm">'+esc(t)+'</p>').join('')+'</div>':'')}
+  B.innerHTML=h;
+  const on=(sel,f)=>B.querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b);render()});
+  if($('mapCv')){drawMap($('mapCv'));on('[data-s]',b=>{e.sel=b.dataset.s})}
+  on('[data-f]',b=>empOpen(e.sel,b.dataset.f));if($('bScout'))$('bScout').onclick=()=>{empScout(e.sel);render()};if($('bLock'))$('bLock').onclick=()=>{empLock();render()};
+  on('[data-sd]',b=>empSend(b.dataset.sd,+b.dataset.v));on('[data-pr]',b=>empPrice(b.dataset.pr,+b.dataset.v));
+  B.querySelectorAll('[data-as]').forEach(s=>s.onchange=()=>{empAssign(s.dataset.as,s.value);render()});
+  on('[data-ra]',b=>empRaise(b.dataset.ra));on('[data-fi]',b=>empFire(b.dataset.fi));on('[data-hi]',b=>empHire(+b.dataset.hi));
+  if($('bAvoid'))$('bAvoid').onclick=()=>{e.avoid=e.avoid?0:1;e.sends={};save();render()};if($('bVan'))$('bVan').onclick=()=>{empVan();render()};if($('bDock'))$('bDock').onclick=()=>{empDocker();render()};
+  on('[data-mv]',b=>empMove(b.dataset.sub,b.dataset.mv));if($('bRetire'))$('bRetire').onclick=()=>{empRetire();$('emp').hidden=true;render()}}
 
 let t0=null,lastT=0,lastR=0;
 function draw(t){X.setTransform(2,0,0,2,0,0);X.imageSmoothingEnabled=false;if(S.phase==='back')drawBack(t);else drawCounter(t)}
@@ -1056,7 +1264,7 @@ function loop(ms){if(t0===null)t0=ms;const t=(ms-t0)/1000,dt=Math.min(.25,Math.m
   if(S.raid&&S.raid.st==='scramble'){raidTick(dt);if(t-lastR>.25||!S.raid){lastR=t;render()}}
   try{draw(t)}catch(e){}requestAnimationFrame(loop)}
 
-S=load()||fresh();prices();if(!S.paper)S.paper=paper();if(S.phase==='shop'&&!S.cust&&!S.res&&!S.raid&&!S.raidMsg)spawn();
+S=load()||fresh();if(S.own.second&&!S.emp){empStart();if(S.phase==='back')empPrep()}prices();if(!S.paper)S.paper=paper();if(S.phase==='shop'&&!S.cust&&!S.res&&!S.raid&&!S.raidMsg)spawn();
 render();
 try{if(!localStorage.getItem(SEEN))$('help').hidden=false}catch(e){}
 requestAnimationFrame(loop);
