@@ -149,7 +149,7 @@ h1 em{font-style:normal;color:#d68aa0}
 </head>
 <body>
 <div class="app">
-  <div class="top"><h1>CANDY STO<em>'</em></h1><nav><button id="helpBtn" type="button">How to play</button><a href="/">Home</a></nav></div>
+  <div class="top"><h1>CANDY STO<em>'</em></h1><nav><button id="helpBtn" type="button">How to play</button><button id="setBtn" type="button">Settings</button><a href="/">Home</a></nav></div>
   <div class="bar">
     <div><small id="vDow">Mon · week 1</small><b id="vDay">1 · 8:00</b></div>
     <div><small>Cash</small><b class="cash" id="vCash">$0</b></div>
@@ -206,6 +206,11 @@ h1 em{font-style:normal;color:#d68aa0}
 <div class="ov" id="nb" hidden><div class="card nb" id="nbCard"></div></div>
 <div class="ov" id="ph" hidden><div class="phone"><div class="ear"></div><div class="lcd" id="lcd"></div><div class="keys" id="keys"></div></div></div>
 <div class="ov" id="emp" hidden><div class="card empc"><div class="hd" id="empHd"></div><div class="tabs" id="empTabs"></div><div id="empBody"></div><button class="go" id="empX" type="button">BACK TO THE BACK ROOM</button></div></div>
+<div class="ov" id="set" hidden><div class="card"><h2>SETTINGS</h2>
+  <div id="setMain"><p>Start a fresh four weeks from day 1 with $300. Your notebook and best run are kept.</p><button class="go red" id="rsRun" type="button">RESET THIS RUN</button>
+  <p style="margin-top:12px">Or wipe everything, including the notebook and best run.</p><button class="go grey" id="rsAll" type="button">WIPE ALL SAVED DATA</button></div>
+  <div id="setSure" hidden><p id="sureTxt"></p><button class="go red" id="sureYes" type="button">YES, RESET</button><button class="go grey" id="sureNo" type="button">CANCEL</button></div>
+  <br><button class="go" id="setX" type="button">CLOSE</button></div></div>
 <div class="ov" id="over" hidden><div class="card" id="overCard"></div></div>
 
 <script>
@@ -1181,6 +1186,11 @@ function renderOver(){
   $('over').hidden=false;
   if($('contBtn'))$('contBtn').onclick=()=>{keepGoing();render()};
   $('againBtn').onclick=()=>{restart();render()}}
+let wipe=0;const setShow=sure=>{$('setMain').hidden=sure;$('setSure').hidden=!sure};
+$('setBtn').onclick=()=>{setShow(false);$('set').hidden=false};$('setX').onclick=()=>{$('set').hidden=true};$('sureNo').onclick=()=>setShow(false);
+$('rsRun').onclick=()=>{wipe=0;$('sureTxt').textContent='Reset this run? Your shop, cash, stock and empire go back to day 1. This can\u2019t be undone.';setShow(true)};
+$('rsAll').onclick=()=>{wipe=1;$('sureTxt').textContent='Wipe everything? The run, the notebook and your best run are all deleted. This can\u2019t be undone.';setShow(true)};
+$('sureYes').onclick=()=>{if(wipe){S=fresh();S.best=0;S.note={};prices();S.paper=paper();spawn();save()}else restart();['set','emp','ph','nb','over'].forEach(id=>$(id).hidden=true);render()};
 $('helpBtn').onclick=()=>{$('help').hidden=false};$('helpOk').onclick=()=>{$('help').hidden=true;try{localStorage.setItem(SEEN,'1')}catch(e){}};
 
 
