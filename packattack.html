@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pack Attack</title>
+<meta name="description" content="Pack Attack: a real-time lane card game. Your pack of darts is your health. Deploy cigarettes as minions against street, bird and rival smoker hazards.">
+<meta name="theme-color" content="#23221d">
+<meta property="og:title" content="Pack Attack">
+<meta property="og:description" content="Real-time lane card game: your pack is your health, your darts are your minions.">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Pack Attack: a real-time 3-lane card game in a brutalist "state form" look.
+   Board is a small pixel canvas (144x168) scaled up with crisp pixels; sprites are rect lists drawn in code.
+   Game logic is plain functions (step, play) so it can be driven without a browser. */
+*,*::before,*::after{box-sizing:border-box}
+html,html body{margin:0;background:#23221d;color:#d8d0b8}
+body{font:12px/1.35 "IBM Plex Mono",ui-monospace,monospace;min-height:100vh;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg{shape-rendering:crispEdges;display:block}
+.app{max-width:460px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #d8d0b8;padding-bottom:7px}
+h1{margin:0;font:700 30px/1 Oswald,Impact,sans-serif;letter-spacing:3px}
+.sub{font-size:11px;color:#a39d88;margin-top:3px}
+.sub a{color:#a39d88}
+.stamp{border:2px solid #d9473d;color:#e2574c;font:500 11px/1.2 Oswald,sans-serif;letter-spacing:1px;padding:3px 6px;transform:rotate(-6deg);text-align:center}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mh{display:flex;justify-content:space-between;font-size:11px;color:#a39d88;margin-bottom:3px}
+.mh b{color:#d8d0b8}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.pips i{height:7px;border:1px solid #6b6757;background:#2c2b25}
+.pips i.on{background:#d8d0b8}
+.bar{height:16px;border:1px solid #6b6757;background:#2c2b25}
+.bar div{height:100%;background:#8a5a2b;transition:width .2s}
+.radio{background:#d8d0b8;color:#1c1b17;font-size:11px;padding:4px 8px;min-height:24px}
+.board{position:relative;align-self:center;width:min(100%,calc(50vh*144/168));aspect-ratio:144/168}
+canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:2px solid #4a473c;touch-action:manipulation}
+.toast{position:absolute;left:0;right:0;bottom:6px;text-align:center;pointer-events:none}
+.toast span{background:#1c1b17;color:#e0a526;border:1px solid #6b6757;padding:2px 6px;font-size:11px;display:inline-block;max-width:94%}
+.toast span:empty{display:none}
+.deck{display:flex;gap:8px;align-items:center}
+.pile{border:2px solid #d8d0b8;padding:3px 6px;text-align:center;font-size:10px;line-height:1.2;min-width:48px}
+.pile b{font-size:16px;display:block}
+.pile.dis{border-style:dashed;border-color:#6b6757;color:#a39d88}
+.mid{flex:1;display:flex;flex-direction:column;gap:4px;font-size:10px;color:#a39d88}
+.tbar{height:6px;background:#3a382f}.tbar div{height:100%;background:#d8d0b8}
+.hint{color:#e0a526}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.card{color:#1c1b17;height:118px;padding:5px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #1c1b17;text-align:left;transition:transform .1s}
+.card.sel{outline:3px solid #e0a526;transform:translateY(-6px)}
+.card.no{opacity:.45}
+.card.empty{background:#3a382f;border-color:#4a473c}
+.card .f{font-size:9px;color:#4a473c}
+.card .n{font:500 14px/1.1 Oswald,sans-serif}
+.card .c{font-size:9px;line-height:1.2}
+.card .s{border:1px solid;font-size:8px;text-align:center;transform:rotate(-4deg);padding:1px}
+.foot{display:flex;justify-content:space-between;font-size:10px;color:#a39d88;border-top:1px solid #4a473c;padding-top:6px}
+.foot .r{color:#e2574c}
+.ov{position:fixed;inset:0;background:rgba(20,19,16,.9);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.form{background:#d8d0b8;color:#1c1b17;max-width:400px;width:100%;padding:16px;border:2px solid #1c1b17;box-shadow:6px 6px 0 #000;max-height:94vh;overflow:auto}
+.form h2{margin:0 0 4px;font:700 26px/1.05 Oswald,sans-serif;letter-spacing:2px}
+.form .f{font-size:10px;color:#4a473c;border-bottom:1px solid #1c1b17;padding-bottom:6px;margin-bottom:8px}
+.form p{margin:6px 0;font-size:12px}
+.form ul{margin:6px 0;padding-left:18px;font-size:11px}
+.go{display:block;width:100%;margin-top:10px;background:#1c1b17;color:#d8d0b8;font:700 16px Oswald,sans-serif;letter-spacing:2px;padding:10px}
+.decks{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.dk{display:flex;gap:10px;align-items:center;border:2px solid #1c1b17;padding:8px;background:#efeadb;text-align:left}
+.dk:hover{background:#fff}
+.dk .art{width:64px;height:40px;background:#2c2b25;flex:none;display:flex;align-items:center;justify-content:center}
+.dk b{font:700 16px/1.1 Oswald,sans-serif;display:block}
+.dk small{font-size:10px;display:block;color:#4a473c}
+.red{color:#b0322a}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div><h1>PACK ATTACK</h1><div class="sub"><a href="/">XipeProjec</a> · <span id="where">YARD 3</span> · <span id="rnd">ROUND 0 / 5</span></div></div>
+    <div class="stamp">SMOKO<br>AUTHORISED</div>
+  </div>
+  <div class="meters">
+    <div><div class="mh"><span>PACK (HEALTH)</span><b id="packN">20/20</b></div><div class="pips" id="pips"></div></div>
+    <div><div class="mh"><span>TOBACCO</span><b id="tobN" style="color:#e0a526">3/10</b></div><div class="bar"><div id="tobB"></div></div></div>
+  </div>
+  <div class="radio" id="radio"><b>STATE RADIO:</b> Standing by.</div>
+  <div class="board"><canvas id="cv" width="144" height="168" aria-label="Three lanes"></canvas><div class="toast"><span id="toast"></span></div></div>
+  <div class="deck">
+    <div class="pile"><b id="drawN">0</b>DRAW</div>
+    <div class="mid"><div id="nextT">NEXT CARD</div><div class="tbar"><div id="nextB"></div></div><div class="hint" id="shufT"></div></div>
+    <div class="pile dis"><b id="discN">0</b>DISCARD</div>
+  </div>
+  <div class="hand" id="hand"></div>
+  <div class="foot"><span id="litT">0 LIT</span><span id="coupT">COUPONS 0</span></div>
+</div>
+<div class="ov" id="ov"><div class="form" id="ovf"></div></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const W=144,H=168,LW=48,FLOOR=H-6,MY=H-9,STOP=MY-27,RANGE=40,DRAWT=2.8,ROUNDS=5,SAVE='packattack-v1';
+const K={ink:'#1c1b17',paper:'#d8d0b8',white:'#efeadb',muted:'#a39d88',dim:'#6b6757',amber:'#e0a526',red:'#d9473d',filt:'#c8742c',skin:'#d9b48f'};
+
+// Your darts. burn = seconds it stays lit (also its hit points), dps = damage at full length.
+const BR={
+  red:{name:'Red',tag:'BRAWLER',letter:'R',burn:12,dps:4,band:'#d9473d',card:'#d98a7f',stamp:'#5a1f1a'},
+  blue:{name:'Blue',tag:'TANK',letter:'B',burn:24,dps:1.6,band:'#3d6a9a',card:'#9fb3c8',stamp:'#1f3550'},
+  menthol:{name:'Menthol',tag:'SLOWS',letter:'M',burn:15,dps:2,band:'#4f9a6a',card:'#a9c9a4',stamp:'#1f4a2a',slow:.45},
+  rollie:{name:'Rollie',tag:'RANDOM',letter:'T',burn:14,dps:3,band:'#e6dcc0',card:'#d9c48a',stamp:'#6b4f12'}
+};
+
+// Pixel sprites: [x,y,w,h,colour]
+const person=(o)=>[[3,0,4,1,o.hair],[2,1,6,4,K.skin],[3,2,1,1,K.ink],[6,2,1,1,K.ink],[1,5,8,6,o.shirt],[0,6,1,3,K.skin],[9,6,1,3,K.skin],[2,11,2,3,o.legs],[6,11,2,3,o.legs]].concat(o.x||[]);
+const SP={
+  jogger:{w:10,h:14,r:person({hair:'#5a3a20',shirt:'#4f9a6a',legs:'#1c1b17',x:[[2,1,6,1,K.red],[2,11,6,1,'#3d6a9a']]})},
+  pram:{w:18,h:14,r:person({hair:'#c8a050',shirt:'#9a6aa0',legs:'#3a382f'}).concat([[10,6,1,1,K.ink],[11,5,7,5,'#3d6a9a'],[14,3,4,3,'#2c4a6a'],[12,11,2,2,K.ink],[16,11,2,2,K.ink],[11,10,7,1,'#2c4a6a']])},
+  aunty:{w:12,h:15,r:[[4,0,4,2,K.muted],[3,2,6,4,K.skin],[4,3,1,1,K.ink],[7,3,1,1,K.ink],[5,5,2,1,K.red],[2,6,8,6,'#7a3b6a'],[0,7,2,1,K.skin],[10,7,2,1,K.skin],[3,12,2,3,K.ink],[7,12,2,3,K.ink]]},
+  boss:{w:10,h:16,r:person({hair:'#8a8574',shirt:'#3a382f',legs:'#2c2b25',x:[[4,5,2,5,K.red],[3,5,1,1,K.white],[6,5,1,1,K.white],[0,9,1,1,K.ink],[0,10,2,4,'#8a5a2b'],[2,14,2,2,K.ink],[6,14,2,2,K.ink]]})},
+  gull:{w:16,h:9,r:[[6,3,5,4,K.white],[10,2,3,3,K.white],[13,3,2,1,K.amber],[11,3,1,1,K.ink],[1,1,5,2,K.muted],[3,3,3,2,K.muted],[7,7,1,2,K.amber],[9,7,1,2,K.amber]],
+        r2:[[6,3,5,4,K.white],[10,2,3,3,K.white],[13,3,2,1,K.amber],[11,3,1,1,K.ink],[1,5,5,2,K.muted],[3,3,3,2,K.muted],[7,7,1,2,K.amber],[9,7,1,2,K.amber]]},
+  crow:{w:14,h:9,r:[[5,3,5,4,'#2a2a2e'],[9,2,3,3,'#2a2a2e'],[12,3,2,1,'#5a5a60'],[10,3,1,1,K.white],[0,1,5,2,'#3a3a40'],[2,3,3,2,'#3a3a40'],[6,7,1,2,K.ink],[8,7,1,2,K.ink]],
+        r2:[[5,3,5,4,'#2a2a2e'],[9,2,3,3,'#2a2a2e'],[12,3,2,1,'#5a5a60'],[10,3,1,1,K.white],[0,5,5,2,'#3a3a40'],[2,3,3,2,'#3a3a40'],[6,7,1,2,K.ink],[8,7,1,2,K.ink]]},
+  cockatoo:{w:12,h:14,r:[[4,0,1,3,'#f0d840'],[5,0,1,1,'#f0d840'],[6,1,1,2,'#f0d840'],[3,3,6,4,K.white],[7,4,1,1,K.ink],[9,5,2,2,'#4a473c'],[2,7,8,5,K.white],[1,8,2,3,'#e6dcc0'],[4,12,1,2,'#8a8574'],[7,12,1,2,'#8a8574']]},
+  pelican:{w:18,h:15,r:[[3,1,5,4,K.white],[5,2,1,1,K.ink],[8,2,9,2,K.amber],[8,4,7,2,'#e8b36a'],[2,5,8,7,K.white],[0,6,4,4,K.muted],[4,12,1,3,K.amber],[7,12,1,3,K.amber]]},
+  bummer:{w:10,h:14,r:person({hair:'#6b4f12',shirt:'#8a5a2b',legs:'#3a382f',x:[[9,5,1,1,K.skin],[2,4,6,1,'#8a8574']]})},
+  thief:{w:10,h:14,r:person({hair:'#2c2b25',shirt:'#3a382f',legs:'#1c1b17',x:[[1,0,8,1,'#3a382f'],[1,1,1,4,'#3a382f'],[8,1,1,4,'#3a382f'],[9,4,1,2,'#8a8574'],[9,3,1,1,K.amber]]})},
+  rival:{w:12,h:16,r:person({hair:K.red,shirt:'#6b6757',legs:'#2c2b25',x:[[1,0,8,1,K.red],[8,1,3,1,K.red],[7,4,3,1,K.white],[10,4,1,1,K.amber],[11,3,1,1,K.dim],[2,14,2,2,K.ink],[6,14,2,2,K.ink]]})}
+};
+
+// Opponent decks: each has 4 enemy types (the 4th is its boss) and its own trick.
+const EN={
+  jogger:{name:'Jogger',hp:4,speed:20,bite:1,steal:1},
+  pram:{name:'Pram',hp:1,speed:7,bite:0,steal:0,pass:1,shield:1,complain:1},
+  aunty:{name:'Nagging aunty',hp:16,speed:5,bite:3,steal:3},
+  boss:{name:'Your boss',hp:70,speed:3,bite:4,steal:8,big:1,every:10,act:'confiscate'},
+  gull:{name:'Seagull',hp:6,speed:16,bite:2.5,steal:1},
+  crow:{name:'Crow',hp:8,speed:10,bite:2,steal:1,hopper:3},
+  cockatoo:{name:'Cockatoo',hp:12,speed:6,bite:2,steal:2,every:5,act:'screech'},
+  pelican:{name:'The Pelican',hp:70,speed:3,bite:3,steal:8,big:1,every:9,act:'swallow'},
+  rdart:{name:'Rival dart',hp:9,speed:8,bite:3,steal:1,decay:.6},
+  bummer:{name:'Bummer',hp:6,speed:14,bite:0,steal:2,cadge:1},
+  thief:{name:'Lighter thief',hp:5,speed:12,bite:1,steal:0,tob:3},
+  rival:{name:'The Rival',hp:70,speed:3,bite:4,steal:8,big:1,every:6,act:'spawn'}
+};
+const DECKS={
+  street:{name:'Street smoking',where:'FOOTPATH',pools:[['jogger','jogger','pram'],['jogger','pram','aunty'],['aunty','jogger','pram','jogger'],['aunty','pram','jogger','aunty']],boss:'boss',
+    blurb:'Prams can\'t be hit. Clear their lane or they complain (dart out, -1 coupon). Your boss confiscates cards.',
+    radio:['Footpath busy. Mind the prams.','School pickup soon. Expect prams.','Aunty spotted near the bus stop.','Lunch rush on the footpath.','Your boss is coming down for a word.']},
+  birds:{name:'Birds',where:'BEACH CARPARK',pools:[['gull','gull','crow'],['gull','crow','cockatoo'],['crow','cockatoo','gull','gull'],['cockatoo','crow','gull','cockatoo']],boss:'pelican',
+    blurb:'Crows hop lanes. Cockatoos screech and stop your darts. The Pelican swallows a dart whole.',
+    radio:['Gulls circling the chip shop.','Crows on the bin lids.','Cockatoos in the gum trees. Loud.','The whole flock is out.','The Pelican has landed.']},
+  rival:{name:'Rival smoker',where:'LOADING DOCK',pools:[['rdart','rdart','bummer'],['rdart','bummer','thief'],['rdart','thief','bummer','rdart'],['bummer','rdart','thief','rdart']],boss:'rival',
+    blurb:'Rival darts burn out on their own. Bummers cadge your dart. Thieves take tobacco. The Rival lights more.',
+    radio:['Someone else is on smoko.','The rival is sharing darts.','Hide your lighter.','Two smoko breaks at once.','The Rival wants your spot.']}
+};
+
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let uid=0;const card=(k,o)=>Object.assign({id:++uid,k},o||{});
+const cig=(b,half)=>card('cig',{b,half:!!half});
+let S=null;
+
+function loadBest(){try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}}
+function saveBest(won){
+  const d=loadBest();d.best=d.best||{};const cur=d.best[S.deck],me={round:S.round,coup:S.coup,won:!!won};
+  const score=x=>(x.won?1e6:0)+x.round*1e3+x.coup;
+  if(!cur||score(me)>score(cur))d.best[S.deck]=me;
+  d.plays=(d.plays||0)+1;try{localStorage.setItem(SAVE,JSON.stringify(d))}catch(e){}
+}
+
+function newGame(deck){
+  S={deck:deck||'street',round:0,pack:20,tob:3,coup:0,draw:[],disc:[],hand:[],field:[null,null,null],en:[],spawn:[],t:0,drawT:DRAWT,sel:0,
+     phase:'title',bumpCd:0,rolls:0,fast:-1,toast:'',toastT:0,kills:0,hush:0,fee:0,first:true};
+  ['red','red','red','blue','blue','menthol','menthol'].forEach(b=>S.disc.push(cig(b)));
+  S.disc.push(card('flare'),card('flare'));
+}
+function startRound(){
+  const D=DECKS[S.deck];S.round++;S.t=0;S.en=[];S.spawn=[];S.phase='wave';S.hush=0;
+  const n=S.round;
+  if(n<ROUNDS){const pool=D.pools[n-1],count=5+2*n,gap=Math.max(1.6,3.4-.35*n);
+    for(let i=0;i<count;i++)S.spawn.push({t:1.5+i*gap,type:pool[i%pool.length],lane:rnd(3)});
+  }else{S.spawn.push({t:2,type:D.boss,lane:1});const pool=D.pools[3];for(let i=0;i<8;i++)S.spawn.push({t:5+i*3.5,type:pool[i%pool.length],lane:rnd(3)})}
+  S.spawn.sort((a,b)=>a.t-b.t);
+  S.fast=n===1?-1:rnd(3);
+  S.radio=D.radio[n-1]+(S.fast<0?'':' Wind from the '+['west','north','east'][S.fast]+': lane '+(S.fast+1)+' burns faster.');
+  if(S.first){S.first=false;S.draw=shuffle(S.disc);S.disc=[];for(let i=0;i<3;i++)drawCard()}
+  S.drawT=DRAWT;hideOv();
+}
+function spawnEnemy(type,lane){
+  const d=EN[type],sc=1+.08*(S.round-1),hp=d.shield?1:d.hp*sc;
+  S.en.push(Object.assign({},d,{type,lane,y:0,hp,max:hp,stun:0,hit:0,cd:d.every||0,hop:d.hopper||0,boss:!!d.big}));
+}
+function toast(t){S.toast=t;S.toastT=2.6}
+function addToHand(c){
+  if(S.hand.length>=5){const o=S.hand.shift();if(S.sel===o.id)S.sel=0;
+    if(!(o.k==='cig'&&o.half)&&o.k!=='bumper')S.disc.push(o);toast('Hand full: '+cardName(o)+' went to discard')}
+  S.hand.push(c);
+}
+function drawCard(){
+  if(!S.draw.length){
+    if(!S.disc.length)return;
+    S.draw=shuffle(S.disc);S.disc=[];
+    if(S.rolls<3){S.rolls++;S.draw.splice(rnd(S.draw.length+1),0,card('roll'));toast('Reshuffle: a Roll card joined the deck')}
+  }
+  addToHand(S.draw.pop());
+}
+const hasCig=()=>[S.hand,S.draw,S.disc].some(p=>p.some(c=>c.k==='cig'));
+const front=l=>{let f=null;for(const e of S.en)if(e.lane===l&&!e.dead&&!e.shield&&(!f||e.y>f.y))f=e;return f};
+function stubOut(l,quiet){
+  const m=S.field[l];if(!m)return;S.field[l]=null;
+  if(!m.half&&m.burn/m.max>.15){S.disc.push(cig(m.b,true));if(!quiet)toast('Pinched out: '+BR[m.b].name+' back in the deck, half smoked')}
+  else if(!quiet)toast('Pinched out: only a butt left');
+}
+function deploy(l,b,half){
+  stubOut(l,true);const br=BR[b];let max=br.burn,dps=br.dps;
+  if(b==='rollie'){max=8+Math.random()*12;dps=1.5+Math.random()*3.5}
+  S.field[l]={b,max,burn:half?max*.5:max,dps,half:!!half};
+}
+function playable(c){
+  if(c.k==='roll')return S.tob>=2;
+  if(c.k==='cig'&&!c.half)return S.pack>1;
+  return true;
+}
+function play(i,lane){
+  const c=S.hand[i];if(!c||S.phase!=='wave')return false;
+  if(c.k==='bumper'){S.tob=Math.min(10,S.tob+2);S.hand.splice(i,1);toast('Bumper: +2 tobacco');return true}
+  if(lane==null||lane<0||lane>2)return false;
+  if(!playable(c)){toast(c.k==='roll'?'Need 2 tobacco to roll':'Last dart in the pack: keep it');return false}
+  if(c.k==='flare'){for(const e of S.en)if(e.lane===lane&&!e.shield){e.hp-=4;e.stun=1.5;e.hit=.15}S.disc.push(c);toast('Lighter flare!')}
+  else if(c.k==='roll'){S.tob-=2;deploy(lane,'rollie',false);S.disc.push(c)}
+  else{if(!c.half)S.pack--;deploy(lane,c.b,c.half)}
+  S.hand.splice(i,1);if(S.sel===c.id)S.sel=0;return true;
+}
+function kill(e){
+  S.kills++;S.coup+=e.boss?10:1;
+  if(e.type==='aunty'||e.type==='thief')S.tob=Math.min(10,S.tob+1);
+  if(e.boss)toast(e.name+' sent packing! +10 coupons');
+}
+function bossAct(e){
+  if(e.act==='confiscate'&&S.hand.length){const c=S.hand.splice(rnd(S.hand.length),1)[0];if(S.sel===c.id)S.sel=0;
+    if(!(c.k==='cig'&&c.half)&&c.k!=='bumper')S.disc.push(c);toast('Your boss confiscated '+cardName(c))}
+  else if(e.act==='screech'){S.hush=1.2;toast('Cockatoo screech! Darts flinch')}
+  else if(e.act==='swallow'&&S.field[e.lane]&&e.y>=STOP-1){S.field[e.lane]=null;toast('The Pelican swallowed your dart whole')}
+  else if(e.act==='spawn'){spawnEnemy('rdart',rnd(3));toast('The Rival lit another dart')}
+}
+function step(dt){
+  if(!S||S.phase!=='wave')return;
+  S.t+=dt;if(S.toastT>0)S.toastT-=dt;if(S.hush>0)S.hush-=dt;
+  while(S.spawn.length&&S.spawn[0].t<=S.t){const s=S.spawn.shift();spawnEnemy(s.type,s.lane)}
+  S.drawT-=dt;if(S.drawT<=0){S.drawT+=DRAWT;drawCard()}
+  S.bumpCd-=dt;
+  if(S.bumpCd<=0&&!hasCig()&&!S.hand.some(c=>c.k==='bumper')){S.bumpCd=10;addToHand(card('bumper'));toast('Out of darts: you found a Bumper')}
+  for(const e of S.en){
+    if(e.hit>0)e.hit-=dt;
+    if(e.decay)e.hp-=e.decay*dt;
+    if(e.every){e.cd-=dt;if(e.cd<=0){e.cd=e.every;bossAct(e)}}
+    if(e.hopper&&e.y<STOP-10){e.hop-=dt;if(e.hop<=0){e.hop=e.hopper;e.lane=Math.max(0,Math.min(2,e.lane+(rnd(2)?1:-1)))}}
+    if(e.boss){e.hop-=dt;if(e.hop<=0){e.hop=9;if(S.field[e.lane]&&e.y<STOP+2)e.lane=(e.lane+1+rnd(2))%3}}
+    if(e.stun>0){e.stun-=dt;continue}
+    const m=S.field[e.lane],held=m&&!e.pass&&e.y<STOP+2;
+    if(e.complain&&m&&!e.done&&e.y>=STOP){e.done=1;stubOut(e.lane,true);S.coup=Math.max(0,S.coup-1);toast('A parent with a pram complained: dart out, -1 coupon')}
+    if(held&&e.y>=STOP-.01){
+      if(e.cadge){S.field[e.lane]=null;e.dead=1;toast('A bummer cadged your '+BR[m.b].name);continue}
+      m.burn-=e.bite*dt;
+    }else{let sp=e.speed;if(m&&BR[m.b].slow)sp*=1-BR[m.b].slow;e.y=held?Math.min(STOP,e.y+sp*dt):e.y+sp*dt}
+    if(e.y>=FLOOR){e.dead=1;
+      if(e.steal){S.pack-=e.steal;toast(e.name+' got through: -'+e.steal+' dart'+(e.steal>1?'s':''))}
+      if(e.tob){S.tob=Math.max(0,S.tob-e.tob);toast('Lighter thief got through: -'+e.tob+' tobacco')}
+    }
+  }
+  for(let l=0;l<3;l++){const m=S.field[l];if(!m)continue;
+    let rate=1;if(l===S.fast)rate+=.5;m.burn-=rate*dt;
+    const t=front(l);if(t&&t.y>RANGE&&S.hush<=0){t.hp-=m.dps*(.4+.6*m.burn/m.max)*dt;t.hit=.08}
+    if(m.burn<=0){S.field[l]=null;toast(BR[m.b].name+' burnt down to the filter')}
+  }
+  for(const e of S.en)if(!e.dead&&e.hp<=0){e.dead=1;if(!e.decay||e.hit>0)kill(e)}
+  S.en=S.en.filter(e=>!e.dead);
+  if(S.pack<=0){S.pack=0;end(false);return}
+  if(!S.spawn.length&&!S.en.length)roundOver();
+}
+function roundOver(){
+  let lit=0;for(let l=0;l<3;l++)if(S.field[l]){lit++;stubOut(l,true)}
+  S.fee=Math.min(lit,S.coup);S.coup-=S.fee;
+  S.coup+=5+S.round;S.tob=Math.min(10,S.tob+2);
+  if(S.round>=ROUNDS){end(true);return}
+  const fresh=[];for(let i=0;i<3;i++){const b=['red','blue','menthol'][rnd(3)];fresh.push(BR[b].name);S.disc.push(cig(b))}
+  S.phase='between';S.lit=lit;S.fresh=fresh;showOv();
+}
+function end(won){S.phase='over';S.won=won;saveBest(won);showOv()}
+
+// ---------- drawing ----------
+const cv=$('cv'),ctx=cv.getContext&&cv.getContext('2d');
+function rects(r,ox,oy){for(const [x,y,w,h,c] of r){ctx.fillStyle=c;ctx.fillRect(ox+x,oy+y,w,h)}}
+// Sprites get a dark outline, a drop shadow, and shading (light from the top left) so they read as solid things.
+function sprite(r,ox,oy,w,h){
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(ox+1,oy+h,w-2,2);
+  ctx.fillStyle='#0e0d0b';for(const [x,y,rw,rh] of r)ctx.fillRect(ox+x-1,oy+y-1,rw+2,rh+2);
+  rects(r,ox,oy);
+  for(const [x,y,rw,rh] of r){if(rw>=3&&rh>=3){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(ox+x+rw-1,oy+y+1,1,rh-1);ctx.fillRect(ox+x+1,oy+y+rh-1,rw-1,1);
+    ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(ox+x,oy+y,rw-1,1)}}
+}
+// Backdrop: smog sky, brutalist blocks with lit windows, a state screen, cracked concrete lanes. Built once per opponent deck.
+const THEME={street:{sky:['#3b352a','#2f2c25'],block:'#1d1c18',win:'#9a8448',slab:'#2c2b25'},
+  birds:{sky:['#33393a','#2a2e2d'],block:'#1a1d1d',win:'#c08a3a',slab:'#2b2d2a'},
+  rival:{sky:['#3a2c28','#2c2624'],block:'#1c1816',win:'#a85a3a',slab:'#2d2a26'}};
+let bg=null,bgDeck='';const WINS=[];
+function buildBg(deck){
+  bgDeck=deck;const T=THEME[deck];bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext&&bg.getContext('2d');if(!g){bg=null;return}
+  const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  for(let y=0;y<44;y++)R(y<22?T.sky[0]:T.sky[1],0,y,W,1);
+  for(let y=4;y<40;y+=3)R('rgba(120,110,80,.06)',0,y,W,1); // smog bands
+  WINS.length=0;let x=0;
+  while(x<W){const bw=10+rnd(16),bh=14+rnd(24),top=44-bh;R(T.block,x,top,bw,bh);R('#26251f',x,top,1,bh);
+    for(let wy=top+3;wy<42;wy+=4)for(let wx=x+2;wx<x+bw-2;wx+=3)if(Math.random()<.45){R(Math.random()<.2?T.win:'#3a372d',wx,wy,1,2);if(Math.random()<.15)WINS.push([wx,wy])}
+    if(Math.random()<.4)R('#14130f',x+bw/2|0,top-5,1,5);x+=bw+1}
+  R('#14130f',0,42,W,3);
+  for(let l=0;l<3;l++){const lx=l*LW+1;R(T.slab,lx,45,LW-2,H-45);
+    for(let y=45;y<H;y+=15){R('#1f1e19',lx,y,LW-2,1);R('#35332b',lx,y+1,LW-2,1)}
+    R('#1f1e19',lx+(LW/2|0),45,1,H-45);
+    for(let i=0;i<5;i++){let cx=lx+rnd(LW-4),cy=50+rnd(H-60);for(let k=0;k<6;k++){R('#1a1915',cx,cy,1,1);cx+=rnd(3)-1;cy+=1}}
+    for(let i=0;i<3;i++)R('rgba(0,0,0,.18)',lx+rnd(LW-10),50+rnd(H-60),6+rnd(6),3+rnd(4));
+    for(let i=0;i<25;i++)R(Math.random()<.5?'#34322a':'#26251f',lx+rnd(LW-2),45+rnd(H-45),1,1)}
+  R('#3a382f',LW-1,0,2,H);R('#3a382f',2*LW-1,0,2,H);
+  for(let y=0;y<H;y++){const v=Math.abs(y-H/2)/(H/2);R('rgba(0,0,0,'+(.18*v*v).toFixed(3)+')',0,y,W,1)}
+  R('rgba(0,0,0,.35)',0,0,2,H);R('rgba(0,0,0,.35)',W-2,0,2,H);
+}
+const SLOGANS=[[1,1,1,0,1,1,1,0,1,0,1],[1,0,1,1,1,0,1,1,1,0,1]];
+function drawScreen(t){ // the state screen above the middle lane: a watching eye, flickers now and then
+  const x=56,y=6,w=32,h=18,glitch=Math.sin(t*1.7)>.93;
+  ctx.fillStyle='#0e0d0b';ctx.fillRect(x-2,y-2,w+4,h+4);ctx.fillRect(x+w/2-1,y+h+2,2,20);
+  ctx.fillStyle=glitch?'#1a1210':'#4a1814';ctx.fillRect(x,y,w,h);
+  if(!glitch){ctx.fillStyle='#d9473d';ctx.fillRect(x+10,y+4,12,1);ctx.fillRect(x+8,y+5,16,3);ctx.fillRect(x+10,y+8,12,1);
+    ctx.fillStyle='#efeadb';ctx.fillRect(x+12,y+5,8,3);const px=x+15+Math.round(Math.sin(t*.9)*2);ctx.fillStyle='#1c1b17';ctx.fillRect(px,y+5,2,3);
+    ctx.fillStyle='#e2574c';const off=(t*10|0)%11;const sl=SLOGANS[(t/4|0)%2];for(let i=0;i<w-4;i++)if(sl[(i+off)%11])ctx.fillRect(x+2+i,y+12,1,2);
+    ctx.fillStyle='rgba(255,120,90,.07)';ctx.fillRect(x-6,y-4,w+12,h+10)}
+  ctx.fillStyle='rgba(0,0,0,.35)';for(let r=y;r<y+h;r+=2)ctx.fillRect(x,r,w,1);
+}
+function drawCams(t){ // cameras on the lane posts, panning, red light blinking
+  for(const cx of [LW,2*LW]){const dir=Math.sin(t*.6+cx)>0?1:-1,y=46;
+    ctx.fillStyle='#0e0d0b';ctx.fillRect(cx-1,y-2,2,6);ctx.fillRect(cx-4,y-4,8,5);
+    ctx.fillStyle='#5a5850';ctx.fillRect(cx-3,y-3,6,3);ctx.fillStyle='#8a8574';ctx.fillRect(cx-3,y-3,6,1);
+    ctx.fillStyle='#14130f';ctx.fillRect(dir>0?cx+2:cx-4,y-3,2,3);
+    if(((t*2)|0)%2){ctx.fillStyle='#ff3b2e';ctx.fillRect(dir>0?cx-3:cx+2,y-3,1,1)}
+    ctx.fillStyle='rgba(217,71,61,.05)';ctx.beginPath&&(ctx.beginPath(),ctx.moveTo(cx,y),ctx.lineTo(cx+dir*22,y+30),ctx.lineTo(cx+dir*8,y+34),ctx.fill())}
+}
+function drawCig(cx,base,max,burn,band,t,ash){
+  const len=Math.max(0,Math.round(20*burn/max));
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(cx+1,base,5,2);
+  ctx.fillStyle='#0e0d0b';ctx.fillRect(cx-1,base-9-len,6,len+10);
+  ctx.fillStyle=K.filt;ctx.fillRect(cx,base-6,4,6);ctx.fillStyle='#9a5420';ctx.fillRect(cx+1,base-4,1,1);ctx.fillRect(cx+2,base-2,1,1);ctx.fillRect(cx+3,base-5,1,5);
+  ctx.fillStyle=band;ctx.fillRect(cx,base-6,4,1);
+  ctx.fillStyle=K.white;ctx.fillRect(cx,base-6-len,4,len);ctx.fillStyle='#c9c2ad';ctx.fillRect(cx+3,base-6-len,1,len);
+  const ey=base-8-len;
+  ctx.fillStyle=ash?K.dim:((t*6|0)%2?K.amber:'#f08a30');ctx.fillRect(cx,ey,4,2);ctx.fillStyle=K.red;ctx.fillRect(cx+1,ey+(ash?0:1),2,1);
+  if(!ash){ctx.fillStyle='rgba(240,138,48,.14)';ctx.fillRect(cx-3,ey-3,10,8)}
+  for(let i=0;i<5;i++){const p=(t*7+i*4)%20;ctx.fillStyle=i%2?'#8a8574':'#6b6757';ctx.fillRect(cx+1+Math.round(Math.sin(t*2+i*2)*(1+p/8)),ey-3-p,p>10?2:1,1)}
+}
+function draw(t){
+  if(!ctx)return;
+  const deck=S?S.deck:'street';if(!bg||bgDeck!==deck)buildBg(deck);
+  if(bg)ctx.drawImage(bg,0,0);else{ctx.fillStyle='#2c2b25';ctx.fillRect(0,0,W,H)}
+  for(const [wx,wy] of WINS)if(Math.sin(t*3+wx*7+wy)>.6){ctx.fillStyle='#14130f';ctx.fillRect(wx,wy,1,2)}
+  drawScreen(t);drawCams(t);
+  const sel=S&&S.hand.find(c=>c.id===S.sel);
+  if(sel){ctx.fillStyle='rgba(224,165,38,.07)';for(let l=0;l<3;l++)ctx.fillRect(l*LW+1,45,LW-2,H-45)}
+  if(S&&S.fast>=0){const x=S.fast*LW;ctx.fillStyle='rgba(160,170,180,.18)';for(let i=0;i<6;i++){const y=50+((t*30+i*19)%(H-56));ctx.fillRect(x+4+((i*13)%30),y|0,8,1)}}
+  ctx.fillStyle=K.red;for(let x=0;x<W;x+=6)ctx.fillRect(x,FLOOR,3,1);
+  if(!S)return;
+  for(let l=0;l<3;l++){const m=S.field[l];if(m)drawCig(l*LW+LW/2-2,MY,m.max,m.burn,BR[m.b].band,t,S.hush>0)}
+  for(const e of S.en){
+    const x0=e.lane*LW;
+    if(e.type==='rdart'){ // an enemy dart, ember pointing down at you
+      const len=Math.max(2,Math.round(16*e.hp/e.max)),cx=x0+LW/2-2,y0=Math.round(e.y)-len-8;
+      ctx.fillStyle=K.filt;ctx.fillRect(cx,y0,4,6);ctx.fillStyle='#6b6757';ctx.fillRect(cx,y0+5,4,1);
+      ctx.fillStyle=K.white;ctx.fillRect(cx,y0+6,4,len);ctx.fillStyle=(t*6|0)%2?K.amber:K.red;ctx.fillRect(cx,y0+6+len,4,2);
+      continue;
+    }
+    const s=SP[e.type],ox=Math.round(x0+(LW-s.w)/2),oy=Math.round(e.y-s.h);
+    const flap=s.r2&&((t*6+e.lane)|0)%2;
+    sprite(flap?s.r2:s.r,ox,oy,s.w,s.h);
+    if(e.hit>0){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(ox,oy,s.w,s.h)}
+    if(e.stun>0){ctx.fillStyle=K.amber;ctx.fillRect(ox+((t*8|0)%s.w),oy-4,1,1)}
+    if(!e.shield){ctx.fillStyle='#1c1b17';ctx.fillRect(ox,oy-3,s.w,1);ctx.fillStyle=e.boss?K.amber:'#e2574c';ctx.fillRect(ox,oy-3,Math.max(1,Math.round(s.w*e.hp/e.max)),1)}
+  }
+  ctx.fillStyle='rgba(0,0,0,.13)';for(let y=(t*8|0)%2;y<H;y+=2)ctx.fillRect(0,y,W,1);
+  for(let i=0;i<50;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.06)':'rgba(0,0,0,.18)';ctx.fillRect(rnd(W),rnd(H),1,1)}
+  if(Math.sin(t*.37)>.985){ctx.fillStyle='rgba(217,71,61,.06)';ctx.fillRect(0,0,W,H)}
+}
+
+// ---------- cards and HUD ----------
+function cardName(c){return c.k==='cig'?BR[c.b].name+(c.half?' (half)':''):{roll:'Roll',bumper:'Bumper',flare:'Flare'}[c.k]}
+function cigSvg(F,fc,B,bc,band,tip){return `<svg width="100%" viewBox="0 0 40 8" aria-hidden="true"><rect x="0" y="2" width="${F}" height="4" fill="${fc}"/><rect x="${F}" y="2" width="${B}" height="4" fill="${bc}"/>${band?`<rect x="${F}" y="2" width="1" height="4" fill="${band}"/>`:''}<rect x="${F+B}" y="2" width="2" height="4" fill="${tip}"/></svg>`}
+function cardInfo(c){
+  if(c.k==='cig'){const b=BR[c.b];return c.half
+    ?{f:'7-'+b.letter+'½',n:b.name,c:'Free. Half length',s:'HALF SMOKED',bg:b.card,st:b.stamp,art:cigSvg(8,K.filt,12,'#f7f3e8',b.band,K.dim)}
+    :{f:'7-'+b.letter,n:b.name,c:'1 dart. '+b.tag.toLowerCase(),s:'FULL',bg:b.card,st:b.stamp,art:cigSvg(8,K.filt,26,'#f7f3e8',b.band,K.paper)}}
+  if(c.k==='roll')return{f:'2-T',n:'Roll',c:'2 tobacco. Rollie',s:'ON RESHUFFLE',bg:'#d9c48a',st:'#6b4f12',art:cigSvg(3,K.white,22,'#e6dcc0','#8a5a2b','#e6dcc0')};
+  if(c.k==='bumper')return{f:'0-X',n:'Bumper',c:'+2 tobacco. Tap',s:'OUT OF DARTS',bg:K.muted,st:K.ink,art:cigSvg(8,K.filt,3,'#f7f3e8','','#3a382f')};
+  return{f:'9-F',n:'Flare',c:'Free. 4 dmg, stun lane',s:'TRICK',bg:'#e8b36a',st:'#6b3a12',art:'<svg width="100%" viewBox="0 0 40 8" aria-hidden="true"><rect x="6" y="1" width="16" height="6" fill="#d9473d"/><rect x="22" y="2" width="4" height="4" fill="#a39d88"/><rect x="27" y="1" width="4" height="6" fill="#e0a526"/><rect x="28" y="2" width="2" height="3" fill="#efeadb"/></svg>'};
+}
+const pips=$('pips');for(let i=0;i<20;i++)pips.appendChild(document.createElement('i'));
+let handKey='';
+function renderHand(){
+  const key=S.hand.map(c=>c.id+(playable(c)?'y':'n')).join(',')+'|'+S.sel;
+  if(key===handKey)return;handKey=key;
+  let h='';
+  for(let i=0;i<5;i++){const c=S.hand[i];
+    if(!c){h+='<div class="card empty"></div>';continue}
+    const d=cardInfo(c);
+    h+=`<button class="card${S.sel===c.id?' sel':''}${playable(c)?'':' no'}" data-i="${i}" style="background:${d.bg}"><div class="f">FORM ${d.f}</div>${d.art}<div class="n">${d.n}</div><div class="c">${d.c}</div><div class="s" style="color:${d.st};border-color:${d.st}">${d.s}</div></button>`}
+  $('hand').innerHTML=h;
+}
+function render(){
+  if(!S)return;
+  $('rnd').textContent='ROUND '+S.round+' / '+ROUNDS;$('where').textContent=DECKS[S.deck].where;
+  $('packN').textContent=S.pack+'/20';pips.childNodes.forEach((p,i)=>p.className=i<S.pack?'on':'');
+  $('tobN').textContent=S.tob+'/10';$('tobB').style.width=S.tob*10+'%';
+  $('radio').innerHTML='<b>STATE RADIO:</b> '+(S.radio||'Standing by.');
+  $('drawN').textContent=S.draw.length;$('discN').textContent=S.disc.length;
+  $('nextT').textContent='NEXT CARD '+Math.max(0,S.drawT).toFixed(1)+' s · HAND '+S.hand.length+'/5';
+  $('nextB').style.width=Math.round(100*(1-S.drawT/DRAWT))+'%';
+  $('shufT').textContent=S.draw.length?'':'RESHUFFLE NEXT'+(S.rolls<3?' · ADDS 1 ROLL':'');
+  const lit=S.field.filter(Boolean).length;
+  $('litT').innerHTML=lit+' LIT · ROUND-END FEE <span class="r">-'+lit+' COUPON'+(lit===1?'':'S')+'</span>';
+  $('coupT').textContent='COUPONS '+S.coup;
+  $('toast').textContent=S.toastT>0?S.toast:'';
+  renderHand();
+}
+
+// ---------- overlays ----------
+const ov=$('ov'),ovf=$('ovf');
+function hideOv(){ov.hidden=true}
+function spriteSvg(type){const s=SP[type];return `<svg width="${s.w*3}" height="${s.h*3}" viewBox="0 0 ${s.w} ${s.h}">${s.r.map(([x,y,w,h,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('')}</svg>`}
+function showOv(){
+  ov.hidden=false;const best=(loadBest().best)||{};
+  if(S.phase==='title'){
+    ovf.innerHTML=`<h2>PACK ATTACK</h2><div class="f">FORM 1-A · APPLICATION FOR SMOKO</div>
+      <ul><li>Your <b>pack of 20 darts is your health</b>. Hazards that reach the red line take darts.</li>
+      <li>A card comes every few seconds. Tap a card, then a lane, to light it. Full darts cost 1 from the pack. Darts burn down and hit hardest when fresh.</li>
+      <li>Tap a lit dart to pinch it out: it comes back half smoked. Darts still lit at round end cost a coupon each.</li>
+      <li>Each reshuffle adds a <b>Roll</b> card (2 tobacco makes a rollie). Out of darts? A <b>Bumper</b> turns up.</li></ul>
+      <p><b>Pick who you're up against</b> (5 rounds, boss in round 5):</p>
+      <div class="decks">${Object.keys(DECKS).map(k=>{const D=DECKS[k],b=best[k];
+        return `<button class="dk" data-deck="${k}"><span class="art">${spriteSvg(D.pools[1][1]==='pram'?'pram':D.pools[1][1])}</span><span><b>${D.name}</b><small>${D.blurb}</small><small>${b?'Best: '+(b.won?'beat the boss':'round '+b.round)+', '+b.coup+' coupons':'Not played yet'}</small></span></button>`}).join('')}</div>`;
+  }else if(S.phase==='between'){
+    ovf.innerHTML=`<h2>ROUND ${S.round} CLEARED</h2><div class="f">FORM 4-C · SMOKO RECONCILIATION</div>
+      <p>Pack: <b>${S.pack}/20</b> · Tobacco +2 · Coupons +${5+S.round}</p>
+      <p>${S.lit?`Extinguishing fee: <b class="red">-${S.fee} coupon${S.fee===1?'':'s'}</b> for ${S.lit} lit dart${S.lit===1?'':'s'} (back in the deck half smoked).`:'No darts left lit. No fee.'}</p>
+      <p>New stock in the discard pile: ${S.fresh.join(' and ')}.</p>
+      <p>Next: ${S.round+1===ROUNDS?'<b>'+EN[DECKS[S.deck].boss].name+'</b>':'round '+(S.round+1)}.</p>
+      <button class="go" id="goNext">NEXT ROUND</button>`;
+  }else{
+    ovf.innerHTML=`<h2>${S.won?EN[DECKS[S.deck].boss].name.toUpperCase()+' SENT PACKING':'PACK EMPTY'}</h2><div class="f">FORM 9-Z · ${S.won?'SMOKO APPROVED':'APPLICATION DENIED'}</div>
+      <p>${DECKS[S.deck].name}: ${S.won?'all 5 rounds':'reached round '+S.round}. ${S.kills} hazards seen off, ${S.coup} coupons, ${S.pack} darts left.</p>
+      <button class="go" id="goAgain">PLAY AGAIN</button><button class="go" id="goTitle" style="background:#4a473c">CHANGE OPPONENT</button>`;
+  }
+}
+ovf.addEventListener('click',e=>{
+  const dk=e.target.closest('[data-deck]');if(dk){newGame(dk.dataset.deck);startRound();return}
+  if(e.target.id==='goNext')startRound();
+  if(e.target.id==='goAgain'){newGame(S.deck);startRound()}
+  if(e.target.id==='goTitle'){newGame(S.deck);showOv()}
+});
+$('hand').addEventListener('click',e=>{
+  const b=e.target.closest('[data-i]');if(!b||!S||S.phase!=='wave')return;
+  const c=S.hand[+b.dataset.i];if(!c)return;
+  if(c.k==='bumper'){play(+b.dataset.i);return}
+  S.sel=S.sel===c.id?0:c.id;
+});
+cv.addEventListener('click',e=>{
+  if(!S||S.phase!=='wave')return;
+  const r=cv.getBoundingClientRect(),lane=Math.min(2,Math.max(0,Math.floor((e.clientX-r.left)/r.width*3)));
+  const i=S.hand.findIndex(c=>c.id===S.sel);
+  if(i>=0)play(i,lane);else if(S.field[lane])stubOut(lane);else toast('Pick a card first, then a lane');
+});
+
+newGame('street');showOv();
+let last=0;
+function loop(ts){const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;step(dt);render();draw(ts/1000);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.PackAttack={get S(){return S},step,play,newGame,startRound,stubOut,render,draw,DECKS};
+})();
+</script>
+</body>
+</html>
