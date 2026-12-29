@@ -132,6 +132,18 @@ svg.i{width:22px;height:22px;display:block}
 @keyframes beam{30%{opacity:.95}100%{opacity:0}}
 .pts{position:absolute;transform:translate(-50%,-50%);font:800 1.15rem var(--display);color:#fff;-webkit-text-stroke:1.2px var(--line);paint-order:stroke fill;text-shadow:0 2px 0 var(--line);pointer-events:none;animation:float .9s var(--ease) forwards;white-space:nowrap;z-index:3}
 .pts.x{font-size:1.35rem;color:#ffd75a}
+/* combo feel: chain counter, bigger pops on long chains, a soft shake */
+.chainc{position:absolute;left:50%;top:-14px;z-index:5;transform:translate(-50%,0) scale(var(--cs,1));padding:3px 12px;border-radius:999px;border:2.5px solid var(--line);background:#ffd75a;color:var(--line);font:800 1rem var(--display);box-shadow:0 3px 0 var(--line);pointer-events:none;white-space:nowrap;transition:transform .18s var(--spring),opacity .3s}
+.chainc[hidden]{display:block;opacity:0;transform:translate(-50%,6px) scale(.6)}
+.chainc.hot{background:#ff8a3d;color:#fff;-webkit-text-stroke:.6px var(--line)}
+.chainc.fire{background:#ff5f4d;color:#fff;-webkit-text-stroke:.6px var(--line)}
+.chainc.bump{animation:pop .35s var(--spring)}
+.t.pop.big svg{animation:gone2 .3s ease-in forwards}
+@keyframes gone2{30%{transform:scale(1.55,.7)}55%{transform:scale(.85,1.35) rotate(-8deg)}100%{transform:scale(0) rotate(50deg);opacity:0}}
+.box.wob{animation:wob .3s}
+@keyframes wob{25%,75%{transform:translateX(-4px) rotate(-.6deg)}50%{transform:translateX(4px) rotate(.6deg)}}
+.chip .hb{display:inline-flex;gap:2px}.chip .hb i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--line);background:var(--card)}.chip .hb i.on{background:#ff8a3d}
+.chip.ot{background:#ffd75a}
 @keyframes float{from{opacity:0;transform:translate(-50%,-20%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}to{opacity:0;transform:translate(-50%,-170%)}}
 
 /* catch banner, shown over the top of the box */
@@ -321,7 +333,7 @@ svg.i{width:22px;height:22px;display:block}
     <div class="trip" id="trip"></div>
     <div class="bossbar" id="boss" hidden></div>
     <div class="feed" id="feed" aria-label="Next tile to drop into each column"></div>
-    <div class="box" id="box">
+    <div class="box" id="box"><div class="chainc" id="chainc" hidden aria-live="polite"></div>
       <div class="water" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <path class="weed" d="M6 100c-3-10 4-16 0-26s3-14 1-20" stroke="#2f9e57" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
         <path class="weed" style="animation-delay:-2s" d="M93 100c3-9-3-14 0-23s-2-12 0-17" stroke="#2f9e57" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
@@ -384,9 +396,11 @@ svg.i{width:22px;height:22px;display:block}
   <p>Spot stars (and every few trips) raise your <b>angler level</b>. New levels unlock extra perks, a third perk slot and new tackle box colours. See your level and pick a box colour in the logbook.</p>
   <h3>Bounties, gaff and fish</h3>
   <p>Each trip has three bounties. Finish one for <b>+3 casts</b>, 250 points and an extra gaff. The <b>gaff</b> hooks out any one tile without using a cast. The more tiles one cast clears and the longer its chain, the rarer the fish you land.</p>
-  <p>The <b>Daily trip</b> is the same box, conditions, drops and bounties for everyone today, with 25 casts. A <b>Free trip</b> is a fresh box with 30 casts.</p>
+  <p>The <b>Daily trip</b> is the same box, conditions, drops and bounties for everyone today, with 31 casts. A <b>Free trip</b> is a fresh box with 38 casts. Both have a <b>score target</b>: reach it and, when your casts run out, you get 5 <b>overtime</b> casts where every point counts 1.5 times. On a spot, finishing the goal earns 3 overtime casts the same way.</p>
+  <h3>Combo casts and the hot bite</h3>
+  <p>Swap two specials together, or have a rip, net or whirlpool form partway down a chain, and you get <b>+1 cast</b>. Chains of 3 or more fill the <b>hot bite</b> meter (a ×3 chain adds one, a ×4 two, and so on), and a full meter pays one more cast. You can earn up to 6 bonus casts on a daily or free trip, 4 on a spot and 3 each depth in endless.</p>
   <h3>Endless</h3>
-  <p>One trip with no end. Every few catches you go a <b>depth</b> deeper and get +6 casts, but deeper water brings more snags, more predators and faster algae. Every 5 depths you pick one more perk to carry on with. The dive ends when your casts run out or your <b>line snaps</b>. A line under half full can't snap, so bank it before it passes halfway. Your best depth and fish count go on the Stats page.</p>
+  <p>One trip with no end. Every few catches you go a <b>depth</b> deeper and get +6 casts (the dive starts with 25), but deeper water brings more snags, more predators and faster algae. Every 5 depths you pick one more perk to carry on with. The dive ends when your casts run out or your <b>line snaps</b>. A line under half full can't snap, so bank it before it passes halfway. Your best depth and fish count go on the Stats page.</p>
 </div></div>
 
 <div class="veil" id="settings" hidden><div class="sheet" role="dialog" aria-labelledby="oT">
@@ -508,8 +522,8 @@ REGIONS.forEach((R,r)=>{for(let k=0;k<12;k++){const rnd=mulberry(hashStr("gen"+r
     if(goal.k==="sand")feat=Object.assign({},feat,{sand:goal.n+2});
     if(goal.k==="hold")feat=Object.assign({},feat,{algae:Math.max(2,feat.algae||0),grow:1})}
   if(goal.k==="snag"&&cond==="calm")cond="sunny";
-  let casts=20+r+Math.floor(k/4);if(hard)casts-=4;
-  const per=(190+r*25)*(hard?1.1:1);
+  let casts=Math.round((20+r+Math.floor(k/4))*1.25);if(hard)casts-=5;   // a quarter longer than before
+  const per=(190+r*25)*(hard?1.1:1)*1.1;   // marks up 10% to allow for combo casts and overtime
   SPOTS.push({id:`r${r}s${k}`,r,k,name:R.names[k],cond,casts,mask,goal,marks:[Math.round(casts*per/100)*100,Math.round(casts*per*1.6/100)*100],casts:boss?casts+4:casts,feat,hard,boss:boss?R.boss:null})}});
 /* Weekly waters: one non-boss spot remixed with a twist, new each week. */
 const TWISTS=[
@@ -529,7 +543,7 @@ const LOOKS={orange:{name:"Orange",c:"#f2a43a",d:"#c97b16",lv:1},teal:{name:"Tea
 const UNLOCKS=[{lv:2,t:"Perk: Lucky charm"},{lv:3,t:"Teal tackle box"},{lv:4,t:"Perk: Deep pockets"},{lv:5,t:"Camo tackle box"},{lv:6,t:"A third perk slot"},{lv:7,t:"Gold tackle box"},{lv:8,t:"Perk: Steady hands"},{lv:10,t:"Midnight tackle box"}];
 const FULL_FEAT={chest:1,algae:1,jelly:1};
 /* Endless: every few catches the water gets a depth deeper, with more snags, baitfish (so predators) and faster algae. */
-const DIVE={casts:20,bonus:6,perkEvery:5,need:d=>3+Math.floor(d/4)};
+const DIVE={casts:25,bonus:6,perkEvery:5,need:d=>3+Math.floor(d/4)};
 const deepOf=S=>S&&S.mode==="endless"?Math.max(0,(S.depth||1)-1):0;
 function tripCfg(S){const c=CONDS[S.cond]||CONDS.sunny,p=S.perks||[],D=deepOf(S);
   return{bait:Math.min(.3,(c.bait+Math.min(.08,D*.006))*(p.includes("berley")?2:1)),snag:c.snag+Math.min(.1,D*.007),cap:p.includes("line")?140:100,fish:c.fish,pred:c.fish*(p.includes("berley")?1.5:1),tide:c.tide}}
@@ -776,7 +790,14 @@ const predSVG=()=>`<svg viewBox="0 0 40 40" aria-hidden="true">${PRED_ART("!",0)
 const art=b=>`<svg viewBox="0 0 40 40" aria-hidden="true">${b}</svg>`;
 
 /* ================= saved data ================= */
-const KEY="bescaled-v1",TODAY=new Date().toLocaleDateString("en-CA"),CASTS={daily:25,free:30,endless:DIVE.casts},BOUNTY_CASTS=3,BOUNTY_PTS=250;
+const KEY="bescaled-v1",TODAY=new Date().toLocaleDateString("en-CA"),CASTS={daily:31,free:38,endless:DIVE.casts},BOUNTY_CASTS=3,BOUNTY_PTS=250;
+/* Combo casts: +1 for swapping two specials together or for a special that forms mid-cascade, and the hot bite meter
+   (filled by chains of 3+) pays one more when full. Capped per trip (per depth in endless).
+   Overtime: once the target is hit (a spot's goal, or the score target on daily and free trips), running out of casts
+   gives a few overtime casts where points count 1.5 times. Endless has no overtime. */
+const HOT=4,BONUS_CAP={daily:6,free:6,spot:4,endless:3},OT_CASTS={daily:5,free:5,spot:3},OT_MULT=1.5;
+const targetOf=mode=>mode==="daily"||mode==="free"?Math.round(CASTS[mode]*160/500)*500:0;
+const targetHit=S=>S.mode==="spot"?!!(S.bounties[0]&&S.bounties[0].done):S.target?S.score>=S.target:false;
 const DB=(()=>{let v={};try{v=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
   return Object.assign({theme:"auto",buzz:true,mode:"daily",bestFree:0,daily:{},log:{},bestCast:0,trips:0,bounties:0,preds:0,chests:0,lastPerks:[],spots:{},cur:{},endless:{}},v)})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
@@ -813,11 +834,12 @@ function startTrip(mode,fresh,spotId){
     S.q.forEach(q=>{while(q.length<2)q.push(makeDrop(rand,cfg()))});
     S.bounties=c.bounties||(sp?[Object.assign({},sp.goal,{p:0,done:0,main:1})]:makeBounties(rand));S.gaffs=c.gaffs===undefined?1:c.gaffs;S.boss=c.boss||(sp&&sp.boss?{hp:sp.boss.hp,max:sp.boss.hp,in:3}:null);
     if(mode==="endless")Object.assign(S,{depth:c.depth||1,prog:c.prog||0,pick:c.pick||null});
+    Object.assign(S,{bonus:c.bonus||0,hot:c.hot||0,ot:c.ot||0,target:c.target===undefined?targetOf(mode):c.target});
   }else{
     rand=mulberry(mode==="daily"?hashStr("bescaled"+TODAY):sp?hashStr("spot"+sp.id):(Math.random()*2**32)|0);
     const cond=sp?sp.cond:COND_KEYS[Math.floor(rand()*COND_KEYS.length)],feat=sp?sp.feat:FULL_FEAT;
     S={mode,spot:sp?sp.id:null,date:TODAY,score:0,casts:sp?sp.casts:CASTS[mode],catches:[],cond,perks:null,ten:0,predCool:3,tideDir:1,tideIn:CONDS[cond].tide,gaffs:1,
-      charge:[0,0,0,0,0,0],feat,chestIn:0,jellyIn:4,algaeIn:6};
+      charge:[0,0,0,0,0,0],feat,chestIn:0,jellyIn:4,algaeIn:6,bonus:0,hot:0,ot:0,target:targetOf(mode)};
     if(mode==="endless")Object.assign(S,{depth:1,prog:0,pick:null});
     S.grid=newBoard(rand,CONDS[cond],sp&&sp.mask);S.q=newQueues(rand,cfg());
     S.bounties=sp?[Object.assign({},sp.goal,{p:0,done:0,main:1})]:makeBounties(rand);
@@ -833,7 +855,7 @@ function startTrip(mode,fresh,spotId){
 }
 function persist(){
   DB.cur[curKey(S.mode,S.spot)]={date:S.date,score:S.score,casts:S.casts,catches:S.catches,rng:rand.get(),q:S.q,bounties:S.bounties,gaffs:S.gaffs,
-    cond:S.cond,perks:S.perks,ten:S.ten,predCool:S.predCool,tideIn:S.tideIn,tideDir:S.tideDir,charge:S.charge,feat:S.feat,chestIn:S.chestIn,jellyIn:S.jellyIn,algaeIn:S.algaeIn,boss:S.boss,depth:S.depth,prog:S.prog,pick:S.pick,
+    cond:S.cond,perks:S.perks,ten:S.ten,predCool:S.predCool,tideIn:S.tideIn,tideDir:S.tideDir,charge:S.charge,feat:S.feat,chestIn:S.chestIn,jellyIn:S.jellyIn,algaeIn:S.algaeIn,boss:S.boss,depth:S.depth,prog:S.prog,pick:S.pick,bonus:S.bonus,hot:S.hot,ot:S.ot,target:S.target,
     grid:S.grid.map(t=>[t.t,t.s,t.d,t.b,t.h,t.r,t.e,t.a,t.g,t.c])};
   save();
 }
@@ -883,7 +905,10 @@ function renderTrip(){
   if(!S||!S.cond){$("trip").innerHTML="";return}
   const C=CONDS[S.cond],sp=spotOf(S),tide=C.tide?`<span class="chip tide${S.tideIn<=1?" soon":""}" data-say="tide">${pic("calm",17)}Tide in ${S.tideIn} ${S.tideDir>0?"→":"←"}</span>`:"";
   const perks=(S.perks||[]).map(k=>`<span class="chip" data-say="perk:${k}">${pic(k,17)}${PERKS[k].name}</span>`).join("");
-  $("trip").innerHTML=(sp?`<span class="chip" data-say="map">${icon("map")}${sp.week?"Weekly":esc(REGIONS[sp.r].name)+" "+(sp.k+1)}${sp.hard?" · hard":""}</span>`:"")+`<span class="chip" data-say="cond">${pic(S.cond,17)}${C.name}</span>${tide}${perks}`;
+  const hb=S.mode==="spot"||S.mode==="daily"||S.mode==="free"||S.mode==="endless"?(()=>{const cap=BONUS_CAP[S.mode],left=Math.max(0,cap-(S.bonus||0));
+    return`<span class="chip" data-say="hot">Hot bite <span class="hb">${[0,1,2,3].map(k=>`<i class="${k<(S.hot||0)?"on":""}"></i>`).join("")}</span>${left?` · ${left} bonus cast${left>1?"s":""} left`:" · maxed"}</span>`})():"";
+  const tg=S.ot?`<span class="chip ot" data-say="ot">Overtime · points ×${OT_MULT}</span>`:S.target?`<span class="chip${S.score>=S.target?" ot":""}" data-say="target">Target ${fmt(S.target)}${S.score>=S.target?" ✓":""}</span>`:"";
+  $("trip").innerHTML=(sp?`<span class="chip" data-say="map">${icon("map")}${sp.week?"Weekly":esc(REGIONS[sp.r].name)+" "+(sp.k+1)}${sp.hard?" · hard":""}</span>`:"")+`<span class="chip" data-say="cond">${pic(S.cond,17)}${C.name}</span>${tg}${hb}${tide}${perks}`;
 }
 const redraw=tl=>{const e=els.get(tl.id);if(e){e._art=tileSVG(tl);e.innerHTML=e._art}};
 function bump(id){const e=$(id);e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
@@ -954,6 +979,17 @@ function floatPts(cells,text,big){
   d.style.left=pct(sx/cells.length);d.style.top=pct(sy/cells.length);
   tilesEl.appendChild(d);setTimeout(()=>d.remove(),950);
 }
+function chainShow(n){const el=$("chainc");if(!el)return;
+  if(n<2){el.hidden=true;return}
+  el.hidden=false;el.textContent=n>=6?`×${n} Mega chain!`:n>=4?`×${n} Big chain!`:`×${n} chain`;
+  el.classList.toggle("hot",n>=3&&n<5);el.classList.toggle("fire",n>=5);el.style.setProperty("--cs",Math.min(1.6,1+(n-2)*.12));
+  el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}
+/* Combo casts and the hot bite meter (see BONUS_CAP). */
+function comboCasts(ev){const cap=BONUS_CAP[S.mode];if(!cap)return;let got=0;
+  if((ev.combo||ev.late)&&S.bonus<cap){S.bonus++;got++}
+  if(ev.chain>=3){S.hot=(S.hot||0)+ev.chain-2;while(S.hot>=HOT){S.hot-=HOT;if(S.bonus<cap){S.bonus++;got++}}}
+  if(S.bonus>=cap)S.hot=Math.min(S.hot,HOT-1);
+  if(got){S.casts+=got;ev.bonusCasts=got;floatPts([27,28,35,36],`+${got} cast${got>1?"s":""}!`,true);buzz([15,25,15])}}
 function splash(cells){
   if(FAST||RM)return;
   const frag=document.createDocumentFragment();
@@ -1001,6 +1037,7 @@ async function cast(a,b){
   const ev=newEv(combo),second=make.length>0;
   await waves(clear,make,skip,ev);
   if(second){S.casts++;ev.second=1;floatPts([a,b],"Second cast!",true);buzz([15,30,15])}
+  chainShow(0);
   await afterCast(ev,true);
   return true;
 }
@@ -1042,21 +1079,24 @@ async function waves(clear,make,skip,ev){
     expand(g,clear,skip);skip=[];scrubFixed(g,clear);
     if(!clear.size)break;
     let pts=clear.size*10*ev.chain+sh.scrub.length*15;
+    chainShow(ev.chain);
     clear.forEach(i=>{const o=g[i];if(!o)return;if(o.t>=0){ev.kinds[o.t]++;if(!(ev.fromPower&&ev.chain===1))S.charge[o.t]=Math.min(CHARGE,S.charge[o.t]+1)}
       if(o.b){ev.bait++;pts+=20}if(o.g){ev.algae++;pts+=15}if(o.s===SNAG){ev.snags++;pts+=40}if(o.s===JELLY){ev.jelly++;pts+=100}if(o.s===SAND){ev.sand++;pts+=150}
       if(o.s===PRED){ev.preds++;const v=predValue(o,C);pts+=v;S.catches.push({pred:1,n:"Predator",tier:0});DB.preds=(DB.preds||0)+1;
         banner(`${predSVG()}<div><b>Predator landed!</b><span>+${fmt(v)}${o.e?" · it ate "+o.e+" baitfish":""}</span></div>`,"#c4462f");buzz([40,40,80])}});
+    if(S.ot)pts=Math.round(pts*OT_MULT);
     S.score+=pts;ev.haul+=clear.size;
     if(S.boss&&S.boss.hp>0){const B=spotOf(S).boss;let dmg=0;clear.forEach(i=>{const o=g[i];if(o&&o.t>=0)dmg+=o.t===B.fav?3:1});
       S.boss.hp=Math.max(0,S.boss.hp-dmg);renderBoss(true);
       if(!S.boss.hp){ev.boss=1;S.score+=1500;banner(`${bossSVG(B)}<div><b>${esc(B.name)} landed!</b><span>+1,500 · casts left pay 100 each</span></div>`,"#c98a10","bounty");buzz([50,50,120])}}
     floatPts([...clear],ev.chain>1?`+${pts} ×${ev.chain}`:ev.combo&&ev.chain===1?`Combo! +${pts}`:`+${pts}`,ev.chain>1||ev.combo);
     beams(g,clear);splash(clear);
-    clear.forEach(i=>{const e=els.get(g[i].id);if(e)e.classList.add("pop")});
-    buzz(ev.chain>1?[12,30,12]:12);
+    clear.forEach(i=>{const e=els.get(g[i].id);if(e)e.classList.add("pop",...(ev.chain>=3||clear.size>=8?["big"]:[]))});
+    if(ev.chain>=4&&!RM){const bx=$("box");bx.classList.remove("wob");void bx.offsetWidth;bx.classList.add("wob")}
+    buzz(ev.chain>=4?[20,30,20,30,40]:ev.chain>1?[12,30,12]:12);
     await wait(240);
     clear.forEach(i=>g[i]=null);
-    const made=[];for(const m of make){if(g[m.i])continue;g[m.i]=mk(m.t,m.s,{d:m.d});made.push(g[m.i].id);ev.made[m.s]++}
+    const made=[];for(const m of make){if(g[m.i])continue;g[m.i]=mk(m.t,m.s,{d:m.d});made.push(g[m.i].id);ev.made[m.s]++;if(ev.chain>1)ev.late=(ev.late||0)+1}
     els.forEach(e=>e.classList.add("drop"));
     const born=gravity(g,rand,S.q,C),spawn=new Map(born.map(o=>[o.tl.id,o.from]));
     if(CONDS[S.cond].wind)S.q.unshift(S.q.pop());
@@ -1126,13 +1166,15 @@ async function afterCast(ev,isCast){
     if(C.tide){S.tideIn--;if(S.tideIn<=0){tideShift(g,S.tideDir);S.tideDir*=-1;S.tideIn=C.tide;say("The tide turned and the top rows slid along.");render();await wait(380);
       const r=matchStep(g,[]);if(r.clear.size)await waves(r.clear,r.make,[],newEv())}}
   }
-  if(isCast){ev.cast=1;ev.algaeLeft=g.filter(o=>o&&o.g).length}
+  if(isCast){ev.cast=1;ev.algaeLeft=g.filter(o=>o&&o.g).length;comboCasts(ev)}
   const fin=bountyTick(S.bounties,ev);giveBounties(fin);renderBounties(fin);
   const reset=S.bounties.find(b=>b.reset);if(reset){delete reset.reset;say(`The algae grew past ${reset.lim} tiles, so the count starts again.`)}
   if(fin.some(b=>b.main))banner(`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M32 3l[REDACTED-PAN]L32 37.3l-13.4 7.1 2.6-15L10.3 18.8l15-2.2z" fill="#ffd75a" stroke="${L}" stroke-width="2.4" stroke-linejoin="round" transform="translate(5 1) scale(.85)"/></svg><div><b>Goal done!</b><span>Star earned. Keep going for more</span></div>`,"#c98a10","bounty");
   DB.bestCast=Math.max(DB.bestCast,ev.haul);
   if(S.boss&&!S.boss.hp&&!S.boss.paid){S.boss.paid=1;S.score+=S.casts*100;S.casts=0}
   if(S.mode==="endless"){if(S.snapped)S.casts=0;else dive(ev)}
+  if(S.casts<=0&&!S.ot&&OT_CASTS[S.mode]&&!(S.boss&&S.boss.paid)&&targetHit(S)){S.ot=1;S.casts=OT_CASTS[S.mode];
+    banner(`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="15" fill="#ffd75a" stroke="${L}" stroke-width="2.6"/><path d="M20 12v9l6 4" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/></svg><div><b>Overtime!</b><span>+${S.casts} bonus casts · points ×${OT_MULT}</span></div>`,"#c98a10","bounty");buzz([30,30,30,30,60])}
   if(!findMove(g)){reshuffle(g,rand);await wait(200);render();await wait(260)}
   stats();bump("stCasts");persist();
   busy=false;
@@ -1141,7 +1183,7 @@ async function afterCast(ev,isCast){
 /* Endless: fish and predators landed count toward the next depth. */
 function dive(ev){
   S.prog+=(ev.tier?1:0)+ev.preds;
-  while(S.prog>=DIVE.need(S.depth)){S.prog-=DIVE.need(S.depth);S.depth++;S.casts+=DIVE.bonus;
+  while(S.prog>=DIVE.need(S.depth)){S.prog-=DIVE.need(S.depth);S.depth++;S.casts+=DIVE.bonus;S.bonus=0;
     const g=S.grid,n=Math.min(6,1+Math.floor(S.depth/3)),rock=Math.min(.7,.2+S.depth*.03);
     for(let k=0;k<n;k++)plant(g,rand,[3,4,5,6,7],i=>{const r=rand()<rock;g[i]=mk(-1,SNAG,{h:r?2:1,r:r?1:0})});
     if(S.bounties.every(b=>b.done)){S.bounties=makeBounties(rand);renderBounties()}
@@ -1278,6 +1320,9 @@ $("bank").onclick=bank;
 $("charge").addEventListener("click",e=>{const b=e.target.closest(".pw");if(!b||!ready())return;const k=+b.dataset.k;if(S.charge[k]<CHARGE)return;
   if(POWERS[k].aim){aim=aim===k?null:k;sel=-1;render();renderTools()}else power(k)});
 $("trip").addEventListener("click",e=>{const c=e.target.closest("[data-say]");if(!c)return;const k=c.dataset.say;
+  if(k==="hot"){say(`Swap two specials together, or have a rip, net or whirlpool form mid-chain, for +1 cast. Chains of 3+ fill the hot bite meter, and a full meter pays +1 cast. Up to ${BONUS_CAP[S.mode]} bonus casts ${S.mode==="endless"?"each depth":"a trip"}.`);return}
+  if(k==="target"){say(`Reach ${fmt(S.target)} points and you get ${OT_CASTS[S.mode]} overtime casts when your casts run out, with points ×${OT_MULT}.`);return}
+  if(k==="ot"){say(`Overtime: these casts are a bonus for hitting the target, and every point counts ×${OT_MULT}.`);return}
   if(k==="map"){if(!busy){persist();setMode("spot")}return}
   if(k==="cond")say(CONDS[S.cond].name+": "+CONDS[S.cond].desc);
   else if(k==="tide")say(`In ${S.tideIn} cast${S.tideIn>1?"s":""} the tide slides the top three rows one step ${S.tideDir>0?"right":"left"}.`);
