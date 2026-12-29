@@ -38,6 +38,7 @@ h1{margin:0;font:700 22px/1 Oswald,Impact,sans-serif;letter-spacing:3px;flex:1}
 .fl{position:absolute;font-weight:600;pointer-events:none;color:#e8b13a;animation:rise .7s ease-out forwards;text-shadow:0 1px 0 #000;white-space:nowrap}
 .fl.g{color:#9cc25a}.fl.r{color:#cfe8ff}.fl.c{color:#d9473d}
 @keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+.trayhit{position:absolute;left:30%;top:51%;width:15%;height:15%;border:1px dashed transparent}.trayhit.full{border-color:rgba(232,177,58,.6)}.trayhit:focus-visible{border-color:#e8b13a}
 .gold{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;font-size:26px;line-height:38px;color:#f5d27a;background:radial-gradient(circle,rgba(245,210,122,.55),rgba(245,210,122,0) 70%);text-shadow:0 0 6px #e8b13a;animation:pulse 1s ease-in-out infinite alternate}
 .gold[hidden]{display:none}
 @keyframes pulse{from{transform:scale(.85)}to{transform:scale(1.15)}}
@@ -97,7 +98,7 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
   <section class="tab" id="t-smoke">
     <div style="display:flex;flex-direction:column;gap:9px">
       <div class="ev" id="ev" hidden role="alert"><div id="evT"></div><div class="evo" id="evO"></div></div>
-      <div class="room" id="room"><canvas id="scene" width="240" height="132" role="img" aria-label="Your flat at night. It fills with mates, smoking rigs, machines and smoke as you grow, and moves up to an office and a penthouse."></canvas><div class="rl" id="rl"></div><button class="gold" id="gold" hidden aria-label="Golden drag, tap it">&#10022;</button></div>
+      <div class="room" id="room"><canvas id="scene" width="240" height="132" role="img" aria-label="Your flat at night. It fills with mates, smoking rigs, machines and smoke as you grow, and moves up to an office and a penthouse."></canvas><div class="rl" id="rl"></div><button class="trayhit" id="trayHit" aria-label="Empty the ashtray"></button><button class="gold" id="gold" hidden aria-label="Golden drag, tap it">&#10022;</button></div>
       <button class="drag" id="drag">TAKE A DRAG</button>
       <div class="bars">
         <div class="bl"><span id="cmbL">COMBO</span><span id="cmbB" style="color:#e8b13a">x1.0 BONUS</span></div>
@@ -409,7 +410,7 @@ const SEASONS=[['SUMMER','#16122a',['CLEAR','CLEAR','STORM','RAIN']],['AUTUMN','
 const season=()=>{const m=new Date().getMonth();return SEASONS[m===11||m<2?0:m<5?1:m<8?2:3];}; // Southern Hemisphere
 let nextWx=0;
 const sc=$('scene').getContext('2d');
-let glow=0,puffs=[],frame=0;
+let glow=0,puffs=[],frame=0,poof=0;
 const lights=[[73,8],[79,11],[86,7],[92,13],[75,21],[89,23],[96,9],[83,18]];
 function rect(x,y,w,h,c){sc.fillStyle=c;sc.fillRect(x,y,w,h);}
 const shade=(c,f)=>{const n=parseInt(c.slice(1),16),k=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+k(n>>16)+','+k(n>>8&255)+','+k(n&255)+')';};
@@ -463,13 +464,23 @@ function draw(){
   else{rect(44,8,12,16,'#7a1f1a');rect(45,9,10,14,'#9a2a22');rect(47,12,6,6,'#e8b13a');rect(49,13,2,4,'#7a1f1a');rect(46,20,8,1,'#efeadb');}
   // table and ashtray (pile shows how full it is)
   rect(30,40,26,2,tierOf()>=2?'#3a2418':'#5a4632');rect(32,42,2,7,'#3e3022');rect(52,42,2,7,'#3e3022');
-  const pile=Math.round(S.tray/trayCap()*6);
-  rect(40,38,9,2,'#4a473c');for(let i=0;i<pile;i++)rect(41+i,37-(i%2),2,1,i%3?'#8a8574':'#efeadb');
+  // the ashtray: a heavy glass dish that fills with ash and butts; tap it to empty
+  const tf=S.tray/trayCap(),full=tf>=1;
+  rect(37,37.5,14,2.5,'#0e0d0a');rect(37.5,37,13,2.5,'#6b6757');rect(38,37,12,0.5,'#8a8e96');rect(38.5,37.5,11,1,'#2a2824');rect(37.5,39,13,0.5,'#4a473c');
+  const mound=Math.min(4,tf*4);if(mound>0){rect(44-mound,38-mound*0.4,mound*2,mound*0.4+0.5,'#8a8574');rect(44-mound*0.6,37.8-mound*0.4,mound*1.2,0.5,'#b0a98f');}
+  const nb=Math.round(tf*14);for(let i=0;i<nb;i++){const x=38.5+((i*5)%11),h=1.2+(i%3)*0.5,lean=(i%2?0.5:-0.5);rect(x+lean*0.5,37.5-h,0.6,h,'#efeadb');rect(x+lean*0.5,37.5-h,0.6,0.5,i%4?'#c8742c':'#8a8574');}
+  if(full&&frame%40<28){sc.fillStyle='rgba(217,71,61,.5)';sc.fillRect(37,36.5-((frame>>2)%6),1,1);sc.fillRect(50,35.5-((frame>>2)%5),1,1);}
+  if(poof>0){sc.fillStyle='rgba(176,169,143,'+(poof/30*0.6).toFixed(2)+')';const r=(30-poof)*0.25;sc.beginPath();sc.arc(44,36,2+r,0,7);sc.arc(40,35-r*0.5,1+r*0.6,0,7);sc.arc(48,35-r*0.4,1+r*0.6,0,7);sc.fill();poof--;}
   for(let i=0;i<Math.min(n[1],3);i++){rect(33+i*3,36,2,4,'#a7a9b0');rect(33+i*3,36,2,1,'#d0d2d8');if((frame+i*7)%24<16)rect(33+i*3,34,1,2,'#e8b13a');}
   if(n[5]>0){rect(48,33,8,7,'#5a5f6b');rect(48,33,8,1,'#7a808c');rect(50,35,4,2,'#2a2c33');rect(52+((frame>>2)%2),35,1,1,'#efeadb');}
   [[n[2],4,0],[n[3],8,1],[n[4],12,2]].forEach(([c,cols,j])=>{if(!c)return;const x=104,y=34-j*10;rect(x,y+4,14,4,'#4a473c');rect(x,y+4,14,1,'#6b6757');
     for(let i=0;i<Math.min(cols,7);i++){rect(x+1+i*2,y,1,4,'#efeadb');rect(x+1+i*2,y,1,1,(frame+i*5)%20<12?'#e8b13a':'#c8742c');}});
   if(n[7]>0){rect(0,24,22,3,'#4a473c');rect(20,24,3,24,'#4a473c');rect(0,25,22,1,'#2c2a24');if(frame%30<15)rect(21,46,1,2,'#111110');}
+  // the crowd: one tiny mate for each mate past the first four (up to 160), packed along the wall and floor
+  const crowd=Math.min(160,Math.max(0,n[0]-4)),CS=['#b98a63','#d9b48f','#8a6a44','#c99a73','#a07850'],CT=['#5a5f6b','#4a3e5a','#6b5236','#3e4a5a','#4f5d3a','#5a3a3a'];
+  for(let k=0;k<crowd;k++){const row=k%4,x=1+((k*37+row*11)%117),y=41+row*5+((k*7)%2);if(row<2&&x>29&&x<57)continue;
+    const bob=((frame>>3)+k)%9===0?0.5:0;rect(x-0.3,y-0.3+bob,1.9,4.1,'#0e0d0a');rect(x,y+bob,1.3,1.3,CS[k%5]);rect(x-0.2,y+1.3+bob,1.7,2.4,CT[k%6]);
+    if((frame+k*13)%36<22){rect(x+1.3,y+0.8+bob,0.8,0.3,'#efeadb');rect(x+2.1,y+0.8+bob,0.4,0.3,'#e8b13a');}}
   const mx=[4,58,14,24];
   for(let i=0;i<Math.min(n[0],4);i++)person(mx[i],29,['#b98a63','#d9b48f','#8a6a44','#c99a73'][i],['#5a5f6b','#4a3e5a','#6b5236','#3e4a5a'][i],['#2c2b25','#5d4a5a','#1c1b17','#6b5236'][i],(frame+i*9)%30<18?'#e8b13a':'#c8742c');
   // you, holding whichever smoke you've picked
@@ -513,7 +524,8 @@ $('drag').addEventListener('click',()=>{
   render();
 });
 $('gold').addEventListener('click',()=>{const r=catchGold();if(r){sfx('chime');note(r.t);}render(true);});
-$('empty').addEventListener('click',()=>{const b=emptyTray();if(b){sfx('puff');note('Emptied the ashtray: +'+b+' butts. Fresh air: drags x2 for 20s');}render(true);});
+function doEmpty(){const b=emptyTray();if(b){poof=30;sfx('puff');note('Emptied the ashtray: +'+b+' butts. Fresh air: drags x2 for 20s');}render(true);}
+$('empty').addEventListener('click',doEmpty);$('trayHit').addEventListener('click',doEmpty);
 $('evO').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b&&resolveEvent(+b.dataset.o))render(true);});
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
@@ -578,7 +590,7 @@ function render(force){
   const cg=S.cough>now;$('lgL').textContent=cg?'COUGHING FIT! WAIT IT OUT':'LUNGS '+Math.floor(S.lung)+'%';$('lgR').textContent=cg?'':S.lung>75?'EASE OFF':'';
   $('lgBar').style.width=(cg?100:Math.min(100,S.lung))+'%';$('lgB').classList.toggle('hot',cg||S.lung>75);$('drag').classList.toggle('cough',cg);$('drag').textContent=cg?'*COUGH*':'TAKE A DRAG';
   const tc=trayCap(),tf=trayFull();$('trL').textContent='ASHTRAY '+Math.floor(S.tray)+'/'+tc;$('trR').textContent=tf?'FULL! STUFFY: DRAGS x0.8':'';
-  $('trBar').style.width=(S.tray/tc*100)+'%';$('empty').classList.toggle('ok',S.tray>=tc*0.5);
+  $('trBar').style.width=(S.tray/tc*100)+'%';$('trayHit').classList.toggle('full',tf);$('empty').classList.toggle('ok',S.tray>=tc*0.5);
   const ni=GENS.findIndex((g,i)=>!visible(i));
   if(ni>=0){const tgt=GENS[ni].base*0.5,pc=Math.min(100,S.run/tgt*100);$('nxL').textContent='NEXT: '+GENS[ni].n.toUpperCase()+' AT '+fmt(tgt);$('nxP').textContent=Math.floor(pc)+'%';$('nxBar').style.width=pc+'%';}
   else{const g=willGain(),tgt=Math.pow(g+1,3)*1e6,pc=Math.min(100,S.run/tgt*100);$('nxL').textContent='NEXT WILLPOWER AT '+fmt(tgt);$('nxP').textContent=Math.floor(pc)+'%';$('nxBar').style.width=pc+'%';}
