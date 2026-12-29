@@ -67,6 +67,8 @@ h1{margin:0;font:700 22px/1 Oswald,Impact,sans-serif;letter-spacing:3px;flex:1}
 .item .nm{flex:1;min-width:0}.item .nm b{display:block;font-size:13px}.item .nm span{font-size:10px;color:#a8a18c}
 .item .cs{text-align:right;font-size:12px;font-weight:600;color:#e8b13a;white-space:nowrap}.item .cs span{display:block;font-size:10px;color:#a8a18c;font-weight:400}
 .item.lock{border-style:dashed}
+.tn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:-3px 0 2px 14px;width:calc(100% - 14px);background:#1c1b16;border:1px solid #3a382f;border-left:2px solid #57534a;padding:5px 8px;font-size:10px;color:#a8a18c}
+.tn i{font-style:normal;color:#e8b13a;letter-spacing:1px}.tn span{flex:1;min-width:0}.tn b{color:#e8b13a;white-space:nowrap}.tn.ok{border-left-color:#e8b13a;color:#e4ddc8}.tn:disabled{opacity:.6;cursor:default}.tn.done{border-left-color:#9cc25a}
 .modes{display:flex;gap:5px}.modes button{flex:1;border:1px solid #3a382f;padding:6px;font-weight:600}
 .modes button[aria-pressed=true]{background:#e8b13a;color:#16150f;border-color:#e8b13a}
 .quit{background:#9cc25a;color:#16150f;min-height:56px;font:700 18px Oswald,Impact,sans-serif;letter-spacing:3px;border-bottom:4px solid #4f6a22}
@@ -95,7 +97,7 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
   <section class="tab" id="t-smoke">
     <div style="display:flex;flex-direction:column;gap:9px">
       <div class="ev" id="ev" hidden role="alert"><div id="evT"></div><div class="evo" id="evO"></div></div>
-      <div class="room" id="room"><canvas id="scene" width="120" height="66" role="img" aria-label="Your flat at night. It fills with mates, smoking rigs, machines and smoke as you grow, and moves up to an office and a penthouse."></canvas><div class="rl" id="rl"></div><button class="gold" id="gold" hidden aria-label="Golden drag, tap it">&#10022;</button></div>
+      <div class="room" id="room"><canvas id="scene" width="240" height="132" role="img" aria-label="Your flat at night. It fills with mates, smoking rigs, machines and smoke as you grow, and moves up to an office and a penthouse."></canvas><div class="rl" id="rl"></div><button class="gold" id="gold" hidden aria-label="Golden drag, tap it">&#10022;</button></div>
       <button class="drag" id="drag">TAKE A DRAG</button>
       <div class="bars">
         <div class="bl"><span id="cmbL">COMBO</span><span id="cmbB" style="color:#e8b13a">x1.0 BONUS</span></div>
@@ -122,6 +124,8 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
     <div class="hd">AUTOMATION</div>
     <div class="modes" style="margin:0 0 5px" id="modes"><button data-m="1" aria-pressed="true">x1</button><button data-m="10" aria-pressed="false">x10</button><button data-m="max" aria-pressed="false">MAX</button></div>
     <div class="list" id="gens"></div>
+    <div class="hd">BUILDINGS</div>
+    <div class="list" id="blds"></div>
   </section>
 
   <section class="tab" id="t-butts" hidden>
@@ -211,9 +215,22 @@ const LIGHTERS=[
  {id:'ministry',n:'Ministry issue',d:'+1 hour offline'},{id:'trench',n:'Trench lighter',d:'Fewer bad visitors'},
  {id:'dunhill',n:'Gold Dunhill',d:'Everything +5%'},{id:'pistol',n:'Novelty pistol',d:'+15% butts'}
 ];
+const GTREE=[['Better company','Shared lighter','Mates of mates'],['Windproof flints','Twin wicks','Chain gang'],['Tighter clamps','Hose manifold','Rig network'],
+ ['Pressure hose','Auto-ash','Linked rigs'],['Wall vents','Ember grid','Rig farm'],['Fine paper','Twin rollers','Assembly line'],['Taller chimney','Coal blend','Stack district'],
+ ['Cracking tower','Tar pipeline','Refinery belt'],['Five-year quota','Party subsidy','Central planning'],['Inversion layer','Acid clouds','Smog season']];
+const GREQ=[10,50,150],GCOST=[60,3000,2e5];
+const gtDesc=(i,l)=>l===0?'x2 output':l===1?'x3 output':i<GENS.length-1?'each one adds +1% to '+GENS[i+1].n.toLowerCase():'each one adds +0.05% to all automation';
+const BLD=[
+ {id:'hut',n:'Smoko hut',d:'Shelters mates: sheltered mates smoke 3x and ignore the weather',base:500,r:1.4,max:50,at:250,
+  tree:[['Bigger huts','each hut holds 15 mates',5,2e4],['Heaters','sheltered mates smoke 4x',15,5e5],['Tea urn','lungs clear 20% faster',30,2e7]]},
+ {id:'shed',n:'Tin shed',d:'Stores butts: the ashtray holds 20 more per shed',base:3000,r:1.5,max:40,at:1500,
+  tree:[['Concrete floor','40 more per shed',10,1e5],['Sorting bench','+20% butts when you empty',25,5e6],['Recycling depot','recycling upgrades 25% cheaper',40,5e8]]},
+ {id:'milk',n:'Milk bar',d:'Sells smokes on the corner: machines 1% cheaper per bar',base:8000,r:1.6,max:20,at:4000,
+  tree:[['Late opening','2% cheaper per bar',5,3e5],['Loyalty cards','+25% butts when you empty',12,8e6],['Lotto counter','golden drags 20% more often',20,3e8]]}];
+const BADWX={RAIN:1,STORM:1,SNOW:1};let wx='CLEAR';
 const BUFFN={frenzy:['FRENZY','auto x7'],dfrenzy:['DRAG FRENZY','drags x15'],fresh:['FRESH AIR','drags x2'],smoko:['SMOKO','drags x3'],mates:['MATES OVER','auto x1.5'],hide:['HIDING','auto x0.5',1],dry:['LIGHTER DRY','drags x0.3',1],air:['AIRING OUT','auto x0.7',1]};
 
-function fresh(p){p=p||{};return{v:2,ash:0,run:0,drags:0,up:{lungs:0,zippo:0,brand:0,tea:0,lozenge:0,ring:0},g:GENS.map(()=>0),combo:0,lastTap:0,maxed:0,lung:0,cough:0,tray:0,buffs:{},t:Date.now(),
+function fresh(p){p=p||{};return{v:2,ash:0,run:0,drags:0,up:{lungs:0,zippo:0,brand:0,tea:0,lozenge:0,ring:0},g:GENS.map(()=>0),gu:{},b:{},bu:{},combo:0,lastTap:0,maxed:0,lung:0,cough:0,tray:0,buffs:{},t:Date.now(),
   life:p.life||0,wp:p.wp||0,quits:p.quits||0,butts:p.butts||0,bt:Object.assign({recycler:0,kiln:0,reclaim:0,compost:0,mill:0,rollers:0},p.bt),lit:Object.assign({},p.lit),ach:Object.assign({},p.ach),
   smk:Object.assign({filter:1},p.smk),cur:p.cur||'filter',st:Object.assign({drags:0,golds:0,rings:0,events:0,dailies:0,empties:0,coughs:0,best:0},p.st),daily:p.daily||null,sound:!!p.sound};}
 let S=fresh(), mode='1';
@@ -229,8 +246,13 @@ const wpMult=()=>1+0.1*S.wp;
 const allMult=()=>wpMult()*(1+0.01*achN())*(has('dunhill')?1.05:1);
 function autoMult(){let m=allMult()*(1+0.1*S.bt.recycler)*(has('clipper')?1.05:1)*sm().auto;if(on('frenzy'))m*=7;if(on('mates'))m*=1.5;if(on('hide'))m*=0.5;if(on('air'))m*=0.7;return m;}
 function genMult(i){let m=1;MILE.forEach(x=>{if(S.g[i]>=x)m*=2});return m;}
-function ps(){const a=autoMult();let t=0;for(let i=0;i<GENS.length;i++)t+=S.g[i]*GENS[i].ps*genMult(i);return t*a;}
-const trayCap=()=>Math.round(50*(1+0.5*S.bt.kiln));
+const gl=i=>S.gu[GENS[i].id]||0, bn=id=>S.b[id]||0, bl=id=>S.bu[id]||0;
+const hutCap=()=>bn('hut')*(bl('hut')>=1?15:10), hutMul=()=>bl('hut')>=2?4:3;
+function treeMult(i){const l=gl(i);let m=(l>=1?2:1)*(l>=2?3:1);if(i>0&&gl(i-1)>=3)m*=1+0.01*S.g[i-1];return m;}
+function genEach(i){return GENS[i].ps*genMult(i)*treeMult(i);}
+function genRaw(i){if(i===0){const sh=Math.min(S.g[0],hutCap()),out=S.g[0]-sh;return genEach(0)*(sh*hutMul()+out*(BADWX[wx]?0.6:1));}return S.g[i]*genEach(i);}
+function ps(){const a=autoMult()*(gl(9)>=3?1+0.0005*S.g[9]:1);let t=0;for(let i=0;i<GENS.length;i++)t+=genRaw(i);return t*a;}
+const trayCap=()=>Math.round(50*(1+0.5*S.bt.kiln)+bn('shed')*(bl('shed')>=1?40:20));
 const trayFull=()=>S.tray>=trayCap();
 function dragMult(){let m=Math.pow(2,S.up.brand)*(1+0.1*S.bt.reclaim)*(has('bic')?1.05:1)*sm().drag*allMult();if(on('smoko'))m*=3;if(on('dry'))m*=0.3;if(on('fresh'))m*=2;if(on('dfrenzy'))m*=15;if(trayFull())m*=0.8;return m;}
 const comboMax=()=>Math.max(5,Math.round((10+5*S.up.zippo)*sm().combo));
@@ -238,7 +260,7 @@ const comboWin=()=>(900+120*S.up.zippo)*sm().win*(has('brass')?1.15:1);
 const comboMult=()=>1+Math.min(S.combo,comboMax())/comboMax();
 const share=()=>Math.min(0.15,0.002*S.up.lungs);
 function perDrag(c){return ((1+S.up.lungs)*dragMult()+ps()*share())*(c==null?comboMult():c);}
-const disc=()=>(1-0.02*S.bt.mill)*sm().disc;
+const disc=()=>(1-0.02*S.bt.mill)*sm().disc*(1-Math.min(0.4,bn('milk')*(bl('milk')>=1?0.02:0.01)));
 function cost(i,n){const b=GENS[i].base*Math.pow(R,S.g[i])*disc();return b*(Math.pow(R,n)-1)/(R-1);}
 function maxN(i){const b=GENS[i].base*Math.pow(R,S.g[i])*disc();return Math.max(0,Math.floor(Math.log(S.ash*(R-1)/b+1)/Math.log(R)));}
 function earn(x){S.ash+=x;S.run+=x;S.life+=x;}
@@ -249,7 +271,7 @@ function ringPos(now){const ph=(now%RING_P)/RING_P;return ph<0.5?ph*2:2-ph*2;}
 const ringW=()=>0.06+0.01*S.up.ring+(has('torch')?0.015:0);
 const inRing=now=>Math.abs(ringPos(now)-0.5)<=ringW();
 const lungGain=()=>1.2*sm().lung*(1-0.08*S.up.lozenge);
-const lungDecay=()=>5*(1+0.25*S.up.tea)*(has('flint')?1.15:1);
+const lungDecay=()=>5*(1+0.25*S.up.tea)*(has('flint')?1.15:1)*(bl('hut')>=3?1.2:1);
 const capH=()=>8+S.bt.compost+(has('ministry')?1:0);
 const owned=()=>S.g.reduce((a,b)=>a+b,0);
 
@@ -296,10 +318,17 @@ function drag(now){
 }
 function buyGen(i,n){if(n==='max')n=maxN(i);n=+n;if(!n||!visible(i))return 0;const c=cost(i,n);if(c>S.ash*(1+1e-9))return 0;S.ash=Math.max(0,S.ash-c);S.g[i]+=n;bump('buy',n);return n;}
 function buyUp(id){const u=UPS.find(x=>x.id===id),l=S.up[id];if(u.max&&l>=u.max)return false;const c=u.cost(l);if(c>S.ash)return false;S.ash-=c;S.up[id]++;return true;}
-function buyTree(id){const u=TREE.find(x=>x.id===id),l=S.bt[id];if(u.max&&l>=u.max)return false;const c=Math.ceil(u.cost(l));if(c>S.butts)return false;S.butts-=c;S.bt[id]++;return true;}
+function buyTree(id){const u=TREE.find(x=>x.id===id),l=S.bt[id];if(u.max&&l>=u.max)return false;const c=treeCost(u,l);if(c>S.butts)return false;S.butts-=c;S.bt[id]++;return true;}
+const treeCost=(u,l)=>Math.ceil(u.cost(l)*(bl('shed')>=3?0.75:1));
+function gtCost(i){return GENS[i].base*GCOST[gl(i)];}
+function buyGT(i){const l=gl(i);if(l>=3||S.g[i]<GREQ[l])return false;const c=gtCost(i);if(c>S.ash)return false;S.ash-=c;S.gu[GENS[i].id]=l+1;return true;}
+const bCost=x=>x.base*Math.pow(x.r,bn(x.id))*(1-0.02*S.bt.mill);
+const bVis=x=>S.run>=x.at||bn(x.id)>0;
+function buyB(id){const x=BLD.find(b=>b.id===id);if(!bVis(x)||bn(id)>=x.max)return false;const c=bCost(x);if(c>S.ash)return false;S.ash-=c;S.b[id]=bn(id)+1;bump('buy');return true;}
+function buyBT(id){const x=BLD.find(b=>b.id===id),l=bl(id),t=x.tree[l];if(!t||bn(id)<t[2]||S.ash<t[3])return false;S.ash-=t[3];S.bu[id]=l+1;return true;}
 function smokeOk(x){return S.life>=x.at;}
 function buySmoke(id){const x=SMOKES.find(s=>s.id===id);if(!S.smk[id]){if(!smokeOk(x)||S.ash<x.cost)return false;S.ash-=x.cost;S.smk[id]=1;}S.cur=id;return true;}
-function emptyTray(){if(S.tray<1)return 0;const b=Math.floor(S.tray*(1+0.2*S.bt.rollers)*(has('pistol')?1.15:1));S.butts+=b;S.tray=0;buff('fresh',20);S.st.empties++;bump('empty');return b;}
+function emptyTray(){if(S.tray<1)return 0;const b=Math.floor(S.tray*(1+0.2*S.bt.rollers)*(has('pistol')?1.15:1)*(bl('milk')>=2?1.25:1)*(bl('shed')>=2?1.2:1));S.butts+=b;S.tray=0;buff('fresh',20);S.st.empties++;bump('empty');return b;}
 function tick(dt){
   const p=ps();earn(p*dt);if(p>S.st.best)S.st.best=p;
   S.lung=Math.max(0,S.lung-lungDecay()*dt);
@@ -308,7 +337,7 @@ function tick(dt){
 }
 // golden drags and visitors
 let gold=null,nextGold=Date.now()+rnd(40,90)*1000,ev=null,nextEv=Date.now()+rnd(80,160)*1000;
-const goldRate=()=>sm().gold*(has('matchbook')?1.15:1);
+const goldRate=()=>sm().gold*(has('matchbook')?1.15:1)*(bl('milk')>=3?1.2:1);
 function spawnGold(){gold={x:rnd(0.12,0.85),y:rnd(0.18,0.62),until:Date.now()+12000};return gold;}
 function catchGold(){if(!gold)return null;gold=null;S.st.golds++;bump('gold');
   if(Math.random()<0.2){const l=giveLighter();if(l)return{t:'A lighter! '+l.n+': '+l.d};}
@@ -335,14 +364,14 @@ function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}c
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.g){
     S=fresh(d);['ash','run','drags','lung','tray','maxed'].forEach(k=>{if(typeof d[k]==='number')S[k]=d[k]});
-    S.g=GENS.map((_,i)=>d.g[i]||0);Object.assign(S.up,d.up);S.buffs=Object.assign({},d.buffs);S.cough=0;S.combo=0;
+    S.g=GENS.map((_,i)=>d.g[i]||0);S.gu=Object.assign({},d.gu);S.b=Object.assign({},d.b);S.bu=Object.assign({},d.bu);Object.assign(S.up,d.up);S.buffs=Object.assign({},d.buffs);S.cough=0;S.combo=0;
     if(!d.v)S.st.drags=d.drags||0;
     const away=Math.min(capH()*3600,Math.max(0,(Date.now()-(d.t||Date.now()))/1000));
     const got=ps()*away;if(got>0){earn(got);if(!trayFull())S.tray=Math.min(trayCap(),S.tray+Math.min(3,owned()*0.01)*away);return{away,got,capped:away>=capH()*3600};}}}catch(e){}
   return null;
 }
 
-window.Dragger={get S(){return S},set S(v){S=v},GENS,UPS,SMOKES,TREE,LIGHTERS,ACH,EVENTS,DAILY,drag,buyGen,buyUp,buyTree,buySmoke,emptyTray,tick,quit,ps,perDrag,cost,maxN,fmt,save,load,willGain,fresh,
+window.Dragger={get S(){return S},set S(v){S=v},BLD,buyGT,buyB,buyBT,gtCost,bCost,hutCap,setWx:w=>{wx=w},GENS,UPS,SMOKES,TREE,LIGHTERS,ACH,EVENTS,DAILY,drag,buyGen,buyUp,buyTree,buySmoke,emptyTray,tick,quit,ps,perDrag,cost,maxN,fmt,save,load,willGain,fresh,
   spawnGold,catchGold,spawnEvent,resolveEvent,get ev(){return ev},get gold(){return gold},checkAch,ensureDaily,bump,ringPos,inRing,ringW,trayCap,capH,visible};
 
 if(typeof document==='undefined')return;
@@ -378,23 +407,30 @@ const TIERS=[
 const tierOf=()=>S.run>=1e12?3:S.run>=1e9?2:S.run>=1e6?1:0;
 const SEASONS=[['SUMMER','#16122a',['CLEAR','CLEAR','STORM','RAIN']],['AUTUMN','#0e1018',['CLEAR','RAIN','FOG']],['WINTER','#101420',['FOG','RAIN','SNOW','CLEAR']],['SPRING','#0d121a',['CLEAR','RAIN','CLEAR','FOG']]];
 const season=()=>{const m=new Date().getMonth();return SEASONS[m===11||m<2?0:m<5?1:m<8?2:3];}; // Southern Hemisphere
-let wx='CLEAR',nextWx=0;
+let nextWx=0;
 const sc=$('scene').getContext('2d');
 let glow=0,puffs=[],frame=0;
 const lights=[[73,8],[79,11],[86,7],[92,13],[75,21],[89,23],[96,9],[83,18]];
 function rect(x,y,w,h,c){sc.fillStyle=c;sc.fillRect(x,y,w,h);}
+const shade=(c,f)=>{const n=parseInt(c.slice(1),16),k=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+k(n>>16)+','+k(n>>8&255)+','+k(n&255)+')';};
 function person(x,y,skin,top,hair,cig){
+  rect(x-0.5,y+0.5,8,7,'#0e0d0a');rect(x-1.5,y+7,11,9.5,'#0e0d0a');
   rect(x+1,y,5,1,hair);rect(x,y+1,7,2,hair);rect(x,y+2,7,5,skin);rect(x,y+1,7,1,hair);
   rect(x+4,y+4,1,1,'#0e0d0a');rect(x+1,y+4,1,1,'#0e0d0a');rect(x+3,y+6,2,1,'#7a4a3a');
   rect(x-1,y+7,9,9,top);rect(x-1,y+7,9,1,'rgba(255,255,255,.12)');rect(x-2,y+8,1,7,top);rect(x+8,y+8,1,7,top);
-  rect(x+1,y+16,2,3,'#1c1b17');rect(x+5,y+16,2,3,'#1c1b17');
+  rect(x+3.5,y+7.5,4.5,8.5,shade(top,0.78));rect(x+7.5,y+8,1,7,shade(top,0.7));rect(x+1,y+2.5,2,0.5,shade(skin,1.15));rect(x+1,y+0.5,2,0.5,shade(hair,1.6));
+  rect(x+5,y+3,1.5,4,shade(skin,0.82));rect(x+3,y+9,0.5,0.5,shade(top,1.3));rect(x+3,y+11,0.5,0.5,shade(top,1.3));
+  rect(x+1,y+16,2,3,'#1c1b17');rect(x+5,y+16,2,3,'#1c1b17');rect(x+0.5,y+18.5,3,0.5,'#0e0d0a');rect(x+4.5,y+18.5,3,0.5,'#0e0d0a');
   if(cig){rect(x+7,y+5,4,1,'#efeadb');rect(x+11,y+5,1,1,cig);}
 }
 function draw(){
-  frame++;const n=S.g,T=TIERS[tierOf()],se=season();
+  frame++;const n=S.g,T=TIERS[tierOf()],se=season();sc.setTransform(2,0,0,2,0,0);
   if(Date.now()>nextWx){const l=se[2];wx=l[Math.floor(Math.random()*l.length)];nextWx=Date.now()+180000;}
   rect(0,0,120,66,T.wall);for(let x=0;x<120;x+=8)rect(x,0,1,48,T.seam);
+  sc.fillStyle=shade(T.wall,1.12);for(let y=1;y<48;y+=3)for(let x=(y%2)*2;x<120;x+=4)sc.fillRect(x,y,0.5,0.5);
+  sc.fillStyle='rgba(0,0,0,.18)';sc.fillRect(0,0,120,2);sc.fillRect(0,46,120,2);
   rect(0,48,120,18,T.floor);rect(0,48,120,1,T.fl2);for(let x=4;x<120;x+=14)rect(x,52,8,1,T.fl2);
+  for(let y=50;y<66;y+=4)rect(0,y,120,0.5,shade(T.floor,0.8));for(let x=7;x<120;x+=16)rect(x+(x%3),56,0.5,4,shade(T.floor,0.8));
   if(tierOf()>=1)rect(26,52,36,6,tierOf()===3?'#7a5a1a':'#4a2a2a');
   if(tierOf()===3){rect(0,40,120,1,'#b08d3a');rect(28,0,1,4,'#8a8574');rect(24,4,9,2,'#b08d3a');for(let i=0;i<4;i++)rect(24+i*3,6,1,2,frame%40<20?'#f5d27a':'#e8b13a');rect(62,38,4,10,'#3e3022');rect(60,32,8,7,'#4f6a22');rect(62,30,4,3,'#647448');}
   else if(tierOf()>=1){rect(26,0,1,6,'#57534a');rect(23,6,7,3,'#8a3a2a');sc.fillStyle='rgba(245,210,122,.08)';sc.fillRect(18,9,17,30);}
@@ -406,6 +442,12 @@ function draw(){
   rect(78,18,6,12,'#22263a');rect(88,14,9,16,'#262a40');rect(70,22,6,8,'#1f2234');
   lights.forEach(([x,y],i)=>{if((frame>>4)%11!==i)rect(x,y,1,1,'#e8b13a')});
   if(n[8]>0){rect(90,4,6,3,'#7a1f1a');rect(92,5,2,1,'#e8b13a');}
+  // buildings out in the street: tin sheds, smoko huts with sheltered mates, a milk bar sign
+  if(bn('shed')){for(let i=0;i<Math.min(bn('shed'),2);i++){const x=95-i*5;rect(x,25,5,4,'#6b6f78');for(let k=0;k<5;k+=1)rect(x+k,25,0.5,4,'#4a4d55');rect(x,24.5,5,0.5,'#8a8e96');}}
+  const huts=Math.min(bn('hut'),bn('shed')?3:4),sh=Math.min(S.g[0],hutCap());
+  for(let i=0;i<huts;i++){const x=69.5+i*6;rect(x-0.5,24,6,1,'#5a3a2a');rect(x,25,5,4,'#3a352c');rect(x+0.5,25.5,4,2.5,'#1c1a17');rect(x+0.5,25.5,4,0.5,'rgba(232,177,58,.35)');
+    const m=Math.min(3,Math.ceil(sh/Math.max(1,bn('hut')))-0);for(let j=0;j<m&&i*3+j<sh;j++){rect(x+0.8+j*1.3,26,0.8,2,'#2c2b25');if((frame+i*11+j*7)%30<18)rect(x+1.6+j*1.3,26.4,0.5,0.5,'#e8b13a');}}
+  if(bn('milk')){const on=frame%90<84;rect(70,5,10,2.5,'#2a1614');sc.fillStyle=on?'#d9473d':'#5a2a26';sc.fillRect(70.5,5.5,9,0.5);sc.fillRect(70.5,6.5,9,0.5);if(on){sc.fillStyle='rgba(217,71,61,.15)';sc.fillRect(68,4,14,6);}}
   const sp=reduce?0.3:1;
   if(wx==='RAIN'||wx==='STORM')for(let i=0;i<16;i++){const x=68+((i*13)%34),y=4+((i*7+frame*1.6*sp)%24);rect(x,y,1,2,'#5a6a8a');}
   if(wx==='SNOW')for(let i=0;i<14;i++){const x=68+((i*11+Math.floor(frame*0.1*sp))%34),y=4+((i*9+frame*0.4*sp)%25);rect(x,y,1,1,'#d8dce6');}
@@ -413,7 +455,8 @@ function draw(){
   const flash=wx==='STORM'&&!reduce&&frame%240<4;
   if(flash){sc.fillStyle='rgba(230,235,255,.7)';sc.fillRect(68,4,34,26);}
   rect(68,4,34,1,T.frame);rect(68,29,34,1,T.frame);rect(68,4,1,26,T.frame);rect(101,4,1,26,T.frame);rect(84,4,1,26,T.frame);rect(68,16,34,1,T.frame);
-  rect(66,30,38,2,T.frame);
+  rect(66,30,38,2,T.frame);rect(66,31.5,38,0.5,shade(T.frame,0.6));
+  sc.fillStyle='rgba(255,255,255,.05)';for(let k=0;k<6;k++){sc.fillRect(72+k,6+k*2,1,2);sc.fillRect(88+k,6+k*2,1,2);}
   if(tierOf()===1){rect(65,3,3,28,'#5a1f22');rect(102,3,3,28,'#5a1f22');}
   // poster or portrait
   if(tierOf()>=2){rect(44,7,12,17,T.frame);rect(45,8,10,15,'#2a2a30');rect(47,10,6,6,'#c99a73');rect(47,9,6,2,'#2c2b25');rect(46,16,8,6,'#3e4a5a');rect(49,17,2,1,'#e8b13a');}
@@ -441,7 +484,8 @@ function draw(){
   if(!reduce||frame%4===0)puffs.forEach(p=>{p.y-=p.v;p.x+=Math.sin((frame+p.s)/14)*0.2;p.a*=0.985;});
   puffs=puffs.filter(p=>p.a>0.03&&p.y>-6);
   puffs.forEach(p=>{const c='rgba(176,169,143,'+p.a.toFixed(2)+')';if(p.ring){sc.strokeStyle='rgba(207,232,255,'+p.a.toFixed(2)+')';sc.lineWidth=1;sc.strokeRect(Math.round(p.x),Math.round(p.y),p.w,p.w-2);p.w+=0.05;return;}
-    sc.fillStyle=c;const x=Math.round(p.x),y=Math.round(p.y),o=Math.round(Math.sin((frame+p.s)/9));sc.fillRect(x,y,p.w,p.w-1);sc.fillRect(x+1+o,y-2,p.w-1,2);sc.fillRect(x-1-o,y+1,2,p.w-2);});
+    sc.fillStyle=c;const x=Math.round(p.x*2)/2,y=Math.round(p.y*2)/2,o=Math.sin((frame+p.s)/9),r=p.w/2;
+    sc.beginPath();sc.arc(x+r,y+r,r,0,7);sc.arc(x+r+1+o,y-0.5,r*0.7,0,7);sc.arc(x-0.5-o,y+r+0.5,r*0.55,0,7);sc.fill();});
   const auto=ps();if(auto>0&&frame%Math.max(4,30-Math.floor(Math.log10(auto+1)*4))===0)puffs.push({x:10+Math.random()*100,y:40,v:0.15+Math.random()*0.15,a:0.25,w:3+Math.floor(Math.random()*3),s:Math.random()*99});
   const haze=Math.min(0.55,Math.log10(auto+1)/14);
   if(haze>0){sc.fillStyle='rgba(150,144,122,'+haze.toFixed(2)+')';sc.fillRect(0,0,120,Math.round(20+haze*50));}
@@ -480,6 +524,9 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('quit').addEventListener('click',()=>{const g=willGain();if(g<1)return;
   if(!confirm('Quit for a bit? You lose ash, drag upgrades and machines, and gain '+g+' Willpower (+'+(g*10)+'% for good).'))return;
   quit();note('You put the packet down. +'+g+' Willpower.');render(true);});
+const dots=l=>'<i>'+'●'.repeat(l)+'○'.repeat(3-l)+'</i>';
+const tnBtn=(attr,l,nm,d,own,req,c)=>{const ok=own>=req&&S.ash>=c;return '<button class="tn'+(ok?' ok':'')+'" '+attr+(ok?'':' disabled')+'>'+dots(l)+'<span>'+nm+': '+d+(own<req?' (needs '+req+')':'')+'</span><b>'+fmt(c)+'</b></button>';};
+const tnDone=names=>'<div class="tn done">'+dots(3)+'<span>'+names.join(', ')+'</span></div>';
 const btn=(cls,attr,ok,nm,sub,cs,csSub)=>'<button class="item '+cls+(ok?' ok':'')+'" '+attr+(ok?'':' disabled')+'><span class="nm"><b>'+nm+'</b><span>'+sub+'</span></span><span class="cs">'+cs+'<span>'+csSub+'</span></span></button>';
 function shop(){
   $('dragUps').innerHTML=UPS.map(u=>{const l=S.up[u.id];if(u.max&&l>=u.max)return btn('','',false,u.n+' · MAX','Fully upgraded','','');const c=u.cost(l);return btn('','data-u="'+u.id+'"',S.ash>=c,u.n+' · LV '+l,u.d(l),fmt(c),'ASH');}).join('');
@@ -493,13 +540,17 @@ function shop(){
   GENS.forEach((g,i)=>{
     if(!visible(i)){if(!teased){teased=true;html+='<div class="item lock"><span class="nm"><b>??? LOCKED</b><span>Unlocks around '+fmt(g.base*0.5)+' ash this run</span></span></div>';}return;}
     const n=mode==='max'?Math.max(1,maxN(i)):+mode,c=cost(i,n),nm=MILE.find(x=>S.g[i]<x);
-    html+=btn('','data-g="'+i+'"',S.ash>=c,g.n+' · '+S.g[i],g.d+'. +'+fmt(g.ps*genMult(i)*autoMult())+'/s each'+(nm?' · x2 at '+nm:''),fmt(c),'BUY '+n);
+    html+=btn('','data-g="'+i+'"',S.ash>=c,g.n+' · '+S.g[i],g.d+'. +'+fmt(genEach(i)*autoMult())+'/s each'+(nm?' · x2 at '+nm:'')+(i===0&&bn('hut')?' · '+Math.min(S.g[0],hutCap())+'/'+hutCap()+' sheltered':''),fmt(c),'BUY '+n);
+    if(S.g[i]>0){const l=gl(i);html+=l>=3?tnDone(GTREE[i]):tnBtn('data-gt="'+i+'"',l,GTREE[i][l],gtDesc(i,l),S.g[i],GREQ[l],gtCost(i));}
   });
   $('gens').innerHTML=html;
+  $('blds').innerHTML=BLD.map(x=>{if(!bVis(x))return '<div class="item lock"><span class="nm"><b>??? BUILDING</b><span>Shows up around '+fmt(x.at)+' ash this run</span></span></div>';
+    const k=bn(x.id),c=bCost(x),l=bl(x.id);let h=k>=x.max?btn('','',false,x.n+' · '+k+' · MAX',x.d,'',''):btn('','data-bd="'+x.id+'"',S.ash>=c,x.n+' · '+k,x.d,fmt(c),'BUY 1');
+    if(k>0)h+=l>=3?tnDone(x.tree.map(t=>t[0])):tnBtn('data-bt="'+x.id+'"',l,x.tree[l][0],x.tree[l][1],k,x.tree[l][2],x.tree[l][3]);return h;}).join('');
 }
 function butts(){
   $('btN').textContent=full(S.butts);
-  $('tree').innerHTML=TREE.map(u=>{const l=S.bt[u.id];if(u.max&&l>=u.max)return btn('','',false,u.n+' · MAX',u.d,'','');const c=Math.ceil(u.cost(l));return btn('','data-b="'+u.id+'"',S.butts>=c,u.n+' · LV '+l,u.d,fmt(c),'BUTTS');}).join('');
+  $('tree').innerHTML=TREE.map(u=>{const l=S.bt[u.id];if(u.max&&l>=u.max)return btn('','',false,u.n+' · MAX',u.d,'','');const c=treeCost(u,l);return btn('','data-b="'+u.id+'"',S.butts>=c,u.n+' · LV '+l,u.d,fmt(c),'BUTTS');}).join('');
 }
 function stats(){
   ensureDaily();const D=S.daily;
@@ -512,7 +563,8 @@ function stats(){
 }
 $('dragUps').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b&&buyUp(b.dataset.u))render(true);});
 $('smokes').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&buySmoke(b.dataset.s))render(true);});
-$('gens').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&buyGen(+b.dataset.g,mode))render(true);});
+$('gens').addEventListener('click',e=>{const t=e.target.closest('[data-gt]');if(t){if(buyGT(+t.dataset.gt))render(true);return;}const b=e.target.closest('[data-g]');if(b&&buyGen(+b.dataset.g,mode))render(true);});
+$('blds').addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t){if(buyBT(t.dataset.bt))render(true);return;}const b=e.target.closest('[data-bd]');if(b&&buyB(b.dataset.bd))render(true);});
 $('tree').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b&&buyTree(b.dataset.b))render(true);});
 
 let lastSlow=0,evShown=null;
