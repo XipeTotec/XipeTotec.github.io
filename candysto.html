@@ -304,6 +304,48 @@ const CAST=[
  {id:'mum',name:'Nosy mum',kind:'nosy',tag:['school'],
   lines:['A bag of mixed, for the kids. Do you get many teenagers in here?','Fairy floss. I heard you sell vapes. Do you?'],tells:['Pram parked outside','Asks a lot of questions','On the school board, by the lanyard','Looks behind the counter'],cc:'Pram outside, she photographed your window',
   look:()=>base({coat:'#7a5a6a',out:'puffer',hs:'pony',acc:['lanyard']})},
+ {id:'tarhand',name:'Tar Works hand',kind:'buyer',want:['chop','imp'],tag:['pay'],
+  lines:{chop:['Brown lollies. Forty grams. I roll the stuff all day and can\u2019t afford it.','Loose leaf, comrade. Shift starts at six.'],imp:['Red packs, two. Not ours. I know what goes in ours.']},
+  tells:['Knows the code phrase','Tar to the elbows','Smells like an ashtray','Factory whistle blows and he flinches'],cc:'Came straight off the works bus with the rest of the shift',
+  look:()=>base({coat:'#3d5570',out:'overalls',hat:'flat',acc:['soot'],legs:'#3d5570',shoes:'#1e1a16',w:1.08})},
+ {id:'cosmonaut',name:'Retired cosmonaut',kind:'buyer',want:['imp'],tag:['pension'],
+  lines:{imp:['The foreign mints. I saw their country once, from above.','Three red packs. There was no smoking up there. I have catching up to do.']},
+  tells:['Knows the code phrase','Orange flight suit, badly faded','Stares at the ceiling a while','Already has cash out'],cc:'Stood on the footpath looking at the sky for ten minutes',
+  look:()=>base({skin:'#d9a882',coat:'#c8682c',out:'flight',legs:'#c8682c',hair:'#c8c4b4',hs:'buzz',moust:1,acc:['medals'],shoes:'#3a3a36'})},
+ {id:'tram',name:'Tram conductor',kind:'buyer',want:['vape','imp'],tag:['night'],
+  lines:{vape:['A fruit stick. Four minutes till the next tram.','Cold one, please. Exact change only. Habit.'],imp:['Two of the red-and-white mints. Tickets, I mean. Mints.']},
+  tells:['Knows the code phrase','Ticket machine on a strap','Pays in coins','Keeps checking the clock'],cc:'Left a tram standing in the street with the lights on',
+  look:()=>base({coat:'#2c3c5c',out:'coat',hat:'peaked',legs:'#222c40',hair:'#5a3a22',acc:['ticket'],shoes:'#1a1814'})},
+ {id:'miner',name:'Coal miner',kind:'buyer',want:['chop'],tag:['pay','footy'],
+  lines:{chop:['Brown lollies. Big bag. It\u2019s dark down there.','Loose stuff. Whatever\u2019s strongest.']},
+  tells:['Knows the code phrase','Lamp on the helmet, still lit','Cough like a gravel truck','Counts out crumpled cash'],cc:'Left black footprints all the way from the pit gate',
+  look:()=>base({coat:'#3a3834',out:'coat',hat:'lamp',legs:'#2a2826',shoes:'#141210',beard:1,hair:'#1a1612',acc:['soot'],h:1.03,w:1.12})},
+ {id:'chess',name:'Chess hustler',kind:'buyer',want:['chop','imp'],
+  lines:{chop:['A pouch of the brown. I\u2019ll have it paid for by three moves\u2019 time.','Loose leaf. Your move.'],imp:['Two foreign packs. I won the money honestly. Mostly.']},
+  tells:['Knows the code phrase','Chessboard under one arm','Nicotine-yellow fingers','Pays with a stack of small notes'],cc:'Came from the tables in the park, two old men shouting after him',
+  look:()=>base({coat:'#5a4a5e',out:'long',glasses:'round',hair:'#8a8578',hs:'wild',beard:1,acc:['chess'],w:.94})},
+ {id:'dj',name:'Basement DJ',kind:'buyer',want:['vape'],tag:['night'],
+  lines:{vape:['Two puffy sticks. Grape. I\u2019m on till six.','Got ice? The fruit kind. Speak up, I\u2019m half deaf.']},
+  tells:['Knows the code phrase','Headphones round the neck','Sunglasses indoors','Doesn\u2019t care who\u2019s looking'],cc:'Came up from the cellar under the laundry, and the bass came with them',
+  look:()=>base({coat:'#24222e',out:'puffer',hs:'crop',hair:pick(['#e8e0c8','#58b8c8','#d65aa0']),glasses:'shades',acc:['phones'],h:1.02,w:.96})},
+ {id:'zina',name:'Zina from the canteen',kind:'regular',want:['imp'],tag:['pay'],
+  lines:{imp:['Two red packs, darling. I\u2019ve soup on.','The usual. And don\u2019t ask what\u2019s in the cutlets.']},tells:['You know her: feeds half the street','Ladle in her apron, always','Already has the exact cash out'],cc:'Came across from the works canteen, still steaming',
+  look:()=>base({skin:'#e0b48f',coat:'#8a4a44',out:'apron',hat:'cook',hair:'#a07040',acc:['ladle'],h:.95,w:1.14})},
+ {id:'colonel',name:'The Colonel',kind:'regular',want:['chop'],tag:['pension'],
+  lines:{chop:['The brown ration. Same as last week.','Pouch. At ease, shopkeeper.']},tells:['You know him: salutes the freezer','Every medal on, even the bent one','Asks after your mother'],cc:'Marched the whole street in step with nobody',
+  look:()=>base({skin:'#d9a882',coat:'#5c6048',out:'great',hat:'papakha',hair:'#d8d4c6',moust:2,acc:['medals'],legs:'#3a3c30',shoes:'#12100e',h:1.05,w:1.08}),walk:.8},
+ {id:'pioneer',name:'Young pioneer',kind:'candy',kid:1,tag:['school'],
+  lines:['One sherbet, please! I collected forty kilos of scrap paper.','Red lollies only, please. They have to be red.'],tells:['Red neckerchief, perfectly tied','Stands to attention','Pocket full of coins'],cc:'Marching on the spot at the kerb till the light changed',
+  look:()=>base({coat:'#e4ddc8',out:'shirt',hat:'pilotka',legs:'#2c3450',acc:['kerchief'],h:.66}),walk:1.3},
+ {id:'ballet',name:'Ballet teacher',kind:'candy',tag:['night'],
+  lines:['One violet cream. One. We have a recital.','Barley sugar for the girls. They have earned it, barely.'],tells:['Stands with her feet turned out','Looks you up and down','Long red scarf, very straight back'],cc:'Crossed the ice without once looking down',
+  look:()=>base({skin:'#efc9a8',coat:'#26242c',out:'long',hs:'topknot',hair:'#1a1612',legs:'#d8b0a8',shoes:'#d8a8a0',acc:['redscarf'],h:1.04,w:.86})},
+ {id:'sailor',name:'Sailor on shore leave',kind:'candy',tag:['pay'],
+  lines:['A big bag of the pink ones. She said she\u2019d wait two years.','Humbugs! Nothing on the boat but cabbage.'],tells:['Striped shirt, ribbons on the cap','Sways a bit, standing still','Bunch of flowers, bit squashed'],cc:'Asked three people the way and thanked every one of them',
+  look:()=>base({coat:'#e4ddc8',out:'stripes',hat:'sailor',legs:'#1e2a44',shoes:'#12100e',hair:'#a07040',acc:['flowers'],w:1.05})},
+ {id:'chair',name:'Stairwell chairwoman',kind:'nosy',tag:['pension'],
+  lines:['Hard caramels. I see the back door was open at eleven last night.','A bag of toffees. The committee has had letters about you.'],tells:['Keys to every flat in the block','Ledger with your name in it','Knows everyone on the block','Stares at the back-room door'],cc:'She was already on the footage. She has been there since seven',
+  look:()=>base({skin:'#e0b48f',coat:'#6a7040',out:'coat',hs:'perm',hair:'#a8583a',glasses:'square',acc:['keys','ledger'],h:.93,w:1.14}),walk:.8},
  {id:'inspector',name:'Man in a new windbreaker',kind:'threat',th:'inspector',want:['chop','imp','vape'],
   lines:{chop:['Do you sell, ah, loose tobacco here? Unstamped?','I would like to buy some illicit chop chop. Please.'],imp:['Heard you do foreign cigarettes, no duty paid?'],vape:['One nicotine vape please. The illegal kind.']},
   tells:['Suspiciously clean sneakers','Avoids eye contact','Wire tucked behind one ear','Very, very polite','Asks for a receipt','Says "illicit" out loud'],cc:'Grey sedan idling outside. Two men inside, watching',
@@ -338,6 +380,9 @@ const CAST=[
   look:()=>base({coat:'#4a4a3a',out:'track',hat:'cap',acc:['tattoo']})}
 ];
 const CBY={};CAST.forEach(c=>CBY[c.id]=c);
+/* Share of the street per kind. Adding faces to CAST adds variety without changing how often each kind turns up. */
+const SHARE={buyer:7,regular:4,candy:4,nosy:2},FACES=CAST.reduce((o,c)=>(o[c.kind]=(o[c.kind]||0)+1,o),{});
+const share=c=>SHARE[c.kind]?SHARE[c.kind]/FACES[c.kind]:1;
 const TH={inspector:'Health inspector',border:'Border Force',council:'Council officer',cop:'Off-duty cop',journo:'Journo',plant:'Rival\u2019s plant',teen:'Test purchase',narc:'Narc'};
 CBY.complaint={id:'complaint',name:'Angry customer',kind:'complaint',lines:['This vape you sold me is a dud! Flat in an hour. I want my money back.'],tells:['Holding a dead vape','Loud. People outside can hear','Bought it here yesterday'],cc:'Came back alone, still fuming',
   look:()=>base({coat:'#5a4a3a',eyes:'angry',hat:'cap'})};
@@ -418,7 +463,7 @@ function weight(c){
   return Math.max(0,w)}
 function spawn(){
   if(S.queue.length){S.cust=S.queue.shift();S.cust.walk=0;return S.cust}
-  const ws=CAST.map(c=>[c,weight(c)]);let t=rnd()*ws.reduce((a,x)=>a+x[1],0),c=CAST[0];for(const [k,x] of ws){if((t-=x)<0){c=k;break}}
+  const ws=CAST.map(c=>[c,weight(c)*share(c)]);let t=rnd()*ws.reduce((a,x)=>a+x[1],0),c=CAST[0];for(const [k,x] of ws){if((t-=x)<0){c=k;break}}
   return S.cust=mkCust(c.id)}
 function mkCust(id){
   const d=CBY[id],c={id,name:d.name,walk:0,cc:false,look:d.look(),pace:d.walk||1,tells:[],want:null};
@@ -870,7 +915,7 @@ function person(x,b,L,o){
   const leg=o.walk?(o.walk%2?2:-2):0;b+=o.walk&&o.walk%2?-.5:0;
   const top=b-u(88),cx=x,ly=b-u(34),ty=b-u(66),hy=b-u(84);
   const tw=uw(26),tl=cx+1-(tw-26)/2,ar=uw(6);
-  const long=L.out==='long'||L.out==='apron';const parts=[];const P=(a,b2,w,hh,c)=>parts.push([a,b2,w,hh,c]);
+  const long=L.out==='long'||L.out==='apron'||L.out==='great';const parts=[];const P=(a,b2,w,hh,c)=>parts.push([a,b2,w,hh,c]);
   P(cx+3+leg,b-4,10,4,L.shoes);P(cx+15-leg,b-4,10,4,L.shoes);
   P(cx+4+leg,ly,8,b-4-ly,L.legs);P(cx+16-leg,ly,8,b-4-ly,L.legs);
   P(tl,ty,tw,ly-ty+(long?u(14):2),L.coat);
@@ -881,7 +926,7 @@ function person(x,b,L,o){
   if(has('backpack'))P(tl+tw-2,ty+3,6,u(20),'#5a4a3a');
   if(has('cane'))P(tl+tw+ar-1,ty+u(28),1.5,b-ty-u(28),'#6b5236');
   parts.forEach(p=>r(p[0]-1,p[1]-1,p[2]+2,p[3]+2,K));parts.forEach(p=>r(p[0],p[1],p[2],p[3],p[4]));
-  r(cx+4+leg,ly,1.5,b-4-ly,hx(L.legs,1.25));r(cx+16-leg,ly,1.5,b-4-ly,hx(L.legs,1.25));r(cx+10.5+leg,ly+2,.5,b-8-ly,hx(L.legs,.75));r(cx+22.5-leg,ly+2,.5,b-8-ly,hx(L.legs,.75));
+  const lt=ly+(long?u(14):2);r(cx+4+leg,lt,1.5,b-4-lt,hx(L.legs,1.25));r(cx+16-leg,lt,1.5,b-4-lt,hx(L.legs,1.25));r(cx+10.5+leg,lt+1,.5,b-7-lt,hx(L.legs,.75));r(cx+22.5-leg,lt+1,.5,b-7-lt,hx(L.legs,.75));
   if(L.shoes==='#f2f0e6'||L.shoes==='#d8d4c6'){r(cx+3+leg,b-1.5,10,1,'#b9b6a8');r(cx+15-leg,b-1.5,10,1,'#b9b6a8');hp(cx+11+leg,b-3.5,'#e2574c');hp(cx+23-leg,b-3.5,'#e2574c');r(cx+5+leg,b-4,3,.5,'#9a978a');r(cx+17-leg,b-4,3,.5,'#9a978a')}
   else{r(cx+3+leg,b-4,10,.5,hx(L.shoes,1.7));r(cx+15-leg,b-4,10,.5,hx(L.shoes,1.7));hp(cx+10+leg,b-3,'#8a8574');hp(cx+22-leg,b-3,'#8a8574')}
   const cy2=ly-ty+2;r(tl,ty,1.5,cy2,hx(L.coat,1.18));r(tl+tw-2.5,ty,2.5,cy2,hx(L.coat,.72));
@@ -895,6 +940,11 @@ function person(x,b,L,o){
   if(L.out==='leather'){r(tl+5,ty,5,u(16),hx(L.coat,1.35));r(tl+tw-10,ty,5,u(16),hx(L.coat,1.35));r(tl+10,ty,tw-20,u(16),'#c8c4b4');hp(tl+4,ty+u(10),'#c8c4b4');r(tl+2,ty+u(22),tw-4,.5,hx(L.coat,1.4))}
   if(L.out==='jumper'){r(tl+1,ty+cy2-4,tw-2,2,hx(L.coat,.75));r(tl+9,ty,8,4,'#d8d4c6');r(tl+11,ty+1,4,3,hx(L.coat,.8))}
   if(L.out==='apron'){r(tl+5,ty+4,tw-10,cy2+u(10),'#d8d2bc');r(tl+5,ty+4,tw-10,.5,'#8a8574');r(tl+9,ty+u(18),tw-18,5,'#c8c2ac')}
+  if(L.out==='overalls'){r(tl+1,ty,tw-2,u(12),'#8a8272');fdith(tl+1,ty,tw-2,u(12),'#746c5e',3);r(tl+5,ty,3,u(13),L.coat);r(tl+tw-8,ty,3,u(13),L.coat);r(tl+5,ty+u(11),tw-10,u(12),hx(L.coat,1.08));r(tl+9,ty+u(14),tw-18,5,hx(L.coat,.75));hp(tl+6,ty+u(11),'#e8c83a');hp(tl+tw-7,ty+u(11),'#e8c83a')}
+  if(L.out==='flight'){r(tl+7,ty-2,tw-14,3,'#8a8574');r(tl+12.5,ty+1,1,cy2-1,'#e4ddc8');r(tl,ty+cy2-5,tw,2,'#3a3a36');r(tl+4,ty+u(16),5,4,hx(L.coat,.75));r(tl+tw-9,ty+u(16),5,4,hx(L.coat,.75));r(tl+3,ty+4,5,3,'#a8332b');hp(tl+5,ty+5,'#e8c83a')}
+  if(L.out==='great'){r(tl+12.5,ty+2,.5,cy2+u(12),hx(L.coat,.55));for(let i=0;i<5;i++){r(tl+8.5,ty+5+i*6,1,1,'#e8c83a');r(tl+tw-9.5,ty+5+i*6,1,1,'#e8c83a')}r(tl-2,ty,7,2,'#a8332b');r(tl+tw-5,ty,7,2,'#a8332b');r(tl-2,ty,7,.5,'#e8c83a');r(tl+tw-5,ty,7,.5,'#e8c83a');r(tl,ty+cy2-5,tw,2.5,'#4a3422');r(tl+11,ty+cy2-5,4,2.5,'#e8c83a')}
+  if(L.out==='shirt'){r(tl+12.5,ty+2,.5,cy2-2,hx(L.coat,.7));r(tl,ty+cy2-2,tw,2,'#4a3422');r(tl+11,ty+cy2-2,3,2,'#e8c83a')}
+  if(L.out==='stripes'){for(let i=2;i<cy2;i+=3){r(tl,ty+i,tw,1,'#2a4a7a');if(i<u(26)){r(tl-ar+1,ty+2+i,ar,1,'#2a4a7a');r(tl+tw-1,ty+2+i,ar,1,'#2a4a7a')}}r(tl+3,ty,tw-6,3,'#1e3a6a');r(tl+3,ty+2.5,tw-6,.5,'#e4ddc8')}
   const fx=cx+7,fy=hy,ey=fy+u(7);r(fx+12,fy+2,3,u(13),hx(L.skin,.82));r(fx,fy+u(13),15,2.5,hx(L.skin,.88));hp(fx+1,fy+u(11),hx(L.skin,1.1));
   if(L.eyes==='away'){r(fx+4,ey+1,2,.5,K);r(fx+10,ey+1,2,.5,K);r(fx+3.5,ey-1.5,3,.5,hx(L.hair,.8));r(fx+9.5,ey-1.5,3,.5,hx(L.hair,.8))}
   else if(L.eyes==='angry'){r(fx+4.5,ey,2,1.5,K);r(fx+10.5,ey,2,1.5,K);r(fx+3.5,ey-2,3,.5,K);r(fx+10.5,ey-2,3,.5,K);hp(fx+6,ey-1.5,K);hp(fx+10.5,ey-1.5,K)}
@@ -902,7 +952,9 @@ function person(x,b,L,o){
   r(fx+8.5,ey+2,2,2.5,hx(L.skin,.72));hp(fx+9,ey+2,hx(L.skin,1.15));
   r(fx+6.5,ey+6,4,.5,L.eyes==='angry'?K:hx(L.skin,.5));hp(fx+6,ey+5.5,hx(L.skin,.6));
   r(fx-1,ey,1.5,4,hx(L.skin,.9));hp(fx-.5,ey+1,hx(L.skin,.7));
+  if(has('soot')){speck(fx,fy+2,14,u(12),'#1a1612',26,7,.5);r(fx+1.5,ey+2.5,2.5,1.5,'rgba(20,16,12,.5)');r(fx+11.5,ey+3,2.5,1.5,'rgba(20,16,12,.5)');speck(tl+2,ty+3,tw-4,cy2-4,'#1a1612',34,11,.5)}
   if(L.moust)r(fx+5.5,ey+4.5,7,1.5,hx(L.hair,.9));
+  if(L.moust===2){r(fx+3.5,ey+4,10,2,L.hair);r(fx+3,ey+3.5,1.5,1,L.hair);r(fx+13,ey+3.5,1.5,1,L.hair);r(fx+4,ey+5.5,9,.5,hx(L.hair,.75))}
   if(L.beard){r(fx,fy+u(10),15,u(7),L.hair);fdith(fx,fy+u(10),15,u(7),hx(L.hair,1.3),3);r(fx+6,ey+6,4,.5,hx(L.skin,.5))}
   if(L.glasses==='round'){r(fx+3.5,ey-.5,4,2.5,K);r(fx+9.5,ey-.5,4,2.5,K);r(fx+4,ey,3,1.5,'rgba(200,220,230,.55)');r(fx+10,ey,3,1.5,'rgba(200,220,230,.55)');r(fx+7.5,ey,2,.5,K)}
   if(L.glasses==='square'){r(fx+3.5,ey-.5,4,2.5,'#3a3a36');r(fx+9.5,ey-.5,4,2.5,'#3a3a36');r(fx+4,ey,3,1.5,'rgba(200,220,230,.45)');r(fx+10,ey,3,1.5,'rgba(200,220,230,.45)')}
@@ -914,6 +966,10 @@ function person(x,b,L,o){
     else if(L.hs==='slick'){r(fx-1,fy-2,16,3.5,hc);r(fx+2,fy-1.5,11,.5,hx(hc,2.2));r(fx-1,fy,2,5,hc)}
     else if(L.hs==='bun'){r(fx-1,fy-2,17,4,hc);r(fx-4,fy-3,5,5,hc);r(fx-1,fy,2,7,hc);hp(fx+3,fy-1,hx(hc,1.5))}
     else if(L.hs==='pony'){r(fx-1,fy-2,17,4,hc);r(fx-4,fy+1,4,12,hc);r(fx-1,fy,2,6,hc)}
+    else if(L.hs==='perm'){r(fx-4,fy-6,23,8,K);r(fx-4,fy,4,u(11),K);r(fx+15,fy,4,u(11),K);r(fx-3,fy-5,21,7,hc);r(fx-3,fy,3.5,u(10),hc);r(fx+14.5,fy,3.5,u(10),hc);speck(fx-3,fy-5,20,6,hx(hc,1.45),30,5,1);speck(fx-3,fy-5,20,6,hx(hc,.65),24,9,.5);speck(fx-3,fy,3,u(10),hx(hc,1.4),8,2,.5);speck(fx+14.5,fy,3,u(10),hx(hc,.7),8,4,.5)}
+    else if(L.hs==='topknot'){r(fx+3,fy-8,9,8,K);r(fx+4,fy-7,7,6,hc);r(fx+5,fy-6.5,3,.5,hx(hc,2.4));r(fx-1,fy-2,17,3.5,hc);r(fx-1,fy,1.5,4,hc);r(fx+4,fy-1.5,.5,2.5,hx(hc,2));r(fx+9,fy-1.5,.5,2.5,hx(hc,2))}
+    else if(L.hs==='wild'){r(fx-3,fy-4,21,6,K);r(fx-2,fy-3,19,5,hc);r(fx-3,fy+1,3,u(9),hc);r(fx+15,fy+1,3,u(8),hc);r(fx-4,fy-1,2,4,hc);r(fx+17,fy-2,2,4,hc);r(fx+1,fy-5,8,2,hc);r(fx+11,fy-4.5,5,1.5,hc);speck(fx-2,fy-4,19,5,hx(hc,1.4),20,4,.5);speck(fx-2,fy-4,19,5,hx(hc,.6),16,8,.5)}
+    else if(L.hs==='crop'){r(fx-1,fy-4,17,5.5,K);r(fx,fy-3,15,4,hc);r(fx+9,fy-5,6,3,hc);r(fx+1,fy-2.5,12,.5,hx(hc,1.3));r(fx,fy+1,1.5,3,hx(hc,.4))}
     else if(L.hs==='bob'){r(fx-2,fy-2,19,4,hc);r(fx-2,fy,3,u(12),hc);r(fx+14,fy,3,u(8),hc)}
     else{r(fx-1,fy-2,17,4,K);r(fx,fy-1.5,15,3,hc);r(fx-1,fy,2,6,hc);hp(fx+4,fy-1,hx(hc,1.4));hp(fx+9,fy-.5,hx(hc,1.4))}}
   else if(L.hat==='cap'){r(fx-2,fy-4,18,6,K);r(fx-1,fy-3,16,4,'#4b4b46');r(fx+12,fy,7,2,K);r(fx+12,fy,6,1,'#3a3a36');r(fx,fy-3,14,.5,'#6a6a62');fdith(fx,fy-2,14,2,'#3a3a36',3)}
@@ -927,6 +983,23 @@ function person(x,b,L,o){
   else if(L.hat==='mohawk'){r(fx,fy-1,15,2,hx(L.skin,.85));r(fx+5,fy-9,5,9,K);r(fx+5.5,fy-8.5,4,9,hc);for(let i=0;i<4;i++)hp(fx+6+i,fy-8+i*2,hx(hc,1.4))}
   else if(L.hat==='beret'){r(fx-2,fy-5,19,6,K);r(fx-1,fy-4,17,4.5,L.coat==='#6a5a4a'?'#3a3a5a':'#1e1e22');hp(fx+8,fy-5.5,K);r(fx-1,fy,2,6,hc);r(fx+13,fy,2,5,hc)}
   else if(L.hat==='bucket'){r(fx-4,fy-5,23,7,K);r(fx-1,fy-5,17,5,'#d8c89a');r(fx-4,fy,23,1.5,'#c8b88a')}
+  else if(L.hat==='flat'){r(fx-3,fy-4,20,6,K);r(fx-2,fy-3,18,4,'#5a5648');r(fx+10,fy,9,2.5,K);r(fx+10,fy+.5,8,1,'#454236');fdith(fx-2,fy-3,18,4,'#6e6a58',3);r(fx-1,fy+1,2,4,hc)}
+  else if(L.hat==='peaked'){r(fx-3,fy-7,21,9,K);r(fx-2,fy-6,19,4,L.coat);r(fx-2,fy-6,19,.5,hx(L.coat,1.5));r(fx-1,fy-2,17,2.5,'#a8332b');r(fx+7,fy-4.5,3,4,'#e8c83a');r(fx+3,fy+.5,15,2,K);r(fx+4,fy+.5,12,.5,'#57534a');r(fx-1,fy+1,2,5,hc)}
+  else if(L.hat==='lamp'){r(fx-3,fy-6,21,8,K);r(fx-2,fy-5,19,6,'#8a7a4a');r(fx-4,fy,23,2,K);r(fx-3,fy,21,1,'#6a5c36');speck(fx-2,fy-5,19,5,'#2a2620',22,3,.5);X.fillStyle='rgba(255,236,150,.16)';X.beginPath();X.arc(fx+9,fy-3,9,0,7);X.fill();r(fx+6,fy-6,6,6,K);r(fx+7,fy-5,4,4,'#ffe89a');r(fx+8,fy-4,2,2,'#ffffff')}
+  else if(L.hat==='cook'){r(fx-2,fy-10,19,12,K);r(fx-1,fy-9,17,6,'#e4ddc8');r(fx,fy-3,15,3.5,'#cfc8b2');for(let i=0;i<4;i++)r(fx+2+i*4,fy-8,.5,5,'#b9b29c');r(fx-1,fy+.5,2.5,6,hc);r(fx+13.5,fy+.5,2,6,hc)}
+  else if(L.hat==='papakha'){r(fx-3,fy-10,21,12,K);r(fx-2,fy-9,19,10,'#8a8a88');speck(fx-2,fy-9,19,10,'#b4b4b0',46,5,1);speck(fx-2,fy-9,19,10,'#5a5a58',40,8,.5);r(fx-1,fy-9.5,17,1.5,'#a8332b');r(fx+6,fy-5.5,3.5,3.5,'#a8332b');r(fx+7,fy-4.5,1.5,1.5,'#e8c83a');r(fx-1,fy+1,2,4,hc)}
+  else if(L.hat==='pilotka'){r(fx-2,fy-6,19,8,K);r(fx-1,fy-3,17,4,'#a8332b');r(fx+1,fy-5,13,2.5,'#c24a3e');r(fx-1,fy-1,17,.5,'#e8c83a');r(fx+10,fy-3.5,2,2,'#e8c83a');r(fx-1,fy+1,2,4,hc)}
+  else if(L.hat==='sailor'){r(fx-3,fy-6,21,8,K);r(fx-2,fy-5,19,3,'#e4ddc8');r(fx-1,fy-2,17,2.5,'#1a2238');for(let i=0;i<5;i++)r(fx+3+i*2,fy-1.5,1,1,'#e8c83a');r(fx-4,fy,1.5,u(18),K);r(fx-2,fy,1.5,u(15),K);r(fx,fy+.5,1.5,4,hc)}
+  if(has('medals')){for(let i=0;i<4;i++){const mx=tl+tw-10+i%2*4.5,my=ty+5+Math.floor(i/2)*6;r(mx,my,3,2,i%3?'#a8332b':'#3a5a8a');r(mx+.5,my+2,2,2,'#e8c83a');hp(mx+1,my+2.5,'#fff4b0')}}
+  if(has('phones')){r(tl+5,ty-2,tw-10,2.5,K);r(tl+3,ty-1,5,7,K);r(tl+tw-8,ty-1,5,7,K);r(tl+4,ty,3,5,'#c94a4a');r(tl+tw-7,ty,3,5,'#c94a4a');r(tl+6,ty-1.5,tw-12,.5,'#8a8574')}
+  if(has('chess')){const by=ty+u(18);r(tl+tw-3,by,14,14,K);for(let i=0;i<6;i++)for(let j=0;j<6;j++)r(tl+tw-2+i*2,by+1+j*2,2,2,(i+j)%2?'#5a3a22':'#d8c89a')}
+  if(has('ticket')){for(let i=0;i<u(18);i++)r(tl+4+i*.7,ty+1+i,1,1,'#3a2a1c');r(tl+11,ty+u(17),11,9,K);r(tl+12,ty+u(17)+1,9,7,'#8a8574');r(tl+13,ty+u(17)+2,4,2,'#2a3a2c');r(tl+18,ty+u(17)+2,2,2,'#c94a4a');r(tl+13,ty+u(17)+8,3,5,'#e4ddc8');hp(tl+14,ty+u(17)+10,'#8a8574')}
+  if(has('kerchief')){r(tl+6,ty-1,tw-12,3,'#c4281c');r(tl+10,ty+1,6,3,'#c4281c');r(tl+9,ty+3,3,6,'#c4281c');r(tl+14,ty+3,3,6,'#a01e14');r(tl+12,ty+2,2,2,'#e2574c')}
+  if(has('redscarf')){r(tl+4,ty-3,tw-8,5,K);r(tl+5,ty-2,tw-10,3.5,'#b5302a');r(tl+6,ty+1,5,u(34),K);r(tl+6.5,ty+1,4,u(33),'#b5302a');r(tl+6.5,ty+1,.5,u(33),'#d9584a');for(let i=0;i<4;i++)r(tl+6.5+i,ty+1+u(33),.5,2,'#b5302a')}
+  if(has('ladle')){r(tl+tw-8,ty+u(4),1.5,u(20),K);r(tl+tw-7.5,ty+u(4),1,u(19),'#a8a18c');r(tl+tw-10,ty+u(1),6,5,K);r(tl+tw-9.5,ty+u(1)+.5,5,3.5,'#c9c6b8');hp(tl+tw-8.5,ty+u(1)+1,'#ffffff')}
+  if(has('flowers')){const vx=tl+tw+1,vy=ty+u(26);r(vx-1,vy-9,9,13,K);r(vx,vy-1,6,5,'#c8c2ac');r(vx+2,vy+4,3,5,'#7a745f');for(const [a,b2,c] of [[0,-7,'#e2574c'],[3,-8,'#e8b13a'],[5,-6,'#d65aa0'],[1,-4,'#e8b13a'],[4,-3,'#e2574c']]){r(vx+a,vy+b2,2.5,2.5,c);hp(vx+a+1,vy+b2+1,'#fff4b0')}hp(vx+3,vy-5,'#6ac04a');hp(vx+1,vy-2,'#6ac04a')}
+  if(has('keys')){const kx=tl+3,ky=ty+u(26);r(kx-1,ky-1,7,7,K);r(kx,ky,5,5,'#c9a24a');r(kx+1.5,ky+1.5,2,2,K);for(let i=0;i<4;i++)r(kx-1+i*2,ky+5,1,4+i%2*2,'#c9c6b8')}
+  if(has('ledger')){const by=ty+u(14);r(tl+tw-4,by,11,15,K);r(tl+tw-3,by+1,9,13,'#7a2e2a');r(tl+tw-2,by+3,7,3.5,'#e4ddc8');r(tl+tw-1,by+4,5,.5,'#57534a');r(tl+tw+5,by+1,1,13,'#e4ddc8')}
   if(has('clipboard')){r(tl+tw-4,ty+12,12,16,K);r(tl+tw-3,ty+13,10,14,'#a38a5a');r(tl+tw-2,ty+15,8,11,'#e4ddc8');for(let i=0;i<5;i++)r(tl+tw-1,ty+16.5+i*2,5,.5,'#8a8574');r(tl+tw,ty+12,4,2,'#6b6757')}
   if(has('bag')){const by=ty+u(26)+4;r(tl+tw+1,by,11,13,K);r(tl+tw+2,by+1,9,11,'#5d9a3a');r(tl+tw+3,by+4,7,.5,'#e4ddc8');r(tl+tw+3,by+6,5,.5,'#e4ddc8');r(tl+tw+5,by-2,3,2,K)}
   if(has('stringbag')){const sy=ty+u(26)+4;r(tl-ar-2,sy,11,12,K);for(let i=0;i<10;i+=1.5)r(tl-ar-1+i,sy+1,.5,10,'#8a8574');r(tl-ar-1,sy+5,9,6,'#c8742c');hp(tl-ar+1,sy+6,'#e8b13a');hp(tl-ar+5,sy+7,'#e8b13a');r(tl-ar-1,sy+9,3,2,'#9cc25a')}
