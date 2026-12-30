@@ -25,4 +25,6 @@ The site look ("Tide chart": Fraunces headings, Nunito Sans text) lives in `site
 
 The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto') each have a looping theme in `music/`, played by `music.js`. It starts off, loads only when the music button (`#mus`) is tapped, and keeps one on/off choice for all four in `localStorage` (`xp-music`). Each MP3 has half a second of the loop repeated at both ends so it loops without a gap; `data-loop` is the loop's length in samples at 44.1 kHz.
 
+`radio.html` is State Radio, a player for all eight tracks in `music/`. To add one, put the MP3 in `music/` and add a line to the list at the top of its script.
+
 To add a new game, put its HTML file in the root and add a card for it in `index.html`.
