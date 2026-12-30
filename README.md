@@ -29,6 +29,6 @@ The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto', Spare One?) each
 
 The homepage footer shows a version number: the count of commits on `main`, stamped by the deploy workflow in place of `<!--version-->` in `index.html`.
 
-`spareone.html` is Spare One?, a first-person street game. Its people, their traits and their conversations are in the `PEOPLE` list, and their looks in `LOOKS`. They are drawn by a copy of the `person()` code in `candysto.html`, so new customers there don't appear in it by themselves.
+`spareone.html` is Spare One?, a first-person street game. Its people, their traits and their conversations are in the `PEOPLE` list. Their pictures are in `img/spareone-people.png`: 120 by 236 pixels a frame, 12 across, three frames each (two steps, then standing), in the order of `ORDER`. The sheet is made by `tools/spareone-people.py`.
 
 To add a new game, put its HTML file in the root and add a card for it in `index.html`.
