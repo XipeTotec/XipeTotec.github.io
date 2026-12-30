@@ -88,7 +88,7 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
 </head>
 <body>
 <div class="app">
-  <div class="top"><h1>DRAGGER</h1><button id="snd" aria-pressed="false">SOUND OFF</button><a href="/">HOME</a></div>
+  <div class="top"><h1>DRAGGER</h1><button id="mus" type="button" aria-pressed="false" aria-label="Music"></button><button id="snd" aria-pressed="false">SOUND OFF</button><a href="/">HOME</a></div>
   <div class="panel count">
     <canvas id="ashIc" width="8" height="8" aria-hidden="true"></canvas>
     <div style="flex:1;min-width:0"><div class="big" id="ash">0</div><div class="mut" id="ashFull">ASH</div></div>
@@ -624,5 +624,6 @@ window.addEventListener('pagehide',save);
 render(true);draw();requestAnimationFrame(loop);
 })();
 </script>
+<script src="/music.js" data-track="take-a-drag" data-loop="5040000"></script>
 </body>
 </html>

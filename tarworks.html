@@ -137,6 +137,7 @@ body.lock{overflow:hidden}
 .map .beam{animation:sweep 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @media (prefers-reduced-motion:reduce){.yard .sl,.yard .fog,.map .beam{animation:none}}
 @media (prefers-reduced-motion:reduce){.orb{display:none}.qb div{transition:none}}
+@media (max-width:480px){.top{gap:4px}.top h1{font-size:16px;letter-spacing:1px}.top .chip{padding-left:6px;padding-right:6px;white-space:nowrap}.top .ib{width:36px;min-width:36px;padding:0;display:grid;place-items:center}}
 </style>
 </head>
 <body>
@@ -145,6 +146,7 @@ body.lock{overflow:hidden}
     <h1>TAR WORKS<small><a href="/">XipeProjec</a> · <span id="yardT">YARD 1</span> · <span id="popT">4 WORKERS</span></small></h1>
     <button class="pn chip" data-a="depot" aria-label="State depot">₡ SELL</button>
     <div class="pn chip" id="shiftT">SHIFT 1 · <b>4:00</b></div>
+    <button id="mus" class="pn ib" type="button" aria-pressed="false" aria-label="Music"></button>
     <button class="pn ib" data-a="help" aria-label="Help and settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4ddc8" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
   </div>
   <div class="res" id="res"></div>
@@ -932,5 +934,6 @@ window.TarWorks={trade,railAct,marketHTML,railHTML,resHTML,night,capOf,get S(){r
   refreshPool,inspect,bmAct,reassign,buyPerk,save,load,render,openDet,show,ministryHTML,hireHTML,researchHTML,costOf,orbs,acc:()=>acc,initYard};
 })();
 </script>
+<script src="/music.js" data-track="five-year-plan" data-loop="3920000"></script>
 </body>
 </html>

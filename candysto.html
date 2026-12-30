@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{margin:0;font:700 22px/1 Oswald,Impact,sans-serif;letter-spacing:3px;white-space:nowrap}
 h1 em{font-style:normal;color:#d68aa0}
-.top nav{display:flex;gap:11px;flex-wrap:wrap;justify-content:flex-end}.top a,.top nav button{color:#a8a18c;font-size:11px;text-decoration:none}.top a:hover,.top nav button:hover{color:#fff}
+.top nav{display:flex;gap:9px;justify-content:flex-end}.top nav{white-space:nowrap}.top a,.top nav button{color:#a8a18c;font-size:11px;text-decoration:none}.top a:hover,.top nav button:hover{color:#fff}
 .bar{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:4px}
 .bar div{background:#23221c;border:1px solid #3a382f;padding:4px 6px;line-height:1.2;min-width:0}
 .bar small{display:block;font-size:9px;color:#a8a18c;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -149,11 +149,12 @@ h1 em{font-style:normal;color:#d68aa0}
 .go.rs{min-height:46px;font-size:15px;margin-top:8px}.stock div.out{border-color:#a8332b}.stock div.out b{color:#e2574c}
 .ct .tag{display:inline-block;background:#1e2814;color:#a9bb7d;font-size:9px;padding:0 4px;margin-left:4px;letter-spacing:1px;font-style:normal}
 [hidden]{display:none!important}
+@media (max-width:370px){.top{gap:4px}.top h1{font-size:20px;letter-spacing:1px}.top nav{gap:7px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="top"><h1>CANDY STO<em>'</em></h1><nav><button id="helpBtn" type="button">How to play</button><button id="setBtn" type="button">Settings</button><a href="/">Home</a></nav></div>
+  <div class="top"><h1>CANDY STO<em>'</em></h1><button id="mus" type="button" aria-pressed="false" aria-label="Music" style="margin-left:auto"></button><nav><button id="helpBtn" type="button">How to play</button><button id="setBtn" type="button">Settings</button><a href="/">Home</a></nav></div>
   <div class="bar">
     <div><small id="vDow">Mon · week 1</small><b id="vDay">1 · 8:00</b></div>
     <div><small>Cash</small><b class="cash" id="vCash">$0</b></div>
@@ -1314,5 +1315,6 @@ try{if(!localStorage.getItem(SEEN))$('help').hidden=false}catch(e){}
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="/music.js" data-track="under-the-counter" data-loop="4410000"></script>
 </body>
 </html>
