@@ -23,7 +23,7 @@ Each page is a single self-contained HTML file (Wordl lives in its own folder as
 
 The site look ("Tide chart": Fraunces headings, Nunito Sans text) lives in `site.css` and `site.js`. Each page loads both first in `<head>`. `site.js` sets `data-colour` (mangrove or night) and `data-page` on `<html>` and keeps each game's own light/dark switch in step; `site.css` points each page's colour variables at the shared tokens. Meridian, Nightcliff Tides and NT Business Finder keep their own looks for now.
 
-The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto') each have a looping theme in `music/`, played by `music.js`. It starts off, loads only when the music button (`#mus`) is tapped, and keeps one on/off choice for all four in `localStorage` (`xp-music`). Each MP3 has half a second of the loop repeated at both ends so it loops without a gap; `data-loop` is the loop's length in samples at 44.1 kHz.
+The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto') each have a two-track soundtrack from `music/`, about ten minutes long, streamed by `music.js`. It starts off, loads only when the music button (`#mus`) is tapped, and keeps one on/off choice for all four in `localStorage` (`xp-music`). `data-tracks` on the script tag lists the files to play in order.
 
 `radio.html` is State Radio, a player for all eight tracks in `music/`. To add one, put the MP3 in `music/` and add a line to the list at the top of its script.
 

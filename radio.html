@@ -57,7 +57,7 @@ li button:hover{background:#2a201a}
     <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the track">
     <div class="keys"><button type="button" id="prev">BACK</button><button type="button" id="play">PLAY</button><button type="button" id="next">NEXT</button></div>
   </div></div>
-  <h2>Long broadcasts</h2><ol id="long"></ol>
+  <h2>Broadcasts</h2><ol id="long"></ol>
   <h2>Game themes</h2><ol id="short"></ol>
   <audio id="au" preload="none"></audio>
 </main>
@@ -66,7 +66,7 @@ li button:hover{background:#2a201a}
   "use strict";
   // Add a track: put the MP3 in /music and a line here. Fields: file, title, note, seconds.
   var LONG=[["block-41","Block 41","Slow and heavy, 72 bpm",293],["the-ministry-of-ash","The Ministry of Ash","Iron march, 100 bpm",288],["curfew","Curfew","Sirens and running, 118 bpm",277],["snow-on-the-reactor","Snow on the Reactor","Cold and quiet, 76 bpm",328]];
-  var SHORT=[["take-a-drag","Take a Drag","Dragger",115],["five-year-plan","Five Year Plan","Tar Works",90],["twenty-in-the-pack","Twenty in the Pack","Pack Attack",69],["under-the-counter","Under the Counter","Candy Sto'",101]];
+  var SHORT=[["take-a-drag","Take a Drag","Dragger",297],["five-year-plan","Five Year Plan","Tar Works",302],["twenty-in-the-pack","Twenty in the Pack","Pack Attack",302],["under-the-counter","Under the Counter","Candy Sto'",300]];
   var T=LONG.concat(SHORT),$=function(i){return document.getElementById(i)},au=$("au"),cur=0,drag=false,NS="http://www.w3.org/2000/svg";
   try{var s=+localStorage.getItem("xp-radio");if(T[s])cur=s}catch(e){}
   function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
