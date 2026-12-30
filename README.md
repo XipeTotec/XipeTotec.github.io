@@ -27,4 +27,6 @@ The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto') each have a two-
 
 `radio.html` is State Radio, a player for all eight tracks in `music/`. To add one, put the MP3 in `music/` and add a line to the list at the top of its script.
 
+The homepage footer shows a version number: the count of commits on `main`, stamped by the deploy workflow in place of `<!--version-->` in `index.html`.
+
 To add a new game, put its HTML file in the root and add a card for it in `index.html`.
