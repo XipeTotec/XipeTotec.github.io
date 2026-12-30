@@ -49,7 +49,7 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 .tags .cy{color:#5fe3d0;border-color:#1f5a53}.tags .pk{color:#ff7ab0;border-color:#5a2140}.tags .am{color:#ffc46a;border-color:#5a4220}
 .handwrap{position:relative;height:160px;margin-top:0}
 .hand{position:absolute;inset:0}
-.card{position:absolute;bottom:6px;left:50%;width:88px;height:124px;margin-left:-44px;padding:0;border-radius:4px 7px 5px 6px;border:1px solid #8a7650;background:radial-gradient(ellipse at 80% 15%,rgba(140,100,40,.18),transparent 40%),radial-gradient(ellipse at 15% 85%,rgba(120,80,30,.2),transparent 45%),linear-gradient(170deg,#efe3c4,#dccaa0 60%,#cdb888);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 0 14px rgba(110,80,30,.35);transform-origin:50% 150%;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s;touch-action:none;display:flex;flex-direction:column;overflow:hidden;text-align:left;cursor:grab}
+.card{position:absolute;bottom:6px;left:50%;width:88px;height:124px;margin-left:-44px;padding:0;border-radius:4px 7px 5px 6px;border:1px solid #8a7650;background:radial-gradient(ellipse at 80% 15%,rgba(140,100,40,.18),transparent 40%),radial-gradient(ellipse at 15% 85%,rgba(120,80,30,.2),transparent 45%),linear-gradient(170deg,#efe3c4,#dccaa0 60%,#cdb888);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 0 14px rgba(110,80,30,.35);transform-origin:50% 150%;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s;touch-action:none;display:flex;flex-direction:column;overflow:hidden;text-align:left;cursor:grab}
 .card::before{content:"";height:3px;flex:none;background:var(--edge);opacity:.85}
 .card .hd{display:flex;align-items:center;gap:5px;padding:5px 6px 4px;min-height:30px}
 .card .cost{flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #9e2a1f;color:#9e2a1f;font:700 12px/15px "Courier Prime",monospace;text-align:center;transform:rotate(-10deg);opacity:.9}
@@ -70,7 +70,12 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 @media (prefers-reduced-motion:reduce){.card,.card.fly{transition:none}}
 .handhint{text-align:center;font-size:11px;color:#8d887c;min-height:15px}
 .piles{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#8d887c;flex-wrap:wrap}
-.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px}
+.acts .dr{color:#8ff3e5;border-color:#1f5a53}
+.bar i{transition:background .35s,box-shadow .35s}
+.g b.pop{animation:pop .35s ease-out}@keyframes pop{40%{transform:scale(1.35);color:#fff}}
+.card.new{animation:deal .38s cubic-bezier(.2,.8,.2,1) both}@keyframes deal{from{opacity:0;translate:-170px 70px;rotate:-14deg}to{opacity:1;translate:0 0;rotate:0deg}}
+@media (prefers-reduced-motion:reduce){.card.new,.g b.pop{animation:none}}
 .acts button{min-height:52px;font-weight:700;font-size:15px;letter-spacing:1px;border:1px solid #343840;background:linear-gradient(#1a1d22,#0f1114);border-radius:5px}
 .acts .go{background:linear-gradient(#ff5aa0,#d81e72);color:#120208;border-color:#ff8ac0;box-shadow:0 0 14px rgba(255,46,136,.35)}
 .acts button:disabled{opacity:.42;box-shadow:none}
@@ -111,7 +116,7 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
   <div class="handwrap"><div class="hand" id="hand"></div></div>
   <div class="handhint" id="hint"></div>
   <div class="piles"><span id="pk">Pack 0</span><span id="sp">Spent 0</span><span id="wt">Wet Feet 0</span><span id="sc">Scrip 0</span></div>
-  <div class="acts"><button id="holdB" type="button">HOLD</button><button id="stepB" class="go" type="button">STEP FORWARD →</button></div>
+  <div class="acts"><button id="holdB" type="button">HOLD</button><button id="drawB" class="dr" type="button">DRAW · 1</button><button id="stepB" class="go" type="button">STEP FORWARD →</button></div>
   <div class="panel log" id="log" aria-live="polite"></div>
   <div class="panel"><div class="ttl"><span>YOUR SECTION</span><span id="alive"></span></div><div class="squad" id="squad"></div></div>
   <div class="panel"><div class="ttl"><span>KIT</span><span id="medals"></span></div><div class="tags" id="kit"></div></div>
@@ -207,7 +212,7 @@ let R=Math.random;
 function pick(a){return a[Math.floor(R()*a.length)];}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-let S=null,meta={best:0,runs:0,medals:0};
+let S=null,meta={best:0,runs:0,medals:0},EMIT=()=>{};
 
 function newGame(seed,kit){
   if(seed!=null)R=rng(seed);
@@ -258,7 +263,7 @@ function startTurn(first){
   draw(first?5:Math.max(1,2-(S.morale<=3?1:0)));
 }
 function addWet(n){for(let i=0;i<n&&wetCount()<6;i++){if(rel('socks')&&++S.wetSkip%3===0)continue;S.spent.push({k:'wet',o:'me'});}}
-function hurtFeet(d){const b=Math.min(S.block,d);S.block-=b;d-=b;S.feet-=d;return d;}
+function hurtFeet(d){const b=Math.min(S.block,d);S.block-=b;d-=b;S.feet-=d;if(d>0)EMIT('hurt',{d});else if(b)EMIT('block',{});return d;}
 function alive(){return S.squad.filter(s=>s.hp>0);}
 function loseSoldier(s){
   s.hp=0;const f=c=>c.o!==s.id;S.pack=S.pack.filter(f);S.hand=S.hand.filter(f);S.spent=S.spent.filter(f);
@@ -267,7 +272,7 @@ function loseSoldier(s){
 function targets(range){return S.threats.filter(t=>t.hp>0&&t.pos<=range&&t.pos<=vis()).sort((a,b)=>a.pos-b.pos);}
 function hit(t,d){
   d+=has('eye')?2:0;if(t.rust>0)d+=2;if(t.mark){d*=2;t.mark=0;}
-  t.hp-=d;
+  t.hp-=d;EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d,dead:t.hp<=0});
   if(t.hp<=0){
     S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
     if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
@@ -317,6 +322,7 @@ function play(i){
 }
 function blocker(){return S.threats.find(t=>TH[t.k].block&&t.pos<=STEP);}
 function stepCost(){let c=0;if(S.feet<=3&&!has('knees'))c++;if(S.job&&S.job.k==='carry')c++;return c;}
+function drawExtra(){if(busy()||S.charge<1||S.hand.length>=HANDMAX||(!S.pack.length&&!S.spent.length))return false;S.charge--;draw(1);log('You dig through your kit for another card.');save();return true;}
 function canStep(){return !busy()&&!blocker()&&S.charge>=stepCost();}
 function step(){
   if(!canStep())return false;
@@ -380,7 +386,7 @@ function endTurn(){
     if(!t.dmg||t.pos>t.rng)continue;
     if(t.stun>0){t.stun--;continue;}
     if(t.pin){t.pin=0;continue;}
-    if(b.squad&&alive().length){const s=pick(alive());const bl=Math.min(S.block,t.dmg);S.block-=bl;const d=t.dmg-bl;s.hp-=d;if(d){log(t.n+' hits '+s.n+' for '+d+'. You are bleeding.');S.bleed=Math.max(S.bleed,2);}if(s.hp<=0)loseSoldier(s);}
+    if(b.squad&&alive().length){const s=pick(alive());const bl=Math.min(S.block,t.dmg);S.block-=bl;const d=t.dmg-bl;s.hp-=d;if(d)EMIT('hurt',{d,mate:1});if(d){log(t.n+' hits '+s.n+' for '+d+'. You are bleeding.');S.bleed=Math.max(S.bleed,2);}if(s.hp<=0)loseSoldier(s);}
     else if(t.k==='boss'){const ph=t.ph%3;t.ph++;
       if(ph===0){const d=hurtFeet(t.charged?t.dmg*2:t.dmg);t.charged=0;if(d)log('The walker fires. Feet −'+d+'.');}
       else if(ph===1){addWet(2);const d=hurtFeet(2);log('The walker stomps. 2 Wet Feet'+(d?', Feet −'+d:'')+'.');}
@@ -447,7 +453,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({best:meta.best,runs
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){meta.best=d.best||0;meta.runs=d.runs||0;meta.medals=d.medals||0;if(d.S&&!d.S.over){S=migrate(d.S);if(!S.kit)S.kit='standard';return true;}}}catch(e){}return false;}
 function kitsOpen(){return Object.keys(KITS).filter(k=>meta.medals>=KITS[k].m);}
 
-window.Trenchfoot={newGame,play,step,hold,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
+window.Trenchfoot={set onFx(f){EMIT=f;},newGame,play,step,hold,drawExtra,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
   get S(){return S;},get meta(){return meta;},CARDS,TH,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
 
 /* ---------------- view ---------------- */
@@ -455,7 +461,9 @@ const $=id=>document.getElementById(id);
 if(!$('cv'))return;
 const cv=$('cv'),g=cv.getContext&&cv.getContext('2d');
 const W=720,H=300,BASE=238,SX=104,PX=19;
-let shown=0,bob=0,lastT=0,tick=0,flash=0,motion=true,picking=false;
+let shown=0,bob=0,lastT=0,tick=0,flash=0,motion=true,picking=false;const FX=[],DISP={},SEEN=new WeakSet(),PREV={};
+const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
+window.Trenchfoot.onFx=(type,data)=>{FX.push(Object.assign({type,t0:now()},data));if(FX.length>40)FX.shift();if(type==='hurt')flash=1;};
 try{motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 const CITY=(()=>{const r=rng(77),out=[];for(const layer of [0,1]){let x=0;while(x<1440){const w=(layer?26:18)+Math.floor(r()*(layer?40:30)),h=(layer?40:60)+Math.floor(r()*(layer?50:90));
   out.push({layer,x,w,h,ant:r()<.3,holo:r()<.12?(r()<.5?'#ff2e88':'#3fd0bd'):null,win:Array.from({length:layer?5:9},()=>[Math.floor(r()*(w-4)),Math.floor(r()*(h-8)),r()<.5?'#ff4f9a':'#5fe3d0',r()])});x+=w+3+Math.floor(r()*8);}}return out;})();
@@ -524,8 +532,20 @@ function threat(c,t,x,tm){
     if(t.mark){c.strokeStyle='#ffe7a0';c.lineWidth=1.5;const my=k==='drone'?y-118:y-60;c.beginPath();c.arc(x,my,12,0,7);c.moveTo(x-16,my);c.lineTo(x+16,my);c.moveTo(x,my-16);c.lineTo(x,my+16);c.stroke();}
     const si=shortIntent(t);if(si)bubble(c,x,k==='drone'?y-142:(k==='boss'?y-122:y-96),si[0],si[1]);}
 }
+function drawFx(c,tm){
+  for(const f of FX){const a=tm-f.t0;if(a<0||a>900)continue;
+    if(f.type==='hit'){const x=SX+18+f.pos*PX,y=BASE-(f.k==='drone'?120:f.k==='boss'?70:55);
+      if(a<110){c.strokeStyle='rgba(255,233,176,'+(1-a/110)+')';c.lineWidth=2;c.beginPath();c.moveTo(SX+48,BASE-67);c.lineTo(x,y);c.stroke();glow(c,SX+50,BASE-67,24,'rgba(255,220,150,1)',1-a/110);}
+      if(a<320){const k=a/320;c.strokeStyle='rgba(255,200,120,'+(1-k)+')';c.lineWidth=1.5;c.beginPath();for(let i=0;i<8;i++){const an=i*.785+f.pos;c.moveTo(x+Math.cos(an)*6*k,y+Math.sin(an)*6*k);c.lineTo(x+Math.cos(an)*(6+22*k),y+Math.sin(an)*(6+22*k));}c.stroke();glow(c,x,y,30,'rgba(255,180,90,.9)',.6*(1-k));}
+      if(f.dead&&a<800){const k=a/800;for(let i=0;i<5;i++){c.fillStyle='rgba(120,120,125,'+(.35*(1-k))+')';c.beginPath();c.arc(x-10+i*5,y-k*30-i*3,8+k*18,0,7);c.fill();}}
+      c.globalAlpha=Math.max(0,1-a/900);c.fillStyle='#ffd27a';c.font='bold 18px "Chakra Petch",sans-serif';c.textAlign='center';c.strokeStyle='#000';c.lineWidth=3;const ty=y-20-a/25;c.strokeText('-'+f.d,x,ty);c.fillText('-'+f.d,x,ty);c.textAlign='left';c.globalAlpha=1;}
+    else if(f.type==='hurt'&&a<900){c.globalAlpha=Math.max(0,1-a/900);c.fillStyle='#ff6b5a';c.font='bold 18px "Chakra Petch",sans-serif';c.textAlign='center';c.strokeStyle='#000';c.lineWidth=3;const ty=BASE-110-a/25;c.strokeText('-'+f.d,SX+4,ty);c.fillText('-'+f.d,SX+4,ty);c.textAlign='left';c.globalAlpha=1;}
+    else if(f.type==='block'&&a<400){c.strokeStyle='rgba(170,200,230,'+(1-a/400)+')';c.lineWidth=3;c.beginPath();c.arc(SX+6,BASE-55,34+a/20,-1.2,1.2);c.stroke();}}
+}
 function scene(tm){
   if(!g)return;tm=tm||0;const nt=night(),d=shown,wx=S.weather,c=g;
+  let shk=0;for(const f of FX)if(f.type==='hurt'&&tm-f.t0>=0&&tm-f.t0<260)shk=Math.max(shk,(1-(tm-f.t0)/260)*5);
+  c.setTransform(1,0,0,1,shk?(Math.random()-.5)*shk*2:0,shk?(Math.random()-.5)*shk*2:0);
   c.fillStyle=lin(c,0,0,0,150,nt?['#020308','#07060d','#140c18']:['#0b1020','#1a1530','#3a1e36']);c.fillRect(0,0,W,H);
   if(nt)for(let i=0;i<40;i++){c.fillStyle='rgba(255,255,255,'+(.2+((i*37)%10)/25)+')';c.fillRect((i*97)%W,(i*53)%100,1,1);}
   const ax=((tm*.01-d*.3)%1100+1100)%1100-150;c.fillStyle='#0d0b12';c.beginPath();c.ellipse(ax,46,60,13,0,0,7);c.fill();c.fillRect(ax-10,56,26,6);c.fillStyle='#ff2e88';c.fillRect(ax-40,44,3,2);c.fillRect(ax+38,44,3,2);
@@ -558,9 +578,12 @@ function scene(tm){
   const bo=(d*PX)%22;c.fillStyle='#1a140e';c.fillRect(0,BASE+6,W,3);
   for(let x=-bo;x<W;x+=22){c.fillStyle=lin(c,0,BASE,0,BASE+7,['#4a3a28','#2c2219']);c.fillRect(x,BASE,19,7);c.fillStyle='rgba(0,0,0,.4)';c.fillRect(x+19,BASE,3,7);}
   const v=vis();
-  for(const t of S.threats.slice().sort((a,b)=>b.pos-a.pos)){const x=SX+18+t.pos*PX;if(x>W+50)continue;
+  c.save();c.beginPath();c.rect(0,wl,W,H-wl);c.clip();c.globalAlpha=.16;c.translate(0,2*BASE+16);c.scale(1,-1);soldier(c,SX,BASE,bob,nt);c.restore();
+  for(let i=0;i<10;i++){const mx=((i*97-tm*.012-d*PX*.6)%(W+200)+W+200)%(W+200)-100;glow(c,mx,BASE-4+Math.sin(tm/900+i)*4,46,'rgba(170,180,195,.5)',.07);}
+  for(const t of S.threats.slice().sort((a,b)=>b.pos-a.pos)){const tp=DISP[t.id]!=null?DISP[t.id]:t.pos;const x=SX+18+tp*PX;if(x>W+50)continue;
     if(t.pos>v){c.fillStyle='rgba(150,160,170,.35)';c.beginPath();c.arc(x,BASE-60,3,0,7);c.fill();continue;}threat(c,t,x,tm);}
   soldier(c,SX,BASE,bob,nt);
+  drawFx(c,tm);
   if(motion&&tm%1800<500){c.fillStyle='rgba(200,210,220,.12)';c.beginPath();c.arc(SX+16+(tm%1800)/20,BASE-72-(tm%1800)/25,4+(tm%1800)/80,0,7);c.fill();}
   if(wx==='rain'||wx==='clear'){const n=wx==='rain'?80:20;c.strokeStyle='rgba(170,190,210,'+(wx==='rain'?.3:.15)+')';c.lineWidth=1;c.beginPath();for(let i=0;i<n;i++){const rx=(i*73+tm*.42)%W,ry=(i*41+tm*1.1)%H;c.moveTo(rx,ry);c.lineTo(rx-4,ry+12);}c.stroke();
     if(wx==='rain'){c.fillStyle='rgba(200,215,230,.35)';for(let i=0;i<14;i++){const px=(i*131+tm*.2)%W;c.fillRect(px,wl+2+(i%3),3,1);}}}
@@ -574,10 +597,12 @@ function scene(tm){
   c.fillStyle=lin(c,0,0,0,H,['rgba(0,0,0,.35)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.45)']);c.fillRect(0,0,W,H);
   const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=vg;c.fillRect(0,0,W,H);
   if(flash>0){c.fillStyle='rgba(255,60,60,'+flash*.25+')';c.fillRect(0,0,W,H);}
+  c.setTransform(1,0,0,1,0,0);
 }
 function loop(t){
   const dt=Math.min(100,t-(lastT||t));lastT=t;tick=t;
-  if(shown<S.dist){shown=Math.min(S.dist,shown+dt*0.011);bob+=dt*0.016;}else if(shown>S.dist)shown=S.dist;
+  if(shown<S.dist){const gap=S.dist-shown;shown=Math.min(S.dist,shown+Math.max(dt*0.012,gap*dt*0.008));bob+=dt*0.02;}else if(shown>S.dist)shown=S.dist;
+  const ids={};for(const th of S.threats){ids[th.id]=1;if(DISP[th.id]==null)DISP[th.id]=th.pos+8;DISP[th.id]+=(th.pos-DISP[th.id])*Math.min(1,dt*0.009);}for(const k in DISP)if(!ids[k])delete DISP[k];
   if(flash>0)flash=Math.max(0,flash-dt/400);
   scene(t);if(motion&&typeof requestAnimationFrame==='function')requestAnimationFrame(loop);
 }
@@ -624,7 +649,7 @@ function renderHand(){
   const h=$('hand');h.innerHTML='';const n=S.hand.length;if(sel>=n)sel=-1;
   S.hand.forEach((c,i)=>{const d=CARDS[c.k],b=document.createElement('button');b.type='button';
     const ok=playable(i),own=c.o==='me'?'Yours':((S.squad.find(s=>s.id===c.o)||{}).n||''),cs=cost(c);
-    b.className='card '+d.ty+(c.u?' up':'')+(ok?'':' off')+(i===sel?' sel':'');b.style.zIndex=10+i;place(b,i,n,i===sel);
+    b.className='card '+d.ty+(c.u?' up':'')+(ok?'':' off')+(i===sel?' sel':'');if(!SEEN.has(c)){SEEN.add(c);if(motion){b.classList.add('new');b.style.animationDelay=(i*0.05)+'s';b.addEventListener('animationend',()=>b.classList.remove('new'),{once:true});}}b.style.zIndex=10+i;place(b,i,n,i===sel);
     b.setAttribute('aria-label',d.n+(c.u?' plus':'')+(c.k==='wet'?', shake off for 1 charge':', costs '+cs)+'. '+cardText(c).replace(/<[^>]+>/g,'')+' From '+own+'.'+(ok?'':' Not playable now.'));
     b.innerHTML='<span class="hd"><span class="cost'+(cs<d.c?' free':'')+'">'+(c.k==='wet'?1:cs)+'</span><span class="nm">'+d.n+'</span></span><canvas width="176" height="68" aria-hidden="true"></canvas><span class="tx">'+cardText(c)+'</span><span class="ft">'+own+'</span>';
     art(b.querySelector('canvas'),c.k,c.u);
@@ -671,6 +696,8 @@ function render(){
   $('pk').textContent='Pack '+S.pack.length;$('sp').textContent='Spent '+S.spent.length;$('wt').textContent='Wet Feet '+wetCount();$('sc').textContent='Scrip '+S.scrip;
   const bl=blocker(),sc=stepCost();
   $('stepB').disabled=!canStep();$('stepB').textContent=bl?'BLOCKED: '+bl.n.toUpperCase():(sc?'STEP (−'+sc+' CHARGE) →':'STEP FORWARD →');
+  $('drawB').disabled=!!busy()||S.charge<1||S.hand.length>=HANDMAX;
+  for(const[id,v]of [['feet',S.feet],['charge',S.charge],['filter',S.filter],['morale',S.morale]]){if(PREV[id]!==undefined&&PREV[id]!==v){const e=$(id);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}PREV[id]=v;}
   $('holdB').disabled=!!busy();$('holdB').textContent=S.water>0?'HOLD':'HOLD · REST';
   $('log').innerHTML=S.log.map(m=>'<div>'+m+'</div>').join('');
   const roster=SQUAD.concat([GAUNT]);const q=$('squad');q.innerHTML='';
@@ -701,7 +728,7 @@ function sheet(){
     sh.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{nodeBuy('upgrade',b.dataset.u);render();});
     sh.querySelectorAll('[data-b]').forEach(b=>{b.disabled=S.scrip<PRICES[b.dataset.b];b.onclick=()=>{nodeBuy(b.dataset.b);render();};});
     $('lv').onclick=()=>{leaveNode();render();};return;}
-  if(help){ov.hidden=false;sh.innerHTML='<h2>HOW TO WALK</h2><p>Every step is a turn. Play cards with your Charge, then Step forward 4 m or Hold. Your hand stays between steps, and you draw 2 new cards each turn (7 at most).</p><p>Feet are your health. Water adds Wet Feet cards to your pack. While one is in your hand, each step costs a Foot. Shake one off for 1 charge, or use boots, powder and duckboards.</p><p>The ahead list shows what each threat will do next turn. Wire, raiders and walkers block the way until you clear them. Combos: Flare marks targets for double damage, Suppressing fire pins them, Overclock makes your next tech card free.</p><p>Hold for +1 Charge next turn. On dry boards it rests your feet and dries a sock; in water the water rises.</p><p>Morale above 7 gives +1 Charge; at 3 or less you draw less. Junctions every 100 m, supply nodes every 150 m (pick cards, upgrade them, buy implants), and a walker every 1,000 m. Medals from each run unlock new kits.</p><button class="btn go" id="hx" type="button">GOT IT</button>';$('hx').onclick=()=>{help=false;try{localStorage.setItem(KEY+'-help','1');}catch(e){}render();};return;}
+  if(help){ov.hidden=false;sh.innerHTML='<h2>HOW TO WALK</h2><p>Every step is a turn. Play cards with your Charge, then Step forward 4 m or Hold. Your hand stays between steps, and you draw 2 new cards each turn (7 at most). Need more? Draw costs 1 Charge for an extra card. Drag a card up onto the trench to play it.</p><p>Feet are your health. Water adds Wet Feet cards to your pack. While one is in your hand, each step costs a Foot. Shake one off for 1 charge, or use boots, powder and duckboards.</p><p>The ahead list shows what each threat will do next turn. Wire, raiders and walkers block the way until you clear them. Combos: Flare marks targets for double damage, Suppressing fire pins them, Overclock makes your next tech card free.</p><p>Hold for +1 Charge next turn. On dry boards it rests your feet and dries a sock; in water the water rises.</p><p>Morale above 7 gives +1 Charge; at 3 or less you draw less. Junctions every 100 m, supply nodes every 150 m (pick cards, upgrade them, buy implants), and a walker every 1,000 m. Medals from each run unlock new kits.</p><button class="btn go" id="hx" type="button">GOT IT</button>';$('hx').onclick=()=>{help=false;try{localStorage.setItem(KEY+'-help','1');}catch(e){}render();};return;}
   ov.hidden=true;sh.innerHTML='';
 }
 function startPick(){if(kitsOpen().length>1){picking=true;render();}else{newGame();shown=0;render();}}
@@ -709,6 +736,7 @@ let help=false;try{help=!localStorage.getItem(KEY+'-help');}catch(e){}
 if(!load())newGame();
 $('stepB').onclick=()=>{const f=S.feet;if(step()){sel=-1;if(!motion)shown=S.dist;if(S.feet<f)flash=1;render();}};
 $('holdB').onclick=()=>{const f=S.feet;if(hold()){sel=-1;if(S.feet<f)flash=1;render();}};
+$('drawB').onclick=()=>{if(drawExtra()){render();}};
 $('newB').onclick=()=>{if(S.over||confirm('Start a new run? This walk ends.')){if(!S.over&&S.dist>meta.best)meta.best=S.dist;startPick();}};
 $('helpB').onclick=()=>{help=true;render();};
 shown=S.dist;render();
