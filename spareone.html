@@ -13,8 +13,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#15120f;color:#ecdcb4;color-scheme:dark;overscroll-behavior:none}
 body{font:14px/1.35 "IBM Plex Mono",ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#app{height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
-#view{position:relative;flex:1;min-height:0;overflow:hidden;background:#4a4048}
+#app{position:relative;height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
+#view{position:relative;flex:1;min-height:0;overflow:hidden;background:#2a2a2e}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;border-radius:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:default}
@@ -24,7 +24,7 @@ button:disabled{opacity:.4;cursor:default}
 .hud>*{background:rgba(21,18,15,.86);padding:6px 9px}
 #nv{flex:1}
 #nv div{display:flex;justify-content:space-between}
-#nvb{display:block;height:9px;background:#3a302a;margin-top:4px}
+#nvb{display:block;height:13px;background:#3a302a;margin-top:4px}
 #nvb i{display:block;height:100%;width:0;background:#dc9c2c}
 #nvb.hot i{background:#e8402f}
 #dist{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -36,31 +36,50 @@ button:disabled{opacity:.4;cursor:default}
 .home{display:block;text-align:center;padding:12px 0 2px;color:#ecdcb4}
 .tl{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
 .tl button{background:rgba(21,18,15,.86);min-height:44px;padding:0 12px}
-#ctl{background:#1b1613;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#ctl{background:#14110f;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#hint{min-height:22px;font-size:15px;font-weight:600;color:#ffc845}
+#hint.bad{color:#ff7a66}
+.next{box-shadow:0 0 0 3px #ffc845}
 #barw{display:flex;align-items:center;gap:10px}
-#bar{flex:1;min-width:0;height:52px;image-rendering:pixelated}
+#bar{flex:1;min-width:0;height:44px;image-rendering:pixelated}
 #pct{width:62px;text-align:right;font:700 20px/1 Oswald,Impact,sans-serif;font-variant-numeric:tabular-nums}
 #pocket{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:4px 0 8px}
 #pocket button{background:#2c2520;height:46px;padding:0;display:grid;place-items:center}
 #pocket canvas{width:100%;max-width:64px;height:24px;image-rendering:pixelated;object-fit:contain}
 #act{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px}
 #act button{background:#3a302a;min-height:60px;padding:4px;font:700 17px/1.1 Oswald,Impact,sans-serif;letter-spacing:.5px}
-#act small{display:block;font:400 13px/1.3 "IBM Plex Mono",monospace;letter-spacing:0;margin-top:2px}
+#act small{display:block;font:400 14px/1.3 "IBM Plex Mono",monospace;letter-spacing:0;margin-top:2px}
 #act #drag{background:#c4281c;color:#fff;font-size:23px}
 #cup.on{background:#dc9c2c;color:#1b1613}
-.ov{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:10px;pointer-events:none}
-.pan{pointer-events:auto;width:100%;max-width:520px;background:#1b1613;border-top:6px solid #c4281c;padding:11px 12px 12px;max-height:100%;overflow:auto}
-.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#aX{background:none;text-decoration:underline;min-height:44px;margin:-11px -6px -14px 0;padding:0 6px;white-space:nowrap}
+.ov{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:10px;pointer-events:none;z-index:3}
+#ask{padding:0}
+.pan{pointer-events:auto;width:100%;max-width:560px;background:#14110f;border-top:5px solid #a8281c;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);max-height:100%;overflow:auto}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .pan h2{margin:0;font:700 21px/1.15 Oswald,Impact,sans-serif}
-.pan p{margin:4px 0 8px;font-size:15px}
-.opts{display:grid;gap:5px}
-#aT{display:flex;flex-wrap:wrap;gap:4px 10px;color:#dc9c2c;font-size:13px;margin-top:2px}
-#say i{display:block;font-style:normal;font-weight:600;color:#1f6a3e;margin-top:3px}
-.opts button,.go{background:#3a302a;text-align:left;padding:6px 11px;min-height:44px;width:100%}
+#aX{background:#2c2520;min-height:44px;padding:0 14px;white-space:nowrap;flex:none}
+#aT{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#aT span{background:#2c2520;padding:2px 8px;font-size:14px}
+#aT .bad{background:#7d160e;color:#fff}
+#aT .good{background:#1f5a3a;color:#fff}
+#aH{margin:10px 0 12px;font-size:17px;line-height:1.4;background:#ecdcb4;color:#1b1613;padding:10px 12px}
+#aR{font:700 19px/1.25 Oswald,Impact,sans-serif;margin:0 0 12px;color:#7ad09a}
+#aR.bad{color:#ff8a76}
+.opts{display:grid;gap:8px}
+.opts button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;background:#3a302a;text-align:left;padding:9px 12px;min-height:52px;width:100%;font-size:16px}
+.opts button b{font:700 17px/1 Oswald,Impact,sans-serif;color:#dc9c2c}
+.opts button small{font-size:14px;color:#ffc845;text-align:right}
+.opts button:disabled{opacity:1;background:#221d19;color:#a3957a}
+.opts button:disabled small{color:#ff8a76}
+.opts button:hover:not(:disabled){background:#4a3e35}
+#more{margin-top:0}
+#start .pan{padding-bottom:14px;max-height:100%}
+#start p,#start li{font-size:15px}
+.go{width:100%}
+.go{background:#3a302a;text-align:left;padding:6px 11px;min-height:44px;width:100%}
 .opts button:hover:not(:disabled){background:#4a3e35}
 .go{background:#c4281c;color:#fff;text-align:center;font:700 21px Oswald,Impact,sans-serif;letter-spacing:1px;min-height:54px;margin-top:4px}
 #start .pan h1{margin:0 0 4px;font:700 46px/1 Oswald,Impact,sans-serif;letter-spacing:1px}
+#start p{margin:4px 0 8px}
 #start ul{margin:6px 0 10px;padding-left:18px}
 #start li{margin:3px 0}
 #start{align-items:center}
@@ -70,18 +89,19 @@ button:disabled{opacity:.4;cursor:default}
 <div id="app">
   <div id="view">
     <canvas id="cv" aria-label="The street"></canvas>
-    <div class="hud"><div id="nv"><div><span>Nerves</span><span id="nvt">0</span></div><span id="nvb"><i></i></span></div><div id="dist"><b id="dm">0 m</b><span id="blk">Block 1</span></div></div>
+    <div class="hud"><div id="nv"><div><span>Nerves</span><span id="nvt">0</span></div><span id="nvb"><i></i></span></div><div id="dist"><b id="dm">0 m</b><span id="blk">Block 1</span><div id="cn"></div></div></div>
     <div id="sky" hidden></div>
     <div id="say" role="status" hidden></div>
     <div class="tl"><button id="mus" type="button" aria-pressed="false" aria-label="Music"></button><button id="snd" type="button">Sound off</button><button id="walk" type="button">Stop</button></div>
-    <div class="ov" id="ask" hidden><div class="pan"><div class="hd"><h2 id="aN"></h2><button id="aX" type="button">Walk on</button></div><div id="aT"></div><p id="aH"></p><div class="opts" id="aO"></div></div></div>
-    <div class="ov" id="start"><div class="pan"><h1>Spare One?</h1><div id="intro"></div><button class="go" id="go" type="button">Start walking</button><a class="home" href="/">Home</a></div></div>
   </div>
   <div id="ctl">
+    <div id="hint" role="status"></div>
     <div id="barw"><canvas id="bar" width="300" height="52" role="img" aria-label="Cigarette left"></canvas><div id="pct">None</div></div>
     <div id="pocket" aria-label="Your pocket"></div>
     <div id="act"><button id="drag" type="button">DRAG</button><button id="mat" type="button">MATCH<small></small></button><button id="lig" type="button">LIGHTER<small></small></button><button id="cup" type="button">CUP<small>hold</small></button></div>
   </div>
+  <div class="ov" id="ask" role="dialog" aria-labelledby="aN" hidden><div class="pan"><div class="hd"><h2 id="aN"></h2><button id="aX" type="button">Walk on</button></div><div id="aT"></div><p id="aH" aria-live="polite"></p><p id="aR" hidden></p><div class="opts" id="aO"></div><button class="go" id="more" type="button" hidden>Continue</button></div></div>
+  <div class="ov" id="start"><div class="pan"><h1>Spare One?</h1><div id="intro"></div><button class="go" id="go" type="button">Start walking</button><a class="home" href="/">Home</a></div></div>
 </div>
 <script>
 "use strict";
@@ -325,22 +345,22 @@ philos:()=>base({coat:'#3a3a4a',out:'long',hs:'long',beard:1,hair:'#2a2016',acc:
    Each: id, name, traits, opening line, replies. A reply is [words, price, their answer, [more replies]] or an ending, [words, price, what you get, last line].
    Price: m a match, d a dart from your pocket, c a coin, l needs yours to be lit.
    What you get: W whole dart, P two, H half, B butt, M matches, L lighter fuel, C coins, F your dart lit, S calmer, R worse, N nothing. */
-const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hours on the lung ward. Don't you dare ask me what I think you're about to ask me.",[["How was the ward?","","Bed nine sang all night. Beautiful voice. Half a lung.",[["What did he sing?","","WS","The one about the river. Oh, here. Don't tell bed nine."],
+const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hours on the lung ward. Four beds came free. Don't you dare ask me what I think you're about to ask me.",[["How was the ward?","","Bed nine sang all night. Beautiful voice. Half a lung.",[["What did he sing?","","WS","The one about the river. Oh, here. Don't tell bed nine."],
 ["Bit grim for a chat","","N","It's a bit grim for a job."]]],
 ["You're right. I should quit","","Everyone says that. Usually with one in their mouth.",[["I mean it this time","","S","Then have a mint and walk home. I'll believe you till Friday."],
 ["After this one","","H","Ha. Honest, at least. Finish mine. I'm meant to be setting an example."]]],
 ["Got a spare, love?","","R","I have a spare X-ray you can look at."]]],
-["widow","Widow in good shoes",["Proud","Lonely","Smoking"],"My husband never let me smoke in the street. He has been dead since Tuesday.",[["I'm sorry for your loss","","Are you? I'm still deciding.",[["Take your time","","W","The first sensible thing anyone's said all week. Have one of his."],
+["widow","Widow in good shoes",["Proud","Lonely","Smoking"],"My husband never let me smoke in the street. They sent him home on Tuesday. It was a small box. He was a tall man.",[["I'm sorry for your loss","","Are you? I'm still deciding.",[["Take your time","","W","The first sensible thing anyone's said all week. Have one of his."],
 ["He sounds strict","","P","He was a terror. Take two. He'd be livid."]]],
 ["So you're free now","","My dear, I am wearing a veil.",[["And very good shoes","","W","They were his money. So are these. Enjoy."],
 ["Sorry. Foot in mouth","","N","Keep it there. It'll stop you smoking."]]],
 ["Can I have one of his?","","B","Direct. He was direct. Here, the end of this."]]],
-["clerk","Ministry clerk, Form 12",["Rule-bound","Smoking"],"Requests for tobacco are made on Form 12. Form 12 is obtained by submitting Form 12.",[["Then I'd like to submit a Form 12","","Do you have a Form 12?",[["Yes. It's invisible","","W","Hm. Stamp. Stamp. Approved. Nobody has ever got this far."],
+["clerk","Ministry clerk, Form 12",["Rule-bound","Smoking"],"Requests for tobacco are made on Form 12. So are requests about missing persons. We found it saved time.",[["Then I'd like to submit a Form 12","","Do you have a Form 12?",[["Yes. It's invisible","","W","Hm. Stamp. Stamp. Approved. Nobody has ever got this far."],
 ["No","","N","Then we have both wasted Thursday."]]],
 ["Who's in charge of the forms?","","I am. Since the fire. I was also in charge of the fire.",[["Your secret's safe","","P","What secret? What fire? Take these and go."],
 ["A fire? With what lighter?","","L","Evidence. Here. Take it far away from me."]]],
 ["Just give us a smoke","","R","Verbal requests are recorded. In pen."]]],
-["twinA","A twin",["Suspicious","Superstitious"],"Did my brother send you? The other one. Same face. Worse.",[["Never met him","","That's exactly what he'd tell you to say.",[["He told me to say hello, too","","R","I KNEW it."],
+["twinA","A twin",["Suspicious","Superstitious"],"Did my brother send you? The other one. Same face. One of us signed something, and it wasn't me.",[["Never met him","","That's exactly what he'd tell you to say.",[["He told me to say hello, too","","R","I KNEW it."],
 ["Honestly, who?","","W","Good. Good answer. Here, on my side now."]]],
 ["He says you owe me a dart","","He WOULD. How many did he say?",[["One","","W","Fine. Tell him we're square. We are never square."],
 ["Two","","N","He can't count to two. You're a liar."]]],
@@ -355,7 +375,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Then you can spare a smoke","","A man of my means does not count cigarettes. I have three.",[["Two is plenty for a rich man","","W","Quite so. Quite so. Oh dear."],
 ["I'll swap you a coin","c","P","A coin! I mean, how quaint. Take two. Is it real?"]]],
 ["Rich people never share","","N","That is how one can tell I am rich."]]],
-["gran","Grandmother of eleven",["Bossy","Kind"],"You. No hat. In this weather. Who raised you?",[["A woman who'd agree with you","","Hm. Then she did half a job. Have you eaten?",[["Not since breakfast","","CS","Take this and buy a pie. A PIE. I will know."],
+["gran","Grandmother of eleven",["Bossy","Kind"],"You. No hat. In this weather. I raised eleven. I still set the table for eleven. Who raised you?",[["A woman who'd agree with you","","Hm. Then she did half a job. Have you eaten?",[["Not since breakfast","","CS","Take this and buy a pie. A PIE. I will know."],
 ["I've had a cigarette","","R","That is not a food group! I raised eleven! Eleven!"]]],
 ["I lost it","","Lost it where?",[["Gave it to a man on the bridge","","WS","...Come here. You're a good one. One. And then bed."],
 ["At the pub","","N","Then go and ask the pub for a cigarette."]]],
@@ -365,7 +385,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["There's holes in your paper","","Moths. Very precise moths.",[["Moths with scissors?","","H","You are observant. Too observant. Smoke this and observe that way."],
 ["Fair enough","","B","Good. A person who accepts moths. We need more."]]],
 ["Are you a spy?","","R","Louder. They didn't hear you in the embassy."]]],
-["postie","Postwoman, two weeks behind",["Hurried","Honest"],"If it's about a parcel, it's late. If it's not, it's still late.",[["Need a hand with the bag?","","You'd carry it? Nobody's offered since the war. Which war, don't ask.",[["To the corner and back","","WM","Look at that, my shoulder works. Here. And matches, from a dead letter."],
+["postie","Postwoman, two weeks behind",["Hurried","Honest"],"If it's about a parcel, it's late. If it's about your brother, it's in the grey envelopes, and I don't open those.",[["Need a hand with the bag?","","You'd carry it? Nobody's offered since the war. Which war, don't ask.",[["To the corner and back","","WM","Look at that, my shoulder works. Here. And matches, from a dead letter."],
 ["Actually, it looks heavy","","N","It is. It's all gas bills."]]],
 ["Anything for me?","","Name?",[["Tobacco. First name Some","","W","Ha! Oh, I needed that. Signed for."],
 ["I don't get letters","","HS","No. Well. You've got one now. It says keep your chin up."]]],
@@ -375,7 +395,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["So it is","","A lesser man would have fallen by the pension office.",[["Tie it for me?","","R","I have limits. That was the last of them."],
 ["Thanks for looking out","","W","My pleasure. Truly. It has been a slow month."]]],
 ["Give us a dart, Jeeves","","N","The name is Gerald."]]],
-["conspir","Man with a tin hat",["Suspicious","Lonely"],"They put something in the snow. That's why it's cold.",[["What do they put in it?","","Cold. Pure cold. By the truckload. I've seen the trucks.",[["The trucks said SALT","","N","That's what they want the trucks to say."],
+["conspir","Man with a tin hat",["Suspicious","Lonely"],"They put something in the snow. It isn't cold any more. Have you noticed? It hasn't been cold for days.",[["What do they put in it?","","Quiet. They put quiet in it. By the truckload. I've seen the trucks.",[["The trucks said SALT","","N","That's what they want the trucks to say."],
 ["I've seen them too","","W","You have? You HAVE! Quick, take this. It blocks the signal."]]],
 ["Who's they?","","The ones who are not us.",[["Are we us?","","P","Nobody's ever said we before. Here. We should have a badge."],
 ["I might be them","","R","Then you know where I live. DON'T you."]]],
@@ -390,22 +410,22 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Lovely crest on it","","You know birds?",[["Only that one","","W","That's how it starts. One bird. Then a notebook. Then a divorce. Smoke?"],
 ["I know a goose","","H","The goose on Bread Queue? Everyone knows that goose. Be careful."]]],
 ["GOT A DART?","","R","Eleven years. Eleven years I've waited for that bird."]]],
-["chef","Head chef, on fire earlier",["Angry","Generous","Smoking"],"WHO sends back a soup? It is SOUP. It is a finished idea!",[["What was wrong with it?","","He said it was WET.",[["He's an idiot","","P","THANK you. Take two. Take the soup. I have forty litres of the soup."],
+["chef","Head chef, on fire earlier",["Angry","Generous","Smoking"],"WHO sends back a soup? Nobody asks what's IN it! We AGREED nobody asks! It is a finished idea!",[["What was wrong with it?","","He said it was WET.",[["He's an idiot","","P","THANK you. Take two. Take the soup. I have forty litres of the soup."],
 ["Was it, though?","","R","OUT of my STREET."]]],
 ["Breathe, chef","","I AM breathing. THROUGH this.",[["Give us a breath, then","","H","HA. Fine. FINE. Finish it. I go back in."],
 ["In through the nose","","WS","...Two, three... four. Oh. That's what the wife does. Here."]]],
 ["I like cold soup","","N","I will pretend I did not hear, for both our sakes."]]],
-["usher","Cinema usher",["Dreamy","Spoils endings"],"Have you seen the new one? The husband did it.",[["I was going to see that","","Oh no. Oh, I always. Let me make it up to you.",[["A dart would do it","","W","Done. And the dog lives. That's free."],
+["usher","Cinema usher",["Dreamy","Spoils endings"],"Have you seen the new one? You must have. They take the names of those who haven't. The husband did it.",[["I was going to see that","","Oh no. Oh, I always. Let me make it up to you.",[["A dart would do it","","W","Done. And the dog lives. That's free."],
 ["Tell me a happy one","","WS","There's one with a train. They miss it. And it's better that they do."]]],
 ["What else is on?","","A war one, a tractor one, and a war one with a tractor.",[["Tractor wins?","","H","Tractor always wins. Here, from the lost property."],
 ["Any with smoking in?","","M","All of them. That's how I started. Take the matches, I've quit. Since the interval."]]],
 ["Don't tell me anything","","N","He was dead the whole time. Sorry! Sorry."]]],
-["grave","Gravedigger",["Patient","Smoking"],"No rush. That's what I tell everyone. No rush at all.",[["Busy week?","","Ground's like iron. They'll have to queue.",[["Who's the quickest customer?","","W","Fella who asked me for a cigarette. Joking. Mostly. Here."],
+["grave","Gravedigger",["Patient","Smoking"],"No rush. That's what I tell everyone. Though they've had me digging ahead. Neat rows. No names yet.",[["Busy week?","","Ground's like iron. They'll have to queue.",[["Who's the quickest customer?","","W","Fella who asked me for a cigarette. Joking. Mostly. Here."],
 ["I'll try to wait till spring","","WS","That's the spirit. I like you. Don't come and see me."]]],
 ["Do you ever get used to it?","","To the digging, no. To the quiet, yes. Then you miss the digging.",[["Sit with me a minute","","W","...There. That was a good minute. One for the road. The long one."],
 ["That's bleak","","H","It's a living. That's the joke. Take the half."]]],
 ["How long have I got?","","N","I don't do estimates. I do six foot."]]],
-["busker","Accordion player, one song",["Hopeful","Broke"],"I know one song. I have been playing it since October.",[["Play it for me","","...And that's it. That's the whole song. People usually leave.",[["Again","","P","Again? AGAIN? Nobody has EVER. Take them. Take them all. Take two."],
+["busker","Accordion player, one song",["Hopeful","Broke"],"I know one song. It's the one that's still allowed. I have been playing it since October.",[["Play it for me","","...And that's it. That's the whole song. People usually leave.",[["Again","","P","Again? AGAIN? Nobody has EVER. Take them. Take them all. Take two."],
 ["Do you know any others?","","N","I know one song."]]],
 ["Here's a coin","c","For me? For the song?",[["For the song","","W","Then you're my public. My public must have a cigarette."],
 ["For you to stop","","L","Fair. More than fair. Here, take my lighter. I used it in the slow part."]]],
@@ -415,7 +435,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Does he know?","","He knows the ones he wears are light.",[["I won't say a word","","P","See that you don't. I would find you. Take two, you look honest."],
 ["He told me about the war","","H","Which bit? The bit with the bridge? He was in the canteen. I was the bridge."]]],
 ["Spare one, sir?","","R","Sir. SIR. About turn."]]],
-["tattoo","Tattooist",["Relaxed","Honest"],"You've got a good neck. For a swan, or a hammer.",[["What would you pick?","","Swan holding a hammer.",[["Do it","","W","Ha! Come back when you're warm. And sober. Smoke on the house."],
+["tattoo","Tattooist",["Relaxed","Honest"],"You've got a good neck. For a swan, or a hammer. They've got me on numbers these days.",[["What would you pick?","","Swan holding a hammer.",[["Do it","","W","Ha! Come back when you're warm. And sober. Smoke on the house."],
 ["I faint at needles","","H","So do I. Every day. Here."]]],
 ["Ever get one wrong?","","I once spelt MOTHER with two Fs.",[["MOFFER?","","WS","He cried. Then he said that's how she says it. Best tip I ever got. Have one."],
 ["Do you do refunds?","","N","Do you do questions somewhere else?"]]],
@@ -430,7 +450,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Vow of silence?","","*nods. Points at his watch. Four minutes left*",[["I'll wait","","P","THANK the LORD. Sorry. Years. Do you follow the hockey? Take two, take two!"],
 ["Blink twice for yes, spare one?","","W","*blinks. Considers. Blinks*"]]],
 ["Cat got your tongue?","","S","*a look of such deep patience that you feel better, and also worse*"]]],
-["dealer","Man with watches in his coat",["Shrewd","Smoking"],"Watch? Radio? Left shoe? I had two. I'm not a magician.",[["What do you want for a smoke?","","What've you got? And I don't mean your sob story.",[["A match","m","W","Fire for smoke. Oldest trade there is. Pleasure."],
+["dealer","Man with watches in his coat",["Shrewd","Smoking"],"Watch? Radio? Left shoe? They come in by the sack. I don't ask where the feet went.",[["What do you want for a smoke?","","What've you got? And I don't mean your sob story.",[["A match","m","W","Fire for smoke. Oldest trade there is. Pleasure."],
 ["A coin","c","PM","Now you're talking! Two and a strike of matches. Don't check the box."]]],
 ["What time is it?","","On which one?",[["The honest one","","W","None of 'em. That's a very good question, that. On the house."],
 ["All of them","","N","Noon, nine, four, Tuesday and rust. Move along."]]],
@@ -440,12 +460,12 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["You should get home","","Home! I had one. It was up some stairs.",[["What colour's the door?","","PS","Green! GREEN! It's right THERE! You're an ANGEL! Take these!"],
 ["Follow the tram line","","W","Like a TRAM! Ding! Ding! Here y'are, driver!"]]],
 ["You owe me two darts","","B","Two? I've only got this bit. Bit. Hehe. Bit."]]],
-["exsmoker","Quit eleven days ago",["Desperate","Counting"],"Eleven days, four hours. Blow it over here. Just a bit. This way.",[["I'll walk downwind of you","","No, UPWIND. Sorry. Sorry. You're kind. I hate you.",[["You're doing brilliantly","","PS","Do you think so? Then take the emergency ones. PLEASE take them."],
+["exsmoker","Quit eleven days ago",["Desperate","Counting"],"Eleven days, four hours. The doctor showed me the picture. Blow it over here anyway. Just a bit. This way.",[["I'll walk downwind of you","","No, UPWIND. Sorry. Sorry. You're kind. I hate you.",[["You're doing brilliantly","","PS","Do you think so? Then take the emergency ones. PLEASE take them."],
 ["Does it get easier?","","S","It got easier on day three. Then it stopped. But I can smell bread now. Bread!"]]],
 ["Want a drag of mine?","l","...Don't. Don't. Do. No. DON'T.",[["Good on you. Put it away","","W","Thank you. Here's the one I keep in my sock. It's got to go to somebody."],
 ["Go on, one","","R","My DAUGHTER knitted me a CHART!"]]],
 ["Got any left over?","","M","I threw them in the canal. And then I went in after them. Here, dry matches."]]],
-["snowman","Woman building a snowman",["Playful","Kind"],"He needs something for his mouth. He looks undecided.",[["Try a twig","","A twig! Straight or bent?",[["Bent. Give him character","","W","PERFECT. He looks like my uncle. Payment for the artist!"],
+["snowman","Woman building a snowman",["Playful","Kind"],"He needs something for his mouth. My boy built the last one. I'm keeping it up till he's back.",[["Try a twig","","A twig! Straight or bent?",[["Bent. Give him character","","W","PERFECT. He looks like my uncle. Payment for the artist!"],
 ["Straight. He's serious","","H","He works in the Ministry now. Poor thing. Here."]]],
 ["He can have my dart","d","Really? You'd give him one?",[["He's had a hard winter","","PS","That's the loveliest thing. He says thank you. He says take mine. Both."],
 ["On loan","","W","He'll be gone by March. You'd better have this one now."]]],
@@ -455,17 +475,17 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["You're smoking, though","","I'm not finished the sign yet, am I?",[["What's the last letter?","","W","G. I've been on the G since nine. Join me."],
 ["Fair point","","B","Reading's for afterwards. Here."]]],
 ["You've spelt it wrong","","R","WHERE? Where? Oh, very funny. Very funny."]]],
-["bouncer","Doorman, no door",["Stern","Soft underneath"],"Not tonight.",[["Not tonight what?","","Dunno. Club shut in June. I just say it.",[["Do you miss it?","","WS","I miss the coats. I knew everyone's coat. Yours is a good coat. Here."],
+["bouncer","Doorman, no door",["Stern","Soft underneath"],"Not tonight. They took the whole queue last time.",[["Not tonight what?","","Dunno. The club shut in June, with them inside it. I just say it.",[["Do you miss it?","","WS","I miss the coats. I knew everyone's coat. Yours is a good coat. Here."],
 ["So I can go past?","","N","Not tonight."]]],
 ["I'm on the list","","Name?",[["Plus one","","W","...Heh. Plus one. In you go, Plus One. Have a smoke."],
 ["Check again","","B","There is no list. There was never a list. Have this."]]],
 ["Move, big fella","","R","Say that again. Slower."]]],
-["florist","Florist with yesterday's flowers",["Romantic","Generous"],"Yesterday's roses. Nobody wants them today. Isn't that sad? They're the same roses.",[["I'll take one for someone","","Who's the lucky one?",[["My mother","","WS","Oh! Take it, and take this for yourself. And ring her."],
+["florist","Florist with yesterday's flowers",["Romantic","Generous"],"Yesterday's roses. It's all funerals now, and funerals want today's. Isn't that sad? They're the same roses.",[["I'll take one for someone","","Who's the lucky one?",[["My mother","","WS","Oh! Take it, and take this for yourself. And ring her."],
 ["Whoever's kind first","","W","Then it's yours back again. Here."]]],
 ["They look better older","","Do they? Say it again, so they can hear.",[["You look better older, roses","","P","Look! That one stood up! Take two, take two."],
 ["Like me","","H","Oh, you're not old. You're just smoky. Here."]]],
 ["Do you sell tobacco?","","N","I sell love, but it's five a bunch."]]],
-["judge","Retired judge",["Severe","Fair"],"State your case. Briefly.",[["I have one lit and nothing after it","","Mitigating circumstances?",[["It's snowing","","W","The court notes the snow. Granted."],
+["judge","Retired judge",["Severe","Fair"],"State your case. Briefly. I once heard sixty before lunch, and I never missed lunch.",[["I have one lit and nothing after it","","Mitigating circumstances?",[["It's snowing","","W","The court notes the snow. Granted."],
 ["I'm a good person","","N","Forty years on the bench and every one of them said so."]]],
 ["Guilty, your honour","","Of what?",[["Of asking","","P","A plea! An honest plea! Do you know how RARE... two. Suspended."],
 ["Take your pick","","H","Ha. The usual list, then. Half a sentence."]]],
@@ -475,7 +495,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["What do you play?","","The bit that goes under the tune. OOM.",[["PAH","","P","You... you know the PAH. Do you know how long I've been going OOM? TWO! TWO FOR YOU!"],
 ["Just oom?","","B","Just oom. Yes. Just oom."]]],
 ["Keep it down","","N","WHAT?"]]],
-["teacher","Chemistry teacher",["Exact","Weary","Smoking"],"Marking. Forty of them. One has drawn the periodic table as a dragon.",[["What mark did it get?","","The dragon? It got every element right.",[["Then full marks","","W","That's what I thought. Good. Good. Confirmed by a colleague. Have one."],
+["teacher","Chemistry teacher",["Exact","Weary","Smoking"],"Marking. Forty papers. Thirty-one desks now. One has drawn the periodic table as a dragon.",[["What mark did it get?","","The dragon? It got every element right.",[["Then full marks","","W","That's what I thought. Good. Good. Confirmed by a colleague. Have one."],
 ["Bit silly","","N","You were a dull child, weren't you."]]],
 ["What's in these things?","","Four thousand compounds. I can list them.",[["Go on","","PS","Acetone, ammonia... you know, nobody lets me finish. Take these, they're putting me off."],
 ["Rather not","","H","Nobody does. Benzene. There. I said one. Have the rest."]]],
@@ -490,7 +510,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Do you want a light?","m","I do. I've one hand, you see. Four days I've had a cigarette and one hand.",[["There you go","","P","Oh that's... oh. Left pocket. Take two. I can't reach the right."],
 ["What's it worth?","","H","Everything's worth something with you people. Half."]]],
 ["Is it a bomb?","","R","WHY would you SAY that? WHY would you say that to me?"]]],
-["sweeper","Street sweeper",["Territorial","Wise","Smoking"],"You're the one taking the butts. I wondered. Saves me bending.",[["Leave me a good patch?","","By the tram stop. They always light up just before it comes.",[["You're a gentleman","","WM","I'm a professional. Take a proper one. And these, swept up dry."],
+["sweeper","Street sweeper",["Territorial","Wise","Smoking"],"You're the one taking the butts. I wondered. Saves me bending. It's not the butts I mind sweeping.",[["Leave me a good patch?","","By the tram stop. They always light up just before it comes.",[["You're a gentleman","","WM","I'm a professional. Take a proper one. And these, swept up dry."],
 ["Any longer ones?","","H","Half of one, today. Judge dropped it. Don't tell the judge."]]],
 ["Is it a good job?","","Every morning the street's new and only I've seen it.",[["What's it like at five?","","PS","Blue. It's blue. Nobody's ever asked me that. Here."],
 ["Sounds lonely","","W","There's a cat. Here, have one with us."]]],
@@ -515,12 +535,12 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Is it bad news?","","I haven't looked yet. Why? Do you know something?",[["I've a feeling","","W","Then you have the gift! Colleague! Professional courtesy!"],
 ["Forget it","","N","I had already forgotten. In advance."]]],
 ["That's a scam","","R","I saw you'd say that. I still don't like it."]]],
-["builder","Scaffolder, afraid of heights",["Tough","Secretly scared"],"Lunch. Don't tell 'em you saw me down here.",[["Not keen on it up there?","","Who told you? Who TOLD you?",[["I'm the same on ladders","","WS","It's the wobble! It's the WOBBLE! Have one. Have one, brother."],
+["builder","Scaffolder, afraid of heights",["Tough","Secretly scared"],"Lunch. There were six of us on this job. Don't tell 'em you saw me down here.",[["Not keen on it up there?","","Who told you? Who TOLD you?",[["I'm the same on ladders","","WS","It's the wobble! It's the WOBBLE! Have one. Have one, brother."],
 ["It's all over your face","","N","That's PLASTER."]]],
 ["Nice view, I'll bet","","Couldn't say. I keep 'em shut.",[["For how long?","","P","Nineteen years. You're the first I've told. Take a couple. Keep it shut."],
 ["Ha!","","H","Laugh it up. Here. My hands are shaking anyway."]]],
 ["Get back to work","","R","You come up and say that. No, don't. I'm not going up."]]],
-["mourner","Professional mourner",["Dry","Overworked","Smoking"],"Four funerals today. I've got nothing left. Look. Dry as a biscuit.",[["Think of something sad","","I've used it all. I used the dog on Monday.",[["I'm down to my last dart","","W","Oh. Oh that's... that's GOOD. There they go. Thank you. Take one!"],
+["mourner","Professional mourner",["Dry","Overworked","Smoking"],"Nine funerals today. Two of them were empty. I've got nothing left. Look. Dry as a biscuit.",[["Think of something sad","","I've used it all. I used the dog on Monday.",[["I'm down to my last dart","","W","Oh. Oh that's... that's GOOD. There they go. Thank you. Take one!"],
 ["Onions?","","L","That's cheating. I did think of it. The butcher's out. Have this, I'm off to work."]]],
 ["Who was the best one?","","A tram driver. Nobody came but me. So I meant it.",[["That's a kind thing","","PS","It was double time. But yes. Take these, he left them to me."],
 ["Did they pay?","","B","You've got a till where your heart goes. Here."]]],
@@ -530,17 +550,17 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["I yield","","So soon? But we have not begun!",[["Then best of three","","W","HA! Touch! Touch! You're dead! Have a cigarette, it is traditional!"],
 ["I'm tired","","HS","...So am I. So am I. Let us share the end of this one, like after Vienna."]]],
 ["Watch the eyes, mate","","R","I have NEVER touched an eye. That was a RUMOUR."]]],
-["postcard","Woman posting a letter, or not",["Hesitant","Heartsick"],"If I drop it in, I can't get it out. That's how the box works. I've been here since two.",[["What does it say?","","It says come home. Or it says don't. I wrote two.",[["Post the first one","","PS","...There. Oh God. There. It's done. Have the pack. I don't need the pack."],
+["postcard","Woman posting a letter, or not",["Hesitant","Heartsick"],"If I drop it in, I can't get it out, and they read them all before he does. I've been here since two.",[["What does it say?","","It says come home. Or it says don't. I wrote two.",[["Post the first one","","PS","...There. Oh God. There. It's done. Have the pack. I don't need the pack."],
 ["Post them both","","W","Let him choose? That's wicked. That's quite good. Here."]]],
 ["Want me to do it?","","Would you? No. Would you?",[["Count of three","","WS","One, two... I did it! I did it on two! Thank you!"],
 ["It's just a letter","","N","It isn't, though. Is it."]]],
 ["You've blocked the box","","R","It's a BIG BOX."]]],
-["goalie","Goalkeeper, lost nine nil",["Gutted","Sporting"],"Nine. Nine of them. I got a hand to one.",[["Tell me about that one","","Top corner. Full stretch. It went in anyway but I TOUCHED it.",[["That's the one that counts","","PS","It is, isn't it? It IS. Here. From my kit bag. I shouldn't, should I?"],
+["goalie","Goalkeeper, lost nine nil",["Gutted","Sporting"],"Nine. Nine of them. The other side had rifles by the bench. I got a hand to one.",[["Tell me about that one","","Top corner. Full stretch. It went in anyway but I TOUCHED it.",[["That's the one that counts","","PS","It is, isn't it? It IS. Here. From my kit bag. I shouldn't, should I?"],
 ["So nil, then","","N","Nil. Yes. Thank you."]]],
 ["Where were your defenders?","","In the canteen! At HALF TIME! They didn't come BACK!",[["Then it wasn't you","","W","I'll tell my dad you said that. Have one."],
 ["What was in the canteen?","","H","...Soup. Chef was giving it away. Forty litres. Here."]]],
 ["I had money on you","","R","So did I."]]],
-["lamplighter","Last lamplighter",["Old-fashioned","Generous with fire"],"They've gone electric, but nobody's told me officially. So I come out.",[["I like the old lamps","","They'd hiss at you. Like a cat that liked you.",[["Leave one lit for me","","LM","I will. I will! Here, take the spare flint. And these. Never run out."],
+["lamplighter","Last lamplighter",["Old-fashioned","Generous with fire"],"They're turning the street off, one block at a time. Nobody's told me officially. So I come out.",[["I like the old lamps","","They'd hiss at you. Like a cat that liked you.",[["Leave one lit for me","","LM","I will. I will! Here, take the spare flint. And these. Never run out."],
 ["Electric's brighter","","N","Brighter. Yes. So's a dentist's."]]],
 ["Got a light, then?","","Have I got a LIGHT, he says! Forty years I've waited!",[["Take your time","","FL","There. Shield it so. That is how it's done. And some for later."],
 ["Quick, it's windy","","F","Wind! I have lit lamps in a HURRICANE. There."]]],
@@ -550,27 +570,27 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["Nice violin","","It is not a violin.",[["A viola?","","W","...Yes. Let us say a viola. You are funny. Smoke this and be funny elsewhere."],
 ["Play us something","","R","You would hear it only once."]]],
 ["Can I have a smoke?","","W","Everyone may have a last cigarette. I am joking. I am told I should smile when I do that."]]],
-["lotto","Woman who won the lottery",["Lucky","Overwhelmed"],"I won! I WON! A fridge! It's a FRIDGE!",[["What'll you put in it?","","...I've nothing to put in it.",[["Butter","","W","BUTTER! In a FRIDGE! Like a QUEEN! Have a cigarette!"],
+["lotto","Woman who won the lottery",["Lucky","Overwhelmed"],"I won! I WON! A fridge! The family at number six don't need it now! It's a FRIDGE!",[["What'll you put in it?","","...I've nothing to put in it.",[["Butter","","W","BUTTER! In a FRIDGE! Like a QUEEN! Have a cigarette!"],
 ["Start with a light bulb","","CS","It comes WITH one! Inside! It goes on when you OPEN it! Here, get yourself a pie!"]]],
 ["Congratulations!","","I've told eleven people and you're the first to say that!",[["You deserve it","","PS","I do, don't I? I DO. Take these! I'm in a GIVING mood!"],
 ["Can I have the box?","","H","The box is taken. My nephew lives in it now. Here."]]],
 ["Fridge? It's minus nine","","N","...Oh."]]],
-["editor","Newspaper censor",["Cautious","Blunt"],"Good [REMOVED], citizen. Lovely [REMOVED] we're having.",[["[REMOVED] to you too","","Ha. You read the paper.",[["Only the gaps","","P","The gaps are my best work. A fan! Two for you. Officially, none."],
+["editor","Newspaper censor",["Cautious","Blunt"],"Good [REMOVED], citizen. Nobody [REMOVED] last night, and they did not [REMOVED] long.",[["[REMOVED] to you too","","Ha. You read the paper.",[["Only the gaps","","P","The gaps are my best work. A fan! Two for you. Officially, none."],
 ["Cover to cover","","W","All one page of it. Here. This did not occur."]]],
 ["What did you take out today?","","The weather. It was negative.",[["It's minus nine","","N","It WAS."],
 ["Put in a sunny one","","WS","...Sunny. Yes. Why not. Mild, with a chance of cigarettes. Here."]]],
 ["Say what you mean","","B","I mean [REMOVED]. That's the end of this one. That's allowed."]]],
-["dogless","Man with an empty dog lead",["Sad","Hopeful"],"Have you seen a dog? Brown. Answers to Colonel. So does the Colonel.",[["When did you lose him?","","This morning. He saw a goose.",[["THE goose?","","W","You know the goose! Then you know. You KNOW. Have one while I think."],
+["dogless","Man with an empty dog lead",["Sad","Hopeful"],"Have you seen a dog? Brown. They've been collecting them, for the canteen. Answers to Colonel. So does the Colonel.",[["When did you lose him?","","This morning. He saw a goose.",[["THE goose?","","W","You know the goose! Then you know. You KNOW. Have one while I think."],
 ["I'll keep an eye out","","PS","Would you? He likes his ears done. Here, take these, for looking."]]],
 ["He'll be by the butcher's","","I never thought of the BUTCHER'S!",[["Go, go!","","P","Bless you! Hold these! Keep these! COLONEL!"],
 ["He'll want sausages","","W","He always does! Here! Thank you! COLONEL!"]]],
 ["Get a cat","","R","Get a HEART."]]],
-["pilot","Pilot, grounded",["Cool","Superstitious","Smoking"],"Never the third light off one match. Never whistle. Never look back at the plane.",[["What happens if you look back?","","I looked back. It wasn't there. I'd parked it on a slope.",[["Did they find it?","","W","They found most of it, near your canteen. Have one. Don't light it third."],
-["Whoops","","H","That's what I wrote in the report. The one word. Here."]]],
+["pilot","Pilot, grounded",["Cool","Superstitious","Smoking"],"Never the third light off one match. Never whistle. Never ask what we were carrying.",[["What were you carrying?","","I never asked. Then one of them knocked, from the inside.",[["Did you open it?","","W","I flew. That's what I did. I flew. Have one. Don't light it third."],
+["Forget I asked","","H","That's what I wrote in the report. Those words. Here."]]],
 ["Light mine and yours. That's two","l","Two's fine. Two's lucky.",[["And we stop there","","P","You'd have made a flyer. Two more. Never one."],
 ["And one for a mate","","N","THREE? Get away from me. Get AWAY."]]],
 ["*whistles*","","R","NO."]]],
-["santa2","Off-season department store Frost",["Jolly","Bitter"],"Ho ho, what do you want. I'm off the clock till next December.",[["What do YOU want this year?","","...What?",[["For the holidays","","PS","Thirty years. Thirty years in the chair. Socks. I'd like socks. God bless you. Take these."],
+["santa2","Off-season department store Frost",["Jolly","Bitter"],"Ho ho, what do you want. The list gets shorter every year. I don't ask. I'm off the clock till next December.",[["What do YOU want this year?","","...What?",[["For the holidays","","PS","Thirty years. Thirty years in the chair. Socks. I'd like socks. God bless you. Take these."],
 ["Sorry, silly question","","W","No. No, it wasn't. Here."]]],
 ["I've been good","","I've got a list that says otherwise.",[["Check it twice","","W","HA. Fine. FINE. Nice. One. No refunds."],
 ["That was one time","","B","It was in the freezer aisle. We all saw. Here."]]],
@@ -581,6 +601,7 @@ const PEOPLE=[["nurse","Night nurse",["Kind","Tired","Knows better"],"Eleven hou
 ["I'll pay you back","","H","Tomorrow doesn't exist either. Have half. Half exists."]]],
 ["Get a job","","N","I had one. I asked it why."]]]];
 const COP={id:'cop',n:'Militiaman',look:()=>base({coat:'#3c4a58',out:'great',hat:'peaked',moust:1,legs:'#2a3440',shoes:'#0e0e10',h:1.05,w:1.12})};
+const PA=["Citizens. The bread is not late. You are early.", "Curfew has been moved to protect you. It is now.", "If you have found a shoe, hand it in. Do not try it on.", "The hospital is full. Please be well.", "Last week did not happen. Adjust your diaries.", "It is not snow. It is not harmful. Do not eat it.", "Your neighbour has moved. You did not have a neighbour.", "Those waiting for a tram: there is no need.", "The siren was a test. You have been marked accordingly.", "Grey envelopes will be delivered tonight. Stay in.", "Coughing is a private matter. Do it at home.", "Today's temperature has been approved.", "The people in the queue are to remain in the queue.", "A light was seen at number nine. There is no number nine.", "Smile when passing the wall.", "The Ministry thanks those who came forward. They will be missed.", "Water will return. Boil it when it does.", "Counting begins at eight. Be where you were yesterday."];
 const BLOCKS=['Tobacco Row','Pension Office','Tram Depot','Canteen Lane','Ministry Wall','Reactor Road','Bread Queue','Last Tram Stop'];
 /* ---------- state ---------- */
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k;
@@ -589,7 +610,7 @@ let W=360,H=400,HZ=150,HZ0=150,tilt=0,F=323,CX=180,best=0;
 try{best=+localStorage.getItem('spare-one-best')||0}catch(e){}
 let S;
 function fresh(){return{mode:'start',D:0,t:0,nerves:18,mouth:{len:70,lit:true,out:0},pocket:[{len:100},{len:35}],matches:5,fuel:6,coins:0,cup:false,walk:true,drag:0,cool:0,strike:null,
- ents:[],nextPed:10,nextGr:5,nextLamp:6,nextBin:22,nextKiosk:190,block:1,ask:null,said:0,smoked:0,bummed:0,found:0,asked:0,deck:[],met:{},gust:0,ph:R()*30,sleet:false,exhale:0,cough:0,end:''}}
+ ents:[],nextPed:10,nextGr:5,nextLamp:6,nextBin:22,nextKiosk:190,block:1,ask:null,said:0,smoked:0,bummed:0,found:0,asked:0,deck:[],met:{},gust:0,ph:R()*30,tar:0,coughs:0,pa:16,paN:R()*18|0,shake:0,sleet:false,exhale:0,cough:0,end:''}}
 S=fresh();
 /* ---------- sound: made in code, off until asked for ---------- */
 let AC=null,snd=false;
@@ -613,42 +634,43 @@ function star(x,y,s,c){X.fillStyle=c;X.beginPath();for(let i=0;i<10;i++){const q
 let LEFT,RIGHT,FAR;
 function build(){
   const P=30,bw=9*P,h=9*P,N=8;LEFT=mk(bw*N,h);X=LEFT.getContext('2d');
-  const sh=[['BREAD','#8a5a34','#c8a02a'],['LAUNDRY','#4a6470','#7ac0c8'],['CANTEEN','#70403a','#e8b13a'],['','#6a6660',''],["CANDY STO'",'#6a4450','#e88aa0'],['PAWN','#4e5a44','#c8a02a'],['','#74685a',''],['TOBACCO','#5a3a34','#e2574c']];
-  sh.forEach(([n,c,s],i)=>{const x=i*bw,g=h;r(x,0,bw,h,c);fdith(x,0,bw,h,hx(c,.88),7);speck(x,0,bw,h,hx(c,.7),90,i*31,2);
-    for(let y=0;y<h;y+=3*P)r(x,y,bw,2,hx(c,.62));r(x,0,3,h,hx(c,.55));r(x,0,bw,5,'#dcdcdc');for(let k=0;k<9;k++)r(x+k*30+4,5,3,4+hash(i*9+k)*12,'#cfe0ea');
-    for(let f=0;f<2;f++)for(let k=0;k<4;k++)win(x+22+k*62,24+f*88,34,46,hash(i*50+f*9+k)>.6);
+  const sh=[['NO BREAD','#4e3a2c','#a8883a',0],['LAUNDRY','#364046','#6a9094',0],['CANTEEN','#46302c','#b8903a',1],['','#46443f',''],["CANDY STO'",'#42323a','#b87084',1],['PAWN','#353a30','#a8883a',1],['','#4a443c',''],['CLOSED','#3c2c28','#a8504a',0]];
+  sh.forEach(([n,c,s,open],i)=>{const x=i*bw,g=h;r(x,0,bw,h,c);fdith(x,0,bw,h,hx(c,.88),7);speck(x,0,bw,h,hx(c,.7),90,i*31,2);
+    for(let y=0;y<h;y+=3*P)r(x,y,bw,2,hx(c,.62));r(x,0,3,h,hx(c,.55));r(x,0,bw,5,'#8e9096');for(let k=0;k<9;k++)r(x+k*30+4,5,3,4+hash(i*9+k)*12,'#7a868e');
+    for(let f=0;f<2;f++)for(let k=0;k<4;k++){const wx=x+22+k*62,wy=24+f*88,v=hash(i*50+f*9+k);win(wx,wy,34,46,v>.86);if(v<.3){for(let b=0;b<3;b++){r(wx-3,wy+5+b*15,40,8,K);r(wx-2,wy+6+b*15,38,6,b%2?'#5a4a36':'#4c3e2e')}}else if(v<.5){r(wx+6,wy+8,14,18,'#0e0e10');r(wx+18,wy+22,9,12,'#0e0e10')}else if(v>.62&&v<.72){r(wx+11,wy+14,11,30,'#1a1c20');r(wx+13,wy+7,7,8,'#1a1c20')}r(wx+8,wy+50,2,8+v*30,hx(c,.6))}
     if(n){r(x+8,g-112,bw-16,24,K);r(x+10,g-110,bw-20,20,hx(s,.32));txt(n,x+bw/2-n.length*6,g-107,s,3);
-      r(x+14,g-82,150,58,K);r(x+16,g-80,146,54,'#f0cc74');r(x+16,g-80,146,16,'#fbe6a4');for(let k=0;k<7;k++){r(x+22+k*20,g-46,13,18,hx(s,.55+hash(i+k*3)*.5));r(x+22+k*20,g-46,13,3,hx(s,1.2))}r(x+16,g-28,146,3,'#5a3a22');r(x+88,g-80,2,54,K);r(x+14,g-22,150,22,hx(c,.6));
-      r(x+186,g-84,48,84,K);r(x+189,g-81,42,81,hx(c,.5));r(x+194,g-76,32,34,'#d8a848');r(x+222,g-36,4,6,'#e8c83a')}
-    else{r(x+30,g-116,bw-60,100,K);r(x+33,g-113,bw-66,94,'#a8281c');for(let k=0;k<9;k++){X.fillStyle='#c4382a';X.beginPath();X.moveTo(x+bw/2,g-50);const a=-Math.PI+k*Math.PI/9;X.lineTo(x+bw/2+100*Math.cos(a),g-50+62*Math.sin(a));X.lineTo(x+bw/2+100*Math.cos(a+.17),g-50+62*Math.sin(a+.17));X.fill()}
-      if(i===3){star(x+bw/2,g-66,26,'#ecdcb4');txt('SHARE NOTHING',x+bw/2-78,g-34,'#ecdcb4',3)}else{r(x+bw/2-34,g-72,58,11,'#ecdcb4');r(x+bw/2+24,g-72,20,11,'#dc9c2c');r(x+bw/2-42,g-72,8,11,'#ff8a3a');txt('BREATHE IN',x+bw/2-60,g-42,'#ecdcb4',3)}}
-    for(let k=0;k<30;k++)r(x+k*9,g-3-hash(i*70+k)*7,10,12,'#d8dce0')});
+      r(x+14,g-82,150,58,K);r(x+16,g-80,146,54,'#f0cc74');r(x+16,g-80,146,16,'#fbe6a4');for(let k=0;k<7;k++){r(x+22+k*20,g-46,13,18,hx(s,.55+hash(i+k*3)*.5));r(x+22+k*20,g-46,13,3,hx(s,1.2))}r(x+16,g-28,146,3,'#5a3a22');r(x+88,g-80,2,54,K);if(!open)for(let b=0;b<11;b++){r(x+16,g-80+b*5,146,4,b%2?'#3c3c3e':'#343436')}r(x+14,g-22,150,22,hx(c,.6));
+      r(x+186,g-84,48,84,K);r(x+189,g-81,42,81,hx(c,.5));r(x+194,g-76,32,34,open?'#b88a38':'#1c1e22');for(let b=0;b<3;b++){const nx=x+165+(b%2)*3,ny=g-80+b*19;r(nx,ny,14,16,K);r(nx+1,ny+1,12,14,'#cbbf9e');r(nx+4,ny+3,6,6,'#5a5244');r(nx+3,ny+11,8,1,'#5a5244')}r(x+222,g-36,4,6,'#e8c83a')}
+    else{r(x+30,g-116,bw-60,100,K);r(x+33,g-113,bw-66,94,'#6e1c14');for(let k=0;k<9;k++){X.fillStyle='#8a261c';X.beginPath();X.moveTo(x+bw/2,g-50);const a=-Math.PI+k*Math.PI/9;X.lineTo(x+bw/2+100*Math.cos(a),g-50+62*Math.sin(a));X.lineTo(x+bw/2+100*Math.cos(a+.17),g-50+62*Math.sin(a+.17));X.fill()}
+      if(i===3){for(let b=0;b<26;b++){const q=Math.round(46*Math.sin(Math.PI*(b+.5)/26));r(x+bw/2-q,g-92+b*1.5,q*2,1.5,'#cbbf9e')}r(x+bw/2-15,g-90,30,34,'#1a1614');r(x+bw/2-10,g-84,20,22,'#8a261c');r(x+bw/2-5,g-79,10,12,K);r(x+bw/2-4,g-78,3,3,'#fff');txt('WE SEE YOU',x+bw/2-60,g-40,'#cbbf9e',3)}else{r(x+bw/2-20,g-102,40,46,'#cbbf9e');r(x+bw/2-13,g-90,8,5,K);r(x+bw/2+5,g-90,8,5,K);r(x+bw/2-20,g-76,40,11,'#8a261c');r(x+bw/2-24,g-73,48,3,'#1a1614');txt('KEEP QUIET',x+bw/2-60,g-42,'#cbbf9e',3)}}
+    for(let k=0;k<30;k++)r(x+k*9,g-3-hash(i*70+k)*7,10,12,'#8e9096');speck(x,g*.3,bw,g*.7,hx(c,.45),70,i*17,3)});
   const q=12,rw=112*q,rh=26*q;RIGHT=mk(rw,rh);X=RIGHT.getContext('2d');let x=0,i=0;
-  while(x<rw){const w=(12+hash(i*3+1)*12)*q|0,t=(9+hash(i*3+2)*15)*q|0,c=['#5a5458','#665c58','#4e5058','#6a5a52'][i%4];const ww=Math.min(w,rw-x);r(x,rh-t,ww,t,c);r(x,rh-t,ww,4,'#d0d4d8');r(x+ww-6,rh-t,6,t,hx(c,.7));
-    for(let y=rh-t+14;y<rh-22;y+=22)for(let k=x+10;k<x+ww-16;k+=20){const l=hash(k*7+y)>.72;r(k,y,9,11,l?'#e8b852':'#343640');if(l)r(k,y,9,3,'#ffe09a')}
+  while(x<rw){const w=(12+hash(i*3+1)*12)*q|0,t=(9+hash(i*3+2)*15)*q|0,c=['#38363a','#403c3a','#32343a','#423a36'][i%4];const ww=Math.min(w,rw-x);r(x,rh-t,ww,t,c);r(x,rh-t,ww,4,'#84888e');r(x+ww-6,rh-t,6,t,hx(c,.7));
+    for(let y=rh-t+14;y<rh-22;y+=22)for(let k=x+10;k<x+ww-16;k+=20){const l=hash(k*7+y)>.93;r(k,y,9,11,l?'#b88a3c':'#1e2026');if(l)r(k,y,9,3,'#d8b060')}
     r(x,rh-16,ww,16,hx(c,.6));if(i%3===1){r(x+ww*.4|0,rh-t-34,6,34,'#3a3638');r((x+ww*.4|0)-1,rh-t-34,8,3,'#c4281c')}x+=w+(hash(i*3)*4*q|0);i++}
-  FAR=mk(520,150);X=FAR.getContext('2d');X.fillStyle='#e0563a';X.beginPath();X.arc(292,84,30,0,7);X.fill();X.fillStyle='#f07a4a';X.beginPath();X.arc(292,84,24,0,7);X.fill();
-  for(let k=0;k<26;k++){const w=14+hash(k)*18|0,t=14+hash(k+40)*34|0;r(k*21,150-t,w,t,'#6e5c66');for(let y=150-t+4;y<146;y+=6)for(let z=k*21+3;z<k*21+w-3;z+=5)if(hash(z*3+y)>.7)r(z,y,2,2,'#d8a45a')}
-  for(const [a,t] of [[196,92],[222,108],[344,86]]){r(a,150-t,10,t,'#5c4c58');r(a+7,150-t,3,t,'#4c3e4a');r(a-1,150-t,12,3,'#c4281c');r(a,150-t+14,10,3,'#c8b8b4')}
+  FAR=mk(520,150);X=FAR.getContext('2d');X.fillStyle='#8a2c20';X.beginPath();X.arc(292,84,30,0,7);X.fill();X.fillStyle='#a03a28';X.beginPath();X.arc(292,84,24,0,7);X.fill();
+  for(let k=0;k<26;k++){const w=14+hash(k)*18|0,t=14+hash(k+40)*34|0;r(k*21,150-t,w,t,'#36363c');for(let y=150-t+4;y<146;y+=6)for(let z=k*21+3;z<k*21+w-3;z+=5)if(hash(z*3+y)>.92)r(z,y,2,2,'#a87c40')}
+  for(const [a,t] of [[196,92],[222,108],[344,86]]){r(a,150-t,10,t,'#2c2c32');r(a+7,150-t,3,t,'#222228');r(a-1,150-t,12,3,'#c4281c');r(a,150-t+14,10,3,'#6a6666')}
 }
 /* ---------- the street ---------- */
 const px=(x,z)=>CX+x*F/z,py=z=>HZ+1.6*F/z;
-const FOG=[112,92,100];
+const FOG=[56,58,63];
 function size(){const v=$('view').getBoundingClientRect(),a=v.width/Math.max(1,v.height);H=400;W=Math.round(cl(H*a,230,900));if(a<230/400){W=230;H=Math.round(230/a)}W+=W%2;cv.width=W;cv.height=H;CX=W/2;HZ0=HZ=Math.round(H*.4);F=(H-HZ)*.92*2.2/1.6;const b=$('bar'),bw=Math.max(150,Math.round(b.getBoundingClientRect().width/1.4));b.width=bw;b.height=36;draw()}
 function street(){
-  const bob=S.walkAmt?Math.sin(S.D*4.2)*1.6:0,g=G.createLinearGradient(0,0,0,HZ);g.addColorStop(0,S.sleet?'#3c3c48':'#40384a');g.addColorStop(.6,S.sleet?'#5e5860':'#7a5c66');g.addColorStop(1,'rgb('+FOG+')');G.fillStyle=g;G.fillRect(0,0,W,HZ+2);
+  const bob=S.walkAmt?Math.sin(S.D*4.2)*1.6:0,g=G.createLinearGradient(0,0,0,HZ);g.addColorStop(0,S.sleet?'#1c1e26':'#1e1c22');g.addColorStop(.6,S.sleet?'#30333a':'#3c3034');g.addColorStop(1,'rgb('+FOG+')');G.fillStyle=g;G.fillRect(0,0,W,HZ+2);
   G.globalAlpha=S.sleet?.45:1;G.drawImage(FAR,CX-292+16,HZ-148);G.globalAlpha=1;
-  for(let i=0;i<9;i++){const k=(S.t*.03+i/9)%1;G.fillStyle='rgba(88,72,86,'+(.5*(1-k))+')';const s=8+k*44;for(const a of [196,222,344])G.fillRect(CX-276+a+k*46+Math.sin(i*2)*4,HZ-104-k*60-(a%20)*.5,s,s*.4)}
+  for(let i=0;i<9;i++){const k=(S.t*.03+i/9)%1;G.fillStyle='rgba(24,22,26,'+(.6*(1-k))+')';const s=8+k*44;for(const a of [196,222,344])G.fillRect(CX-276+a+k*46+Math.sin(i*2)*4,HZ-104-k*60-(a%20)*.5,s,s*.4)}
+  for(const [bx,sp,ph] of [[-120,.21,0],[150,.16,2.4]]){const a=-Math.PI/2+Math.sin(S.t*sp+ph)*.75,X0=CX+bx,L=HZ*1.5;G.fillStyle='rgba(214,220,210,.09)';G.beginPath();G.moveTo(X0,HZ);G.lineTo(X0+L*Math.cos(a-.07),HZ+L*Math.sin(a-.07));G.lineTo(X0+L*Math.cos(a+.07),HZ+L*Math.sin(a+.07));G.fill()}
   // ground, one strip at a time
   for(let y=HZ+1;y<H;y+=2){const z=1.6*F/(y-HZ+.5),s=F/z,w=S.D+z,f=cl((z-5)/38,0,1),mix=(a)=>'rgb('+a.map((v,i)=>lerp(v,FOG[i],f)|0)+')';
     const j=(w%1.6)<z*.018+.03,wide=((w/1.6|0)%2);
-    G.fillStyle=mix([60,58,64]);G.fillRect(0,y,W,2);
-    G.fillStyle=mix(j?[92,88,90]:wide?[142,138,138]:[134,130,131]);const l=CX-2.6*s,rr=CX+2.2*s;G.fillRect(l,y,rr-l,2);
-    G.fillStyle=mix([98,94,96]);G.fillRect(CX-1*s,y,Math.max(1,.03*s),2);G.fillRect(CX+.6*s,y,Math.max(1,.03*s),2);
-    G.fillStyle=mix([214,218,224]);const e=.16+.12*Math.sin(w*1.7)+.08*Math.sin(w*4.1);G.fillRect(l,y,(.25+e)*s,2);G.fillRect(CX+(2.1-e*.6)*s,y,(.3+e*.6)*s,2);
-    G.fillStyle=mix([168,164,164]);G.fillRect(CX+2.4*s,y,.18*s,2);
-    G.fillStyle=mix([96,94,102]);G.fillRect(CX+4.1*s,y,.12*s+1,2);G.fillRect(CX+5.6*s,y,.12*s+1,2);
-    G.fillStyle=mix([140,140,148]);G.fillRect(CX+9*s,y,2.4*s,2)}
+    G.fillStyle=mix([33,33,37]);G.fillRect(0,y,W,2);
+    G.fillStyle=mix(j?[44,43,45]:wide?[80,79,81]:[73,72,75]);const l=CX-2.6*s,rr=CX+2.2*s;G.fillRect(l,y,rr-l,2);
+    G.fillStyle=mix([48,47,50]);G.fillRect(CX-1*s,y,Math.max(1,.03*s),2);G.fillRect(CX+.6*s,y,Math.max(1,.03*s),2);
+    G.fillStyle=mix([128,130,134]);const e=.16+.12*Math.sin(w*1.7)+.08*Math.sin(w*4.1);G.fillRect(l,y,(.25+e)*s,2);G.fillRect(CX+(2.1-e*.6)*s,y,(.3+e*.6)*s,2);
+    G.fillStyle=mix([98,97,98]);G.fillRect(CX+2.4*s,y,.18*s,2);
+    G.fillStyle=mix([58,58,64]);G.fillRect(CX+4.1*s,y,.12*s+1,2);G.fillRect(CX+5.6*s,y,.12*s+1,2);
+    G.fillStyle=mix([76,77,82]);G.fillRect(CX+9*s,y,2.4*s,2)}
   // walls, one column at a time
   const P=30,Lw=LEFT.width,q=12,Rw=RIGHT.width;
   for(let x=0;x<CX-3;x+=2){const z=2.6*F/(CX-x-1);if(z>80)continue;const s=F/z,u=((S.D+z)*P)%Lw|0;G.drawImage(LEFT,u,0,1,LEFT.height,x,HZ-7.4*s,2,9*s);const f=cl((z-5)/38,0,.96);if(f>0){G.fillStyle='rgba('+FOG+','+f+')';G.fillRect(x,HZ-7.4*s,2,9*s)}}
@@ -656,7 +678,7 @@ function street(){
   return bob}
 function item(e,z){const s=F/z,x=px(e.x,z),y=py(z),a=(w)=>Math.max(1,w*s);G.globalAlpha=cl((34-z)/12,0,1);
   const q=(dx,dy,w,h,c)=>{G.fillStyle=c;G.fillRect(Math.round(x+dx*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)))};
-  if(e.k==='lamp'){q(-.07,-4.2,.14,4.2,'#2a2628');q(-.95,-4.25,1,.1,'#2a2628');q(-1.1,-4.2,.42,.14,'#ffe6a0');G.fillStyle='rgba(255,220,140,.10)';G.beginPath();G.moveTo(x-1.1*s,y-4.1*s);G.lineTo(x-.7*s,y-4.1*s);G.lineTo(x+.3*s,y);G.lineTo(x-2.1*s,y);G.fill();q(-.14,-.3,.28,.3,'#1e1a1c')}
+  if(e.k==='lamp'){const h=hash(Math.round(e.z)),on=h>.62?0:h>.4?(Math.sin(S.t*23+h*90)+Math.sin(S.t*7.3+h*40)>-.3?1:.15):1;q(.02,-3.5,.42,.26,'#1a1a1c');q(.36,-3.58,.12,.42,'#2c2c30');if(h>.2&&h<.7){const c=e.z-S.D<5?-.5:0;q(-.52,-4.5+c*.6,.24,.17,'#0b0a08');q(-.62,-4.56+c*.6,.14,.12,'#0b0a08');q(-.3,-4.42+c*.6,.18,.07,'#0b0a08');q(-.68,-4.52+c*.6,.07,.04,'#6a5a3a')}q(-.07,-4.2,.14,4.2,'#2a2628');q(-.95,-4.25,1,.1,'#2a2628');q(-1.1,-4.2,.42,.14,on>.5?'#e8d49a':'#4a463c');G.fillStyle='rgba(236,214,150,'+.13*on+')';G.beginPath();G.moveTo(x-1.1*s,y-4.1*s);G.lineTo(x-.7*s,y-4.1*s);G.lineTo(x+.3*s,y);G.lineTo(x-2.1*s,y);G.fill();q(-.14,-.3,.28,.3,'#1e1a1c')}
   else if(e.k==='bin'){q(-.3,-.86,.6,.86,'#1a1614');q(-.26,-.82,.52,.78,e.done?'#4a4a48':'#5a6a5a');q(-.32,-.94,.64,.12,'#2a2628');q(-.2,-.98,.4,.07,'#c8c4b8');if(!e.done){q(-.12,-1.05,.05,.12,'#f0ead8');q(.05,-1.08,.05,.14,'#f0ead8');q(.05,-1.12,.05,.05,'#dc9c2c')}}
   else if(e.k==='kiosk'){q(-1,-2.5,2,2.5,'#1a1614');q(-.95,-2.45,1.9,2.4,'#7a2a22');q(-.8,-1.75,1.6,.75,'#f0cc74');for(let i=0;i<7;i++)q(-.75+i*.22,-1.3,.15,.28,['#c4281c','#ecdcb4','#3a6a8a'][i%3]);q(-1.1,-2.0,2.2,.18,'#ecdcb4');for(let i=0;i<5;i++)q(-1.1+i*.44,-2.0,.22,.18,'#c4281c');q(-1,-1,2,.08,'#ecdcb4');q(-.5,-2.4,1,.28,'#dc9c2c')}
   else{G.fillStyle='rgba(20,16,20,.35)';G.fillRect(x-a(.2),y-a(.02),a(.4),a(.05));const tw=(S.t*2+e.z)%3<.35;
@@ -699,13 +721,16 @@ function hands(dt,bob){
       else if(st.t>=.34&&R()<.5)puff(lx+fx*u,ly+(fy-3)*u,-S.gust*30,-26,3,.8,.45);p(-10,0,7,8,ol);p(-9,1,5,6,sk)}
     else{p(-8,-4,6,16,ol);p(-7,-3,4,14,sk);p(-3,-6,6,16,ol);p(-2,-5,4,14,sk)}}
 }
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function draw(){
+  if(S.shake>0){S.shake-=draw.dt||0;cv.style.transform=S.shake>0&&!calm.matches?'translate('+(Math.sin(S.t*60)*5*S.shake|0)+'px,'+(8*S.shake|0)+'px)':''}
   G.imageSmoothingEnabled=false;const bob=street();
   const L=S.ents.filter(e=>e.z-S.D>.75&&e.z-S.D<40).sort((a,b)=>b.z-a.z);
-  for(const e of L){const z=e.z-S.D;if(e.k==='ped')ped(e,z);else item(e,z)}
+  for(const e of L){const z=e.z-S.D;if(e.k==='ped'){if(!S.ask||e===S.ask||z>7)ped(e,z)}else item(e,z)}
   const dt=draw.dt||0;
   // weather
-  const n=S.sleet?90:46;for(let i=0;i<n;i++){const v=S.sleet?300:46+hash(i)*30,y=(hash(i+300)*H+S.t*v)%H,x=((hash(i+600)*W-(S.t*(S.sleet?60:14)+S.gustX)*(1+hash(i)))%W+W)%W;if(S.sleet){G.fillStyle='rgba(190,204,220,.5)';G.fillRect(x,y,1,9)}else{G.fillStyle='rgba(240,242,246,.8)';const q=hash(i+90)>.75?3:2;G.fillRect(x|0,y|0,q,q)}}
+  const n=S.sleet?90:46;for(let i=0;i<n;i++){const v=S.sleet?300:46+hash(i)*30,y=(hash(i+300)*H+S.t*v)%H,x=((hash(i+600)*W-(S.t*(S.sleet?60:14)+S.gustX)*(1+hash(i)))%W+W)%W;if(S.sleet){G.fillStyle='rgba(190,204,220,.5)';G.fillRect(x,y,1,9)}else{G.fillStyle='rgba(150,150,154,.75)';const q=hash(i+90)>.75?3:2;G.fillRect(x|0,y|0,q,q)}}
+  {const g=G.createRadialGradient(CX,H*.5,H*.28,CX,H*.5,Math.max(W,H)*.78);g.addColorStop(0,'rgba(6,6,9,0)');g.addColorStop(1,'rgba(6,6,9,'+Math.min(.88,.62+S.block*.04)+')');G.fillStyle=g;G.fillRect(0,0,W,H)}
   hands(dt,bob);
   for(const p of puffs){G.fillStyle='rgba(228,224,218,'+p.a*p.l/p.m+')';G.fillRect(p.x-p.s/2|0,p.y-p.s/2|0,p.s|0||1,p.s|0||1)}
   if(S.nerves>70){const k=(S.nerves-70)/30*(.6+.4*Math.sin(S.t*8)),g=G.createRadialGradient(CX,H/2,H*.25,CX,H/2,H*.75);g.addColorStop(0,'rgba(90,0,0,0)');g.addColorStop(1,'rgba(110,10,6,'+.62*k+')');G.fillStyle=g;G.fillRect(0,0,W,H)}
@@ -724,12 +749,21 @@ function bar(dt){const c=B,w=c.canvas.width,m=S.mouth;c.clearRect(0,0,w,36);cons
 let sayT=0;
 function say(t,who,d,got){const s=$('say');s.textContent='';if(who){const b=document.createElement('b');b.textContent=who;s.append(b)}s.append(t);if(got){const i=document.createElement('i');i.textContent=got[0].toUpperCase()+got.slice(1);s.append(i)}s.hidden=false;sayT=d||2.4}
 let hudKey='';
+function guide(can,m,n){let t='',go='',bad=false;if(can){const cop=S.ents.some(e=>e.id==='cop'&&!e.done&&e.z-S.D<9),fire=S.matches||S.fuel;
+    if(cop&&m&&m.lit&&!S.cup){t='Militiaman. Hold Cup to hide it.';go='cup';bad=true}
+    else if(!m)[t,go]=S.pocket.length?['Tap a dart in your pocket.','pocket']:['You\'re out. Ask someone, or look at the ground.',''];
+    else if(!m.lit&&!fire){t='No fire left. Ask a stranger for a light.';bad=true}
+    else if(!m.lit)[t,go]=S.gust>.45&&!S.cup?['Windy. Hold Cup, then light it.','cup']:['Light it.',S.matches?'mat':'lig'];
+    else if(m.len<20&&S.pocket.length)[t,go]=['Nearly gone. Tap the next one to light it off this.','pocket'];
+    else if(n>60&&!S.cup)[t,go]=['Your hands are going. Take a drag.','drag'];
+    else if(S.ents.some(e=>e.k==='ped'&&e.id!=='cop'&&!e.asked&&e.z-S.D<8))t='Tap them to talk.'}
+  if($('hint').textContent!==t)$('hint').textContent=t;$('hint').className=bad?'bad':'';for(const i of ['pocket','drag','mat','lig','cup'])$(i).classList.toggle('next',i===go)}
 function hud(){
   const m=S.mouth,n=Math.min(100,Math.round(S.nerves));$('nvt').textContent=n>84?'About to lose it':n>60?'Twitchy':n>30?'Fine. Fine.':'Calm';$('nvb').firstChild.style.width=n+'%';$('nvb').className=n>70?'hot':'';
-  $('dm').textContent=Math.floor(S.D)+' m';$('blk').textContent=BLOCKS[(S.block-1)%BLOCKS.length];
+  $('dm').textContent=Math.floor(S.D)+' m';$('blk').textContent=BLOCKS[(S.block-1)%BLOCKS.length];$('cn').textContent=S.coins?S.coins+(S.coins>1?' coins':' coin'):'';
   $('pct').textContent=m?(m.lit?Math.ceil(m.len)+'%':'Unlit'):'None';
   const w=S.gust>.45?'Gust: matches blow out':S.sleet?'Sleet: matches are damp':'';$('sky').hidden=!w||S.mode!=='play';$('sky').textContent=w;
-  const can=S.mode==='play';$('drag').disabled=!can||!m||!m.lit||S.cool>0;$('mat').disabled=!can||!m||m.lit||S.matches<1||!!S.strike;$('lig').disabled=!can||!m||m.lit||S.fuel<1||!!S.strike;$('cup').disabled=!can;$('cup').className=S.cup?'on':'';
+  const can=S.mode==='play';guide(can,m,n);$('drag').disabled=!can||!m||!m.lit||S.cool>0;$('mat').disabled=!can||!m||m.lit||S.matches<1||!!S.strike;$('lig').disabled=!can||!m||m.lit||S.fuel<1||!!S.strike;$('cup').disabled=!can;$('cup').classList.toggle('on',S.cup);
   $('walk').textContent=S.walk?'Stop':'Walk';$('walk').hidden=!can;$('snd').hidden=S.mode==='ask';
   const k=[S.matches,S.fuel,S.pocket.map(p=>p.len|0).join()].join('|');if(k===hudKey)return;hudKey=k;
   $('mat').lastChild.textContent=S.matches+' left';$('lig').lastChild.textContent=S.fuel?S.fuel+(S.fuel>1?' flicks':' flick'):'empty';
@@ -741,7 +775,7 @@ function use(i){if(S.mode!=='play'||S.strike)return;const d=S.pocket[i],m=S.mout
   else{S.pocket.splice(i,1);if(m)give(m.len);S.mouth={len:d.len,lit:false};say('In your mouth. Now light it.','',1.6)}}
 function chance(k){const c=S.cupA>.5;let p=k==='m'?.88:.96;if(S.gust>.45&&!c)p*=k==='m'?.3:.6;if(S.sleet)p*=k==='m'?(c?.8:.55):.92;return p}
 function light(k){const m=S.mouth;if(S.mode!=='play'||!m||m.lit||S.strike)return;if(k==='m'){if(S.matches<1)return;S.matches--}else{if(S.fuel<1)return;S.fuel--}S.strike={k,t:0,d:.75,ok:R()<chance(k)};noise(.18,k==='m'?2600:4200,.25)}
-function drag(){const m=S.mouth;if(S.mode!=='play'||!m||!m.lit||S.cool>0||S.cup)return;S.drag=.9;S.cool=1.25;m.len-=11;m.idle=0;S.nerves=Math.max(0,S.nerves-Math.max(7,14-S.block));S.exhale=.75;noise(.6,900,.12)}
+function drag(){const m=S.mouth;if(S.mode!=='play'||!m||!m.lit||S.cool>0||S.cup)return;S.drag=.9;S.cool=1.25;m.len-=11;m.idle=0;S.nerves=Math.max(0,S.nerves-Math.max(7,14-S.block));S.tar++;S.exhale=.75;noise(.6,900,.12)}
 function spawn(){
   const D=S.D,b=S.block;
   while(S.nextPed<D+38){const cop=b>1&&R()<.09,z=S.nextPed;if(!S.deck.length)S.deck=PEOPLE.map((_,i)=>i).sort(()=>R()-.5);const p=PEOPLE[cop?0:S.deck.pop()],id=cop?'cop':p[0];
@@ -764,35 +798,38 @@ function tap(cx,cy){if(S.mode!=='play')return;let hit=null,bd=1e9;const c=[];
   if(e.k==='match'){const n=1+(R()<.5);S.matches=Math.min(12,S.matches+n);say(n>1?'Matchbook. Two left in it.':'Matchbook. One left in it.','',1.5)}
   if(e.k==='lighter'){const n=2+(R()*3|0);S.fuel=Math.min(10,S.fuel+n);say('Dead lighter. Not quite dead.','',1.5)}
   if(e.k==='coin'){S.coins++;say('A coin. You have '+S.coins+'. The kiosk is coming up.','',1.5)}}
-function btns(list){const o=$('aO');o.textContent='';o.className='opts';for(const [t,s,f,dis] of list){const b=document.createElement('button');b.type='button';b.textContent=t;if(s){const m=document.createElement('small');m.style.cssText='display:block;opacity:.75;font-size:13px';m.textContent=s;b.append(m)}b.disabled=!!dis;b.onclick=f;o.append(b)}}
-const MOOD={'-1':'Foul mood','1':'Good mood'},COST={m:['Costs a match',()=>S.matches>0],d:['Costs you a dart',()=>S.pocket.length>0],c:['Costs a coin',()=>S.coins>0],l:['Yours has to be lit',()=>S.mouth&&S.mouth.lit]};
+function btns(list){const o=$('aO');o.textContent='';o.hidden=false;$('more').hidden=$('aR').hidden=true;list.forEach(([t,s,f,dis],i)=>{const b=document.createElement('button'),n=document.createElement('b'),w=document.createElement('span'),m=document.createElement('small');b.type='button';n.textContent=i+1;w.textContent=t;m.textContent=s||'';b.append(n,w,m);b.disabled=!!dis;b.onclick=f;o.append(b)})}
+/* how a talk ends: what they said, what you got, and a button, so nobody has to read against a clock */
+function ending(line,got,bad){$('aX').hidden=true;$('aO').hidden=true;$('aH').textContent=line;const a=$('aR');a.textContent=got;a.className=bad?'bad':'';a.hidden=$('more').hidden=false;$('more').focus({preventScroll:true})}
+const MOOD={'-1':'Foul mood','1':'Good mood'},COST={m:['Give 1 match','No matches',()=>S.matches>0],d:['Give 1 dart','No spare dart',()=>S.pocket.length>0],c:['Give 1 coin','No coins',()=>S.coins>0],l:['Uses your lit one','Yours isn\'t lit',()=>S.mouth&&S.mouth.lit]};
 function openAsk(e){S.mode='ask';S.ask=e;e.asked=e.stop=true;S.cup=false;S.asked++;$('say').hidden=true;const p=e.p,was=S.met[p[0]];if(was)e.mood=was==='S'?1:-1;
-  $('aN').textContent=p[1];const c=$('aT');c.textContent='';for(const t of p[2].concat(MOOD[e.mood]||[])){const s=document.createElement('span');s.textContent=t;c.append(s)}c.hidden=false;
+  $('aN').textContent=p[1];const c=$('aT');c.textContent='';for(const t of p[2].concat(MOOD[e.mood]||[])){const s=document.createElement('span');s.textContent=t;s.className=t==='Foul mood'?'bad':t==='Good mood'?'good':'';c.append(s)}c.hidden=false;
   talk((was==='S'?'You! Good to see you. ':was?'You again. ':'')+p[3],p[4],true);$('ask').hidden=false}
-function talk(line,rs,first){$('aH').textContent=line;const L=rs.map(q=>{const k=COST[q[1]];return[q[0],k?k[0]:'',()=>pickLine(q),k&&!k[1]()]}).sort(()=>R()-.5);
+function talk(line,rs,first){$('aH').textContent=line;const L=rs.map(q=>{const k=COST[q[1]];const no=k&&!k[2]();return[q[0],k?k[no?1:0]:'',()=>pickLine(q),no]}).sort(()=>R()-.5);
   if(first){if(S.mouth&&!S.mouth.lit)L.push(['Got a light?','',askLight]);}$('aX').hidden=!first;btns(L)}
 function pickLine(q){if(S.mode!=='ask'||!S.ask)return;if(q[1]==='m')S.matches--;if(q[1]==='c')S.coins--;if(q[1]==='d')S.pocket.pop();if(typeof q[3]!=='string'){beep(360,.05,.04,420);talk(q[2],q[3]);return}finish(q[2],q[3])}
-function done(){const e=S.ask;closeAsk();S.wait=.5;e.hold=2.2;return e}
-function askLight(){const e=done(),ok=R()<(e.sm?.95:.5);if(ok&&S.mouth){S.mouth.lit=true;S.mouth.idle=0;S.smoked++}say(ok?'Lean in, then.':'Do I look like a stove?',e.p[1]);S.met[e.p[0]]='N'}
-function finish(o,line){const e=done(),got=[];let k=0;const want=o.replace(/[WHBP]/g,c=>e.mood<0?{P:'W',W:'H',H:'B',B:'N'}[c]:e.mood>0?{P:'P',W:'W',H:'W',B:'H'}[c]:c);
-  const d=l=>{if(give(l))k++;else got.push('pocket full')};
+function done(){const e=S.ask;closeAsk();S.wait=.3;e.hold=.4;return e}
+function askLight(){const e=S.ask,ok=R()<(e.sm?.95:.5);if(ok&&S.mouth){S.mouth.lit=true;S.mouth.idle=0;S.smoked++}S.met[e.p[0]]='N';ending(ok?'Lean in, then.':'Do I look like a stove?',ok?'Yours is lit':'You got nothing',!ok)}
+function finish(o,line){const e=S.ask,got=[];let k=0,kind=false;const want=o.replace(/[WHBP]/g,c=>e.mood<0?{P:'W',W:'H',H:'B',B:'N'}[c]:e.mood>0?{P:'P',W:'W',H:'W',B:'H'}[c]:c);
+  const d=l=>{if(give(l))k++;else got.push('no room in your pocket for more')};
   for(const c of want){if(c==='W')d(100);if(c==='P'){d(100);d(100)}if(c==='H')d(50+R()*15);if(c==='B')d(22+R()*12);
-    if(c==='M'){S.matches=Math.min(12,S.matches+3);got.push('3 matches')}if(c==='L'){S.fuel=Math.min(10,S.fuel+4);got.push('lighter fuel')}if(c==='C'){S.coins+=2;got.push('2 coins')}if(c==='S'){S.nerves=Math.max(0,S.nerves-14);got.push('you feel better')}
+    if(c==='M'){S.matches=Math.min(12,S.matches+3);got.push('3 matches')}if(c==='L'){S.fuel=Math.min(10,S.fuel+4);got.push('lighter fuel')}if(c==='C'){S.coins+=2;got.push('2 coins')}if(c==='S'){S.nerves=Math.max(0,S.nerves-14);kind=true}
     if(c==='F'&&S.mouth&&!S.mouth.lit){S.mouth.lit=true;S.mouth.idle=0;S.smoked++;got.push('a light')}if(c==='R'){S.nerves+=9;got.push('that stung')}}
   if(k){S.bummed+=k;got.unshift(/P/.test(want)?k+(k>1?' darts':' dart'):/W/.test(want)?'a dart':/H/.test(want)?'half a dart':'a butt')}
+  if(kind)got.push(got.length?'a kind word':'you feel better');
   S.met[e.p[0]]=want.includes('S')?'S':'N';if(/^N+$/.test(want))S.nerves+=3;beep(k||got.length&&!want.includes('R')?420:200,.1,.05,k?640:140);
-  say(line,e.p[1],2.6+line.length*.03,got.length?'+ '+[...new Set(got)].join(', '):'Nothing')}
+  const t=got.length?[...new Set(got)].join(', '):'nothing';ending(line,/^(you|that)/.test(t)?t[0].toUpperCase()+t.slice(1):'You got '+t,!k&&!/3 m|fuel|coins|light|better/.test(t))}
 function closeAsk(){$('ask').hidden=true;S.mode='play';S.ask=null}
-function kiosk(){S.mode='ask';$('aT').hidden=$('aX').hidden=true;S.cup=false;$('say').hidden=true;$('aN').textContent='Kiosk. You have '+S.coins+(S.coins===1?' coin.':' coins.');$('aH').textContent='The hatch opens four inches. "Well?"';
+function kiosk(){S.mode='ask';$('aT').hidden=$('aX').hidden=true;S.cup=false;$('say').hidden=true;$('aN').textContent='Kiosk. You have '+S.coins+(S.coins===1?' coin':' coins');$('aH').textContent=['The hatch opens four inches. A hand. "Well?"','"There was someone else in here last week," says the hatch. "What do you want?"','"Quick. The lights go off at nine."'][S.block%3];
   const buy=(c,f)=>()=>{S.coins-=c;f();beep(600,.08,.05,900);hudKey='';kiosk()};
-  btns([['A single, loose','2 coins',buy(2,()=>give(100)),S.coins<2],['Five matches','1 coin',buy(1,()=>S.matches=Math.min(12,S.matches+5)),S.coins<1||S.matches>11],['Fill the lighter','2 coins',buy(2,()=>S.fuel=10),S.coins<2||S.fuel>9],['Walk on','Into '+BLOCKS[S.block%BLOCKS.length],()=>{closeAsk();S.block++;S.sleet=S.block%3===0;S.nerves=Math.max(0,S.nerves-6);say(S.sleet?'Sleet coming in. Look after your matches.':'Fewer people about, this end of town.')}]]);$('ask').hidden=false}
+  btns([['A single, loose','2 coins',buy(2,()=>give(100)),S.coins<2],['Five matches','1 coin',buy(1,()=>S.matches=Math.min(12,S.matches+5)),S.coins<1||S.matches>11],['Fill the lighter','2 coins',buy(2,()=>S.fuel=10),S.coins<2||S.fuel>9],['Walk on','To '+BLOCKS[S.block%BLOCKS.length],()=>{closeAsk();S.block++;S.sleet=S.block%3===0;S.nerves=Math.max(0,S.nerves-6);say(S.sleet?'Sleet coming in. Look after your matches.':['There were more people here last winter.','The street lamps stop working about here.','Every curtain on this block is shut. Every one moves.'][S.block%3])}]]);$('ask').hidden=false}
 function over(){S.mode='over';S.cup=false;const d=Math.floor(S.D),nb=d>best;if(nb){best=d;try{localStorage.setItem('spare-one-best',d)}catch(e){}}
   $('ask').hidden=true;$('say').hidden=true;$('sky').hidden=true;const i=$('intro');i.textContent='';const p=(t)=>{const e=document.createElement('p');e.textContent=t;i.append(e)};
-  p('You asked a lamp post for a smoke, out loud, for some time. They walked you home.');p(d+' metres. '+S.smoked+' lit, '+S.bummed+' bummed from '+S.asked+' asked, '+S.found+' off the ground.');p(nb?'Your longest walk yet.':'Longest walk: '+best+' metres.');$('go').textContent='Go again';$('start').hidden=false;noise(.5,200,.3)}
-function intro(){const i=$('intro');i.innerHTML='<p>It is a long street and you are nearly out.</p><ul><li>Tap people to talk. Read who they are, pick your words, and they might spare one.</li><li>Tap butts, matchbooks and coins on the ground.</li><li>Drag to settle your nerves. If they max out, you\'re done.</li><li>Light the next one off the last and save your matches.</li><li>Hold Cup against the wind, or to hide it from a militiaman.</li></ul>'+(best?'<p>Longest walk: '+best+' metres.</p>':'')}
+  p(['You asked a lamp post for a smoke, out loud, for some time. A van came. It was very quiet about it.','You sat down on the kerb to rest your eyes. By morning the ash had covered you, and someone had been through your pockets.','You shouted at the loudspeaker. It said your name.','You knocked on every door in the block. The last one opened.','You went back for one you\'d dropped. The tram, it turns out, was still running.'][R()*5|0]);p(d+' metres. '+S.smoked+' lit, '+S.bummed+' bummed from '+S.asked+' asked, '+S.found+' off the ground.'+(S.coughs?' You coughed '+S.coughs+(S.coughs>1?' times.':' time.'):''));p(nb?'Your longest walk yet.':'Longest walk: '+best+' metres.');$('go').textContent='Go again';$('start').hidden=false;noise(.5,200,.3)}
+function intro(){const i=$('intro');i.innerHTML='<p>The street is long, the lamps are failing, and you are nearly out.</p><ul><li><b>Talk:</b> tap a stranger. Pick your words and they might spare one. Time stops while you talk.</li><li><b>Scrounge:</b> tap butts, matches and coins on the ground.</li><li><b>Drag</b> to steady your nerves. When they go, you go.</li><li><b>Save fire:</b> light the next one off the last.</li></ul><p>The yellow line above the buttons tells you what to do next.</p>'+(best?'<p>Longest walk: '+best+' metres.</p>':'')}
 /* ---------- time ---------- */
 function step(dt){
-  tilt=lerp(tilt,S.mode==='ask'?H*.17:0,Math.min(1,dt*7));HZ=Math.round(HZ0-tilt);
+  tilt=lerp(tilt,S.mode==='ask'?H*.07:0,Math.min(1,dt*7));HZ=Math.round(HZ0-tilt);
   S.t+=dt;S.gust=Math.max(0,Math.sin((S.t+S.ph)*.37)*.7+Math.sin((S.t+S.ph)*.91+2)*.5);S.gustX=(S.gustX||0)+S.gust*dt*90;S.cupA=lerp(S.cupA||0,S.cup?1:0,Math.min(1,dt*10));
   puffs=puffs.filter(p=>(p.l-=dt)>0);for(const p of puffs){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy*=1-dt*.5;p.s+=dt*7}
   if(sayT>0&&(sayT-=dt)<=0)$('say').hidden=true;
@@ -800,28 +837,30 @@ function step(dt){
   const asking=S.mode==='ask',m=S.mouth;S.wait=Math.max(0,(S.wait||0)-dt);
   const sp=asking||S.wait>0||!S.walk?0:S.cup?.75:1.5;S.walkAmt=sp?1:0;S.pedMove=!asking;S.D+=sp*dt;
   if(sp&&((S.D*1.35|0)!==S.foot)){S.foot=S.D*1.35|0;noise(.07,320,.09)}
-  S.nerves+=dt*(1.3+S.block*.62)*(asking?.27:1)*(m&&m.lit?.7:1);
+  S.nerves+=dt*(1.3+S.block*.62)*(asking?0:1)*(m&&m.lit?.7:1);
   S.drag=Math.max(0,S.drag-dt);S.cool=Math.max(0,S.cool-dt);if(S.sure>0)S.sure-=dt;
   if(S.exhale>0&&(S.exhale-=dt)<=0)for(let i=0;i<16;i++)puff(CX+(R()-.5)*26,H*.86,(R()-.5)*50-S.gust*50,-60-R()*70,6+R()*8,1.8+R(),.42);
-  if(m&&m.lit){m.len-=dt*(asking?.5:1.5+S.block*.2)*(S.gust>.45&&!S.cup?1.7:1);m.idle=(m.idle||0)+dt;if(S.sleet&&!S.cup&&!asking&&m.idle>6&&R()<dt*.1){m.lit=false;say('The sleet got it. It\'s out.')}
+  if(m&&m.lit){m.len-=dt*(asking?0:1.5+S.block*.2)*(S.gust>.45&&!S.cup?1.7:1);m.idle=(m.idle||0)+dt;if(S.sleet&&!S.cup&&!asking&&m.idle>6&&R()<dt*.1){m.lit=false;say('The sleet got it. It\'s out.')}
     if(m.len<=0){S.mouth=null;S.drag=0;say(S.pocket.length?'Burnt to your fingers. Get the next one in.':'Burnt to your fingers. And nothing in your pocket.')}}
   const st=S.strike;if(st){st.t+=dt;if(st.t>.5&&!st.done){st.done=1;if(st.ok&&S.mouth){S.mouth.lit=true;S.mouth.idle=0;S.smoked++;say('Lit.','',1)}else{S.nerves+=3;say(S.gust>.45?'The wind took it.':S.sleet?'Damp. Nothing.':'Snapped it. Typical.','',1.6)}}if(st.t>=st.d)S.strike=null}
   if(!asking){move(dt);spawn();
     const k=S.ents.find(e=>e.k==='kiosk'&&!e.done&&e.z-S.D<3);if(k){k.done=true;kiosk()}
     for(const e of S.ents)if(e.id==='cop'&&!e.done&&e.z-S.D<2.6){e.done=true;if(S.mouth&&S.mouth.lit&&!S.cup){S.mouth=null;S.nerves+=8;say('No smoking on a people\'s street. I\'ll take that.','Militiaman',3)}else say(S.cup?'Something burning? No? Hm.':'Move along.','Militiaman',2)}}
   else if(S.ask){const e=S.ask;e.x=lerp(e.x,0,Math.min(1,dt*6));e.z=lerp(e.z,S.D+2.35,Math.min(1,dt*6))}
+  if(!asking){if((S.pa-=dt)<=0&&$('say').hidden){S.pa=26+R()*12;say(PA[S.paN++%PA.length],'Loudspeaker',4.6);beep(740,.25,.03);noise(.5,1400,.05)}
+    if(S.tar>5&&R()<dt*.0011*Math.min(60,S.tar)){S.coughs++;S.shake=.55;S.nerves+=2;noise(.22,420,.35);if($('say').hidden)say(['You cough into your sleeve. You don\'t look at it.','It comes up black. You cover it with your boot.','You have to stop and hold the wall.','Someone behind a curtain coughs back.'][S.coughs%4],'',2.6)}}
   if(S.nerves>=100)over()}
 function move(dt){for(const e of S.ents)if(e.k==='ped'){if(e.hold>0){e.hold-=dt;if(e.hold<=0)e.stop=false}else if(!e.stop){e.z+=e.v*dt;if(e.asked)e.x+=(e.x<0?-1:1)*dt*1.1*(Math.abs(e.x)<1.1?1:0)}}S.ents=S.ents.filter(e=>e.z-S.D>.6&&Math.abs(e.x)<3)}
 let lt=0;
 function frame(now){const dt=Math.min(.05,(now-lt)/1000||0);lt=now;step(dt);draw.dt=dt;draw();bar(dt);hud();requestAnimationFrame(frame)}
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();tap((e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height)});
-$('aX').onclick=()=>{const e=S.ask;if(!e)return;closeAsk();e.stop=false};$('drag').onclick=drag;$('mat').onclick=()=>light('m');$('lig').onclick=()=>light('l');$('walk').onclick=()=>{S.walk=!S.walk};
+$('more').onclick=()=>{if(S.ask)done()};$('aX').onclick=()=>{const e=S.ask;if(!e)return;closeAsk();e.stop=false};$('drag').onclick=drag;$('mat').onclick=()=>light('m');$('lig').onclick=()=>light('l');$('walk').onclick=()=>{S.walk=!S.walk};
 const cup=$('cup'),cOn=e=>{if(e.cancelable)e.preventDefault();if(S.mode==='play')S.cup=true},cOff=()=>{S.cup=false};
 cup.addEventListener('pointerdown',cOn);for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,cOff);cup.addEventListener('contextmenu',e=>e.preventDefault());cup.onkeydown=e=>{if(e.key===' '||e.key==='Enter')cOn(e)};cup.onkeyup=cOff;
 $('snd').onclick=()=>{snd=!snd;if(snd){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}$('snd').textContent=snd?'Sound on':'Sound off'};
 $('go').onclick=()=>{S=fresh();S.mode='play';hudKey='';puffs=[];$('start').hidden=true;say('One in your mouth, two in your pocket. Off you go.')};
-addEventListener('keydown',e=>{if(e.repeat||S.mode!=='play'||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();drag()}else if(k==='m')light('m');else if(k==='l')light('l');else if(k==='c')S.cup=true;else if(k==='s')S.walk=!S.walk;else if(k>='1'&&k<='6')use(k-1)});
+addEventListener('keydown',e=>{if(S.mode==='ask'&&!e.repeat){const b=document.querySelectorAll('#aO button')[e.key-1];if(!$('aO').hidden&&b&&!b.disabled)b.click();else if(e.key==='Escape'&&!$('aX').hidden)$('aX').click();return}if(e.repeat||S.mode!=='play'||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();drag()}else if(k==='m')light('m');else if(k==='l')light('l');else if(k==='c')S.cup=true;else if(k==='s')S.walk=!S.walk;else if(k>='1'&&k<='6')use(k-1)});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')S.cup=false});
 S.gustX=0;S.cupA=0;build();intro();size();new ResizeObserver(size).observe($('view'));requestAnimationFrame(frame);
 
