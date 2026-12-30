@@ -135,6 +135,7 @@ body.lock{overflow:hidden}
 .news{background:#16150f;color:#e8b13a;padding:5px 8px;font-size:11px;margin:6px 0}
 .map{background:#0f1420;border:2px solid #0e0d0a;margin:6px 0}
 .map .beam{animation:sweep 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@media (max-width:430px){.app{padding-left:6px;padding-right:6px}.yard{gap:2px;padding:3px}.res{gap:3px}.res>div{padding:4px}}
 @media (prefers-reduced-motion:reduce){.yard .sl,.yard .fog,.map .beam{animation:none}}
 @media (prefers-reduced-motion:reduce){.orb{display:none}.qb div{transition:none}}
 @media (max-width:480px){.top{gap:4px}.top h1{font-size:16px;letter-spacing:1px}.top .chip{padding-left:6px;padding-right:6px;white-space:nowrap}.top .ib{width:36px;min-width:36px;padding:0;display:grid;place-items:center}}
@@ -194,7 +195,9 @@ const B={
   compost:{n:'Compost yard',s:'Compost',cost:{coupons:60},d:'Retired workers become fertiliser.',rs:'a3'},
   housing:{n:'Housing block',s:'Housing',cost:{coupons:150},d:'Beds for 6 more workers.',rs:'l3'},
   greenbelt:{n:'Green belt',s:'Greens',cost:{coupons:50},d:'Trees soak up yard smog.',rs:'a3'},
-  institute:{n:'Research institute',s:'Institute',cost:{coupons:250},d:'Turns tar and ash into research.',rs:'i3'}
+  institute:{n:'Research institute',s:'Institute',cost:{coupons:250},d:'Turns tar and ash into research.',rs:'i3'},
+  warehouse:{n:'Warehouse',s:'Store',cost:{coupons:180},d:'+1000 storage for every good per level.',rs:'i3'},
+  sorter:{n:'Sorter belt',s:'Sorter',cost:{coupons:40},flat:1,d:'A belt that sorts darts: huts next to it smoke 15% faster.'}
 };
 const ORDER=Object.keys(B);
 const LVN=['','SHACK','CONCRETE','TOWER'];
@@ -214,7 +217,7 @@ const UP={
   compost:[{id:'auto',n:'Night shift collection',d:'Retires fully worn workers by itself',max:1,c:l=>({coupons:120,tar:10})},
            {id:'rich',n:'Rich mulch',d:'+50% fertiliser per worker per level',max:2,c:l=>({ash:50*(l+1)})}],
   housing:[{id:'ext',n:'Ash-brick extension',d:'+3 beds per level',max:3,c:l=>({coupons:40*(l+1),ash:40*(l+1)})}],
-  greenbelt:[],institute:[],belt:[]
+  greenbelt:[],institute:[],belt:[],warehouse:[],sorter:[]
 };
 const RECIPES={
   rollies:{n:'Rollies',in:{tobacco:2},out:{darts:2},d:'2 tobacco → 2 darts'},
@@ -274,6 +277,7 @@ const NEWS=[{k:'darts',m:1.8,t:'Bonus ration week announced. Dart prices soar.'}
 const REG={
  farm:{n:'Collective Farm',d:'Grows tobacco twice as fast as your fields, but eats fertiliser.',track:{coupons:400},out:'tobacco',rate:1.2,cap:100,mul:{tobacco:.6,fert:1.5},x:300,y:60},
  sands:{n:'Tar Sands',d:'Pumps tar, but blows heavy smog over your yard.',track:{coupons:900},out:'tar',rate:.2,cap:12,mul:{tar:.6,ash:1.2},x:300,y:185},
+ port:{n:'The Port',d:'Exports any good you choose at 1.3x the exchange price.',track:{coupons:3000},out:null,cap:80,mul:{tobacco:1.3,darts:1.3,tar:1.3,ash:1.3,fert:1.3},x:200,y:205},
  capital:{n:'The Capital',d:'Pays double for darts. Inspectors come 50% more often.',track:{coupons:2000},out:null,cap:60,mul:{darts:2,tar:1.3,tobacco:1.2},x:170,y:30}};
 const YX=60,YY=150,DAY=480;
 let MK={k:'darts',side:'sell',amt:10,reg:'yard'},RR={k:'darts',rng:60},FLW={},FLR={},FLT=0;
@@ -285,7 +289,7 @@ const costT=c=>Object.keys(c).map(k=>k==='coupons'?Math.ceil(c[k])+' ₡':Math.c
 const can=c=>Object.keys(c).every(k=>S.res[k]>=c[k]-1e-9);
 const pay=c=>{if(!can(c))return false;for(const k in c){S.res[k]-=c[k];fl(k,'Spending',-c[k])}return true};
 function fl(k,l,v){const f=FLW[k]||(FLW[k]={});f[l]=(f[l]||0)+v}
-const capOf=k=>k==='coupons'?1e15:Math.round(1000*(1+.25*S.unl)*(1+.5*count('housing')));
+const capOf=k=>k==='coupons'?1e15:Math.round(1000*(1+.25*S.unl)*(1+.5*count('housing'))+S.g.reduce((a,c)=>a+(c.k==='warehouse'?1000*c.lv:0),0));
 const night=()=>Math.max(0,Math.min(1,.5-.9*Math.cos(2*Math.PI*((S.time%DAY)/DAY))));
 const regMul=(r,k)=>r==='yard'||!REG[r]?1:(REG[r].mul[k]||1);
 const sellP=(k,r)=>price(k)*regMul(r||'yard',k),buyP=(k,r)=>sellP(k,r)*1.15;
@@ -312,7 +316,7 @@ function fresh(keep){
     lm:{idx:1,hist:[1],pool:[],refT:0,hires:0,tick:30},insT:420,insp:null,bmT:180,bm:null,
     medals:0,perk:{},yard:1,life:0,
     mkt:{p:{...STATE_PRICE},c:Object.fromEntries(TRADE.map(k=>[k,[]])),t:30,ev:null,evT:200,al:{},hit:0},
-    rail:{on:false,reg:{farm:{laid:false,wag:0,stock:0,trip:0},sands:{laid:false,wag:0,stock:0,trip:0},capital:{laid:false,wag:0,stock:0,trip:0,exp:true}}},
+    rail:{on:false,reg:{farm:{laid:false,wag:0,stock:0,trip:0},sands:{laid:false,wag:0,stock:0,trip:0},capital:{laid:false,wag:0,stock:0,trip:0,exp:true},port:{laid:false,wag:0,stock:0,trip:0,exp:true,good:'ash'}}},
     h:{t:0,r:Object.fromEntries(RES.map(k=>[k,[]])),p:Object.fromEntries(TRADE.map(k=>[k,[]]))}};
   if(keep){st.medals=keep.medals;st.perk=keep.perk;st.yard=keep.yard+1;st.seen=1;st.life=keep.life}
   st.res.coupons+=150*(st.perk.net||0);
@@ -327,19 +331,19 @@ function newPlan(){const ks=Object.keys(PK).filter(k=>k!=='tar'||S.g.some(c=>c.k
 function norm(){const D=fresh();for(const k in D)if(S[k]===undefined)S[k]=D[k];
   S.w=S.w.map(w=>typeof w==='number'?{...mkWorker('steady'),wage:4,s:w}:w);
   S.g.forEach(c=>{if(B[c.k]&&!c.lv)c.lv=1;if(B[c.k]&&!c.u)c.u={}});
-  if(!S.mkt.c)S.mkt=D.mkt;if(!S.rail.reg)S.rail=D.rail;if(!S.h.r)S.h=D.h;
+  if(!S.mkt.c)S.mkt=D.mkt;if(!S.rail.reg)S.rail=D.rail;for(const r in D.rail.reg)if(!S.rail.reg[r])S.rail.reg[r]=D.rail.reg[r];if(!S.h.r)S.h=D.h;
   if(!S.q)S.q=newQ();if(!S.plan)S.plan=newPlan();if(!S.lm.pool.length)newPool();S.v=2}
 
 // Derived layout
 function layout(){
   const g=S.g,sup=new Set(),net=new Set(),q=[];
   g.forEach((c,i)=>{if(c.k==='rolling'||c.k==='mine'){net.add(i);q.push(i)}});
-  while(q.length){const i=q.shift();for(const j of nb(i))if(g[j].k==='belt'&&!net.has(j)){net.add(j);q.push(j)}}
+  while(q.length){const i=q.shift();for(const j of nb(i))if((g[j].k==='belt'||g[j].k==='sorter')&&!net.has(j)){net.add(j);q.push(j)}}
   const huts=[],smog=new Set();let cap=4,inst=0,green=0;
   g.forEach((c,i)=>{
     if(c.k==='hut'){const ok=nb(i).some(j=>net.has(j));if(ok)sup.add(i);
       const harv=nb(i).filter(j=>g[j].k==='harvester').reduce((s,j)=>s+(1+lv(g[j],'lv'))*lm(g[j]),0);
-      huts.push({i,seats:4+2*lv(c,'bench')+2*(c.lv-1)+(has('l1')?1:0),harv,ok})}
+      huts.push({i,seats:4+2*lv(c,'bench')+2*(c.lv-1)+(has('l1')?1:0),harv,ok,sort:nb(i).some(j=>g[j].k==='sorter')?1.15:1})}
     if(c.k==='mine'&&!lv(c,'scrub')&&!has('a2'))nb(i).forEach(j=>{if(g[j].k==='field')smog.add(j)});
     if(c.k==='housing')cap+=6+3*lv(c,'ext')+4*(c.lv-1);
     if(c.k==='institute')inst+=lm(c);
@@ -351,7 +355,7 @@ function layout(){
     fz:30*(1+.5*comp.reduce((m,c)=>Math.max(m,lv(c,'rich')),0))*comp.reduce((m,c)=>Math.max(m,lm(c)),1)*(has('l4')?1.5:1)};
   dirty=false;
 }
-function gain(k,v,i,lab){if(!(v>0))return;if(k!=='coupons'){const cp=capOf(k);if(S.res[k]+v>cp)v=Math.max(0,cp-S.res[k]);if(!(v>0))return}S.res[k]+=v;fl(k,i!==undefined&&S.g[i]&&B[S.g[i].k]?B[S.g[i].k].s:(lab||'Ministry'),v);if(S.q.k===k)S.q.got+=v;track(k,v);
+function gain(k,v,i,lab){if(!(v>0))return;if(SIM&&S.ag&&S.ag.k===k)S.ag.got+=v;if(k!=='coupons'){const cp=capOf(k);if(S.res[k]+v>cp)v=Math.max(0,cp-S.res[k]);if(!(v>0))return}S.res[k]+=v;fl(k,i!==undefined&&S.g[i]&&B[S.g[i].k]?B[S.g[i].k].s:(lab||'Ministry'),v);if(S.q.k===k)S.q.got+=v;track(k,v);
   if(k==='coupons')S.life+=v;if(i!==undefined&&!SIM){const a=acc[i]||(acc[i]={});a[k]=(a[k]||0)+v}}
 function track(k,v){S.plan.tg.forEach(t=>{if(t.k===k)t.got+=v})}
 const morale=()=>S.strike?0:S.unrest>60?.7:1;
@@ -360,7 +364,8 @@ const fieldRate=(c,i)=>.4*(1+c.soil/100)*(1+.25*lv(c,'irr'))*(lv(c,'auto')?1.5:1
 const mineRate=c=>.3*(1+.5*lv(c,'shaft'))*lm(c)*(has('i5')?2:1);
 const plantRate=c=>.5*(1+.5*lv(c,'cut'))*lm(c)*(has('i1')?1.25:1)*morale();
 function smokeRate(h,w){if(!h.ok)return 0;const t=TR[w.tr]||TR.steady;
-  return .08*(1+.25*lv(S.g[h.i],'spk'))*(w.s>=100?.5:1)*(t.sp||1)*(has('l5')?1.2:1)*morale()}
+  return .08*(1+.25*lv(S.g[h.i],'spk'))*(w.s>=100?.5:1)*(t.sp||1)*(has('l5')?1.2:1)*morale()*(1+.1*vet(w))*(h.sort||1)}
+const vet=w=>(w.xp||0)>=300?3:(w.xp||0)>=150?2:(w.xp||0)>=50?1:0;const VN=['','Veteran','Old hand','Hero of labour'];
 const recipeOf=c=>{const r=RECIPES[c.rc];return r&&(!r.up||lv(c,r.up))&&(!r.rs||has(r.rs))?r:RECIPES.rollies};
 
 function step(dt){
@@ -386,6 +391,7 @@ function step(dt){
     if(!h.ok||f<.3)unfed++;if(sm<=0)return;
     S.res.darts-=sm;fl('darts','Huts',-sm);S.tot.smoked+=sm;if(S.q.k==='smoked')S.q.got+=sm;track('smoked',sm);
     ash+=sm;tar+=sm*.25*h.harv*(t.tar||1)*(has('l2')?1.5:1)*(1+.25*perk('lungs'));
+    const v0=vet(wk);wk.xp=(wk.xp||0)+sm;if(vet(wk)>v0&&!SIM)radio(wk.n+' is now a '+VN[vet(wk)].toLowerCase()+'.');
     wk.s=Math.min(100,wk.s+sm*4*vent*(t.st||1)*(1-.2*perk('hardy'))*(1+S.smog/100));smIn+=sm*.01/dt});
     gain('ash',ash,h.i);gain('tar',tar,h.i)});
   if(S.res.darts<0)S.res.darts=0;
@@ -396,7 +402,8 @@ function step(dt){
   for(const k of ['ash','tobacco'])if(S.res.coupons<wage+S.owed&&S.res[k]>0){const n=Math.min(S.res[k],(wage+S.owed-S.res.coupons)/price(k));S.res[k]-=n;fl(k,'Wages',-n);S.res.coupons+=n*price(k)}
   fl('coupons','Wages',-wage);
   if(S.res.coupons>=wage+S.owed){S.res.coupons-=wage+S.owed;S.owed=0}else{S.owed=Math.max(0,S.owed+wage-S.res.coupons);S.res.coupons=0}
-  let up=.012*unfed+.01*Math.max(0,S.w.length-L.seated)+S.smog/1500+.03*ag+(S.owed>0?.3:0);if(has('l5'))up*=.8;
+  let pals=0;L.huts.forEach(h=>{const v=h.ws.filter(w=>vet(S.w[w])>0).length;if(v>=2)pals+=v-1});
+  let up=-.01*pals+.012*unfed+.01*Math.max(0,S.w.length-L.seated)+S.smog/1500+.03*ag+(S.owed>0?.3:0);if(has('l5'))up*=.8;
   S.unrest=Math.max(0,Math.min(100,S.unrest+(up-.04-.015*loy-.02*spk)*dt));
   if(!S.strike&&S.unrest>=90){S.strike=true;radio('STRIKE! Huts and plants have stopped. Calm the workers in Hiring.')}
   else if(S.strike&&S.unrest<50){S.strike=false;radio('The strike is over. Back to work.')}
@@ -415,30 +422,62 @@ function step(dt){
   const M=S.lm;M.refT-=dt;if(M.refT<=0)newPool();M.tick-=dt;
   if(M.tick<=0){M.tick=30;const tgt=1+.4*S.w.length/Math.max(4,L.cap)+S.unrest/200+.05*M.hires;M.hires*=.7;
     M.idx=Math.max(.6,Math.min(2.5,M.idx+(tgt-M.idx)*.3+(Math.random()-.5)*.1));M.hist.push(M.idx);if(M.hist.length>24)M.hist.shift()}
-  mktTick(dt);railTick(dt);histTick(dt);
+  mktTick(dt);railTick(dt);histTick(dt);autoSell();evTick(dt);dailyTick();
   S.time+=dt;
 }
 function gauss(){return(Math.random()+Math.random()+Math.random()-1.5)*1.4}
 function mktTick(dt){const M=S.mkt;M.t-=dt;M.evT-=dt;
   if(M.ev){M.ev.t-=dt;if(M.ev.t<=0)M.ev=null}else if(M.evT<=0){const e=rnd(NEWS);M.ev={...e,t:180};M.evT=150+Math.random()*150;radio(e.t)}
-  while(M.t<=0){M.t+=30;TRADE.forEach(k=>{const b=STATE_PRICE[k],tg=b*(M.ev&&M.ev.k===k?M.ev.m:1),o=M.p[k];
+  while(M.t<=0){M.t+=30;rivalTick();TRADE.forEach(k=>{const b=STATE_PRICE[k],tg=b*(M.ev&&M.ev.k===k?M.ev.m:1)*(S.res[k]>=capOf(k)*.9&&S.res[k]>=900?.85:1),o=M.p[k];
     let c=o*Math.exp(gauss()*.05)+(tg-o)*.18;c=Math.max(b*.3,Math.min(b*3.5,c));M.p[k]=c;
     const C=M.c[k];C.push({o,c,h:Math.max(o,c)*(1+Math.random()*.03),l:Math.min(o,c)*(1-Math.random()*.03)});if(C.length>40)C.shift();
     const a=M.al[k];if(a&&((a.dir>0&&c>=a.p)||(a.dir<0&&c<=a.p))){delete M.al[k];M.hit=1;radio('Price alert: '+RN[k].toLowerCase()+' is at '+c.toFixed(2)+' ₡.');if(!SIM)toast('Price alert: '+RN[k]+' '+c.toFixed(2)+' ₡')}})}}
+function autoSell(){const A=S.auto;if(!A)return;for(const k in A){const full=S.res[k]>=capOf(k)*.9,high=S.mkt.p[k]>=STATE_PRICE[k]*1.2;
+  if(A[k]==='full'&&full)trade(k,'sell',S.res[k]-capOf(k)*.7);else if(A[k]==='high'&&high&&S.res[k]>=10)trade(k,'sell',S.res[k]*.5)}}
+const EVS={fire:{t:'Fire in the {b}!',a:['Bucket brigade (30 darts)','Let it burn']},flood:{t:'Flood in the fields!',a:['Pump it out (60 ₡)','Wait it out']},
+  smog:{t:'Smog alert!',a:['Hand out masks (40 ₡)','Keep working']},party:{t:'A Party official is visiting.',a:['Show off the yard (100 ₡)','Hide the mess']}};
+function evTick(dt){if(SIM)return;if(S.ev){S.ev.t-=dt;if(S.ev.t<=0)evPick(1);return}S.evT=(S.evT===undefined?400:S.evT)-dt;if(S.evT>0)return;S.evT=360+Math.random()*300;
+  const blds=S.g.map((c,i)=>i).filter(i=>B[S.g[i].k]&&!B[S.g[i].k].flat);const ks=['party','smog'];if(blds.length)ks.push('fire');if(count('field'))ks.push('flood');
+  const k=rnd(ks),i=k==='fire'?rnd(blds):-1;S.ev={k,i,t:60};radio(EVS[k].t.replace('{b}',i>=0?B[S.g[i].k].n.toLowerCase():'yard'));if(SIM)evPick(1)}
+function evPick(n){const E=S.ev;if(!E)return false;const k=E.k;
+  if(n===0){const c={fire:{darts:30},flood:{coupons:60},smog:{coupons:40},party:{coupons:100}}[k];if(!pay(c)){toast('Not enough');return false}
+    if(k==='smog')S.unrest=Math.max(0,S.unrest-10);if(k==='party'){const good=S.q.got>=S.q.target*.5;if(good){S.medals++;radio('The official is impressed. A medal for the yard.')}else{gain('coupons',50);radio('The official shrugs and leaves 50 ₡.')}}else radio('Handled.')}
+  else{if(k==='fire'){const c=S.g[E.i];if(c&&B[c.k]){if(c.lv>1){c.lv--;radio('The fire took a level off the '+B[c.k].n.toLowerCase()+'.')}else{S.g[E.i]={k:'empty'};radio('The '+B[c.k].n.toLowerCase()+' burned down.')}dirty=true}}
+    if(k==='flood'){S.g.forEach(c=>{if(c.k==='field')c.soil=0});radio('The flood washed the soil out of every field.')}
+    if(k==='smog'){S.unrest=Math.min(100,S.unrest+20);radio('Workers grumble through the smog.')}
+    if(k==='party'){radio('The official saw nothing. Nothing happens.')}}
+  S.ev=null;return true}
+const TUT=[['Build a second tobacco field',()=>count('field')>=2],['Lay a belt next to a hut',()=>count('belt')+count('sorter')>=1],['Hire a worker in Labour',()=>(S.tot.hired||0)>=1],
+  ['Sell something on the Market',()=>(S.tot.sold||0)>=1],['Upgrade any building to level 2',()=>S.g.some(c=>c.lv>=2)],['Meet a shift quota',()=>S.shift>=2]];
+function tutTick(){if(S.tut===undefined||S.tut<0||S.tut>=TUT.length)return;if(TUT[S.tut][1]()){gain('coupons',50,undefined,'Guide');radio('Step done: '+TUT[S.tut][0].toLowerCase()+'. +50 ₡.');S.tut++;if(S.tut>=TUT.length)radio('First shift complete. The yard is yours.')}}
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function dailyTick(){tutTick();const D=S.daily||(S.daily={day:'',o:[],streak:0});const k=dayKey();if(D.day===k)return;
+  const prev=D.day,done=D.o.length&&D.o.every(o=>o.done);D.streak=done&&prev?D.streak+1:0;D.day=k;
+  D.o=[0,1,2].map(j=>{const g=rnd(j===2?['tar','darts']:['tobacco','darts','ash','fert']),amt=Math.round({tobacco:150,darts:120,ash:120,fert:30,tar:15}[g]*Math.pow(1.2,Math.min(10,S.shift-1)));
+    return{k:g,amt,rew:Math.round(amt*STATE_PRICE[g]*(j===2?3:2)),bm:j===2,done:false}})}
+function dailyAct(j){const D=S.daily,o=D&&D.o[j];if(!o||o.done||S.res[o.k]<o.amt)return false;S.res[o.k]-=o.amt;fl(o.k,'Orders',-o.amt);gain('coupons',o.rew,undefined,'Orders');o.done=true;
+  if(D.o.every(x=>x.done)){const b=100*(1+D.streak);gain('coupons',b,undefined,'Orders');radio('All daily orders filled. Streak bonus '+b+' ₡.')}return true}
+function rivalTick(){const M=S.mkt;if(Math.random()<.35){const k=rnd(TRADE),buy=Math.random()<.5;M.p[k]*=buy?1.08:.93;M.rv=(buy?'buying ':'dumping ')+RN[k].toLowerCase();if(Math.random()<.3)radio('Red Star Works is '+M.rv+'.')}
+  (M.fut||[]).forEach(f=>{f.t-=30});const due=(M.fut||[]).filter(f=>f.t<=0);M.fut=(M.fut||[]).filter(f=>f.t>0);
+  due.forEach(f=>{const n=Math.min(f.n,Math.floor(S.res[f.k]));S.res[f.k]-=n;fl(f.k,'Futures',-n);const pay0=n*f.p,short=f.n-n;gain('coupons',pay0,undefined,'Futures');
+    if(short>0){const fine=short*M.p[f.k]*1.5;S.res.coupons=Math.max(0,S.res.coupons-fine);radio('Futures short by '+short+' '+RN[f.k].toLowerCase()+'. Penalty '+fmt(fine)+' ₡.')}else radio('Futures delivered: '+f.n+' '+RN[f.k].toLowerCase()+' for '+fmt(pay0)+' ₡.')})}
+function future(k,n){const M=S.mkt;M.fut=M.fut||[];if(M.fut.length>=3||n<=0)return false;M.fut.push({k,n:Math.floor(n),p:M.p[k]*1.08,t:600});return true}
 function trade(k,side,n,reg){reg=reg||'yard';if(reg!=='yard'&&!(S.rail.reg[reg]&&S.rail.reg[reg].laid))return 0;n=Math.floor(n);if(n<=0)return 0;
-  if(side==='sell'){n=Math.min(n,Math.floor(S.res[k]));if(n<=0)return 0;S.res[k]-=n;fl(k,'Exchange',-n);const g=n*sellP(k,reg)*(1+.25*perk('party'));gain('coupons',g,undefined,'Exchange');return n}
+  if(side==='sell'){n=Math.min(n,Math.floor(S.res[k]));if(n<=0)return 0;S.res[k]-=n;fl(k,'Exchange',-n);S.tot.sold=(S.tot.sold||0)+n;const g=n*sellP(k,reg)*(1+.25*perk('party'));gain('coupons',g,undefined,'Exchange');return n}
   n=Math.min(n,Math.floor(S.res.coupons/buyP(k,reg)),Math.floor(capOf(k)-S.res[k]));if(n<=0)return 0;const c=n*buyP(k,reg);S.res.coupons-=c;fl('coupons','Exchange',-c);gain(k,n,undefined,'Exchange');return n}
 function railTick(dt){const R=S.rail;if(!R.on)return;for(const id in REG){const g=REG[id],r=R.reg[id];if(!r.laid)continue;
   if(g.out==='tobacco'){const ok=S.res.fert>=.05*dt;if(ok){S.res.fert-=.05*dt;fl('fert','Farm',-.05*dt)}r.stock=Math.min(g.cap*4*(1+r.wag),r.stock+g.rate*(ok?1:.5)*dt)}
   if(g.out==='tar'){r.stock=Math.min(g.cap*4*(1+r.wag),r.stock+g.rate*dt);S.smog=Math.min(100,S.smog+.05*dt)}
-  r.trip+=dt*(1+.5*r.wag)/60;if(r.trip>=1){r.trip-=1;const cap=g.cap*(1+r.wag);
+  r.trip+=dt*(1+.5*r.wag)*(r.fast?1.6:1)/60;if(r.trip>=1){r.trip-=1;const cap=g.cap*(1+r.wag);
     if(g.out){const n=Math.min(cap,r.stock);r.stock-=n;gain(g.out,n,undefined,'Rail')}
-    else if(r.exp){const n=Math.min(cap,Math.floor(S.res.darts));if(n>0){S.res.darts-=n;fl('darts','Rail',-n);gain('coupons',n*sellP('darts','capital')*(1+.25*perk('party')),undefined,'Rail')}}}}}
+    else if(r.exp){const gd=id==='port'?r.good:'darts',n=Math.min(cap,Math.floor(S.res[gd]));if(n>0){S.res[gd]-=n;fl(gd,'Rail',-n);gain('coupons',n*sellP(gd,id)*(1+.25*perk('party')),undefined,'Rail')}}}}}
 function railAct(a,id){const R=S.rail;if(a==='open'){if(R.on||S.medals<1)return false;S.medals--;R.on=true;radio('The Ministry grants you a rail line. Lay track to the regions.');return true}
   const r=R.reg[id],g=REG[id];if(!r||!R.on)return false;
   if(a==='lay'){if(r.laid||!pay(g.track))return false;r.laid=true;radio('Track laid to '+g.n+'. The first freight train is on its way.');return true}
   if(a==='wag'){if(!r.laid||r.wag>=3||!pay({coupons:300*(r.wag+1)}))return false;r.wag++;return true}
-  if(a==='exp'){r.exp=!r.exp;return true}return false}
+  if(a==='exp'){r.exp=!r.exp;return true}
+  if(a==='fast'){if(!r.laid||r.fast||!pay({coupons:800,tar:20}))return false;r.fast=1;return true}
+  if(a==='good'){r.good=TRADE[(TRADE.indexOf(r.good)+1)%TRADE.length];return true}return false}
 function histTick(dt){const H=S.h;H.t-=dt;if(H.t>0)return;H.t+=10;RES.forEach(k=>{H.r[k].push(Math.round(S.res[k]*10)/10);if(H.r[k].length>120)H.r[k].shift()});
   TRADE.forEach(k=>{H.p[k].push(Math.round(S.mkt.p[k]*1000)/1000);if(H.p[k].length>120)H.p[k].shift()});
   FLT+=10;if(FLT>=30){FLR={};for(const k in FLW){FLR[k]={};for(const l in FLW[k])FLR[k][l]=FLW[k][l]/FLT*60}FLW={};FLT=0}}
@@ -483,8 +522,9 @@ function hutOf(i){if(dirty)layout();return L.huts.find(h=>h.i===i)}
 function retireIn(i){const h=hutOf(i);if(!h||!h.ws.length)return false;let b=h.ws[0];h.ws.forEach(w=>{if(S.w[w].s>S.w[b].s)b=w});return retire(b)}
 const rsState=n=>has(n.id)?'done':S.cur&&S.cur.id===n.id?'busy':(n.req||[]).every(has)?'open':'locked';
 function research(id){const n=RS.find(x=>x.id===id);if(!n||S.cur||rsState(n)!=='open'||!count('institute')||!pay(RCOST[tierOf(n)]))return false;S.cur={id,p:0};return true}
+function honour(k){const w=S.w[k];if(!w||vet(w)<3)return false;S.w.splice(k,1);S.medals++;S.unrest=Math.max(0,S.unrest-10);dirty=true;radio(w.n+' retires a Hero of Labour. The yard earns a medal.');return true}
 function hire(k){const c=S.lm.pool[k];if(!c)return false;if(dirty)layout();if(S.w.length>=L.cap){toast('No free beds. Build housing.');return false}
-  if(!pay({coupons:c.wage}))return false;S.w.push(c);S.lm.pool.splice(k,1);S.lm.hires++;dirty=true;return true}
+  if(!pay({coupons:c.wage}))return false;S.w.push(c);S.lm.pool.splice(k,1);S.lm.hires++;S.tot.hired=(S.tot.hired||0)+1;dirty=true;return true}
 function fire(k){const w=S.w[k];if(!w)return false;S.w.splice(k,1);S.unrest=Math.min(100,S.unrest+((TR[w.tr]||{}).un>0?10:4));dirty=true;return true}
 function calm(how){if(how==='rations'){if(!pay({darts:20}))return false;S.unrest=Math.max(0,S.unrest-15)}
   else{if(!pay({tar:5}))return false;S.unrest=Math.max(0,S.unrest-40);S.w.forEach(w=>w.s=Math.min(100,w.s+15))}return true}
@@ -527,10 +567,12 @@ C:["................","..........l.....",".........lLn....","..........n.....","
 U:["..kkkkkkkkkkkk..","..kWWWWWWWWWWk..","..kwykwwkwykwk..","..kwkkwwkwkkwk..","..kwwwwwwwwwwk..","..kwdkwwkwykwk..","..kwkkwwkwkkwk..","..kwwwwwwwwwwk..","..kwykwwkwdkwk..","..kwkkwwkwkkwk..","..kwwwwwwwwwwk..","..kwdkwwkwykwk..","..kwkkwwkwkkwk..","..kwwwwkkwwwwk..","..kwwwwkdwwwwk..","..kkkkkkkkkkkk.."],
 G:["...kkk......kkk.","..kLllk....kLlnk",".kLllnnk..kLlnnk",".klLlnnk.kLllnnk",".klllnnk.klLlnnk","..knnnk..kllnnnk","...ksk....knnnk.","...ksk.kkk.ksk..","..kkkkkLllk.ksk.",".......klLlnk...",".kkk...kllnnk...","kLlnk..knnnnk...","klLnk...ksk.....","knnnk...ksk.....",".ksk...SsSsSs...",".ksk............"],
 I:["......kkkk......",".....kWWWWk...r.",".....kwwwwk..kGk","....kkkkkkkk.kGk","..kkWWWWWWWWkkGk","..kwwwwwwwwwwwwk","..kwaAkwaAkwaAwk","..kwaakwaakwaawk","..kwkkkwkkkwkkwk","..kwwwwwwwwwwwwk","..kwaAkwkkwkaAwk","..kwaakwkdwkaawk","..kwkkkwkdwkkkwk","..kGGGGGkdGGGGGk","..kkkkkkkkkkkkkk","................"],
+W:["................","....kkkkkkkk....","..kkGGGGGGGGkk..",".kGGWWWWWWWWGGk.","kGWWWWWWWWWWWWGk","kkkkkkkkkkkkkkkk","kwwwwwwwwwwwwwwk","kwSSkSSkwkkkkkwk","kwSSkSSkwkdddkwk","kwkkkkkkwkdddkwk","kwSSkSSkwkdddkwk","kwSSkSSkwkdddkwk","kwwwwwwwwkdddkwk","kGGGGGGGGkdddkGk","kkkkkkkkkkkkkkkk","................"],
+Z:["................","................","................","................","kkkkkkkkkkkkkkkk","GyGgGyGgGyGgGyGg","dddddddddddddddd","dyycccddyyccccdd","dddddddddddddddd","GyGgGyGgGyGgGyGg","kkkkkkkkkkkkkkkk","..k....kk....k..","..k...kyyk...k..","......kyyk......","................","................"],
 e:["................","................","................","..dd............","....d...........","................","................","................","................","................",".........ddd....","............d...","................","................","................","................"]
 };
 SPR.L=Array.from({length:16},(_,y)=>Array.from({length:16},(_,x)=>((x+y)%4===0?'d':'.')).join(''));
-const SKEY={field:'F',hut:'H',mine:'M',harvester:'X',rolling:'R',compost:'C',housing:'U',greenbelt:'G',institute:'I',empty:'e',lock:'L'};
+const SKEY={warehouse:'W',sorter:'Z',field:'F',hut:'H',mine:'M',harvester:'X',rolling:'R',compost:'C',housing:'U',greenbelt:'G',institute:'I',empty:'e',lock:'L'};
 const SBG={F:'#3b3a22',G:'#33331f',L:'#1d1c18',e:'#2c2b25'};
 function drawSpr(rows,sw,ox,oy,sub){ // sw = screen px per sprite px; sub adds highlights/dither inside each block
   rows.forEach((row,y)=>{for(let x=0;x<16;x++){const ch=row[x];if(!ch||ch==='.')continue;const c=PAL[ch];CX.fillStyle=c;CX.fillRect(ox+x*sw,oy+y*sw,sw,sw);
@@ -539,7 +581,7 @@ function drawSpr(rows,sw,ox,oy,sub){ // sw = screen px per sprite px; sub adds h
       if((x+y)%3===0){CX.fillStyle=shade(c,.9);CX.fillRect(ox+x*sw+sw-1,oy+y*sw,1,1)}}}})}
 function swap(rows,m){return rows.map(r=>r.replace(/./g,ch=>m[ch]||ch))}
 function fieldRows(c){const b=c.soil>60?{}:c.soil>25?{L:'l',l:'n'}:{L:'n',l:'n',n:'p'};return swap(SPR.F,b)}
-function beltDir(i){const g=S.g,r=i/COLS|0,c=i%COLS,link=j=>['belt','rolling','mine','hut'].includes(g[j].k);
+function beltDir(i){const g=S.g,r=i/COLS|0,c=i%COLS,link=j=>['belt','sorter','rolling','mine','hut'].includes(g[j].k);
   const h=(c>0&&link(i-1))||(c<COLS-1&&link(i+1)),v=(r>0&&link(i-COLS))||(r<ROWS-1&&link(i+COLS));return(h||!v?'h':'')+(v?'v':'')}
 function lvDeco(k,l){ // level looks on top of the 16px sprite (in 8-unit coords): shack scraps, concrete slab and lamps, tower block with star
   if(k==='field')return l===2?[[0,0,.25,8,'#6b6757'],[7.75,0,.25,8,'#6b6757']]:l===3?[[0,0,8,.25,'#9fd0de'],[0,0,.25,8,'#6aa0b0'],[7.75,0,.25,8,'#6aa0b0'],[3.9,0,.2,8,'#6aa0b0']]:[];
@@ -549,7 +591,7 @@ function lvDeco(k,l){ // level looks on top of the 16px sprite (in 8-unit coords
   return[[0,7.25,8,.75,'#a39d88'],[0,7.25,8,.125,'#0e0d0a'],[6.5,.5,1.5,6.75,'#0e0d0a'],[6.625,.75,1.25,6.5,'#5f5b4c'],[6.875,1.5,.5,.5,'#f6d27a'],[6.875,3,.5,.5,'#f6d27a'],[6.875,4.5,.5,.5,'#2c2b25'],[6.875,6,.5,.5,'#f6d27a'],[6.75,0,1,.75,'#d9473d']];
 }
 function spriteOf(i){const c=S.g[i];
-  if(c.k==='belt'){const d=beltDir(i);return['belt'+d,()=>['#3a382f',[].concat(d.includes('h')?[SPR.B]:[],d.includes('v')?[SPR.V]:[]),[]]]}
+  if(c.k==='sorter')return['sorter',()=>['#3a382f',[SPR.Z],[]]];if(c.k==='belt'){const d=beltDir(i);return['belt'+d,()=>['#3a382f',[].concat(d.includes('h')?[SPR.B]:[],d.includes('v')?[SPR.V]:[]),[]]]}
   const ch=SKEY[c.k];if(c.k==='field'){const b=c.soil>60?2:c.soil>25?1:0;return['field'+b+c.lv,()=>[SBG.F,[fieldRows(c)],lvDeco('field',c.lv)]]}
   if(B[c.k])return[c.k+c.lv,()=>[SBG[ch]||'#3a382f',[SPR[ch]],lvDeco(c.k,c.lv)]];
   return[c.k,()=>[SBG[ch]||'#3a382f',[SPR[ch]],[]]]}
@@ -692,9 +734,9 @@ function render(){
   if(bh!==lastBuild){lastBuild=bh;ORDER.forEach((t,k)=>{const el=$('build').children[k],c=costOf(t);el.className='pn bb'+(S.mode===t?' on':'')+(can(c)?'':' no');el.lastChild.textContent=costT(c)})}
   patch($('selP'),panel());
   const al=alert_();$('alP').className='alert'+(al?'':' ok');
-  patch($('alP'),al?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2c9c3" stroke-width="2" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v1"/></svg><div><b>${al[0]}</b> ${al[1]}</div>${al[2]?`<button data-act="${al[2][1]}">${al[2][0]}</button>`:''}`
-    :'<div><b style="color:#9cc25a">ALL QUIET.</b> The yard runs itself, even while you are away.</div>');
-  const tabHot={mkt:S.mkt.hit,rail:S.medals>=1&&!S.rail.on,research:count('institute')&&!S.cur,hire:S.strike||S.unrest>60||S.lm.pool.length>0&&S.w.length<L.cap,min:!!(S.insp||(S.bm&&(!S.bm.on||S.res[S.bm.k]>=S.bm.amt)))};
+  patch($('alP'),al?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2c9c3" stroke-width="2" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v1"/></svg><div><b>${al[0]}</b> ${al[1]}</div>${al[2]?(Array.isArray(al[2][0])?al[2]:[al[2]]).map(b=>`<button data-act="${b[1]}">${b[0]}</button>`).join(''):''}`
+    :S.tut>=0&&S.tut<TUT.length?`<div><b style="color:#e8b13a">STEP ${S.tut+1} OF ${TUT.length}:</b> ${TUT[S.tut][0]}. +50 ₡</div><button data-act="skip:" style="background:#57534a;color:#e4ddc8">Skip</button>`:'<div><b style="color:#9cc25a">ALL QUIET.</b> '+(S.ag?'Away goal: '+esc(S.ag.n)+'.':'The yard runs itself, even while you are away.')+'</div>');
+  const tabHot={mkt:S.mkt.hit,rail:S.medals>=1&&!S.rail.on,research:count('institute')&&!S.cur,hire:S.strike||S.unrest>60||S.lm.pool.length>0&&S.w.length<L.cap,min:!!((S.daily&&S.daily.o.some(o=>!o.done&&S.res[o.k]>=o.amt))||S.insp||(S.bm&&(!S.bm.on||S.res[S.bm.k]>=S.bm.amt)))};
   document.querySelectorAll('.tab').forEach(el=>{const t=el.dataset.tab;el.classList.toggle('hot',!!tabHot[t]);el.classList.toggle('on',t===(popFn&&$('pop').classList.contains('show')?popTab:'yard'))});
   if($('det').classList.contains('show'))renderDet();
   if(popFn&&$('pop').classList.contains('show')){const h=popFn();if(h!==lastPop){patch($('popIn'),h);lastPop=h}if($('railMap'))patch($('railMap'),railMap())}
@@ -723,6 +765,7 @@ function line(i){
   return B[c.k].d;
 }
 function alert_(){
+  if(S.ev){const E=EVS[S.ev.k];return[E.t.replace('{b}',S.ev.i>=0&&S.g[S.ev.i]&&B[S.g[S.ev.i].k]?B[S.g[S.ev.i].k].n.toLowerCase():'yard'),'Choose in time.',[[E.a[0],'ev:0'],[E.a[1],'ev:1']]]}
   if(S.strike)return['Strike!','Nothing moves until unrest falls.',['Calm them','tab:hire']];
   if(S.insp)return['Inspector at the gate.',`Found ${S.insp.why}. Decide within ${Math.ceil(S.insp.t/30)*30}s.`,['Deal','tab:min']];
   const st=L.huts.find(h=>!h.ok);if(st)return['Hut starved.','No belt reaches it from a plant or mine.',['Lay belt','mode:belt']];
@@ -804,6 +847,10 @@ function marketHTML(){const M=S.mkt,k=MK.k,reg=MK.reg,regs=['yard'].concat(Objec
   <div class="seg"><button class="btn${MK.side==='sell'?' on':''}" data-mk="side:sell">SELL</button><button class="btn${MK.side==='buy'?' on':''}" data-mk="side:buy">BUY</button></div>
   <div class="seg"><button class="btn" data-mk="amt:-">−</button><button class="btn" data-mk="amt:10">10</button><button class="btn" data-mk="amt:50">50</button><button class="btn" data-mk="amt:max">${MK.side==='sell'?'ALL':'MAX'}</button><button class="btn" data-mk="amt:+">+</button></div>
   <button class="btn" data-mk="go" style="width:100%">${MK.side==='sell'?'Sell':'Buy'} ${MK.amt} ${RN[k].toLowerCase()} for ${fmt(MK.amt*unit)} ₡</button>
+  <h3>FUTURES</h3><p>Promise ${MK.amt} ${RN[k].toLowerCase()} in 10 minutes at ${(S.mkt.p[k]*1.08).toFixed(2)} ₡ each (8% over today). Short deliveries pay a penalty.${M.rv?' Red Star Works is '+M.rv+'.':''}</p>
+  ${(M.fut||[]).map(f=>`<div class="dr"><span>${f.n} ${RN[f.k].toLowerCase()} at ${f.p.toFixed(2)} ₡</span><b>${mins(f.t+M.t-30)}</b></div>`).join('')}
+  <button class="btn${(M.fut||[]).length<3?'':' no'}" data-mk="fut">Sell ${MK.amt} forward</button>
+  <h3>AUTO-SELL</h3><div class="seg"><button class="btn${(S.auto||{})[k]==='full'?' on':''}" data-mk="auto:full">When store 90% full</button><button class="btn${(S.auto||{})[k]==='high'?' on':''}" data-mk="auto:high">When price +20%</button><button class="btn${!(S.auto||{})[k]?' on':''}" data-mk="auto:off">Off</button></div>
   <h3>PRICE ALERT</h3><p>${a?`Alerting when ${RN[k].toLowerCase()} goes ${a.dir>0?'above':'below'} ${a.p.toFixed(2)} ₡.`:'No alert set.'}</p>
   <div class="seg"><button class="btn" data-mk="al:up">Above +15%</button><button class="btn" data-mk="al:down">Below -15%</button><button class="btn" data-mk="al:off">Off</button></div>
   <p class="mut">Wage index x${S.lm.idx.toFixed(2)} · wages ${S.w.reduce((s,w)=>s+w.wage,0).toFixed(1)} ₡ a shift</p>
@@ -824,7 +871,8 @@ function railHTML(){const R=S.rail;
   ${!R.on?`<p>The Ministry grants a rail line for one medal. Medals come from five-year plans and reassignment. You have ${S.medals}.</p><button class="btn${S.medals>=1?'':' no'}" data-rl="open:">Open the rail line (1 medal)</button>`:
   Object.keys(REG).map(id=>{const g=REG[id],r=R.reg[id];return`<div class="dr"><span><b>${g.n}</b><small>${g.d}${r.laid?(g.out?' · '+fmt(r.stock)+' '+g.out+' waiting · train carries '+g.cap*(1+r.wag):' · train takes '+g.cap*(1+r.wag)+' darts a trip at '+sellP('darts','capital').toFixed(2)+' ₡'):''}</small></span>${
     !r.laid?`<button class="btn${can(g.track)?'':' no'}" data-rl="lay:${id}">Lay track ${costT(g.track)}</button>`:
-    (g.out?'':`<button class="btn" data-rl="exp:${id}">${r.exp?'Exporting':'Paused'}</button>`)+(r.wag<3?`<button class="btn${can({coupons:300*(r.wag+1)})?'':' no'}" data-rl="wag:${id}">Wagons ${300*(r.wag+1)} ₡</button>`:'')}</div>`}).join('')}
+    (g.out?'':(id==='port'?`<button class="btn" data-rl="good:${id}">Ship ${r.good}</button>`:'')+`<button class="btn" data-rl="exp:${id}">${r.exp?'Exporting':'Paused'}</button>`)+(r.fast?'':`<button class="btn${can({coupons:800,tar:20})?'':' no'}" data-rl="fast:${id}">Express 800 ₡ + 20 tar</button>`)+(r.wag<3?`<button class="btn${can({coupons:300*(r.wag+1)})?'':' no'}" data-rl="wag:${id}">Wagons ${300*(r.wag+1)} ₡</button>`:'')}</div>`}).join('')}
+  ${R.on&&Object.values(R.reg).some(r=>r.laid)?`<h3>TIMETABLE</h3>${Object.keys(REG).filter(id=>R.reg[id].laid).map(id=>{const r=R.reg[id],sp=(1+.5*r.wag)*(r.fast?1.6:1);return`<div class="dr"><span>${r.fast?'Express':'Freight'} to ${REG[id].n}<small>${REG[id].out?'brings '+REG[id].out:'takes '+(id==='port'?r.good:'darts')} · ${REG[id].cap*(1+r.wag)} a trip</small></span><b>${mins((1-r.trip)*60/sp)}</b></div>`}).join('')}`:''}
   <p class="mut">Linked regions also open their own prices on the exchange, so you can buy low in one and sell high in another.</p>
   `}
 function depotHTML(){return `<h2>STATE DEPOT</h2><p>The state buys at fixed prices for now. A floating market comes later.</p>`+
@@ -840,10 +888,12 @@ function hireHTML(){const M=S.lm,mx=Math.max(...M.hist,1.2),mn=Math.min(...M.his
   <h3>UNREST ${Math.round(S.unrest)}%${S.strike?' · STRIKE':''}</h3>${pb(S.unrest,100)}
   <div class="dr"><span><b>Rations</b><small>Hand out 20 darts: -15 unrest</small></span><button class="btn${S.res.darts>=20?'':' no'}" data-calm="rations">20 darts</button></div>
   <div class="dr"><span><b>Crackdown</b><small>-40 unrest, but every worker's lungs take +15 strain</small></span><button class="btn${S.res.tar>=5?'':' no'}" data-calm="crack">5 tar</button></div>
-  <h3>WORKFORCE (${S.w.length})</h3>${S.w.map((w,k)=>`<div class="dr"><span><b>${esc(w.n)}</b> · ${(TR[w.tr]||TR.steady).n}<small>${w.wage} ₡/shift · lungs ${Math.round(w.s/5)*5}%${w.s>=100?' WORN':''}</small></span><button class="btn" data-fire="${k}">${cf('fire'+k,'Fire')}</button></div>`).join('')}
+  <h3>WORKFORCE (${S.w.length})</h3>${S.w.map((w,k)=>`<div class="dr"><span><b>${esc(w.n)}</b> · ${(TR[w.tr]||TR.steady).n}<small>${vet(w)?'★'.repeat(vet(w))+' '+VN[vet(w)]+' · ':''}${w.wage} ₡/shift · lungs ${Math.round(w.s/5)*5}%${w.s>=100?' WORN':''}</small></span>${vet(w)===3?`<button class="btn" data-hon="${k}">Retire with medal</button>`:''}<button class="btn" data-fire="${k}">${cf('fire'+k,'Fire')}</button></div>`).join('')}
   `}
 function ministryHTML(){const P=S.plan,b=S.bm,I=S.insp;
+  const D=S.daily;
   return `<h2>THE MINISTRY</h2>
+  ${D&&D.o.length?`<h3>DAILY ORDERS · STREAK ${D.streak}</h3>${D.o.map((o,j)=>`<div class="dr"><span><b>${o.amt} ${RN[o.k].toLowerCase()}</b>${o.bm?' · black market':''}<small>${o.rew} ₡ · all three pay a ${100*(1+D.streak)} ₡ streak bonus</small></span>${o.done?'<b>DONE</b>':`<button class="btn${S.res[o.k]>=o.amt?'':' no'}" data-day="${j}">Deliver</button>`}</div>`).join('')}`:''}
   ${I?`<h3>INSPECTOR AT THE GATE</h3><p>They found ${I.why}. Decide within ${Math.ceil(I.t/10)*10}s or the fine is taken.</p><button class="btn${S.res.tar>=I.bribe?'':' no'}" data-insp="bribe">Bribe ${I.bribe} tar</button><button class="btn" data-insp="fine">Pay fine ${I.fine} ₡</button>`:''}
   <h3>FIVE-YEAR PLAN ${P.no} · ${Math.ceil(P.t/60)} MIN LEFT</h3><p>Reward ${P.reward} ₡ and a medal. Miss it and the Ministry takes back a plot.</p>
   ${P.tg.map(t=>`<div class="ql" style="color:#1c1b17"><span>${PK[t.k].n}</span><span>${fmt(Math.min(t.got,t.target))} / ${fmt(t.target)}</span></div>${pb(t.got,t.target)}`).join('')}
@@ -863,6 +913,7 @@ function helpHTML(){return `<h2>HOW IT WORKS</h2>
 <p><b>Smoko huts</b> need a belt or a plant or mine next to them. Workers smoke darts and leave <b>ash</b>. A <b>tar harvester</b> beside a hut collects <b>tar</b>.</p>
 <p>Hire workers at the <b>labour exchange</b>. They need beds and wages. Hungry, unpaid or smoggy workers get restless: a go-slow, then a <b>strike</b>. Worn-out workers can retire to a <b>compost yard</b> as fertiliser.</p>
 <p>Every building has levels 1 to 3. <b>Research</b> at an institute unlocks level 3 and new methods.</p>
+<p><b>Daily orders</b> and the <b>five-year plan</b> live in the Ministry. Sell ahead with <b>futures</b>, set <b>auto-sell</b>, and watch out for Red Star Works. Workers who stay become <b>veterans</b>.</p>
 <p>The <b>exchange</b> prices move every 30 seconds with the radio news. Buy low, sell high. Tap any resource up top for its chart. Earn a medal to open the <b>rail line</b> to new regions.</p>
 <p>The <b>Ministry</b> sets a shift quota and a five-year plan, sends inspectors, and lets you be reassigned to a new yard for medals. Black market contracts pay well but count as contraband. The yard keeps working while you're away (up to 8 hours).</p>
 <button class="btn" data-a="close">Back to work</button> <button class="btn" data-a="reset" style="background:#5a1f1a">${cf('reset','Start over')}</button>`}
@@ -872,21 +923,26 @@ function helpHTML(){return `<h2>HOW IT WORKS</h2>
   o.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>60){id==='pop'?hidePop():closeDet();render()}y0=null})});
 $('radio').addEventListener('click',()=>{show(logHTML);render()});
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-res],[data-mk],[data-rl],[data-rr],[data-tab],[data-act],[data-i],[data-b],[data-a],[data-u],[data-rc],[data-sell],[data-hire],[data-fire],[data-calm],[data-insp],[data-bm],[data-perk],[data-rs]');if(!el)return;
+  const el=e.target.closest('[data-hon],[data-day],[data-res],[data-mk],[data-rl],[data-rr],[data-tab],[data-act],[data-i],[data-b],[data-a],[data-u],[data-rc],[data-sell],[data-hire],[data-fire],[data-calm],[data-insp],[data-bm],[data-perk],[data-rs]');if(!el)return;
   const d=el.dataset,i=S.sel;
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+  if(d.hon){if(armed('hon'+d.hon))honour(+d.hon);render();return}
+  if(d.day){if(!dailyAct(+d.day))toast('Not enough yet');render();return}
   if(d.res){RR.k=d.res;popTab='yard';show(resHTML);render();return}
   if(d.rr){RR.rng=+d.rr;render();return}
   if(d.mk){const [k,v]=d.mk.split(':');
     if(k==='k')MK.k=v;else if(k==='side')MK.side=v;else if(k==='reg')MK.reg=v;
     else if(k==='amt'){const mx=MK.side==='sell'?Math.floor(S.res[MK.k]):Math.floor(Math.min(S.res.coupons/buyP(MK.k,MK.reg),capOf(MK.k)-S.res[MK.k]));
       MK.amt=v==='max'?Math.max(0,mx):v==='+'?MK.amt+10:v==='-'?Math.max(1,MK.amt-10):+v}
+    else if(k==='fut'){if(!future(MK.k,MK.amt))toast('Three contracts at most')}
+    else if(k==='auto'){S.auto=S.auto||{};if(v==='off')delete S.auto[MK.k];else S.auto[MK.k]=v}
     else if(k==='go'){const n=trade(MK.k,MK.side,MK.amt,MK.reg);toast(n?(MK.side==='sell'?'Sold ':'Bought ')+n+' '+RN[MK.k].toLowerCase():'Not enough')}
     else if(k==='al'){const p=S.mkt.p[MK.k];if(v==='off')delete S.mkt.al[MK.k];else S.mkt.al[MK.k]={dir:v==='up'?1:-1,p:p*(v==='up'?1.15:.85)}}
     else if(k==='trade'){MK.k=v;popTab='mkt';show(marketHTML);popTab='mkt'}
     render();return}
   if(d.rl){const [a,id]=d.rl.split(':');if(!railAct(a,id))toast(a==='open'?'Needs a medal from a five-year plan':'Not enough yet');render();return}
   if(d.tab){closeDet();if(d.tab==='yard'||(popTab===d.tab&&popFn))hidePop();else{popTab=d.tab;show(TABF()[d.tab]);popTab=d.tab}render();return}
-  if(d.act){const [k,v]=d.act.split(':');if(k==='tab'){popTab=v;show(TABF()[v]);popTab=v}else if(k==='mode'){S.mode=v;hidePop()}else if(k==='a'){popTab='mkt';show(marketHTML);popTab='mkt'}else if(k==='bm')bmAct(v);else if(k==='open')openDet(+v);render();return}
+  if(d.act){const [k,v]=d.act.split(':');if(k==='tab'){popTab=v;show(TABF()[v]);popTab=v}else if(k==='mode'){S.mode=v;hidePop()}else if(k==='a'){popTab='mkt';show(marketHTML);popTab='mkt'}else if(k==='bm')bmAct(v);else if(k==='ev')evPick(+v);else if(k==='skip'){S.tut=-1}else if(k==='open')openDet(+v);render();return}
   if(d.i!==undefined){const j=+d.i,c=S.g[j];
     if(c.k==='lock'){S.mode=null;S.sel=j}else if(false){const pc=plotCost();show(()=>`<h2>BUY PLOT</h2><p>Clear this plot for ${costT(pc)}?</p><button class="btn${can(pc)?'':' no'}" data-a="unlock" data-p="${j}">Buy for ${costT(pc)}</button><button class="btn" data-a="close">Not now</button>`)}
     else if(c.k==='empty'){if(S.mode){if(build(j,S.mode)){toast(B[S.mode].n+' built');if(!can(costOf(S.mode)))S.mode=null}}else toast('Pick something to build below')}
@@ -920,7 +976,10 @@ document.addEventListener('click',e=>{
   render();
 });
 
-const off=load();layout();initYard();render();
+const off=load();layout();initYard();if(S.tut===undefined)S.tut=S.shift>1||S.g.filter(c=>B[c.k]).length>4?-1:0;
+if(off&&S.ag){if(S.ag.got>=S.ag.t){gain('coupons',S.ag.r,undefined,'Away goal');radio('Away goal met: '+S.ag.n+'. +'+S.ag.r+' ₡.')}S.ag=null}
+function newAway(){const k=rnd(['tobacco','ash','darts']),t=Math.round(200*Math.pow(1.3,Math.min(10,S.shift-1)));S.ag={k,t,got:0,r:Math.round(t*STATE_PRICE[k]*2),n:'make '+t+' '+RN[k].toLowerCase()+' while you are away'}}
+if(!S.ag)newAway();render();
 if(off){const h=Math.floor(off.el/3600),m=Math.floor(off.el%3600/60),d=off.d.filter(([k,v])=>Math.abs(v)>=1);
   const msg='While you were away ('+(h?h+'h ':'')+m+'m): '+(d.map(([k,v])=>(v>0?'+':'-')+fmt(Math.abs(v))+' '+RN[k].toLowerCase()).join(', ')||'nothing changed')+'.';radio(msg);toast('Welcome back. Tap the radio for details.')}
 else if(!S.seen){S.seen=1;show(helpHTML)}
@@ -930,7 +989,7 @@ function tick(){const now=Date.now(),dt=Math.min(MAXOFF,(now-lastT)/1000);lastT=
 setInterval(tick,250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
-window.TarWorks={trade,railAct,marketHTML,railHTML,resHTML,night,capOf,get S(){return S},get L(){if(dirty)layout();return L},step,sim,build,unlock,upgrade,levelUp,demolish,spread,setRecipe,sell,retireIn,research,hire,fire,calm,
+window.TarWorks={future,evPick,dailyAct,honour,autoSell,TUT,vet,trade,railAct,marketHTML,railHTML,resHTML,night,capOf,get S(){return S},get L(){if(dirty)layout();return L},step,sim,build,unlock,upgrade,levelUp,demolish,spread,setRecipe,sell,retireIn,research,hire,fire,calm,
   refreshPool,inspect,bmAct,reassign,buyPerk,save,load,render,openDet,show,ministryHTML,hireHTML,researchHTML,costOf,orbs,acc:()=>acc,initYard};
 })();
 </script>
