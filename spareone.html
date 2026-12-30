@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spare One?</title>
-<meta name="description" content="Spare One?: walk a frozen street, talk darts out of strangers, and keep one lit with a handful of matches.">
+<meta name="description" content="Spare One?: walk a frozen street, talk darts out of strangers or play them for it, and get to the end with most of yourself.">
 <meta name="theme-color" content="#1b1613">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -83,6 +83,24 @@ button:disabled{opacity:.4;cursor:default}
 #start ul{margin:6px 0 10px;padding-left:18px}
 #start li{margin:3px 0}
 #start{align-items:center}
+#sky{top:auto;bottom:62px}
+.opts.duo{grid-template-columns:1fr 1fr}.opts.duo button{padding:7px 9px;font-size:15px;align-content:start;grid-template-columns:16px minmax(0,1fr)}.opts.duo small{font-size:13px;line-height:1.3}.opts.duo button:last-child:nth-child(odd){grid-column:1/3}
+#pt{position:absolute;left:10px;top:64px;display:flex;align-items:center;gap:2px;background:rgba(21,18,15,.86);padding:4px 7px;min-height:36px}
+#pt svg{width:20px;height:20px;display:block}#pt .no,.pr.no{opacity:.25}#pt b{font:700 16px Oswald,Impact,sans-serif;color:#7ad09a;margin-left:4px}
+#say{top:106px}
+.opts.long button{grid-template-columns:24px minmax(0,1fr)}.opts.long small{grid-column:2;text-align:left;color:#b3a283}.opts.long button:disabled small{color:#a3957a}
+.rule{color:#ffc845;margin:8px 0;font-size:15px}
+#bd{position:relative;width:min(310px,80vw,42vh);aspect-ratio:1;margin:4px auto;background:#221c19;touch-action:manipulation}
+#bd>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bd .c{position:absolute;padding:0;background:none;opacity:1}#bd .c:not(:disabled):hover{background:#ffffff0d}#bd .c.hint{box-shadow:inset 0 0 0 3px #9a6fc0}#bd .c.pk{background:#c4281c55}
+#bd .c.hole{background:#2e080a}#bd .c.salt{background:#5d5a52}#bd .c.ash{background:#35312d}#bd .c.sh{background:#000}#bd .c span{font-size:12px;color:#c9b992}
+.pc{position:absolute;pointer-events:none;transition:left .22s,top .22s,opacity .3s,transform .2s;display:grid;place-items:center}.pc svg{width:70%;height:70%}.pc.new{animation:pop .18s}.pc.old{opacity:.4}.pc.win{filter:brightness(1.35);transform:scale(1.14)}.pc.gone{opacity:0;transform:scale(.3)}
+@keyframes pop{from{transform:scale(1.7);opacity:0}}
+#bm{text-align:center;min-height:22px;margin:4px 0 6px;font-size:15px}#pw .pw{display:flex;gap:6px;flex-wrap:wrap}#pw .pw button{flex:1 1 30%;min-height:48px;padding:5px 8px;background:#3a302a;text-align:left;font-size:14px}#pw .pw .on{background:#7a2a1c}#pw small{display:block;color:#b3a283;font-size:13px}
+.pr{display:flex;gap:10px;align-items:center;margin:7px 0;font-size:14px}.pr svg{width:26px;height:26px;flex:none}.pr b{display:block;font-size:15px}#gm h3{font:700 18px Oswald,Impact,sans-serif;margin:14px 0 4px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:5px;margin:8px 0}.gl button{background:#39434a;padding:0;height:102px;overflow:hidden;display:grid;justify-content:center;opacity:1}.gl button:disabled{background:#241d19}.gl button:disabled i{filter:brightness(0);opacity:.6}.gl i{display:block;width:50.4px;height:99px;background-image:url(/img/spareone-people.png?v=3);image-rendering:pixelated}
+#start h2{margin:4px 0;font-size:26px}.go.alt{background:#3a302a;min-height:46px;font-size:18px}.go+.go{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.pc,.pc.new{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -90,6 +108,7 @@ button:disabled{opacity:.4;cursor:default}
   <div id="view">
     <canvas id="cv" aria-label="The street"></canvas>
     <div class="hud"><div id="nv"><div><span>Nerves</span><span id="nvt">0</span></div><span id="nvb"><i></i></span></div><div id="dist"><b id="dm">0 m</b><span id="blk">Block 1</span><div id="cn"></div></div></div>
+    <button id="pt" type="button" hidden></button>
     <div id="sky" hidden></div>
     <div id="say" role="status" hidden></div>
     <div class="tl"><button id="mus" type="button" aria-pressed="false" aria-label="Music"></button><button id="snd" type="button">Sound off</button><button id="walk" type="button">Stop</button></div>
@@ -100,8 +119,8 @@ button:disabled{opacity:.4;cursor:default}
     <div id="pocket" aria-label="Your pocket"></div>
     <div id="act"><button id="drag" type="button">DRAG</button><button id="mat" type="button">MATCH<small></small></button><button id="lig" type="button">LIGHTER<small></small></button><button id="cup" type="button">CUP<small>hold</small></button></div>
   </div>
-  <div class="ov" id="ask" role="dialog" aria-labelledby="aN" hidden><div class="pan"><div class="hd"><h2 id="aN"></h2><button id="aX" type="button">Walk on</button></div><div id="aT"></div><p id="aH" aria-live="polite"></p><p id="aR" hidden></p><div class="opts" id="aO"></div><button class="go" id="more" type="button" hidden>Continue</button></div></div>
-  <div class="ov" id="start"><div class="pan"><h1>Spare One?</h1><div id="intro"></div><button class="go" id="go" type="button">Start walking</button><a class="home" href="/">Home</a></div></div>
+  <div class="ov" id="ask" role="dialog" aria-labelledby="aN" hidden><div class="pan"><div class="hd"><h2 id="aN"></h2><button id="aX" type="button">Walk on</button></div><div id="aT"></div><p id="aH" aria-live="polite"></p><div id="gm" hidden></div><p id="aR" hidden></p><div class="opts" id="aO"></div><button class="go" id="more" type="button" hidden>Continue</button></div></div>
+  <div class="ov" id="start"><div class="pan"><h1>Spare One?</h1><div id="intro"></div><button class="go" id="ct" type="button" hidden></button><button class="go" id="go" type="button">Start walking</button><button class="go alt" id="lg" type="button">The ledger</button><a class="home" href="/">Home</a></div></div>
 </div>
 <script>
 "use strict";
@@ -516,9 +535,295 @@ const cv=$('cv'),G=cv.getContext('2d'),B=$('bar').getContext('2d');
 let W=360,H=400,HZ=150,HZ0=150,tilt=0,F=323,CX=180,best=0;
 try{best=+localStorage.getItem('spare-one-best')||0}catch(e){}
 let S;
-function fresh(){return{mode:'start',D:0,t:0,nerves:18,mouth:{len:70,lit:true,out:0},pocket:[{len:100},{len:35}],matches:5,fuel:6,coins:0,cup:false,walk:true,drag:0,cool:0,strike:null,
+function freshRun(){return{land:0,up:0,own:['tongue','eye','hand','ear','shadow','name'],got:[],heart:0,boards:0,evs:[],nextFire:135,nextEv:66,mode:'start',D:0,t:0,nerves:18,mouth:{len:70,lit:true,out:0},pocket:[{len:100},{len:35}],matches:5,fuel:6,coins:0,cup:false,walk:true,drag:0,cool:0,strike:null,
  ents:[],nextPed:10,nextGr:5,nextLamp:6,nextBin:22,nextKiosk:190,block:1,ask:null,said:0,smoked:0,bummed:0,found:0,asked:0,deck:[],met:{},gust:0,ph:R()*30,tar:0,coughs:0,pa:16,paN:R()*18|0,shake:0,sleet:false,exhale:0,cough:0,end:''}}
-S=fresh();
+S=null;
+/* ---------- the board under the talk ----------
+   Any stranger can be played for darts or for a piece of them. You put down embers, they put down teeth, and each stranger's body breaks one rule.
+   TRADE: id -> [rule, the piece they carry, what the piece does]. Written by tools/spareone/integrate.py from cast.txt. */
+const TRADE={"nurse":["twice","A spare arm","two"],
+"widow":["dark","One of her nine eyes","see"],
+"clerk":["mouth","His other mouth","eat"],
+"twinA":["apart","The left half of a grudge","swap"],
+"twinB":["slide","A sparrow's nest","start"],
+"magnate":["sink","An eel of good family","slip"],
+"gran":["follow","One warm egg","heart"],
+"spy":["dark","Somebody's unfinished face","charm"],
+"postie":["slide","Eleven inches of tongue","move"],
+"butler":["shove","A second head, for travelling","undo"],
+"conspir":["ring","A wire that hums","see"],
+"swimmer":["sink","A gill","gill"],
+"twitcher":["follow","A very small hand","purse"],
+"chef":["shove","A claw","eat"],
+"usher":["dark","An eye that shows pictures","see"],
+"grave":["ash","A pocket of his own dirt","salt"],
+"busker":["slide","A squeezing lung","lung"],
+"colonelw":["apart","A barnacle with rank","heart"],
+"tattoo":["swap","A rattler that moves about","move"],
+"inventor":["ring","A door for your head","undo"],
+"monk":["sink","A tentacle, vowed to silence","two"],
+"dealer":["swap","An eye in a sock","see"],
+"drunk":["sink","A cup of him","slip"],
+"exsmoker":["gobble","His other lung","lung"],
+"snowman":["twice","An arm meant for someone else","two"],
+"painter":["wide","A yard of neck","see"],
+"bouncer":["mouth","A door handle, still warm","slip"],
+"florist":["follow","A flower that knows you","start"],
+"trumpet":["shove","A swollen cheek","purse"],
+"teacher":["flip","A jar of what he was","gill"],
+"tourist":["swap","A face with room in it","charm"],
+"kidnapped":["gobble","A handcuff with a pulse","heart"],
+"sweeper":["straight","One of eight legs","move"],
+"actress":["swap","Her second-best face","charm"],
+"barber":["follow","A lock that bites","eat"],
+"plongeur":["twice","A hand with no one on it","two"],
+"mystic":["ring","An eye for the palm","see"],
+"builder":["straight","A length of pole, load-bearing","salt"],
+"mourner":["ash","A black tear","salt"],
+"fencer":["long","A blade, slightly used","eat"],
+"postcard":["sink","A wet letter","undo"],
+"goalie":["shot","A hole you can put things in","purse"],
+"lamplighter":["dark","A light for the brow","see"],
+"hitman":["gobble","Something from the case","eat"],
+"lotto":["mouth","A shelf inside","gill"],
+"editor":["dark","A black bar","slip"],
+"dogless":["follow","A very good nose","first"],
+"pilot":["ring","A propeller blade","move"],
+"santa2":["first","An antler","first"],
+"philos":["misere","A second opinion","undo"],
+"angler":["long","A lamp and some teeth","gill"],
+"dentist":["mouth","A wisdom tooth","eat"],
+"beekeeper":["follow","A thousand bees","two"],
+"dummy":["flip","A wooden jaw","swap"],
+"knees":["wide","An extra knee","move"],
+"midwife":["twice","An elbow, experienced","two"],
+"offal":["gobble","A pound of him","heart"],
+"bound":["wrap","A page of her back","undo"],
+"mapman":["wrap","A small coastline","lung"],
+"drainpriest":["sink","A sucker, blessed","swap"],
+"bones":["ash","A rib to spare","salt"],
+"candle":["long","An inch of wick","gill"],
+"crab":["straight","A claw, for shaking hands","first"],
+"tall":["wide","A long shadow","slip"],
+"mould":["block","A cap and some spores","start"],
+"clockman":["ring","A quarter turn of the key","undo"],
+"taxman":["gobble","A receipt with suckers","charm"],
+"mothman":["ash","A dusty wing","lung"],
+"within":["block","The old man inside him","heart"],
+"surgeon":["twice","A steady hand","two"],
+"goat":["misere","A horn","first"],
+"rider":["first","A spur that remembers a horse","lung"],
+"colour":["flip","A colour you can't name","swap"],
+"judge":["gobble","A worm of the court","eat"],
+"stack":["drop","The one at the bottom","two"],
+"whaler":["wrap","A bone from the inside","gill"],
+"late":["swap","Yourself","see"]};
+const RULE={
+mouth:['The middle square is a mouth. Nothing can be put there.',{hole:1}],
+straight:['Diagonals do not count.',{nodiag:1}],
+sink:['After each of their turns, everything sinks one row. The bottom row comes back at the top.',{sink:1}],
+slide:['After each of their turns, the wind moves everything one square right and round again.',{slide:1}],
+ring:['After each of their turns, the outside squares wind on one place, clockwise.',{ring:1}],
+twice:['They put down two on their first turn.',{twice:1}],
+misere:['Three in a row loses. Nothing burns out.',{mis:1}],
+drop:['Pieces fall to the bottom of the column.',{drop:1}],
+dark:['You only see the last tooth they put down. The rest are there in the dark.',{dark:1}],
+apart:['You may not put a piece beside your own last one. Corner to corner is allowed. The same goes for them.',{apart:1}],
+ash:['When a piece burns out, its square is ash for a turn. Nothing can go there.',{ash:1}],
+wrap:['Diagonals run off one side of the board and come in at the other.',{wrap:1}],
+shove:['A piece shoves its neighbours one square back, up, down and sideways. Off the edge is gone. Each side keeps four.',{shove:1,more:1}],
+flip:['Trap one of theirs between two of yours and it turns to your side. They can do the same.',{flip:1}],
+shot:['A bullet is going round the outside. It takes whatever is in the next square after each of their turns.',{shot:1}],
+long:['Their teeth last four turns. Your embers last three.',{long:1}],
+wide:['The board is four wide. It takes four in a row, and each side keeps five.',{n:4}],
+swap:['Every third turn, the oldest piece on each side changes sides.',{swap:1}],
+gobble:['Every third turn, they eat your oldest ember.',{gob:1}],
+first:['They always go first.',{first:1}],
+follow:['Each piece must touch the last one put down, corners too, if there is room.',{follow:1}],
+block:['A square of four takes it, as well as a row. Each side keeps four.',{block:1,more:1}]};
+const PART={tongue:['Your tongue','Without it you cannot ask what the rule is.'],eye:['Your good eye','Without it you cannot see which pieces are about to burn out.'],hand:['Your own hand','Without it you can use only one borrowed thing a board.'],ear:['Your ear','Without it you never hear them start, so they go first.'],shadow:['Your shadow','Without it traders charge you double.'],name:['Your name','The last of you. Lose it and the road keeps you.']};
+const POW={eat:['Eat a tooth','Take one of their teeth off the board.',1],move:['Move an ember','Pick up one of your embers and put it elsewhere.',1],two:['Put down two','Put down two embers in one turn.',1],swap:['Trade places','Swap one ember with one tooth.',1],salt:['Lay salt','Close an empty square for the rest of the board.',1],undo:['Take it back','Undo your last turn and theirs.',1],slip:['Slip away','Pay a dart and call the board even.',1],
+gill:['Slow burn','Your embers last one turn longer.'],see:['Second sight','The square they want is marked.'],heart:['Spare heart','The first part you lose on each stretch comes straight back.'],purse:['Deep pocket','One more dart from every win.'],lung:['Easy breath','Your darts burn a third slower.'],charm:['Honest face','One coin off anything under the counter.'],first:['Quick','You go first, whatever they say.'],start:['Seed','You start each board with an ember already down.']};
+S=freshRun();
+const LAND=[['Tobacco Row',[50,58,66]],['Boot Hill',[46,60,58]],['The Salt',[92,78,68]],['The Far Shore',[26,50,42]]],GATE=250;
+const BOSS=[{id:'judge',r:['gobble','straight','apart','gobble'],s:"Four hundred of us find you guilty. The charge is walking about with everything still on. Put something on the table."},{id:'stack',r:['drop','follow','shove','drop'],s:"TOLL. There's a toll. THERE'S THREE OF US SO IT'S THREE BOARDS. *first to two, Alan.* FIRST TO TWO."},{id:'whaler',r:['wrap','sink','wide','sink'],s:"It let me out to find it a smaller man. You'd do. I'm sorry for it. I'll play you fair, it only watches."},{id:'late',r:['swap','flip','dark','swap'],s:"There you are. I got here first in the end. I've kept hold of everything you dropped. Shall we see which of us goes on?"}];
+const WINL=["Well, that's the leg of the matter gone.","It was only on loan to me. It was only ever on loan.","Fair is fair. Fair has always been the trouble.","Take it, then. It never liked me.","You've done this before. Not you. Somebody in you.","I felt that. I felt that in the old place.","Hm. The dirt likes you. I'd watch that.","I'll grow another. I always do. That's the horror of it.","Good. Good. I'd nowhere to put it anyhow.","My mother said I'd lose to a stranger. She was very specific about the hat."];
+const LOSL=["Hold still. It comes off easier than you'd think.","Oh, that's warm. You've kept it lovely.","I'll wear it Sundays.","There. You'll walk lighter.","Don't look so. You weren't using all of it.","It's asking for you already. It'll settle.","I've a drawer for these.","You'll see it about. Do wave.","That fits. Would you look at that. That fits.","Same time tomorrow? You've a good few left."];
+const DRAWL=["Nobody's. We'll let the dirt have it. Here, have one.","Even. I hate even. Even is how it started.","Call it a night. It already calls us one."];
+const EV=[
+['The dry well','drainpriest','There is a well at the side of the road with no bucket. Something down there says your name the way your mother said it.',[['Drop a dart down',1,[[3,'d-1 g','A long quiet. Then something comes up hand over hand, puts a thing in your palm, and goes back down.'],[2,'d-1 d4','It has quit. It sends up all it had left.']]],['Answer it',0,[[2,'p-','It only wanted to hear your voice. It wanted it a good deal.'],[2,'p+','It says: you dropped this. You had not known you had.'],[1,'d3','It laughs and laughs. Three darts come up on the laugh.']]],['Walk on',0,[[1,'','It says goodbye. It says it in your voice.']]]]],
+['A hanging, no one on it','grave','A gallows with a good rope and a queue of boots beneath it. The boots are all your size.',[['Try a pair',0,[[2,'d3','There were darts in the toe. There was a toe in the toe.'],[2,'u','They know the way. Something you carry sits easier.'],[1,'p-','They walk off with you a while. They stop when they have what they came for.']]],['Cut down the rope',0,[[3,'d2','A crow pays you two darts to put it back.'],[1,'g','Something had been holding on to the other end.']]]]],
+['Stagecoach, stopped','kidnapped','The horses are gone and the harness is still full. Inside, someone is breathing in time with the wheels.',[['Open the door',0,[[2,'duel','He was waiting for somebody to play with.'],[2,'d4','Only luggage. The luggage begs you to take four darts and shut the door.']]],['Take the lamps',0,[[3,'d2','Two darts from the coachman\'s box. He was in the box as well.'],[1,'d-1','One of the lamps was an eye. It wanted paying.']]]]],
+['Barber, open late','barber','A chair in the middle of the road. A clean towel. He says he does teeth, hair, and regrets.',[['A trim',2,[[1,'d-2 p+','He sweeps up and holds something out. Is this yours? It is. It is.']]],['Teeth',0,[[1,'g d-1','He has one left over from the last man. It takes at once.']]],['Regrets',0,[[1,'g- d5','He takes something of someone else\'s off you. You feel more like yourself. He pays five for it.']]]]],
+['The horse','rider','A saddled horse is standing in the road with its back to you. It has been crying.',[['Speak to it',0,[[3,'d3','It cannot say what it saw. It lets you have what was in the saddlebag.'],[1,'n','It walks on ahead of you till dark, and does not look round, and is gone.']]],['Get on',0,[[2,'skip','It carries you a day in an hour. It never once looks at you.'],[1,'p-','You come to on the ground. There is less of you, and the horse is chewing.']]]]],
+['A child selling teeth','dummy','She has a tray round her neck, very neat. She says they are all found. She says finders is allowed.',[['Buy one',3,[[1,'d-3 g','It hums in your pocket. By morning it is not in your pocket.']]],['Ask where she finds them',0,[[2,'d2','She shows you. She gives you two darts not to tell the dentist.'],[2,'duel','She points behind you. He has come for his tray.']]]]],
+['Church, inside out','monk','The pews are on the outside and the weather is in. They are at the hymn. There is a space left for you, the exact shape.',[['Sit down',0,[[2,'p+','You are missed, they sing. You are missed. Something that was yours comes down the row, hand to hand.'],[1,'d-2','The plate comes round. It does not leave till it is fed.']]],['Take the plate',0,[[2,'d5','Five darts and a button. God was looking the other way. He generally is.'],[2,'p-','It was not a plate. It was a hand, held flat.']]]]],
+['The photographer','usher','He says hold still. He says he can put anything back that the light has a copy of.',[['Hold still',0,[[1,'p+','There is a white flash and a smell like a struck horse. You count yourself and get one more.'],[1,'p-','He is so sorry. It has come out beautifully. It has come out altogether.']]],['Ask for a different man',2,[[1,'d-2 u','You look better in it. Something you carry looks better too.']]]]],
+['Campfire, no one','bones','The fire is lit and the beans are hot and there are seven hats on seven sticks. One is yours.',[['Eat',0,[[3,'d2','You find two darts in the beans. You find a wedding ring as well and leave it be.'],[1,'g','One of the beans was not a bean.']]],['Take your hat back',0,[[2,'p+','There was some of you still in it.'],[1,'duel','Then the stick stands up.']]]]],
+['The ferryman, no river','whaler','He has the boat up on the dry stones and he is rowing. He says he is making good time.',[['Get in',1,[[1,'d-1 skip','You look up and the country is different. He has blisters. He will not take a second dart.']]],['Tell him',0,[[2,'d3','He stops. He looks over the side a long time. He gives you his darts and asks to be left.'],[1,'n','He says, who told you that. He says, who have you been talking to.']]]]],
+['A telegram for you','postie','It has been carried a long way in a mouth. It is addressed to what is left of you.',[['Read it',0,[[2,'d4','DO NOT COME STOP. WE HAVE COME INSTEAD STOP. Four darts enclosed.'],[1,'p-','It says SIGN HERE. You sign. It keeps the hand\'s worth.'],[1,'u','It is instructions. You had been wearing it upside down.']]],['Send it back',0,[[1,'n','It is already on its way to you again.']]]]],
+['Your own grave','grave','It is well kept. Somebody has been leaving darts on it. The date is not today\'s, but it is not far off.',[['Take the darts',0,[[3,'d4','They are good ones. You always did have taste.'],[1,'p-','A hand comes up and shakes yours. It was so pleased to meet you. It did not let go of all of it.']]],['Leave one',1,[[1,'d-1 p+','You feel remembered. It is a warm feeling and it has a shape and the shape is yours.']]]]]];
+const Bd=(()=>{
+const OUT=[0,1,2,5,8,7,6,3],LC={},N=R=>R.n||3;
+function lines(R){const n=N(R),k=n+'|'+(R.nodiag||0)+(R.wrap||0)+(R.block||0);if(LC[k])return LC[k];const L=[],r=[...Array(n).keys()];
+ if(R.block){for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++)L.push([y*n+x,y*n+x+1,y*n+n+x,y*n+n+x+1])}
+ {for(const y of r){L.push(r.map(x=>y*n+x));L.push(r.map(x=>x*n+y))}
+  if(!R.nodiag)for(const s of R.wrap?r:[0]){L.push(r.map(y=>y*n+(y+s)%n));L.push(r.map(y=>y*n+(2*n-1-y-s)%n))}}
+ return LC[k]=L}
+const life=(p,R)=>R.mis?99:(N(R)===4?5:R.more?4:3)+(p?(R.long||0):(R.gill||0));
+const fresh=()=>({q:[[],[]],ash:[],salt:[],last:[-1,-1],any:-1,r:0,sh:0});
+const copy=b=>({q:[b.q[0].slice(),b.q[1].slice()],ash:b.ash.map(a=>a.slice()),salt:b.salt.slice(),last:b.last.slice(),any:b.any,r:b.r,sh:b.sh});
+const has=(q,c)=>{for(const v of q)if((v&15)===c)return true;return false};
+const shut=(b,c,R)=>(R.hole&&c===(N(R)===4?-1:4))||b.salt.includes(c)||b.ash.some(a=>a[0]===c)||(R.shot&&OUT[b.sh]===c);
+const isFree=(b,c,R)=>!has(b.q[0],c)&&!has(b.q[1],c)&&!shut(b,c,R);
+function legal(b,p,R){const n=N(R);let f=[];
+ if(R.drop){for(let x=0;x<n;x++){let g=-1;for(let y=0;y<n;y++){if(isFree(b,y*n+x,R))g=y*n+x;else break}if(g>=0)f.push(g)}return f}
+ for(let c=0;c<n*n;c++)if(isFree(b,c,R))f.push(c);
+ let g=f;const near=(a,c,o)=>{const dx=Math.abs(a%n-c%n),dy=Math.abs((a/n|0)-(c/n|0));return o?dx+dy===1:Math.max(dx,dy)===1};
+ if(R.apart&&b.last[p]>=0&&has(b.q[p],b.last[p]))g=f.filter(c=>!near(b.last[p],c,1));
+ if(R.follow&&b.any>=0)g=g.filter(c=>near(b.any,c,0));
+ return g.length?g:f}
+function settle(b,R){const n=N(R);for(let x=0;x<n;x++)for(let y=n-2;y>=0;y--)for(const q of b.q){const i=q.findIndex(v=>(v&15)===y*n+x);if(i<0)continue;let t=y;while(t+1<n&&isFree(b,(t+1)*n+x,R))t++;q[i]=(q[i]&~15)|(t*n+x)}}
+function lay(b0,p,c,R,id){const b=copy(b0),n=N(R),q=b.q,X=c%n,Y=c/n|0;q[p].push((id||0)*16+c);
+ if(R.shove)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=X+dx,y=Y+dy;if(x<0||y<0||x>=n||y>=n)continue;const m=y*n+x;for(const s of[0,1]){const i=q[s].findIndex(v=>(v&15)===m);if(i<0)continue;const u=x+dx,w=y+dy;if(u<0||w<0||u>=n||w>=n)q[s].splice(i,1);else if(isFree(b,w*n+u,R))q[s][i]=(q[s][i]&~15)|(w*n+u);break}}
+ if(R.flip)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const u=X+2*dx,w=Y+2*dy;if(u<0||w<0||u>=n||w>=n||!has(q[p],w*n+u))continue;const m=(Y+dy)*n+X+dx,i=q[1-p].findIndex(v=>(v&15)===m);if(i>=0)q[p].splice(q[p].length-1,0,q[1-p].splice(i,1)[0])}
+ while(q[p].length>life(p,R)){const v=q[p].shift();if(R.ash)b.ash.push([v&15,p?2:1])}
+ if(R.drop)settle(b,R);b.last[p]=b.any=c;return b}
+function turn(b0,R){const b=copy(b0),n=N(R);b.r++;b.ash=b.ash.map(a=>[a[0],a[1]-1]).filter(a=>a[1]>0);const mv=f=>{b.q=b.q.map(q=>q.map(v=>(v&~15)|f(v&15)));b.any=b.any<0?-1:f(b.any);b.last=b.last.map(c=>c<0?-1:f(c))};
+ if(R.sink)mv(c=>(c+n)%(n*n));if(R.slide)mv(c=>(c/n|0)*n+(c%n+1)%n);if(R.ring)mv(c=>{const i=OUT.indexOf(c);return i<0?c:OUT[(i+1)%8]});
+ if(R.shot){b.sh=(b.sh+1)%8;const k=OUT[b.sh];b.q=b.q.map(q=>q.filter(v=>(v&15)!==k))}
+ if(b.r%3===0){if(R.swap&&b.q[0].length&&b.q[1].length){const a=b.q[0].shift(),c=b.q[1].shift();b.q[0].push(c);b.q[1].push(a)}if(R.gob)b.q[0].shift()}
+ const on=c=>has(b.q[0],c)||has(b.q[1],c);b.salt=b.salt.filter(c=>!on(c));b.ash=b.ash.filter(a=>!on(a[0]));return b}
+const row=(q,R)=>lines(R).find(l=>l.every(c=>has(q,c)));
+function won(b,R,p){for(const s of[p,1-p])if(row(b.q[s],R))return R.mis?1-s:s;return null}
+function leaf(b,p,R){let v=0;for(const l of lines(R)){let a=0,z=0;for(const c of l){if(has(b.q[p],c))a++;else if(has(b.q[1-p],c))z++;else if(b.salt.includes(c)||(R.hole&&c===4)){a=z=0;break}}if(a&&!z)v+=a*a;else if(z&&!a)v-=z*z}return(R.mis?-v:v)/200}
+function step(b,p,c,R){let x=lay(b,p,c,R),w=won(x,R,p);if(w===null&&p===1){x=turn(x,R);w=won(x,R,1)}return[x,w]}
+function seek(b,p,R,d,A,B){if(!d)return leaf(b,p,R);const f=legal(b,p,R);if(!f.length)return 0;let best=-1e3;for(const c of f){const[x,w]=step(b,p,c,R),v=w===p?100+d:w!==null?-100-d:-seek(x,1-p,R,d-1,-B,-A);if(v>best)best=v;if(v>A)A=v;if(A>=B)break}return best}
+function pick(b,p,R,d,e){const f=legal(b,p,R);if(!f.length)return-1;if(Math.random()<e)return f[Math.random()*f.length|0];let best=-1e9,o=[];for(const c of f){const[x,w]=step(b,p,c,R);let v=w===p?1e3:w!==null?-1e3:-seek(x,1-p,R,d-1,-1e3,1e3);v=Math.round(v*100);if(v>best){best=v;o=[c]}else if(v===best)o.push(c)}return o[Math.random()*o.length|0]}
+const SKEW={"mouth": 0.13, "straight": 0.02, "sink": 0.25, "slide": 0.25, "ring": 0.29, "twice": 0.06, "misere": 0.4, "drop": 0.4, "dark": -0.07, "apart": 0.25, "ash": -0.12, "wrap": 0.06, "shove": 0.11, "flip": 0.4, "shot": -0.05, "long": 0.4, "wide": 0.25, "swap": -0.12, "gobble": -0.07, "first": 0.27, "follow": 0.22, "block": -0.12};
+const flags=(rs,g)=>Object.assign({},...rs.map(r=>RULE[r][1]),g?{gill:1}:{});
+return{fresh,copy,has,isFree,legal,settle,lay,turn,row,won,pick,flags,life,N,OUT,SKEW}})();
+const PXA='shape-rendering="crispEdges" aria-hidden="true"';
+const[EMB,TOO,IC]=(()=>{const EMB=`<svg viewBox="0 0 9 9" ${PXA}><path fill="#6a1c0c" d="M3 0h3v1h2v2h1v3H8v2H6v1H3V8H1V6H0V3h1V1h2z"/><path fill="#d8541c" d="M3 1h3v1h1v1h1v3H7v1H6v1H3V7H2V6H1V3h1V2h1z"/><path fill="#ffc45c" d="M3 3h3v3H3z"/></svg>`,TOO=`<svg viewBox="0 0 9 9" ${PXA}><path fill="#7c6c4c" d="M1 0h7v1h1v4H8v4H6V6H3v3H1V5H0V1h1z"/><path fill="#efe4c0" d="M2 1h5v1h1v2H7v3H6V5H3v2H2V4H1V2h1z"/><path fill="#c9b98c" d="M4 2h1v2H4z"/></svg>`;
+const pix=(s,c)=>{const w=s[0].length;let p='';s.forEach((r,y)=>[...r].forEach((k,x)=>{if(c[k])p+=`<path fill="${c[k]}" d="M${x} ${y}h1v1h-1z"/>`}));return`<svg viewBox="0 0 ${w} ${s.length}" ${PXA}>${p}</svg>`};
+const K={r:'#c0402e',d:'#7a1c18',b:'#ecdcb4',s:'#c9a294',k:'#0c0a09',y:'#ffc845',g:'#8a8478',v:'#5c4a78',w:'#fff',n:'#6a3f20'};
+const IC={tongue:pix(['..rrrr..','.rrrrrr.','.rrddrr.','.rrddrr.','.rrddrr.','.rrrrrr.','..rrrr..','...rr...'],K),eye:pix(['........','..bbbb..','.bbrrbb.','bbrkkrbb','bbrkkrbb','.bbrrbb.','..bbbb..','........'],K),hand:pix(['..s.s...','.ss.s.s.','.ss.s.s.','.sssssss','sssssss.','.ssssss.','..ssss..','..rrrr..'],K),ear:pix(['..ssss..','.ss..ss.','.s.ss.s.','.s.s..s.','.ss.s.s.','..s..ss.','..s.ss..','..sss...'],K),shadow:pix(['...vv...','..vvvv..','...vv...','.vvvvvv.','.v.vv.v.','...vv...','..v..v..','.vv..vv.'],K),name:pix(['bbbbbbb.','b.....b.','b.kkk.b.','b.....b.','b.kk..b.','b.....b.','b.kkk.b.','bbbbbbb.'],K),
+camp:pix(['....y...','...yy...','..yrry..','..rrrr..','.rryyrr.','.rrwwrr.','nnnrrnnn','.nnnnnn.'],K),shop:pix(['..yyyy..','.y....y.','..nnnn..','.nnnnnn.','.nybbyn.','.nbyybn.','.nnnnnn.','..nnnn..'],K),event:pix(['..bbbb..','.bb..bb.','.....bb.','....bb..','...bb...','........','...bb...','...bb...'],K)};
+return[EMB,TOO,IC]})();
+let LG={met:{},runs:0,wins:0,ends:[],road:0};try{Object.assign(LG,JSON.parse(localStorage.getItem('spare-one-ledger'))||{})}catch(e){}
+const bank=()=>{try{localStorage.setItem('spare-one-ledger',JSON.stringify(LG))}catch(e){}},PBY=Object.fromEntries(PEOPLE.map(p=>[p[0],p]));
+const isBoss=i=>BOSS.some(b=>b.id===i),any=a=>a[R()*a.length|0],mix=a=>a.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const own=k=>S.own.includes(k),gr=p=>S.got.find(g=>g.p===p),lost=()=>Object.keys(PART).filter(k=>!own(k)),low=t=>/^Yourself/.test(t)?t:t[0].toLowerCase()+t.slice(1);
+const whole=n=>{let k=0;for(let i=0;i<n;i++)if(give(100))k++;S.bummed+=k;return k};
+const pay=n=>{for(let i=0;i<n;i++)S.pocket.pop()};
+function lose(k){if(gr('heart')&&S.heart<=S.land){S.heart=S.land+1;return PART[k][0]+' goes, and the spare heart goes after it and brings it back. Not again on this stretch.'}S.own=S.own.filter(x=>x!==k);return PART[k][0]+(k==='name'?' is gone. You feel it go.':' is theirs now.')}
+function gain(){const g=lost();if(!g.length)return'';const k=any(g);S.own=Object.keys(PART).filter(x=>own(x)||x===k);return PART[k][0]+' is yours again.'}
+const Game=(()=>{
+const{fresh,copy,has,isFree,legal,settle,lay,turn,row,won,pick,flags,life,N,OUT,SKEW}=Bd;let D=null,ids=1,tok=0,then=null;
+const later=(f,t)=>{const k=++tok;setTimeout(()=>{if(k===tok)f()},t)},mine=p=>!D.o.free&&gr(p);
+/* one panel for everything that is not plain talk */
+function room(t,line,list,rule){tok++;S.mode='ask';S.cup=false;$('say').hidden=true;$('aN').textContent=t;$('aH').hidden=!line;$('aH').textContent=line||'';$('aT').hidden=$('aX').hidden=true;$('gm').hidden=!rule;$('gm').innerHTML=rule?'<p class="rule"></p>':'';if(rule)$('gm').firstChild.textContent=rule;btns(list||[],true);if(!list)$('aO').hidden=true;$('ask').hidden=false;$('ask').firstElementChild.scrollTop=0}
+function card(line,got,bad,f){$('gm').hidden=true;$('aH').hidden=false;$('aT').hidden=true;then=f||null;ending(line,got,bad)}
+const more=()=>{if(then){const f=then;then=null;f();return true}};
+const ruleText=o=>own('tongue')||o.free?o.r.map(r=>RULE[r][0]).join(' '):'You have no tongue to ask the rule with. Watch the board.';
+const EXTRA=['straight','first','long','dark','apart'],BAR={wide:['straight','long','dark'],block:['straight'],wrap:['straight'],misere:['first','long','straight'],follow:['apart'],twice:['first'],swap:['long']};
+function rules(e){if(!e.r){const r0=TRADE[e.id][0],x=EXTRA.filter(k=>k!==r0&&!(BAR[r0]||[]).includes(k)),n=[0,.12,.3,.45][S.land]+(e.mood<0?.25:0);e.r=[r0];if(R()<n)e.r.push(any(x))}return e.r}
+const shaky=()=>!S.pocket.length&&!(S.mouth&&S.mouth.lit);
+function stake(e,o){o=o||{id:e.id,r:rules(e),elite:e.mood<0};o.e=e;const k=S.own.length>1?S.own.filter(x=>x!=='name'):S.own;
+ room(e.p[1],o.line||(o.elite?'A mean one. Beat me and you can have the darts and the piece both.':'You\'d play me for it? Put something on the ground, then. Something of yours.'),k.map(x=>['Put up '+low(PART[x][0]),PART[x][1],()=>{o.stake=x;duel(o)}]),(o.boss?'First to two boards. The first: ':'')+ruleText(o)+(shaky()?' You\'ve nothing to smoke, so your hands shake and they go first.':''));
+ $('aO').classList.add('duo');if(!o.boss)$('aX').hidden=false}
+function duel(o){D={o,w:[0,0],ri:0,uses:{},total:0};if(!o.free)for(const g of S.got)if(POW[g.p][2])D.uses[g.p]=g.u;board()}
+function board(){const o=D.o;tok++;if(o.rs)o.r=[o.rs[D.ri%o.rs.length]];D.R=flags(o.r,mine('gill'));D.b=fresh();D.b.sh=R()*8|0;D.busy=true;D.mode='';D.from=null;D.two=0;D.f1=true;D.end=undefined;D.hist=[];D.seen=null;
+ if(mine('start'))D.b=lay(D.b,0,any(legal(D.b,0,D.R)),D.R,ids++);
+ const rd=LG.road||0,lv=o.free?1:S.land+rd;D.e=Math.max(.02,[.2,.13,.09,.06][Math.min(3,lv)]-(o.elite?.05:0)-(o.boss?[-.16,-.07,0,.04][S.land]:0)-(o.free?0:rd*.02)+(SKEW[o.r[0]]||0));D.d=N(D.R)===4?2:(lv>1||o.elite?3:2)+(D.R.shot||D.R.swap?1:0);
+ $('aH').hidden=$('aO').hidden=$('aX').hidden=$('aT').hidden=$('aR').hidden=$('more').hidden=true;$('gm').hidden=false;$('gm').innerHTML='<p class="rule"></p><div id="bd"></div><p id="bm" role="status"></p><div id="pw"></div>';$('gm').firstChild.textContent=(o.rs?'You '+D.w[0]+', them '+D.w[1]+'. ':'')+ruleText(o);grid();
+ if(!mine('first')&&(D.R.first||(!o.free&&(shaky()||!own('ear'))))){tell('They go first.');later(foe,800)}else{D.busy=false;tell('Your move.')}draw()}
+const tell=t=>{if($('bm'))$('bm').textContent=t};
+function grid(){const n=N(D.R),u=100/n,W=[];const j=()=>(Math.random()-.5)*1.4;for(let i=1;i<n;i++){W.push(`<path d="M${i*u+j()} 3L${i*u+j()} 50L${i*u+j()} 97M3 ${i*u+j()}L50 ${i*u+j()}L97 ${i*u+j()}"/>`)}
+ $('bd').innerHTML=`<svg viewBox="0 0 100 100"><g fill="none" stroke="#d8ccb0" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="7 .8 3 .5" opacity=".8">${W.join('')}</g></svg>`+[...Array(n*n).keys()].map(c=>`<button type="button" class="c" data-c="${c}" style="left:${c%n*u}%;top:${(c/n|0)*u}%;width:${u}%;height:${u}%"></button>`).join('');$('bd').querySelectorAll('.c').forEach(e=>e.onclick=()=>tap(+e.dataset.c));D.el={}}
+function draw(){const b=D.b,R=D.R,n=N(R),u=100/n,done=D.end!==undefined,lg=!D.busy&&!done&&!D.mode?legal(b,0,R):[],eye=D.o.free||own('eye'),wl=done&&D.end!==null?(row(b.q[0],R)||row(b.q[1],R)||[]):[];
+ const hint=mine('see')&&!D.busy&&!done&&!D.mode?(D.seen??=pick(b,1,R,2,0)):-1;
+ $('bd').querySelectorAll('.c').forEach(e=>{const c=+e.dataset.c,p=has(b.q[0],c)?0:has(b.q[1],c)?1:-1,hole=R.hole&&c===4,salt=b.salt.includes(c),ash=b.ash.some(a=>a[0]===c),sh=R.shot&&OUT[b.sh]===c;let ok=false;
+  if(!D.busy&&!done){if(!D.mode)ok=R.drop?lg.some(g=>g%n===c%n):lg.includes(c);else if(D.mode==='eat')ok=p===1;else if(D.mode==='move')ok=D.from===null?p===0:isFree(b,c,R);else if(D.mode==='swap')ok=D.from===null?p===0:p===1;else if(D.mode==='salt')ok=isFree(b,c,R)}
+  e.disabled=!ok;e.className='c'+(hole?' hole':'')+(salt?' salt':'')+(ash?' ash':'')+(sh?' sh':'')+(D.from===c?' pk':'')+(c===hint?' hint':'');const dk=R.dark&&p===1&&!done&&c!==(b.q[1][b.q[1].length-1]&15);
+  e.innerHTML=hole?'<span>mouth</span>':salt?'<span>salt</span>':ash?'<span>ash</span>':sh?'<span>bullet</span>':'';e.setAttribute('aria-label','Row '+((c/n|0)+1)+', column '+(c%n+1)+(p===0?', ember':p===1?(dk?', dark':', tooth'):hole?', mouth':salt?', salt':ash?', ash':sh?', bullet':', empty'))});
+ const live=new Set();b.q.forEach((q,p)=>q.forEach((v,i)=>{const id=v>>4,c=v&15;live.add(id);let e=D.el[id];if(!e){e=document.createElement('div');e.className='pc new';$('bd').appendChild(e);D.el[id]=e;e.p=-1}if(e.p!==p){e.innerHTML=p?TOO:EMB;e.p=p}
+  e.style.cssText=`left:${c%n*u}%;top:${(c/n|0)*u}%;width:${u}%;height:${u}%`;const dk=R.dark&&p===1&&!done&&i<q.length-1;if(dk)e.style.opacity=0;e.classList.toggle('old',!done&&eye&&!R.mis&&i===0&&q.length===life(p,R));e.classList.toggle('win',wl.includes(c)&&has(q,wl[0]))}));
+ for(const id in D.el)if(!live.has(+id)){const e=D.el[id];delete D.el[id];e.classList.add('gone');setTimeout(()=>e.remove(),320)}
+ if(done)return;const lim=!D.o.free&&!own('hand')&&D.total>0,a=S&&!D.o.free?S.got.filter(g=>POW[g.p][2]):[];
+ $('pw').innerHTML=a.length?`<div class="pw">${a.map(g=>{const u=D.uses[g.p],no=D.busy||!u||lim||(g.p==='eat'&&!b.q[1].length)||((g.p==='move'||g.p==='swap')&&!b.q[0].length)||(g.p==='swap'&&!b.q[1].length)||(g.p==='undo'&&!D.hist.length)||(g.p==='slip'&&!S.pocket.length)||(g.p==='two'&&D.two);return`<button type="button" data-p="${g.p}" class="${D.mode===g.p?'on':''}" ${no?'disabled':''}>${POW[g.p][0]}<small>${lim?'one hand short':u?u+(u>1?' uses':' use'):'spent'}</small></button>`}).join('')}</div>`:'';
+ $('pw').querySelectorAll('button').forEach(e=>e.onclick=()=>use(e.dataset.p))}
+const spend=p=>{D.uses[p]--;D.total++;D.mode='';D.from=null;D.seen=null;beep(180,.2,.05,520)};
+function use(p){if(D.mode===p){D.mode='';D.from=null;tell('Your move.');return draw()}
+ if(p==='two'){spend(p);D.two=1;tell('Two hands ready. Put down two.');return draw()}
+ if(p==='undo'){D.b=D.hist.pop();spend(p);tell('It never happened. You remember it, though.');return draw()}
+ if(p==='slip'){spend(p);pay(1);return end(null)}
+ D.mode=p;D.from=null;tell({eat:'Tap the tooth to eat.',move:'Tap the ember to move.',swap:'Tap one of your embers.',salt:'Tap an empty square to close it.'}[p]);draw()}
+function tap(c){if(D.busy||D.end!==undefined)return;const b=D.b,R=D.R,n=N(R);
+ if(D.mode){const m=D.mode,nb=copy(b);if((m==='move'||m==='swap')&&D.from===null){D.from=c;tell(m==='move'?'Now where?':'Now one of theirs.');return draw()}
+  if(m==='eat')nb.q[1]=nb.q[1].filter(v=>(v&15)!==c);if(m==='salt')nb.salt.push(c);if(m==='move'){nb.q[0]=nb.q[0].map(v=>(v&15)===D.from?(v&~15)|c:v)}
+  if(m==='swap'){const f=D.from;nb.q[0]=nb.q[0].map(v=>(v&15)===f?(v&~15)|c:v);nb.q[1]=nb.q[1].map(v=>(v&15)===c?(v&~15)|f:v)}
+  if(R.drop)settle(nb,R);D.b=nb;spend(m);const w=won(nb,R,0);if(w!==null)return end(w);if(!legal(nb,0,R).length)return end(null);tell('Still your move.');return draw()}
+ if(R.drop){c=legal(b,0,R).find(g=>g%n===c%n);if(c===undefined)return}if(!D.two||D.two===1)D.hist.push(copy(b));D.b=lay(b,0,c,R,ids++);D.seen=null;beep(260,.09,.05,180);const w=won(D.b,R,0);if(w!==null)return end(w);
+ if(D.two===1){D.two=2;tell('And the other.');if(!legal(D.b,0,R).length)return end(null);return draw()}D.two=0;if(!legal(D.b,1,R).length)return end(null);D.busy=true;tell(any(['They are thinking, with something.','They look at the board. Some of them does.','A wet click.','They hum.','They ask someone inside.']));draw();later(foe,620)}
+function foe(){const R=D.R;const one=()=>{const c=pick(D.b,1,R,D.d,D.e);if(c<0)return end(null);D.b=lay(D.b,1,c,R,ids++);beep(150,.1,.06,90);return won(D.b,R,1)};let w=one();if(w!==null&&w!==undefined)return end(w);if(D.end!==undefined)return;draw();
+ const two=R.twice&&D.f1;D.f1=false;const fin=()=>{const b0=D.b;D.b=turn(D.b,R);const w=won(D.b,R,1);let t='Your move.';if(R.gob&&D.b.r%3===0&&b0.q[0].length)t='They ate your oldest. Your move.';else if(R.gob&&D.b.r%3===2)t='They look hungry. Your move.';else if(R.swap&&D.b.r%3===0)t='The oldest two have changed sides. Your move.';else if(R.swap&&D.b.r%3===2)t='The oldest two are about to change sides. Your move.';else if(R.sink)t='Everything sinks. Your move.';else if(R.slide)t='The wind gets up. Your move.';else if(R.ring)t='It winds on. Your move.';else if(R.shot)t='The bullet comes round. Your move.';
+   if(w!==null)return end(w);if(D.b.r>=(N(R)===4?20:15)||!legal(D.b,0,R).length)return end(null);D.busy=false;tell(t);draw()};
+ const mv=R.sink||R.slide||R.ring||R.shot||(D.b.r%3===2&&(R.swap||R.gob));if(two)later(()=>{const w=one();if(w!==null&&w!==undefined)return end(w);if(D.end!==undefined)return;draw();later(fin,mv?350:0)},480);else if(mv)later(fin,380);else fin()}
+function end(w){tok++;D.end=w;D.busy=true;D.mode='';const o=D.o;if(w===0)[220,330,440,660].forEach((f,i)=>setTimeout(()=>beep(f,.16,.05),i*110));else if(w===1){[160,120,80,60].forEach((f,i)=>setTimeout(()=>beep(f,.2,.06),i*110));S.shake=.5;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ draw();if(w!==null)D.w[w]++;const go=(t,f)=>{$('pw').innerHTML='<button type="button" class="go" id="nx"></button>';$('nx').textContent=t;$('nx').onclick=f};
+ if(o.rs&&Math.max(...D.w)<2){tell(w===0?'That one is yours.':w===1?'That one is theirs.':'Nobody\'s. Again.');D.ri++;return go('Next board',board)}
+ tell(w===0?'Yours.':w===1?'Theirs.':'Nobody\'s.');const m=LG.met[o.id]=LG.met[o.id]||[0,0,0];m[w===null?2:w]++;bank();go('Go on',()=>after(w))}
+function after(w){const o=D.o,e=o.e;if(o.free)return card(any(w===0?WINL:w===1?LOSL:DRAWL),w===0?'You won it':w===1?'You lost it':'Even',w===1,home);
+ S.met[e.p[0]]='N';
+ if(w===null){if(!o.boss)whole(1);return card(o.boss?'Even will not do. Not here.':any(DRAWL),o.boss?'You go again':'You keep what you put up, and get a dart',false,o.boss?()=>stake(e,Object.assign(o,{line:'Again.'})):null)}
+ if(w===1){S.nerves+=5;const t=lose(o.stake);return card(any(LOSL),t,true,!S.own.length?()=>over('name'):o.boss?()=>stake(e,Object.assign(o,{line:'Still here? There\'s some of you left, then. Put it up.'})):null)}
+ S.boards++;S.nerves=Math.max(0,S.nerves-10);prize(o)}
+const deal=p=>{const g=TRADE[p[0]],h=gr(g[2]);return h?(POW[g[2]][2]?POW[g[2]][0]+'. One more use a board.':'You have the like. Worth two coins.'):POW[g[2]][0]+'. '+POW[g[2]][1]};
+function prize(o){const p=o.e.p,g=TRADE[p[0]],n=2+(gr('purse')?1:0),out=o.boss?()=>pass(o.e):null;
+ const got=[];if(o.elite||o.boss){const k=whole(n);got.push(k?k+(k>1?' darts':' dart'):'no room for darts')}if(o.boss){const t=gain();if(t)got.push(low(t).replace(/\.$/,''))}
+ const take=['Take '+low(g[1]),deal(p),()=>graft(p,t=>card(t,got.length?'You got '+got.join(', '):'It\'s on you now',false,out))];
+ room(p[1],any(WINL),o.elite||o.boss?[take,['Leave it on them','You keep the darts.',()=>card('Suit yourself. It would have suited you better.','You got '+got.join(', '),false,out)]]:[['Take '+n+' darts',(6-S.pocket.length<n)?'Your pocket is nearly full.':'Whole ones.',()=>{const k=whole(n);card('Fair is fair.',k?'You got '+k+(k>1?' darts':' dart'):'No room in your pocket',!k,null)}],take])}
+function graft(p,f){const g=TRADE[p[0]],h=gr(g[2]);if(h){if(POW[g[2]][2]){h.u++;return f(POW[g[2]][0]+': '+h.u+' uses a board now.')}S.coins+=2;return f('You had the like already. It sold for two coins.')}
+ const x={n:g[1],p:g[2],u:1},ok=g[1]+' takes at once. It does not feel like yours. It feels very well.';if(S.got.length<6){S.got.push(x);return f(ok)}
+ room('There\'s no room on you','You carry six. Something must come off.',S.got.map((y,i)=>['Take off '+low(y.n),POW[y.p][0]+(y.u>1?', '+y.u+' uses':''),()=>{S.got[i]=x;f(ok)}]).concat([['Keep what you have','',()=>f('You leave it where it lies. It watches you go.')]]),g[1]+'. '+POW[g[2]][0]+': '+POW[g[2]][1])}
+/* the ones who stand in the way, every 250 metres */
+function gate(e){S.ask=e;e.stop=true;const b=BOSS[e.gate];LG.met[b.id]=LG.met[b.id]||[0,0,0];stake(e,{id:b.id,r:[b.r[0]],rs:b.r,boss:1,line:b.s})}
+function pass(e){e.done=true;S.ask=null;if(S.land>2)return over('end');S.land++;S.ask=e;done();S.nerves=Math.max(0,S.nerves-25);build(S.land);keep();say(['They were buried facing down. It has not kept them.','There was a sea here. It got up one night and left on foot.','This is where it went.'][S.land-1],LAND[S.land][0],5)}
+/* fires, the counter, and things on the street */
+function fire(e){e.done=true;S.ask=null;const ac=S.got.filter(g=>POW[g.p][2]),L=lost(),out=(l,t)=>card(l,t,false,()=>{closeAsk();S.wait=.3});
+ room('A fire in a drum','It\'s nobody\'s. Somebody keeps it going so the dark has something to stand round.',[['Call something home',L.length?'One dart. A part you lost finds its way back.':'You have all of you.',()=>{pay(1);out('It comes in from the dark a bit shy.',gain())},!L.length||!S.pocket.length],['Get used to it',ac.length?'One borrowed thing gets one more use a board.':'You carry nothing that wants practice.',()=>{const g=any(ac);g.u++;out('You sit and work it till it minds you.',POW[g.p][0]+': '+g.u+' uses a board')},!ac.length],['Warm your hands','Your nerves come right down. Matches for the road.',()=>{S.nerves=Math.max(0,S.nerves-40);S.matches=Math.min(12,S.matches+3);out('You stand there till you can feel which hands are yours.','You feel better. 3 matches')}]])}
+function counter(back){if(!S.shelf||S.shelfB!==S.block){const h=S.got.map(g=>g.p);S.shelfB=S.block;S.shelf=mix(PEOPLE.map(p=>p[0])).reduce((a,i)=>a.length<2&&!isBoss(i)&&!(h.includes(TRADE[i][2])&&!POW[TRADE[i][2]][2])&&!a.some(x=>TRADE[x][2]===TRADE[i][2])?a.concat(i):a,[])}
+ const m=(own('shadow')?1:2),c=Math.max(1,3-(gr('charm')?1:0))*m,L=lost(),sl=S.own.filter(k=>k!=='name'),cn=n=>n+(n>1?' coins. ':' coin. ');
+ room('Under the counter. You have '+S.coins+(S.coins===1?' coin':' coins'),'Everything here was somebody\'s. That\'s what somebody means.'+(m>1?' No shadow? Then it\'s double.':''),S.shelf.map((i,j)=>[TRADE[i][1],cn(c)+deal(PBY[i]),()=>{S.coins-=c;S.shelf.splice(j,1);graft(PBY[i],t=>card(t,'It\'s on you now',false,()=>counter(back)))},S.coins<c]).concat([['A part of your own',L.length?cn(c)+'He kept it back for you.':'You have all of you.',()=>{S.coins-=c;card('There. It asked after you.',gain(),false,()=>counter(back))},!L.length||S.coins<c],['Sell him a part of you','You get five coins. He picks.',()=>{const k=any(sl);S.own=S.own.filter(x=>x!==k);S.coins+=5;card('Lovely. I know just the man.',PART[k][0]+' is gone. 5 coins',true,()=>counter(back))},!sl.length],['Back','',back]]))}
+function thing(e){S.ask=e;e.asked=e.stop=true;const v=EV[e.ev];room(v[0],v[2],v[3].map(c=>[c[0],c[1]?c[1]+(c[1]>1?' darts':' dart'):'',()=>outcome(e,c),S.pocket.length<c[1]]))}
+function outcome(e,c){let r=R()*c[2].reduce((a,o)=>a+o[0],0),o,fight=null,piece=null;for(o of c[2]){r-=o[0];if(r<=0)break}const nt=[];
+ for(const k of o[1].split(' ')){if(/^d-?\d/.test(k)){const n=+k.slice(1);if(n>0){const g=whole(n);nt.push(g?g+(g>1?' darts':' dart')+(g<n?', all you have room for':''):'No room for the darts')}else{const h=Math.min(-n,S.pocket.length);pay(h);if(h)nt.push(h+(h>1?' darts':' dart')+' gone')}}
+  if(k==='p-'){const x=S.own.filter(x=>x!=='name');if(x.length)nt.push(lose(any(x)).replace(/\.$/,''));else{S.nerves+=25;nt.push('There is only your name left. It shakes you badly')}}
+  if(k==='p+'){const t=gain();if(t)nt.push(t.replace(/\.$/,''));else{S.coins+=2;nt.push('You were all there already. 2 coins, then')}}
+  if(k==='g'){const h=S.got.map(g=>g.p);piece=PBY[any(PEOPLE.filter(p=>!isBoss(p[0])&&!(h.includes(TRADE[p[0]][2])&&!POW[TRADE[p[0]][2]][2])))[0]]}
+  if(k==='g-'){if(S.got.length)nt.push('You are rid of '+low(S.got.splice(R()*S.got.length|0,1)[0].n))}
+  if(k==='u'){const a=S.got.filter(g=>POW[g.p][2]);if(a.length){const g=any(a);g.u++;nt.push(POW[g.p][0]+': '+g.u+' uses a board')}else{S.coins+=2;nt.push('2 coins')}}
+  if(k==='skip'){const to=Math.min(S.D+45,(S.land+1)*GATE-8),n=Math.max(0,to-S.D|0);if(n){S.D+=n;e.z+=n;nt.push(n+' metres further on')}}
+  if(k==='duel')fight=true}
+ const bad=/p-|d-/.test(o[1])&&!/g\b|p\+|u|skip|d[1-9]/.test(o[1]);const fin=fight?()=>{const p=PBY[any(PEOPLE.filter(p=>!isBoss(p[0])&&!S.met[p[0]]))[0]];Object.assign(e,{p,id:p[0],im:looks(p[0]),sm:p[2].includes('Smoking'),r:null,mood:0});S.asked++;stake(e)}:null;
+ const show=t=>card(o[2]||'You walk on.',nt.concat(t?[t.replace(/\.$/,'')]:[]).join('. ')||(fight?'He wants a game':'Nothing comes of it'),bad,fin);if(piece){const g=TRADE[piece[0]],h=gr(g[2]);graft(piece,t=>show(h?t:'You have '+low(g[1])+'. '+POW[g[2]][0]))}else show()}
+/* what is left of you */
+function you(){if(S.mode!=='play')return;S.ask=null;room('What\'s left of you','',[['Back to the street','',()=>closeAsk()]]);$('gm').hidden=false;$('gm').innerHTML=Object.keys(PART).map(k=>`<div class="pr${own(k)?'':' no'}">${IC[k]}<span><b>${PART[k][0]}${own(k)?'':', gone'}</b>${PART[k][1]}</span></div>`).join('')+'<h3>What\'s not yours</h3>'+(S.got.map(g=>`<div class="pr"><span><b>${g.n}</b>${POW[g.p][0]}${g.u>1?', '+g.u+' uses':''}. ${POW[g.p][1]}</span></div>`).join('')||'<p>Nothing. You are all your own.</p>')}
+/* the ledger: everyone met, and a game with them for nothing */
+function ledger(){const i=$('intro');$('go').hidden=$('lg').hidden=$('ct').hidden=true;i.innerHTML='<p>Tap someone you\'ve met to play them for nothing.</p><div class="gl">'+PEOPLE.map(p=>{const q=looks(p[0])+2,m=LG.met[p[0]],s=.42;return`<button type="button" data-i="${p[0]}" ${m?'':'disabled'} aria-label="${m?p[1]:'Not met yet'}"><i style="background-size:${1440*s}px auto;background-position:${-(q%12)*120*s}px ${-(q/12|0)*236*s}px"></i></button>`}).join('')+'</div>'+(LG.ends.length?'<p>Ends you\'ve come to: '+LG.ends.join('. ')+'.</p>':'')+'<button type="button" class="go" id="lb">Close the ledger</button>';$('lb').onclick=()=>{intro();front()};
+ i.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=PBY[b.dataset.i],m=LG.met[p[0]];S=freshRun();$('start').hidden=true;const e={k:'ped',id:p[0],p,sm:p[2].includes('Smoking'),im:looks(p[0]),x:0,z:2.4,v:0,stop:true,asked:true,mood:0};S.ents.push(e);S.ask=e;room(p[1],p[3],[['Play for nothing','Beaten '+m[0]+', lost to '+m[1]+', even '+m[2]+'.',()=>duel({id:p[0],r:[TRADE[p[0]][0]],free:1,e})],['Leave it','',home]],RULE[TRADE[p[0]][0]][0])})}
+function home(){closeAsk();S=freshRun();intro();front()}
+return{stake,gate,fire,counter,thing,you,ledger,more,key(n){if(!D||$('gm').hidden||!$('bd'))return false;const b=$('bd').querySelector(`[data-c="${n}"]`);if(b&&!b.disabled)b.click();return true},get D(){return D},reset(){tok++;D=null;then=null}}})();
+function ends(why){if(why==='name')return['The road keeps you','You sit down at the side of it. By and by you have a board chalked in front of you, and a rule. Someone is coming. You hope they have a light.'];const y=S.own.length,t=S.got.length;
+ return!t?['You got there',y===6?'All of you, and nobody else. At the edge of the water that is not there, everyone you beat stands up and takes off what they have for a hat.':'Short of what you set out with, and every bit of it yours. The far shore is only a shore. You light one. It is the best you ever had.']
+ :t>=y?['Something got there','It has your coat on. It waves with a hand that was somebody\'s and then with a hand that was somebody else\'s. The sea comes back up the sand to see it. It says a name, and nearly has it right.']
+ :y>=5?['You got there, and company','You count yourself at the last lamp and get a different number each time. None of them are bad numbers. One of them is humming.']
+ :['Most of you got there','The rest will be along. You can hear it coming, some way back, asking strangers for a smoke in your voice.']}
+/* a walk is kept at each stretch, so a phone can close it */
+const KEEP=['D','nerves','mouth','pocket','matches','fuel','coins','smoked','bummed','found','asked','met','tar','coughs','block','land','own','got','heart','boards','evs','nextKiosk'];
+function keep(){try{localStorage.setItem('spare-one-run',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))}catch(e){}}
+const kept=()=>{try{const k=JSON.parse(localStorage.getItem('spare-one-run'));return k&&k.land?k:null}catch(e){return null}},drop=()=>{try{localStorage.removeItem('spare-one-run')}catch(e){}};
 /* ---------- sound: made in code, off until asked for ---------- */
 let AC=null,snd=false;
 function noise(d,f,g,q){if(!snd||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(R()*2-1)*(1-i/n);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),a=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q||.8;a.gain.value=g;s.connect(l);l.connect(a);a.connect(AC.destination);s.start()}
@@ -531,9 +836,10 @@ function looks(id){return ORDER.indexOf(id)*3}
 function win(x,y,w,h,lit){r(x-1,y-1,w+2,h+2,'#2a2526');r(x,y,w,h,lit?'#7a5622':'#38404a');if(lit){r(x,y,w,h/3,'#93692c');r(x+w*.55,y+h*.35,w*.2,h*.65,'#8a5a2a')}else r(x+1,y+1,w*.3,h*.5,'#55606c');r(x+w/2-.5,y,1,h,'#2a2526');r(x-2,y+h+1,w+4,2,'#b8b4ac')}
 function star(x,y,s,c){X.fillStyle=c;X.beginPath();for(let i=0;i<10;i++){const q=i%2?s*.4:s,a=i*Math.PI/5;X.lineTo(x+q*Math.sin(a),y-q*Math.cos(a))}X.fill()}
 let LEFT,RIGHT,FAR;
-function build(){
+function build(l){l=l||0;FOG=LAND[l][1];
   const P=30,bw=9*P,h=9*P,N=8;LEFT=mk(bw*N,h);X=LEFT.getContext('2d');
   const sh=[['NO BREAD','#4e3a2c','#a8883a',0],['LAUNDRY','#364046','#6a9094',0],['CANTEEN','#46302c','#b8903a',1],['','#46443f',''],["CANDY STO'",'#42323a','#b87084',1],['PAWN','#353a30','#a8883a',1],['','#4a443c',''],['CLOSED','#3c2c28','#a8504a',0]];
+  if(l)sh.forEach((q,i)=>{q[0]=q[0]&&[,['COFFINS','ROPE','SALOON','','LAST SUIT','BONES BOT','','FULL'],['NO WATER','SALT','SALOON','','WHALE OIL','TEETH','','GONE'],['BAIT','LUNGS','SALOON','','SKINS','EYES IN','','ASLEEP']][l][i];q[1]=[,['#2e3834','#28342f','#343a34','#263029','#2c3632','#30362c','#29332f','#242e2a'],['#665848','#5c5044','#6e5a48','#584c42','#645244','#5e5648','#6a5c4e','#54483e'],['#1c2c28','#182824','#22302a','#16241f','#1e2e2c','#1a2a20','#203029','#14221e']][l][i]});
   sh.forEach(([n,c,s,open],i)=>{const x=i*bw,g=h;r(x,0,bw,h,c);fdith(x,0,bw,h,hx(c,.88),7);speck(x,0,bw,h,hx(c,.7),90,i*31,2);
     for(let y=0;y<h;y+=3*P)r(x,y,bw,2,hx(c,.62));r(x,0,3,h,hx(c,.55));r(x,0,bw,5,'#5e6067');for(let k=0;k<9;k++)r(x+k*30+4,5,3,4+hash(i*9+k)*12,'#7a868e');
     for(let f=0;f<2;f++)for(let k=0;k<4;k++){const wx=x+22+k*62,wy=24+f*88,v=hash(i*50+f*9+k);win(wx,wy,34,46,v>.86);if(v<.3){for(let b=0;b<3;b++){r(wx-3,wy+5+b*15,40,8,K);r(wx-2,wy+6+b*15,38,6,b%2?'#5a4a36':'#4c3e2e')}}else if(v<.5){r(wx+6,wy+8,14,18,'#0e0e10');r(wx+18,wy+22,9,12,'#0e0e10')}else if(v>.62&&v<.72){r(wx+11,wy+14,11,30,'#1a1c20');r(wx+13,wy+7,7,8,'#1a1c20')}r(wx+8,wy+50,2,8+v*30,hx(c,.6))}
@@ -547,16 +853,16 @@ function build(){
   while(x<rw){const w=(12+hash(i*3+1)*12)*q|0,t=(9+hash(i*3+2)*15)*q|0,c=['#38363a','#403c3a','#32343a','#423a36'][i%4];const ww=Math.min(w,rw-x);r(x,rh-t,ww,t,c);r(x,rh-t,ww,4,'#84888e');r(x+ww-6,rh-t,6,t,hx(c,.7));
     for(let y=rh-t+14;y<rh-22;y+=22)for(let k=x+10;k<x+ww-16;k+=20){const l=hash(k*7+y)>.93;r(k,y,9,11,l?'#7a5a26':'#1e2026');if(l)r(k,y,9,3,'#947038')}
     r(x,rh-16,ww,16,hx(c,.6));if(i%3===1){r(x+ww*.4|0,rh-t-34,6,34,'#3a3638');r((x+ww*.4|0)-1,rh-t-34,8,3,'#c4281c')}x+=w+(hash(i*3)*4*q|0);i++}
-  FAR=mk(520,150);X=FAR.getContext('2d');X.fillStyle='#6a1c14';X.beginPath();X.arc(292,84,30,0,7);X.fill();X.fillStyle='#7c2418';X.beginPath();X.arc(292,84,24,0,7);X.fill();
+  FAR=mk(520,150);X=FAR.getContext('2d');const mo=[['#6a1c14','#7c2418'],['#8a8878','#a8a592'],['#a04a2c','#c8703c'],['#2c5236','#b8c09a']][l];X.fillStyle=mo[0];X.beginPath();X.arc(292,84,30,0,7);X.fill();X.fillStyle=mo[1];X.beginPath();X.arc(292,84,l===3?27:24,0,7);X.fill();if(l===3){X.fillStyle='#5a8a34';X.beginPath();X.arc(294,82,13,0,7);X.fill();X.fillStyle='#050806';X.beginPath();X.arc(294,82,6,0,7);X.fill()}
   for(let k=0;k<26;k++){const w=14+hash(k)*18|0,t=14+hash(k+40)*34|0;r(k*21,150-t,w,t,'#36363c');for(let y=150-t+4;y<146;y+=6)for(let z=k*21+3;z<k*21+w-3;z+=5)if(hash(z*3+y)>.92)r(z,y,2,2,'#a87c40')}
   for(const [a,t] of [[196,92],[222,108],[344,86]]){r(a,150-t,10,t,'#2c2c32');r(a+7,150-t,3,t,'#222228');r(a-1,150-t,12,3,'#c4281c');r(a,150-t+14,10,3,'#6a6666')}
 }
 /* ---------- the street ---------- */
 const px=(x,z)=>CX+x*F/z,py=z=>HZ+1.6*F/z;
-const FOG=[50,58,66];
+let FOG=[50,58,66];
 function size(){const v=$('view').getBoundingClientRect(),a=v.width/Math.max(1,v.height);H=400;W=Math.round(cl(H*a,230,900));if(a<230/400){W=230;H=Math.round(230/a)}W+=W%2;cv.width=W;cv.height=H;CX=W/2;HZ0=HZ=Math.round(H*.4);F=(H-HZ)*.92*2.2/1.6;const b=$('bar'),bw=Math.max(150,Math.round(b.getBoundingClientRect().width/1.4));b.width=bw;b.height=36;draw()}
 function street(){
-  const bob=S.walkAmt?Math.sin(S.D*4.2)*1.6:0,g=G.createLinearGradient(0,0,0,HZ);g.addColorStop(0,S.sleet?'#0f1318':'#0c0d11');g.addColorStop(.6,S.sleet?'#262d34':'#262a30');g.addColorStop(1,'rgb('+FOG+')');G.fillStyle=g;G.fillRect(0,0,W,HZ+2);
+  const bob=S.walkAmt?Math.sin(S.D*4.2)*1.6:0,g=G.createLinearGradient(0,0,0,HZ);g.addColorStop(0,S.sleet?'#0f1318':'#0c0d11');g.addColorStop(.6,S.sleet?'#262d34':['#262a30','#1c2826','#4a3c38','#0e211c'][S.land]);g.addColorStop(1,'rgb('+FOG+')');G.fillStyle=g;G.fillRect(0,0,W,HZ+2);
   G.globalAlpha=S.sleet?.45:1;G.drawImage(FAR,CX-292+16,HZ-148);G.globalAlpha=1;
   for(let i=0;i<9;i++){const k=(S.t*.03+i/9)%1;G.fillStyle='rgba(24,22,26,'+(.6*(1-k))+')';const s=8+k*44;for(const a of [196,222,344])G.fillRect(CX-276+a+k*46+Math.sin(i*2)*4,HZ-104-k*60-(a%20)*.5,s,s*.4)}
   for(const [bx,sp,ph] of [[-120,.21,0],[150,.16,2.4]]){const a=-Math.PI/2+Math.sin(S.t*sp+ph)*.75,X0=CX+bx,L=HZ*1.5;G.fillStyle='rgba(214,220,210,.09)';G.beginPath();G.moveTo(X0,HZ);G.lineTo(X0+L*Math.cos(a-.07),HZ+L*Math.sin(a-.07));G.lineTo(X0+L*Math.cos(a+.07),HZ+L*Math.sin(a+.07));G.fill()}
@@ -580,6 +886,7 @@ function street(){
 function item(e,z){const s=F/z,x=px(e.x,z),y=py(z),a=(w)=>Math.max(1,w*s);G.globalAlpha=cl((34-z)/12,0,1);
   const q=(dx,dy,w,h,c)=>{G.fillStyle=c;G.fillRect(Math.round(x+dx*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)))};
   if(e.k==='lamp'){const h=hash(Math.round(e.z)),on=h>.62?0:h>.4?(Math.sin(S.t*23+h*90)+Math.sin(S.t*7.3+h*40)>-.3?1:.15):1;q(.02,-3.5,.42,.26,'#1a1a1c');q(.36,-3.58,.12,.42,'#2c2c30');if(h>.2&&h<.7){const c=e.z-S.D<5?-.5:0;q(-.52,-4.5+c*.6,.24,.17,'#0b0a08');q(-.62,-4.56+c*.6,.14,.12,'#0b0a08');q(-.3,-4.42+c*.6,.18,.07,'#0b0a08');q(-.68,-4.52+c*.6,.07,.04,'#6a5a3a')}q(-.07,-4.2,.14,4.2,'#2a2628');q(-.95,-4.25,1,.1,'#2a2628');q(-1.1,-4.2,.42,.14,on>.5?'#e8d49a':'#4a463c');G.fillStyle='rgba(236,214,150,'+.13*on+')';G.beginPath();G.moveTo(x-1.1*s,y-4.1*s);G.lineTo(x-.7*s,y-4.1*s);G.lineTo(x+.3*s,y);G.lineTo(x-2.1*s,y);G.fill();q(-.14,-.3,.28,.3,'#1e1a1c')}
+  else if(e.k==='fire'){q(-.3,-.8,.6,.8,'#0b0a08');q(-.26,-.76,.52,.72,'#3a2018');q(-.26,-.56,.52,.05,'#1a0e0a');q(-.26,-.28,.52,.05,'#1a0e0a');for(let i=0;i<3;i++)q(-.17+i*.13,-.5+(i%2)*.2,.06,.1,'#ff9a3a');for(let i=0;i<6;i++){const h=.25+.25*Math.abs(Math.sin(S.t*7+i*2.1));q(-.24+i*.08,-.78-h,.1,h,i%2?'#ff8a2a':'#c4401c');q(-.21+i*.08,-.76-h*.5,.05,h*.5,'#ffd25a')}glow(x,y-1*s,1.7*s,'255,130,50',.4)}
   else if(e.k==='bin'){q(-.3,-.86,.6,.86,'#1a1614');q(-.26,-.82,.52,.78,e.done?'#26282a':'#2e3833');q(-.32,-.94,.64,.12,'#2a2628');q(-.2,-.98,.4,.07,'#c8c4b8');if(!e.done){q(-.12,-1.05,.05,.12,'#f0ead8');q(.05,-1.08,.05,.14,'#f0ead8');q(.05,-1.12,.05,.05,'#dc9c2c')}}
   else if(e.k==='kiosk'){q(-1,-2.5,2,2.5,'#1a1614');q(-.95,-2.45,1.9,2.4,'#4c1812');q(-.8,-1.75,1.6,.75,'#c08a3a');for(let i=0;i<7;i++)q(-.75+i*.22,-1.3,.15,.28,['#c4281c','#ecdcb4','#3a6a8a'][i%3]);q(-1.1,-2.0,2.2,.18,'#ecdcb4');for(let i=0;i<5;i++)q(-1.1+i*.44,-2.0,.22,.18,'#c4281c');q(-1,-1,2,.08,'#ecdcb4');q(-.5,-2.4,1,.28,'#dc9c2c')}
   else{G.fillStyle='rgba(20,16,20,.35)';G.fillRect(x-a(.2),y-a(.02),a(.4),a(.05));const tw=(S.t*2+e.z)%3<.35;
@@ -595,7 +902,7 @@ function ped(e,z){const s=F/z,k=s*SH,f=e.im+(e.stop||!S.pedMove?2:(S.t*3.6+e.z*3
   if(e.sm){const a=X0+73*k,b=Y0+52*k,g=.7+.3*Math.sin(S.t*3+e.z);glow(a,b,Math.max(22*k,9),'255,120,50',.4*g);G.fillStyle='rgba(255,'+(130+60*g|0)+',70,1)';const c=Math.max(2,1.8*k);G.fillRect(a-c/2,b-c/2,c,c);
     for(let i=0;i<4;i++){const p=(S.t*.5+i/4+e.z)%1,q=(5+p*15)*k*1.3;G.globalAlpha=.4*(1-p)*fade;G.fillStyle='#9aa2a8';G.fillRect(a+Math.sin(p*7+i)*6*k,b-(8+p*60)*k,q,q)}}
   const tx=x,ty=Math.max(66,Y0-6);
-  if(!e.asked&&z<9&&S.mode==='play'&&e.id!=='cop'){G.globalAlpha=1;const v=ty+Math.sin(S.t*6)*2;G.fillStyle='#0b0a08';G.fillRect(tx-8,v-10,16,12);G.fillStyle='#ffc845';G.fillRect(tx-6,v-8,12,8);G.fillStyle='#0b0a08';G.fillRect(tx-4,v-5,8,2)}
+  if(!e.asked&&z<9&&S.mode==='play'&&e.id!=='cop'){G.globalAlpha=1;const v=ty+Math.sin(S.t*6)*2;G.fillStyle='#0b0a08';G.fillRect(tx-8,v-10,16,12);G.fillStyle='#ffc845';G.fillRect(tx-6,v-8,12,8);G.fillStyle='#0b0a08';if(e.ev!==undefined){G.fillRect(tx-2,v-7,4,2);G.fillRect(tx,v-5,2,2);G.fillRect(tx-1,v-2,2,1)}else G.fillRect(tx-4,v-5,8,2)}
   if(e.id==='cop'&&z<14){G.globalAlpha=1;G.fillStyle='#0b0a08';G.fillRect(tx-6,ty-14,12,16);G.fillStyle='#e8402f';G.fillRect(tx-2,ty-12,4,7);G.fillRect(tx-2,ty-3,4,3)}
   G.globalAlpha=1}
 /* smoke in the air, in screen pixels */
@@ -651,7 +958,7 @@ function bar(dt){const c=B,w=c.canvas.width,m=S.mouth;c.clearRect(0,0,w,36);cons
 /* ---------- words and buttons ---------- */
 let sayT=0;
 function say(t,who,d,got){const s=$('say');s.textContent='';if(who){const b=document.createElement('b');b.textContent=who;s.append(b)}s.append(t);if(got){const i=document.createElement('i');i.textContent=got[0].toUpperCase()+got.slice(1);s.append(i)}s.hidden=false;sayT=d||2.4}
-let hudKey='';
+let hudKey='',ptKey='';
 function guide(can,m,n){let t='',go='',bad=false;if(can){const cop=S.ents.some(e=>e.id==='cop'&&!e.done&&e.z-S.D<9),fire=S.matches||S.fuel;
     if(cop&&m&&m.lit&&!S.cup){t='Sheriff. Hold Cup to hide it.';go='cup';bad=true}
     else if(!m)[t,go]=S.pocket.length?['Tap a dart in your pocket.','pocket']:['You\'re out. Ask someone, or look at the ground.',''];
@@ -659,11 +966,12 @@ function guide(can,m,n){let t='',go='',bad=false;if(can){const cop=S.ents.some(e
     else if(!m.lit)[t,go]=S.gust>.45&&!S.cup?['Windy. Hold Cup, then light it.','cup']:['Light it.',S.matches?'mat':'lig'];
     else if(m.len<20&&S.pocket.length)[t,go]=['Nearly gone. Tap the next one to light it off this.','pocket'];
     else if(n>60&&!S.cup)[t,go]=['Your hands are going. Take a drag.','drag'];
-    else if(S.ents.some(e=>e.k==='ped'&&e.id!=='cop'&&!e.asked&&e.z-S.D<8))t='Tap them to talk.'}
+    else if(S.ents.some(e=>e.k==='fire'&&!e.done&&e.z-S.D<9))t='A fire. Tap it to stop there.';
+    else{const e=S.ents.find(e=>e.k==='ped'&&e.id!=='cop'&&!e.asked&&e.z-S.D<8);if(e)t=e.ev!==undefined?'Something here. Tap to look.':'Tap them to talk, or to play.';else{const g=(S.land+1)*GATE-S.D;if(g<36)t='Someone is standing in the road.'}}}
   if($('hint').textContent!==t)$('hint').textContent=t;$('hint').className=bad?'bad':'';for(const i of ['pocket','drag','mat','lig','cup'])$(i).classList.toggle('next',i===go)}
 function hud(){
   const m=S.mouth,n=Math.min(100,Math.round(S.nerves));$('nvt').textContent=n>84?'About to lose it':n>60?'Twitchy':n>30?'Fine. Fine.':'Calm';$('nvb').firstChild.style.width=n+'%';$('nvb').className=n>70?'hot':'';
-  $('dm').textContent=Math.floor(S.D)+' m';$('blk').textContent=BLOCKS[(S.block-1)%BLOCKS.length];$('cn').textContent=S.coins?S.coins+(S.coins>1?' coins':' coin'):'';
+  $('dm').textContent=Math.floor(S.D)+' m';$('blk').textContent=S.land?LAND[S.land][0]:BLOCKS[(S.block-1)%BLOCKS.length];const pk=S.own.length+'|'+S.own.join()+'|'+S.got.length;if(pk!==ptKey){ptKey=pk;$('pt').innerHTML=Object.keys(PART).map(k=>`<span class="${own(k)?'':'no'}">${IC[k]}</span>`).join('')+(S.got.length?'<b>+'+S.got.length+'</b>':'');$('pt').setAttribute('aria-label','What is left of you: '+S.own.length+' of 6 parts your own, '+S.got.length+' borrowed')}$('pt').hidden=S.mode==='start'||S.mode==='over';$('cn').textContent=S.coins?S.coins+(S.coins>1?' coins':' coin'):'';
   $('pct').textContent=m?(m.lit?Math.ceil(m.len)+'%':'Unlit'):'None';
   const w=S.gust>.45?'Gust: matches blow out':S.sleet?'Sleet: matches are damp':'';$('sky').hidden=!w||S.mode!=='play';$('sky').textContent=w;
   const can=S.mode==='play';guide(can,m,n);$('drag').disabled=!can||!m||!m.lit||S.cool>0;$('mat').disabled=!can||!m||m.lit||S.matches<1||!!S.strike;$('lig').disabled=!can||!m||m.lit||S.fuel<1||!!S.strike;$('cup').disabled=!can;$('cup').classList.toggle('on',S.cup);
@@ -681,19 +989,23 @@ function light(k){const m=S.mouth;if(S.mode!=='play'||!m||m.lit||S.strike)return
 function drag(){const m=S.mouth;if(S.mode!=='play'||!m||!m.lit||S.cool>0||S.cup)return;S.drag=.9;S.cool=1.25;m.len-=11;m.idle=0;S.nerves=Math.max(0,S.nerves-Math.max(7,14-S.block));S.tar++;S.exhale=.75;noise(.6,900,.12)}
 function spawn(){
   const D=S.D,b=S.block;
-  while(S.nextPed<D+38){const cop=b>1&&R()<.09,z=S.nextPed;if(!S.deck.length)S.deck=PEOPLE.map((_,i)=>i).sort(()=>R()-.5);const p=PEOPLE[cop?0:S.deck.pop()],id=cop?'cop':p[0];
+  while(S.nextPed<D+38){const cop=b>1&&R()<.09,z=S.nextPed;if(!S.deck.length)S.deck=PEOPLE.map((_,i)=>i).filter(i=>!isBoss(PEOPLE[i][0])).sort(()=>R()-.5);const p=PEOPLE[cop?0:S.deck.pop()],id=cop?'cop':p[0];
     S.ents.push({k:'ped',id,p:cop?null:p,sm:!cop&&p[2].includes('Smoking'),mood:R()<.1+b*.035?-1:R()<.22?1:0,im:looks(id),x:(R()<.5?-1:1)*(.62+R()*.85),z,v:-(.75+R()*.5)});S.nextPed+=12+R()*8+Math.min(12,b*1.3)}
   while(S.nextGr<D+38){const q=R(),k=q<.6?'butt':q<.72?'match':q<.76?'lighter':'coin';S.ents.push({k,x:-1.5+R()*3.1,z:S.nextGr,len:10+R()*R()*40,wet:S.sleet});S.nextGr+=7+R()*8+Math.min(12,b*1.3)}
   while(S.nextLamp<D+40){S.ents.push({k:'lamp',x:2.05,z:S.nextLamp});S.nextLamp+=13}
   while(S.nextBin<D+38){S.ents.push({k:'bin',x:1.72,z:S.nextBin});S.nextBin+=45+R()*40}
+  if(S.up<4&&S.up<=S.land&&(S.up+1)*GATE<D+39){const b=BOSS[S.up];S.ents.push({k:'ped',id:b.id,p:PBY[b.id],sm:PBY[b.id][2].includes('Smoking'),mood:0,im:looks(b.id),x:0,z:(S.up+1)*GATE,v:-1,stop:true,asked:true,gate:S.up});S.up++}
+  while(S.nextFire<D+38){S.ents.push({k:'fire',x:-1.55,z:S.nextFire});S.nextFire+=GATE}
+  while(S.nextEv<D+38){const o=EV.map((_,i)=>i).filter(i=>!S.evs.includes(i));if(o.length){const i=any(o),id=EV[i][1];S.evs.push(i);S.ents.push({k:'ped',id,p:PBY[id],ev:i,sm:PBY[id][2].includes('Smoking'),mood:0,im:looks(id),x:(R()<.5?-1:1)*1.2,z:S.nextEv,v:0,stop:true})}S.nextEv+=GATE/2}
   while(S.nextKiosk<D+40){S.ents.push({k:'kiosk',x:-1.75,z:S.nextKiosk});S.nextKiosk+=200}}
 function tap(cx,cy){if(S.mode!=='play')return;let hit=null,bd=1e9;const c=[];
   for(const e of S.ents){const z=e.z-S.D;if(z<.8||e.done||e.k==='lamp'||e.k==='kiosk')continue;const s=F/z,x=px(e.x,z),y=py(z);
     if(e.k==='ped'){if(z>10||e.asked)continue;if(Math.abs(cx-x)<Math.max(20,.42*s)&&cy<y+6&&cy>y-1.95*s)c.push([1+z*.01,e])}
-    else{if(z>11)continue;const d=Math.hypot(cx-x,cy-(y-(e.k==='bin'?.45*s:.06*s)));if(d<Math.max(e.k==='bin'?.5*s:.2*s,24))c.push([d/200,e])}}
+    else{if(z>11)continue;const big=e.k==='bin'||e.k==='fire',d=Math.hypot(cx-x,cy-(y-(big?.45*s:.06*s)));if(d<Math.max(big?.6*s:.2*s,24))c.push([d/200,e])}}
   for(const [d,e] of c)if(d<bd){bd=d;hit=e}
   if(!hit)return;const e=hit;
   if(e.k==='ped'){if(e.id==='cop'){say('Got a name, stranger? No? Then keep walking.','Sheriff');return}openAsk(e);return}
+  if(e.k==='fire')return Game.fire(e);
   e.done=true;beep(300,.07,.05,520);
   if(e.k==='bin'){const n=1+(R()<.4);let g=0;for(let i=0;i<n;i++)if(give(15+R()*40))g++;S.found+=g;say(g?'You go through the ashtray on the bin. '+g+(g>1?' butts.':' butt.'):'Pocket\'s full of better ones.');S.nerves+=3;return}
   S.ents.splice(S.ents.indexOf(e),1);
@@ -701,15 +1013,15 @@ function tap(cx,cy){if(S.mode!=='play')return;let hit=null,bd=1e9;const c=[];
   if(e.k==='match'){const n=1+(R()<.5);S.matches=Math.min(12,S.matches+n);say(n>1?'Matchbook. Two left in it.':'Matchbook. One left in it.','',1.5)}
   if(e.k==='lighter'){const n=2+(R()*3|0);S.fuel=Math.min(10,S.fuel+n);say('Dead lighter. Not quite dead.','',1.5)}
   if(e.k==='coin'){S.coins++;say('A coin. You have '+S.coins+'. The kiosk is coming up.','',1.5)}}
-function btns(list){const o=$('aO');o.textContent='';o.hidden=false;$('more').hidden=$('aR').hidden=true;list.forEach(([t,s,f,dis],i)=>{const b=document.createElement('button'),n=document.createElement('b'),w=document.createElement('span'),m=document.createElement('small');b.type='button';n.textContent=i+1;w.textContent=t;m.textContent=s||'';b.append(n,w,m);b.disabled=!!dis;b.onclick=f;o.append(b)})}
+function btns(list,long){const o=$('aO');o.classList.toggle('long',!!long);o.classList.remove('duo');o.textContent='';o.hidden=false;$('more').hidden=$('aR').hidden=true;list.forEach(([t,s,f,dis],i)=>{const b=document.createElement('button'),n=document.createElement('b'),w=document.createElement('span'),m=document.createElement('small');b.type='button';n.textContent=i+1;w.textContent=t;m.textContent=s||'';b.append(n,w,m);b.disabled=!!dis;b.onclick=f;o.append(b)})}
 /* how a talk ends: what they said, what you got, and a button, so nobody has to read against a clock */
 function ending(line,got,bad){$('aX').hidden=true;$('aO').hidden=true;$('aH').textContent=line;const a=$('aR');a.textContent=got;a.className=bad?'bad':'';a.hidden=$('more').hidden=false;$('more').focus({preventScroll:true})}
 const MOOD={'-1':'Foul mood','1':'Good mood'},COST={m:['Give 1 match','No matches',()=>S.matches>0],d:['Give 1 dart','No spare dart',()=>S.pocket.length>0],c:['Give 1 coin','No coins',()=>S.coins>0],l:['Uses your lit one','Yours isn\'t lit',()=>S.mouth&&S.mouth.lit]};
-function openAsk(e){S.mode='ask';S.ask=e;e.asked=e.stop=true;S.cup=false;S.asked++;$('say').hidden=true;const p=e.p,was=S.met[p[0]];if(was)e.mood=was==='S'?1:-1;
+function openAsk(e){if(e.ev!==undefined)return Game.thing(e);LG.met[e.id]=LG.met[e.id]||[0,0,0];bank();S.mode='ask';S.ask=e;e.asked=e.stop=true;S.cup=false;S.asked++;$('say').hidden=true;const p=e.p,was=S.met[p[0]];if(was)e.mood=was==='S'?1:-1;
   $('aN').textContent=p[1];const c=$('aT');c.textContent='';for(const t of p[2].concat(MOOD[e.mood]||[])){const s=document.createElement('span');s.textContent=t;s.className=t==='Foul mood'?'bad':t==='Good mood'?'good':'';c.append(s)}c.hidden=false;
   talk((was==='S'?'You! Good to see you. ':was?'You again. ':'')+p[3],p[4],true);$('ask').hidden=false}
-function talk(line,rs,first){$('aH').textContent=line;const L=rs.map(q=>{const k=COST[q[1]];const no=k&&!k[2]();return[q[0],k?k[no?1:0]:'',()=>pickLine(q),no]}).sort(()=>R()-.5);
-  if(first){if(S.mouth&&!S.mouth.lit)L.push(['Got a light?','',askLight]);}$('aX').hidden=!first;btns(L)}
+function talk(line,rs,first){$('gm').hidden=true;$('aH').hidden=false;$('aH').textContent=line;const L=rs.map(q=>{const k=COST[q[1]];const no=k&&!k[2]();return[q[0],k?k[no?1:0]:'',()=>pickLine(q),no]}).sort(()=>R()-.5);
+  if(first){if(S.mouth&&!S.mouth.lit)L.push(['Got a light?','',askLight]);L.push(['Play them for it','Board',()=>Game.stake(S.ask)])}$('aX').hidden=!first;btns(L)}
 function pickLine(q){if(S.mode!=='ask'||!S.ask)return;if(q[1]==='m')S.matches--;if(q[1]==='c')S.coins--;if(q[1]==='d')S.pocket.pop();if(typeof q[3]!=='string'){beep(360,.05,.04,420);talk(q[2],q[3]);return}finish(q[2],q[3])}
 function done(){const e=S.ask;closeAsk();S.wait=.3;e.hold=.4;return e}
 function askLight(){const e=S.ask,ok=R()<(e.sm?.95:.5);if(ok&&S.mouth){S.mouth.lit=true;S.mouth.idle=0;S.smoked++}S.met[e.p[0]]='N';ending(ok?'Lean in, then.':'Do I look like a stove?',ok?'Yours is lit':'You got nothing',!ok)}
@@ -722,18 +1034,19 @@ function finish(o,line){const e=S.ask,got=[];let k=0,kind=false;const want=o.rep
   if(kind)got.push(got.length?'a kind word':'you feel better');
   S.met[e.p[0]]=want.includes('S')?'S':'N';if(/^N+$/.test(want))S.nerves+=3;beep(k||got.length&&!want.includes('R')?420:200,.1,.05,k?640:140);
   const t=got.length?[...new Set(got)].join(', '):'nothing';ending(line,/^(you|that)/.test(t)?t[0].toUpperCase()+t.slice(1):'You got '+t,!k&&!/3 m|fuel|coins|light|better/.test(t))}
-function closeAsk(){$('ask').hidden=true;S.mode='play';S.ask=null}
-function kiosk(){S.mode='ask';$('aT').hidden=$('aX').hidden=true;S.cup=false;$('say').hidden=true;$('aN').textContent='Kiosk. You have '+S.coins+(S.coins===1?' coin':' coins');$('aH').textContent=['The hatch opens four inches. A hand. "Well?"','"There was someone else in here last week," says the hatch. "What do you want?"','"Quick. The lights go off at nine."'][S.block%3];
+function closeAsk(){$('ask').hidden=true;$('gm').hidden=true;$('aH').hidden=false;hudKey='';S.mode='play';S.ask=null}
+function kiosk(){S.mode='ask';$('gm').hidden=true;$('aH').hidden=false;$('aT').hidden=$('aX').hidden=true;S.cup=false;$('say').hidden=true;$('aN').textContent='Kiosk. You have '+S.coins+(S.coins===1?' coin':' coins');$('aH').textContent=['The hatch opens four inches. A hand. "Well?"','"There was someone else in here last week," says the hatch. "What do you want?"','"Quick. The lights go off at nine."'][S.block%3];
   const buy=(c,f)=>()=>{S.coins-=c;f();beep(600,.08,.05,900);hudKey='';kiosk()};
-  btns([['A single, loose','2 coins',buy(2,()=>give(100)),S.coins<2],['Five matches','1 coin',buy(1,()=>S.matches=Math.min(12,S.matches+5)),S.coins<1||S.matches>11],['Fill the lighter','2 coins',buy(2,()=>S.fuel=10),S.coins<2||S.fuel>9],['Walk on','To '+BLOCKS[S.block%BLOCKS.length],()=>{closeAsk();S.block++;S.sleet=S.block%3===0;S.nerves=Math.max(0,S.nerves-6);say(S.sleet?'Sleet coming in. Look after your matches.':['There were more people here last winter.','The street lamps stop working about here.','Every curtain on this block is shut. Every one moves.'][S.block%3])}]]);$('ask').hidden=false}
-function over(){S.mode='over';S.cup=false;const d=Math.floor(S.D),nb=d>best;if(nb){best=d;try{localStorage.setItem('spare-one-best',d)}catch(e){}}
+  btns([['A single, loose','2 coins',buy(2,()=>give(100)),S.coins<2],['Five matches','1 coin',buy(1,()=>S.matches=Math.min(12,S.matches+5)),S.coins<1||S.matches>11],['Fill the lighter','2 coins',buy(2,()=>S.fuel=10),S.coins<2||S.fuel>9],['What\'s under the counter?','',()=>Game.counter(kiosk)],['Walk on','To '+BLOCKS[S.block%BLOCKS.length],()=>{closeAsk();S.block++;S.shelf=null;S.sleet=S.block%3===0;S.nerves=Math.max(0,S.nerves-6);say(S.sleet?'Sleet coming in. Look after your matches.':['There were more people here last winter.','The street lamps stop working about here.','Every curtain on this block is shut. Every one moves.'][S.block%3])}]]);$('ask').hidden=false}
+function over(why){const fin=why&&ends(why),ow=S.own.length,gt=S.got.length;drop();if(fin){if(why==='end'){LG.wins++;LG.road=(LG.road||0)+1}if(!LG.ends.includes(fin[0]))LG.ends.push(fin[0]);bank()}Game.reset();S.mode='over';S.cup=false;const d=Math.floor(S.D),nb=d>best;if(nb){best=d;try{localStorage.setItem('spare-one-best',d)}catch(e){}}
   $('ask').hidden=true;$('say').hidden=true;$('sky').hidden=true;const i=$('intro');i.textContent='';const p=(t)=>{const e=document.createElement('p');e.textContent=t;i.append(e)};
-  p(["You asked the lamp post for a smoke and the lamp post bent down and it was not a lamp post and it was so very pleased to be asked.",
+  if(fin){const h=document.createElement('h2');h.textContent=fin[0];i.append(h);p(fin[1]);p(ow+' of 6 parts your own, '+gt+' belonging to others.');if(why==='end')p('Street '+(LG.road+1)+' is open. They play better on it.')}
+  else p(["You asked the lamp post for a smoke and the lamp post bent down and it was not a lamp post and it was so very pleased to be asked.",
     "You sat down on the kerb to rest and the kerb closed. By morning there was only the street and it was a little longer than before.",
     "You shouted at the loudspeaker and it said your name, and then your mother's, and then what you would have been called.",
     "You knocked at every door on the block and the last one was warm and had a tongue.",
-    "You went on. They all of you went on. There were more of you by then and none of you had a light."][R()*5|0]);p(d+' metres. '+S.smoked+' lit, '+S.bummed+' bummed from '+S.asked+' asked, '+S.found+' off the ground.'+(S.coughs?' You coughed '+S.coughs+(S.coughs>1?' times.':' time.'):''));p(nb?'Your longest walk yet.':'Longest walk: '+best+' metres.');$('go').textContent='Go again';$('start').hidden=false;noise(.5,200,.3)}
-function intro(){const i=$('intro');i.innerHTML='<p>The street goes down to the sea and there is no sea. Something has been at the people. You are nearly out of smokes.</p><ul><li><b>Talk:</b> tap a stranger. Pick your words and they might spare one. Time stops while you talk.</li><li><b>Scrounge:</b> tap butts, matches and coins on the ground.</li><li><b>Drag</b> to steady your nerves. When they go, you go.</li><li><b>Save fire:</b> light the next one off the last.</li></ul><p>The yellow line above the buttons tells you what to do next.</p>'+(best?'<p>Longest walk: '+best+' metres.</p>':'')}
+    "You went on. They all of you went on. There were more of you by then and none of you had a light."][R()*5|0]);p(d+' metres. '+S.smoked+' lit, '+S.boards+(S.boards===1?' board won, ':' boards won, ')+S.bummed+' bummed from '+S.asked+' asked, '+S.found+' off the ground.'+(S.coughs?' You coughed '+S.coughs+(S.coughs>1?' times.':' time.'):''));p(nb?'Your longest walk yet.':'Longest walk: '+best+' metres.');front();$('go').textContent='Go again';noise(.5,200,.3)}
+function intro(){const i=$('intro');i.innerHTML='<p>The street goes down to the sea and there is no sea. Something has been at the people. You are nearly out of smokes.</p><ul><li><b>Keep one lit.</b> Drag to steady your nerves. When they go, you go.</li><li><b>Talk</b> to strangers and they might spare one. Time stops while you do.</li><li><b>Or play them for it.</b> Three embers in a row on a chalk board. Each side keeps three, and the oldest burns out. Every body breaks a rule.</li><li><b>You stake a part of yourself.</b> Win, and take darts or a piece of them.</li><li><b>Four stand in the road.</b> Beat them to reach the end, with as much of you as you can.</li></ul>'+(best||LG.wins?'<p>'+(best?'Longest walk: '+best+' metres. ':'')+(LG.wins?'Walked to the end '+LG.wins+(LG.wins>1?' times.':' time.'):'')+'</p>':'')}
 /* ---------- time ---------- */
 function step(dt){
   tilt=lerp(tilt,S.mode==='ask'?H*.07:0,Math.min(1,dt*7));HZ=Math.round(HZ0-tilt);
@@ -747,10 +1060,11 @@ function step(dt){
   S.nerves+=dt*(1.3+S.block*.62)*(asking?0:1)*(m&&m.lit?.7:1);
   S.drag=Math.max(0,S.drag-dt);S.cool=Math.max(0,S.cool-dt);if(S.sure>0)S.sure-=dt;
   if(S.exhale>0&&(S.exhale-=dt)<=0)for(let i=0;i<16;i++)puff(CX+(R()-.5)*26,H*.86,(R()-.5)*50-S.gust*50,-60-R()*70,6+R()*8,1.8+R(),.42);
-  if(m&&m.lit){m.len-=dt*(asking?0:1.5+S.block*.2)*(S.gust>.45&&!S.cup?1.7:1);m.idle=(m.idle||0)+dt;if(S.sleet&&!S.cup&&!asking&&m.idle>6&&R()<dt*.1){m.lit=false;say('The sleet got it. It\'s out.')}
+  if(m&&m.lit){m.len-=dt*(asking?0:1.5+S.block*.2)*(gr('lung')?.67:1)*(S.gust>.45&&!S.cup?1.7:1);m.idle=(m.idle||0)+dt;if(S.sleet&&!S.cup&&!asking&&m.idle>6&&R()<dt*.1){m.lit=false;say('The sleet got it. It\'s out.')}
     if(m.len<=0){S.mouth=null;S.drag=0;say(S.pocket.length?'Burnt to your fingers. Get the next one in.':'Burnt to your fingers. And nothing in your pocket.')}}
   const st=S.strike;if(st){st.t+=dt;if(st.t>.5&&!st.done){st.done=1;if(st.ok&&S.mouth){S.mouth.lit=true;S.mouth.idle=0;S.smoked++;say('Lit.','',1)}else{S.nerves+=3;say(S.gust>.45?'The wind took it.':S.sleet?'Damp. Nothing.':'Snapped it. Typical.','',1.6)}}if(st.t>=st.d)S.strike=null}
   if(!asking){move(dt);spawn();
+    const gt=S.ents.find(e=>e.gate!==undefined&&!e.done&&e.z-S.D<3);if(gt){Game.gate(gt);return}
     const k=S.ents.find(e=>e.k==='kiosk'&&!e.done&&e.z-S.D<3);if(k){k.done=true;kiosk()}
     for(const e of S.ents)if(e.id==='cop'&&!e.done&&e.z-S.D<2.6){e.done=true;if(S.mouth&&S.mouth.lit&&!S.cup){S.mouth=null;S.nerves+=8;say('No smoking in my town. I\'ll take that.','Sheriff',3)}else say(S.cup?'Something burning? No? Hm.':'Move along.','Sheriff',2)}}
   else if(S.ask){const e=S.ask;e.x=lerp(e.x,0,Math.min(1,dt*6));e.z=lerp(e.z,S.D+2.1,Math.min(1,dt*6))}
@@ -762,14 +1076,16 @@ let lt=0;
 function frame(now){const dt=Math.min(.05,(now-lt)/1000||0);lt=now;step(dt);draw.dt=dt;draw();bar(dt);hud();requestAnimationFrame(frame)}
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();tap((e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height)});
-$('more').onclick=()=>{if(S.ask)done()};$('aX').onclick=()=>{const e=S.ask;if(!e)return;closeAsk();e.stop=false};$('drag').onclick=drag;$('mat').onclick=()=>light('m');$('lig').onclick=()=>light('l');$('walk').onclick=()=>{S.walk=!S.walk};
+$('more').onclick=()=>{if(!Game.more()&&S.ask)done()};$('aX').onclick=()=>{const e=S.ask;if(!e)return;closeAsk();e.stop=false};$('drag').onclick=drag;$('mat').onclick=()=>light('m');$('lig').onclick=()=>light('l');$('walk').onclick=()=>{S.walk=!S.walk};
 const cup=$('cup'),cOn=e=>{if(e.cancelable)e.preventDefault();if(S.mode==='play')S.cup=true},cOff=()=>{S.cup=false};
 cup.addEventListener('pointerdown',cOn);for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,cOff);cup.addEventListener('contextmenu',e=>e.preventDefault());cup.onkeydown=e=>{if(e.key===' '||e.key==='Enter')cOn(e)};cup.onkeyup=cOff;
 $('snd').onclick=()=>{snd=!snd;if(snd){AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}$('snd').textContent=snd?'Sound on':'Sound off'};
-$('go').onclick=()=>{S=fresh();S.mode='play';hudKey='';puffs=[];$('start').hidden=true;say('One in your mouth, two in your pocket. Off you go.')};
-addEventListener('keydown',e=>{if(S.mode==='ask'&&!e.repeat){const b=document.querySelectorAll('#aO button')[e.key-1];if(!$('aO').hidden&&b&&!b.disabled)b.click();else if(e.key==='Escape'&&!$('aX').hidden)$('aX').click();return}if(e.repeat||S.mode!=='play'||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();drag()}else if(k==='m')light('m');else if(k==='l')light('l');else if(k==='c')S.cup=true;else if(k==='s')S.walk=!S.walk;else if(k>='1'&&k<='6')use(k-1)});
+function front(){const k=kept();$('go').hidden=$('lg').hidden=false;$('go').textContent=k?'Start again':'Start walking';$('ct').hidden=!k;if(k)$('ct').textContent='Walk on from '+LAND[k.land][0];$('start').hidden=false;$('start').firstElementChild.scrollTop=0}
+function setOff(k){Game.reset();S=freshRun();if(k){Object.assign(S,k);S.up=S.land;S.nextPed=S.D+9;S.nextGr=S.D+5;S.nextLamp=S.D+6;S.nextBin=S.D+20;S.nextFire=S.land*GATE+135;S.nextEv=S.land*GATE+66}else{drop();LG.runs++;bank()}S.gustX=0;S.cupA=0;S.mode='play';hudKey='';puffs=[];build(S.land);$('start').hidden=true;say(k?'You were somewhere about here.':'One in your mouth, two in your pocket. Off you go.')}
+$('go').onclick=()=>setOff();$('ct').onclick=()=>setOff(kept());$('lg').onclick=()=>Game.ledger();$('pt').onclick=()=>Game.you();
+addEventListener('keydown',e=>{if(S.mode==='ask'&&!e.repeat){if($('aO').hidden&&e.key>='1'&&e.key<='9'&&Game.key(e.key-1))return;const b=document.querySelectorAll('#aO button')[e.key-1];if(!$('aO').hidden&&b&&!b.disabled)b.click();else if(e.key==='Escape'&&!$('aX').hidden)$('aX').click();return}if(e.repeat||S.mode!=='play'||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();drag()}else if(k==='m')light('m');else if(k==='l')light('l');else if(k==='c')S.cup=true;else if(k==='s')S.walk=!S.walk;else if(k>='1'&&k<='6')use(k-1)});
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')S.cup=false});
-S.gustX=0;S.cupA=0;build();intro();size();new ResizeObserver(size).observe($('view'));requestAnimationFrame(frame);
+S.gustX=0;S.cupA=0;build();intro();front();size();new ResizeObserver(size).observe($('view'));requestAnimationFrame(frame);
 
 </script>
 <script src="/music.js?v=2" data-tracks="last-tram-stop block-41"></script>
