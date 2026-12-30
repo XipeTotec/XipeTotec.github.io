@@ -102,6 +102,7 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
 
   <section class="tab" id="t-smoke">
     <div style="display:flex;flex-direction:column;gap:9px">
+      <div class="ev" id="pk" hidden><div id="pkT"></div><div class="evo"><button id="pkO">OPEN TODAY'S PACKET</button></div></div>
       <div class="ev" id="ev" hidden role="alert"><div id="evT"></div><div class="evo" id="evO"></div></div>
       <div class="room" id="room"><canvas id="scene" width="240" height="132" role="img" aria-label="Your flat at night. It fills with mates, smoking rigs, machines and smoke as you grow, and moves up to an office and a penthouse."></canvas><div class="rl" id="rl"></div><button class="trayhit" id="trayHit" aria-label="Empty the ashtray"></button><button class="gold" id="gold" hidden aria-label="Golden drag, tap it">&#10022;</button></div>
       <div class="bars">
@@ -257,7 +258,7 @@ const BUFFN={frenzy:['FRENZY','auto x7'],dfrenzy:['DRAG FRENZY','drags x15'],fre
 
 function fresh(p){p=p||{};return{v:2,ash:0,run:0,drags:0,up:{lungs:0,zippo:0,brand:0,tea:0,lozenge:0,ring:0},g:GENS.map(()=>0),gu:{},b:{},bu:{},combo:0,lastTap:0,maxed:0,lung:0,cough:0,tray:0,buffs:{},t:Date.now(),
   life:p.life||0,wp:p.wp||0,quits:p.quits||0,butts:p.butts||0,bt:Object.assign({recycler:0,kiln:0,reclaim:0,compost:0,mill:0,rollers:0,clerk:0},p.bt),lit:Object.assign({},p.lit),ach:Object.assign({},p.ach),
-  smk:Object.assign({filter:1},p.smk),cur:p.cur||'filter',st:Object.assign({drags:0,golds:0,rings:0,events:0,dailies:0,empties:0,coughs:0,best:0},p.st),daily:p.daily||null,sound:!!p.sound,buzz:p.buzz!==false,auto:!!p.auto,mx:(p.mx||[]).slice(),city:p.city||0,grit:p.grit||0,chd:Object.assign({},p.chd),ch:null};}
+  smk:Object.assign({filter:1},p.smk),cur:p.cur||'filter',st:Object.assign({drags:0,golds:0,rings:0,events:0,dailies:0,empties:0,coughs:0,best:0},p.st),daily:p.daily||null,sound:!!p.sound,buzz:p.buzz!==false,auto:!!p.auto,mx:(p.mx||[]).slice(),city:p.city||0,grit:p.grit||0,chd:Object.assign({},p.chd),ch:null,pk:Object.assign({last:'',streak:0},p.pk)};}
 let S=fresh(), mode='1';
 let note=()=>{}, sfx=()=>{};
 
@@ -295,7 +296,7 @@ function visible(i){return i===0||S.g[i-1]>0||S.run>=GENS[i].base*0.5;}
 function willGain(){const c=CHAL.find(x=>x.id===S.ch);return Math.floor(Math.cbrt(S.run/1e6)*(c?c.x:1));}
 const cityWp=()=>CITY_WP*Math.pow(10,S.city);
 const gritGain=()=>Math.floor(Math.sqrt(S.wp/cityWp()));
-function moveCity(){const g=gritGain();if(g<1||S.city>=CITIES.length-1)return 0;const keep=S;S=fresh({life:keep.life,lit:keep.lit,ach:keep.ach,st:keep.st,daily:keep.daily,sound:keep.sound,buzz:keep.buzz,mx:keep.mx,chd:keep.chd,quits:keep.quits});S.city=keep.city+1;S.grit=keep.grit+g;save();checkAch();return g;}
+function moveCity(){const g=gritGain();if(g<1||S.city>=CITIES.length-1)return 0;const keep=S;S=fresh({life:keep.life,lit:keep.lit,ach:keep.ach,st:keep.st,daily:keep.daily,sound:keep.sound,buzz:keep.buzz,mx:keep.mx,chd:keep.chd,quits:keep.quits,pk:keep.pk});S.city=keep.city+1;S.grit=keep.grit+g;save();checkAch();return g;}
 const RING_P=1400;
 function ringPos(now){const ph=(now%RING_P)/RING_P;return ph<0.5?ph*2:2-ph*2;}
 const ringW=()=>0.06+0.01*S.up.ring+(has('torch')?0.015:0)+0.003*mlv(7);
@@ -313,6 +314,12 @@ function today(){const d=new Date(Date.now());return d.getFullYear()+'-'+(d.getM
 function ensureDaily(){const t=today();if(S.daily&&S.daily.day===t)return;let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
   const pool=DAILY.map((_,i)=>i),ids=[];while(ids.length<3){h=(Math.imul(h,1103515245)+12345)>>>0;ids.push(pool.splice(h%pool.length,1)[0]);}
   S.daily={day:t,ids,p:[0,0,0],done:[0,0,0],all:0};}
+function dayStr(t){const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+const packReady=()=>S.pk.last!==today();
+const packDay=()=>S.pk.last===dayStr(Date.now()-864e5)?Math.min(7,S.pk.streak+1):1;
+function openPack(){if(!packReady())return null;const day=packDay();S.pk={last:today(),streak:day};
+  const ash=Math.max(perDrag(1)*50,ps()*600)*day,b=20*day;earn(ash);S.butts+=b;let l=null;if(day===7){l=giveLighter();if(!l)S.butts+=200;}
+  return{day,ash,butts:b,lighter:l};}
 function giveLighter(){const left=LIGHTERS.filter(l=>!S.lit[l.id]);if(!left.length)return null;const l=left[Math.floor(Math.random()*left.length)];S.lit[l.id]=1;return l;}
 function bump(k,n){ensureDaily();const D=S.daily;D.ids.forEach((id,j)=>{if(D.done[j]||DAILY[id].k!==k)return;D.p[j]+=n||1;
   if(D.p[j]>=DAILY[id].goal){D.done[j]=1;const b=Math.round(40*(1+S.st.dailies*0.05));S.butts+=b;S.st.dailies++;note('Daily done: '+DAILY[id].n+'. +'+b+' butts');}});
@@ -407,7 +414,7 @@ function load(){
   return null;
 }
 
-window.Dragger={get S(){return S},set S(v){S=v},buyBest,bestGen,moveCity,gritGain,mlv,CHAL,CITIES,MATES,BLD,buyGT,buyB,buyBT,gtCost,bCost,hutCap,setWx:w=>{wx=w},GENS,UPS,SMOKES,TREE,LIGHTERS,ACH,EVENTS,DAILY,drag,buyGen,buyUp,buyTree,buySmoke,emptyTray,tick,quit,ps,perDrag,cost,maxN,fmt,save,load,willGain,fresh,
+window.Dragger={get S(){return S},set S(v){S=v},openPack,packReady,packDay,buyBest,bestGen,moveCity,gritGain,mlv,CHAL,CITIES,MATES,BLD,buyGT,buyB,buyBT,gtCost,bCost,hutCap,setWx:w=>{wx=w},GENS,UPS,SMOKES,TREE,LIGHTERS,ACH,EVENTS,DAILY,drag,buyGen,buyUp,buyTree,buySmoke,emptyTray,tick,quit,ps,perDrag,cost,maxN,fmt,save,load,willGain,fresh,
   spawnGold,catchGold,spawnEvent,resolveEvent,get ev(){return ev},get gold(){return gold},checkAch,ensureDaily,bump,ringPos,inRing,ringW,trayCap,capH,visible};
 
 if(typeof document==='undefined')return;
@@ -571,6 +578,7 @@ function doDrag(h){
 $('gold').addEventListener('click',()=>{const r=catchGold();if(r){sfx('chime');note(r.t);}render(true);});
 function doEmpty(){const b=emptyTray();if(b){poof=30;sfx('puff');note('Emptied the ashtray: +'+b+' butts. Fresh air: drags x2 for 20s');}render(true);}
 $('empty').addEventListener('click',doEmpty);$('trayHit').addEventListener('click',doEmpty);
+$('pkO').addEventListener('click',()=>{const r=openPack();if(r){sfx('chime');buzz([20,40,20]);note('Day '+r.day+' packet: +'+fmt(r.ash)+' ash, +'+r.butts+' butts'+(r.lighter?', and a lighter: '+r.lighter.n:r.day===7?', and +200 butts':''));}render(true);});
 $('evO').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b&&resolveEvent(+b.dataset.o))render(true);});
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
@@ -652,6 +660,7 @@ function render(force){
   const top=GENS.map((g,i)=>i).filter(i=>visible(i)).slice(-4);while(top.length<4)top.push(top.length);
   $('owned').innerHTML=top.slice(0,4).map(i=>'<div><b>'+S.g[i]+'</b><br>'+GENS[i].k+'</div>').join('');
   const gb=$('gold');if(gold){gb.hidden=false;gb.style.left=(gold.x*100)+'%';gb.style.top=(gold.y*100)+'%';}else gb.hidden=true;
+  const pr=packReady();$('pk').hidden=!pr;if(pr){const dd=packDay();$('pkT').textContent='DAILY PACKET READY · DAY '+dd+' OF 7'+(dd===7?' · A LIGHTER INSIDE':' · COME BACK TOMORROW TO KEEP THE STREAK');}
   if(ev!==evShown){evShown=ev;$('ev').hidden=!ev;if(ev){$('evT').textContent=ev.e.t;$('evO').innerHTML=ev.e.o.map((o,j)=>'<button data-o="'+j+'">'+o[0]+'</button>').join('');}}
   if(force||now-lastSlow>400){lastSlow=now;
     if(!$('t-shop').hidden)shop();if(!$('t-butts').hidden)butts();if(!$('t-stats').hidden)stats();
