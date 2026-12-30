@@ -650,19 +650,20 @@ function prices(){ // daily moving prices and moods
   PK.forEach(k=>S.sell[k]=+((.92+rnd()*.18)*(S.mods.spike===k?1.15:1)).toFixed(2))}
 function supOffer(id){const s=SUP[id],rec=supRec(id),loy=rec.loy||0;const k=id==='mystery'?S.px.mysteryK:s.k==='pick'?((S.call&&S.call.id===id&&S.call.k)||'chop'):s.k;
   const unit=(S.px[id]||s.base)*(loy>=6?.9:loy>=3?.95:1);
-  const lots=s.lots.concat(loy>=6&&id!=='coop'?[s.lots[s.lots.length-1]*2]:[]);
+  const lots=(SMALL.includes(id)?[1,2]:[]).concat(s.lots).concat(loy>=6&&id!=='coop'?[s.lots[s.lots.length-1]*2]:[]);
   const avail=!S.quiet[id]&&!(id==='mystery'&&!S.px.mysteryOn)&&!rec.hung;
   return{id,n:s.n,k,unit,lots,deal:S.px.deal===id,now:s.eta===0,eta:s.days?s.days*1440:s.eta,risk:s.risk,mood:MOODS[rec.mood],loy,avail,note:s.note,quiet:!!S.quiet[id],hung:!!rec.hung}}
+const SMALL=['vinnie','dmitri','kev','cc','mate','mystery'],smallX=q=>q<=2?1.2:1;
 const dayTime=()=>S.phase==='shop'&&!S.raid;
 const roomLeft=()=>cap()-total()-pendN()+lockFree();
-function bestQ(o){const f=o.lots.filter(q=>o.k==='lol'||q<=roomLeft());return f.length?f[Math.min(1,f.length-1)]:o.lots[0]}
+function bestQ(o){const f=o.lots.filter(q=>q>2).filter(q=>o.k==='lol'||q<=roomLeft());return f.length?f[Math.min(1,f.length-1)]:o.lots[0]}
 function phoneOpen(){prices();S.call=null;save()}
 function dial(id){if(S.phase==='over'||S.raid||!SUP[id])return false;const o=supOffer(id);if(!o.avail)return false;if(dayTime())S.min+=10;
   const k0=SUP[id].k==='pick'?PK.slice().sort((a,b)=>cnt(a)-cnt(b))[0]:null;
   S.call={id,k:k0,q:bestQ(Object.assign({},o,{k:k0||o.k})),unit:o.unit,hag:0,rush:0,msg:id==='mystery'&&S.px.sting&&rnd()<.6?'The voice sounds like it\u2019s reading from a script.':''};save();return true}
 function setK(k){if(S.call&&SUP[S.call.id].k==='pick'&&PK.includes(k)){S.call.k=k;save()}}
 function setStand(id,on){if(!STANDABLE.includes(id))return false;if(on&&S.call&&S.call.id===id){const o=supOffer(id);S.stand[id]={q:S.call.q,k:o.k}}else delete S.stand[id];save();return true}
-function standing(){const out=[];Object.keys(S.stand).forEach(id=>{const st=S.stand[id],s=SUP[id];if(!s)return;const o=supOffer(id),c=Math.round(o.unit*st.q*(o.deal&&st.q===Math.max(...o.lots)?.75:1));
+function standing(){const out=[];Object.keys(S.stand).forEach(id=>{const st=S.stand[id],s=SUP[id];if(!s)return;const o=supOffer(id),c=Math.round(o.unit*st.q*smallX(st.q)*(o.deal&&st.q===Math.max(...o.lots)?.75:1));
     if(!o.avail){out.push(['Standing order: '+s.n+' isn\u2019t answering today','y']);return}if(S.cash<c){out.push(['Standing order from '+s.n+' skipped: not enough cash','r']);return}if(st.k!=='lol'&&st.q>roomLeft()){out.push(['Standing order from '+s.n+' skipped: no room to hide it','r']);return}
     S.cash-=c;addHeat(o.risk);S.pend.push({k:st.k,q:st.q,day:S.day+(s.days||0),min:0,who:s.n,sup:id,seize:s.seize?(S.emp&&S.emp.docker?.05:s.seize):0,short:s.short||0,dud:s.dud||0});out.push(['Standing order: '+st.q+' '+(st.k==='lol'?'lollies':PROD[st.k].n.toLowerCase())+' from '+s.n+', -$'+c,'y'])});return out}
 function setQty(q){if(S.call&&supOffer(S.call.id).lots.includes(q))S.call.q=q;save()}
@@ -671,7 +672,7 @@ function haggle(){const c=S.call;if(!c||c.hag)return null;const rec=supRec(c.id)
   if(rnd()<ch){c.unit=+(c.unit*.85).toFixed(2);c.msg='"Fine. For you." Price down 15%.';save();return'ok'}
   rec.mood=Math.max(0,rec.mood-1);if(rec.mood===0&&rnd()<.35){rec.hung=1;S.call=null;feed(SUP[c.id].n+' hung up on you.');save();return'hung'}
   c.msg='"Don\u2019t push it." No discount.';save();return'no'}
-function cost(){const c=S.call;if(!c)return 0;const o=supOffer(c.id);return Math.round(c.unit*c.q*(c.rush?1.25:1)*(o.deal&&c.q===Math.max(...o.lots)?.75:1))}
+function cost(){const c=S.call;if(!c)return 0;const o=supOffer(c.id);return Math.round(c.unit*c.q*smallX(c.q)*(c.rush?1.25:1)*(o.deal&&c.q===Math.max(...o.lots)?.75:1))}
 function order(){
   const c=S.call;if(!c)return null;const s=SUP[c.id],o=supOffer(c.id);const $$=cost();
   if(S.cash<$$)return'poor';if(o.k!=='lol'&&total()+pendN()+c.q>cap()+lockFree())return'room';
@@ -1184,7 +1185,7 @@ function renderPhone(){
   const s=SUP[c.id],o=supOffer(c.id),room=roomLeft(),fits=o.k==='lol'||c.q<=room,big=Math.max(...o.lots);
   L.innerHTML='<h3>'+esc(s.n.toUpperCase())+'<span>'+o.mood+'</span></h3><p>'+esc(s.note)+'.</p>'+(o.k==='any'?'<p>Today it\u2019s '+PROD[S.px.mysteryK].n.toLowerCase()+'.</p>':'')+(s.k==='pick'?'<div class="q">'+PK.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(o.k===k)+'">'+PROD[k].n+' ('+cnt(k)+')</button>').join('')+'</div>':'')+(o.deal?'<p><b>Deal of the day: 25% off a lot of '+big+'.</b></p>':'')+(c.msg?'<p><b>'+esc(c.msg)+'</b></p>':'')+
     '<div class="q">'+o.lots.map(q=>'<button type="button" data-q="'+q+'" aria-pressed="'+(c.q===q)+'"'+(o.k!=='lol'&&q>room?' disabled':'')+'>'+q+'</button>').join('')+'</div>'+
-    '<p>$'+c.unit.toFixed(2)+' each'+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(o.now?'right now'+(day?', costs '+s.trip+' min of shop time':''):s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
+    '<p>$'+c.unit.toFixed(2)+' each'+(c.q<=2&&SMALL.includes(c.id)?' +20% for a handful':'')+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(o.now?'right now'+(day?', costs '+s.trip+' min of shop time':''):s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
     (o.k!=='lol'&&room<o.lots[0]?'<p><b>No room to hide more ('+total()+' hidden, '+pendN()+' on the way). Sell some first, or build a stash in the back room.</b></p>':'')+(S.cash<cost()?'<p><b>Not enough cash.</b></p>':'');
   Kp.innerHTML='<button type="button" id="phH"'+(c.hag?' disabled':'')+'>HAGGLE</button><button type="button" id="phR"'+(s.days||!day||o.now?' disabled':'')+'>'+(c.rush?'NO RUSH':'RUSH IT')+'</button><button class="end" type="button" id="phE">HANG UP</button><button class="call" type="button" id="phO"'+(S.cash<cost()||!fits?' disabled':'')+'>'+(o.now?'BUY $':'ORDER $')+cost()+'</button>'+(STANDABLE.includes(c.id)?'<button type="button" id="phS" style="grid-column:1/3" aria-pressed="'+!!S.stand[c.id]+'">'+(S.stand[c.id]?'STOP DAILY ORDER ('+S.stand[c.id].q+')':'ORDER THIS EVERY MORNING')+'</button>':'');
   L.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQty(+b.dataset.q);render()});L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{setK(b.dataset.k);render()});if($('phS'))$('phS').onclick=()=>{setStand(c.id,!S.stand[c.id]);render()};
