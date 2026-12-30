@@ -11,7 +11,7 @@
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Spectral:wght@500;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
 <style>
 /* Trenchfoot: walker deck builder. Game logic lives on window.Trenchfoot (plain functions, seeded RNG) so it can be tested without a browser.
    Save key trenchfoot-v1 (older runs are migrated on load). The trench is drawn in code on a 720x300 canvas. */
@@ -65,12 +65,12 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 .card .art{position:absolute;left:4px;right:4px;top:4px;height:51px;border-radius:28px 28px 3px 3px/11px 11px 3px 3px;overflow:hidden;background:#2a2016;box-shadow:0 0 0 1.5px #3a2a16,0 0 0 3px rgba(255,240,210,.5)}
 .card .art canvas{display:block;width:100%;height:100%}
 .card .art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 12px rgba(0,0,0,.75);border-radius:inherit}
-.card .rib{position:absolute;left:-3px;right:-3px;top:50px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 8px;background:linear-gradient(var(--e1),var(--e2));clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);color:#fbf1d8;font:700 7.6px/1 "Courier Prime",monospace;text-transform:uppercase;letter-spacing:0;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
-.card .ty{position:absolute;top:67px;left:0;right:0;text-align:center;font:700 6px/1 "Courier Prime",monospace;letter-spacing:1.2px;color:#6e5a3c;text-transform:uppercase}
-.card .tx{position:absolute;left:6px;right:6px;top:75px;bottom:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;border-radius:3px;background:rgba(255,251,238,.38);box-shadow:inset 0 0 0 1px rgba(110,85,45,.3);font:7.3px/1.18 "Courier Prime",monospace;color:#1e160d;text-wrap:balance;hyphens:none}
-.card .tx.long{font-size:6.6px;line-height:1.12;letter-spacing:-.15px;padding:1px 2px}
+.card .rib{position:absolute;left:-3px;right:-3px;top:50px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 8px;background:linear-gradient(var(--e1),var(--e2));clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);color:#fbf1d8;font:7.8px/1 "Special Elite",monospace;text-transform:uppercase;letter-spacing:.2px;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.card .ty{position:absolute;top:67px;left:0;right:0;text-align:center;font:700 5.8px/1 Spectral,Georgia,serif;letter-spacing:1.2px;color:#6e5a3c;text-transform:uppercase}
+.card .tx{position:absolute;left:6px;right:6px;top:75px;bottom:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;border-radius:3px;background:rgba(255,251,238,.38);box-shadow:inset 0 0 0 1px rgba(110,85,45,.3);font:500 7.1px/1.16 Spectral,Georgia,serif;color:#1e160d;text-wrap:balance;hyphens:none}
+.card .tx.long{font-size:6.5px;line-height:1.1;padding:1px 2px}
 .card .tx{overflow:hidden}
-.card .tx em{font-style:normal;font-weight:700;color:#8e2418}
+.card .tx em{font-style:italic;font-weight:700;color:#8e2418}
 .card .gem{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#ff8a70,#b02a1c 45%,#4e0c06);color:#fff4de;font:700 12px/22px "Courier Prime",monospace;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.6);box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,180,.25),0 0 0 2px #2a1810}
 .card .gem.free{background:radial-gradient(circle at 35% 30%,#b8ffb0,#2e8a3c 45%,#0c3a14)}
 .card .rar{position:absolute;bottom:3px;left:50%;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:linear-gradient(135deg,var(--k1),var(--k2));box-shadow:0 0 0 1px rgba(0,0,0,.5)}
@@ -130,6 +130,30 @@ body.sheetopen .handwrap,body.sheetopen .handhint{visibility:hidden}
 .sheet .btn small{color:#9a958a}
 .sheet .btn.go{background:linear-gradient(#ff5aa0,#d81e72);color:#120208;border-color:#ff8ac0;text-align:center;font-weight:700}
 .sheet .btn:disabled{opacity:.4}
+/* paper dossier pop-ups */
+.ov{background:radial-gradient(ellipse at 50% 100%,rgba(30,20,10,.55),rgba(3,3,4,.9));backdrop-filter:blur(2px)}
+.ov:not([hidden]) .sheet{animation:sheetUp .28s cubic-bezier(.2,.9,.25,1)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ov:not([hidden]) .sheet{animation:none}}
+.sheet{color:#24190d;border:0;border-radius:6px 6px 0 0;background:radial-gradient(ellipse at 85% 8%,rgba(140,100,40,.22),transparent 40%),radial-gradient(ellipse at 8% 90%,rgba(120,80,30,.25),transparent 45%),linear-gradient(175deg,#efe3c3,#dccaa0 60%,#cfb98a);box-shadow:0 -8px 30px rgba(0,0,0,.6),inset 0 0 26px rgba(90,60,20,.35);padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 14px);gap:10px;font-family:Spectral,Georgia,serif}
+.sheet::before{content:"";display:block;flex:none;width:40px;height:4px;margin:-6px auto 2px;border-radius:2px;background:rgba(60,40,20,.35)}
+.sheet h2{color:#2a1b0c;font:22px "Special Elite",monospace;letter-spacing:2px;padding-bottom:6px;border-bottom:2px solid rgba(110,70,30,.45);box-shadow:0 3px 0 -1px rgba(110,70,30,.2)}
+.sheet h3{color:#6b4a22;font:700 11px Spectral,Georgia,serif;letter-spacing:1.5px;text-transform:uppercase}
+.sheet p{font-size:14px;line-height:1.4;color:#2e2212}
+.sheet .btn{background:linear-gradient(#f8efd8,#e6d4ac);border:1px solid rgba(110,75,35,.45);border-left:4px solid var(--bt,#8a6a3a);color:#24190d;border-radius:4px;padding:9px 10px;font:700 13px/1.3 Spectral,Georgia,serif;box-shadow:0 2px 0 rgba(90,60,25,.35),0 3px 6px rgba(60,40,15,.18);transition:transform .12s,box-shadow .12s}
+.sheet .btn small{color:#5e4a30;font:500 12px/1.3 Spectral,Georgia,serif}
+.sheet .btn:not(:disabled):active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+@media (hover:hover){.sheet .btn:not(:disabled):hover{background:linear-gradient(#fff7e4,#efdfba)}}
+.sheet .btn.go{background:linear-gradient(#b8382c,#7a1c14);color:#fbefd6;border:1px solid #5a120c;border-left-width:1px;text-align:center;font:18px "Special Elite",monospace;letter-spacing:1.5px;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.sheet .go{box-shadow:0 -12px 14px #d6c495,0 2px 0 #4a0e08}
+.sheet .tags span{background:rgba(255,250,235,.5);border-color:rgba(110,75,35,.35);color:#3a2a14}
+.sheet .tags .cy{color:#165a52}.sheet .tags .pk{color:#8e2418}.sheet .tags .am{color:#7a4e10}
+.route{display:grid;gap:7px}
+.route .btn{display:grid;grid-template-columns:34px 1fr;column-gap:9px;align-items:center}
+.route .btn svg{grid-row:1/4;width:34px;height:34px}
+.route .rk{display:flex;gap:6px;margin-top:3px}
+.route .rk i{font:700 10px/1 Spectral,serif;font-style:normal;padding:2px 6px;border-radius:9px;letter-spacing:.5px}
+.route .rk .bad{background:rgba(150,40,30,.14);color:#8e2418}.route .rk .good{background:rgba(40,110,60,.15);color:#1f5a2a}
 </style>
 </head>
 <body>
@@ -213,6 +237,9 @@ const TH={
  wire:{n:'Wire',hp:3,block:1,scrip:0},
  mud:{n:'Deep mud'},
  gas:{n:'Gas pocket',cls:'gas'},
+ hound:{n:'Steel hound',hp:5,dmg:3,rng:1,spd:3,scrip:9},
+ sniper:{n:'Wire sniper',hp:6,dmg:5,rng:16,spd:1,scrip:12},
+ crawler:{n:'Gas crawler',hp:8,spd:1,scrip:10},
  boss:{n:'Armoured walker',hp:40,dmg:5,rng:10,spd:1,block:1,scrip:60,cls:'boss'}
 };
 const SQUAD=[
@@ -237,10 +264,16 @@ const JOBS={
  hunt:{t:'Down 2 hunter drones.',need:2,pay:35}
 };
 const ROUTES={
- sap:{n:'Sap',t:'A narrow cut: 12 m free now, more mud and rats for a while.'},
- bay:{n:'Fire bay',t:'More raiders, and kills pay 50% more scrip.'},
- tunnel:{n:'Tunnel',t:'Dark and dry: no drones or water, but gas pockets and short sight.'}
+ sap:{n:'Sap',t:'A narrow cut through the wire.',good:'12 m free',bad:'Mud and rats'},
+ bay:{n:'Fire bay',t:'A busy firing step.',good:'Kills pay +50%',bad:'More raiders'},
+ tunnel:{n:'Tunnel',t:'Dark and dry under the parapet.',good:'No drones or water',bad:'Gas, short sight'},
+ crater:{n:'Shell crater',t:'Cut across a fresh crater.',good:'6 m free, +15 scrip',bad:'1 Wet Feet, mud'},
+ kennel:{n:'Kennels',t:'Where the steel hounds sleep.',good:'Hound kills pay double',bad:'Steel hounds'},
+ nomans:{n:"No man's land",t:'Over the top, fast and exposed.',good:'Dry ground, +20 scrip',bad:'Snipers watch'},
+ chapel:{n:'Ruined chapel',t:'A broken nave with a dry floor.',good:'HP +6, morale +1',bad:'Gas crawlers'},
+ depot:{n:'Supply depot',t:'Quartermaster trades through a hatch.',good:'Filter full, Feet +2',bad:'Costs 15 scrip',cost:15}
 };
+function forkOpts(){if(Array.isArray(S.fork))return S.fork;return ['sap','bay','tunnel'];}
 const WEATHER={clear:'Clear',rain:'Rain',fog:'Fog',frost:'Frost'};
 const EVENTS=[
  {k:'letter',t:'A runner pushes a damp letter into your hand. Your name is on it.',a:[['Read it now','Morale +2'],['Keep it for later','Add a Letter home card']]},
@@ -319,9 +352,9 @@ function hit(t,d){
   d+=has('eye')?2:0;if(t.rust>0)d+=2;if(t.mark){d*=2;t.mark=0;}
   t.hp-=d;EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d,dead:t.hp<=0});
   if(t.hp<=0){
-    S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
+    S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
     if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
-    if(t.k==='boss')S.spoils={cards:rewardPick(3,true),boss:1};else if((t.k==='drone'||t.k==='raider')&&++S.kills%3===0&&!S.spoils)S.spoils={cards:rewardPick(3,false)};
+    if(t.k==='boss')S.spoils={cards:rewardPick(3,true),boss:1};else if(['drone','raider','hound','sniper','crawler'].includes(t.k)&&++S.kills%3===0&&!S.spoils)S.spoils={cards:rewardPick(3,false)};
     if(t.k==='boss'){S.boss=false;S.bosses++;morale(2);log('The walker falls. Command check passed.');giveRelic();}
     else if(t.k==='raider'&&R()<0.06)giveRelic();
   }
@@ -396,7 +429,7 @@ function step(){
   endTurn();
   if(!S.over){
     if(S.dist>=S.nextNode){S.nextNode+=NODE;if(!S.boss)openNode();}
-    else if(S.dist>=S.nextFork){S.nextFork+=FORK;if(!S.boss&&!S.route){S.fork=true;if(rel('compass'))S.scrip+=5;}}
+    else if(S.dist>=S.nextFork){S.nextFork+=FORK;if(!S.boss&&!S.route){const ks=Object.keys(ROUTES);for(let i=ks.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}S.fork=ks.slice(0,3);if(rel('compass'))S.scrip+=5;}}
     else if(!S.boss&&!S.job&&R()<0.06)S.offer=pick(Object.keys(JOBS));
     else if(!S.boss&&R()<0.07)S.event=Math.floor(R()*EVENTS.length);
   }
@@ -414,7 +447,7 @@ function hold(){
 }
 function spawnRandom(){
   const tr=tier(),rt=S.route&&S.route.k;
-  const w=[['drone',rt==='tunnel'?0:3+tr],['raider',(rt==='bay'?6:2)+tr],['rats',rt==='sap'?4:2],['wire',2],['mud',rt==='sap'?5:(rt==='tunnel'?0:2)],['gas',(rt==='tunnel'?5:1)+tr]];
+  const w=[['drone',rt==='tunnel'?0:3+tr],['raider',(rt==='bay'?6:2)+tr],['rats',rt==='sap'?4:2],['wire',2],['mud',rt==='sap'||rt==='crater'?5:(rt==='tunnel'||rt==='nomans'?0:2)],['gas',(rt==='tunnel'?5:1)+tr],['hound',rt==='kennel'?7:(S.dist>150?1+tr:0)],['sniper',rt==='nomans'?6:(S.dist>300?tr:0)],['crawler',rt==='chapel'?5:(S.dist>200?1:0)]];
   let tot=w.reduce((a,b)=>a+b[1],0),r=R()*tot;for(const[k,v]of w){if((r-=v)<0){spawn(k,24+Math.floor(R()*6));return;}}
 }
 function intent(t){
@@ -423,6 +456,9 @@ function intent(t){
   if(t.k==='drone'){const np=Math.max(1,t.pos-2);return np<=t.rng?'Strikes you for '+t.dmg:'Closes to '+np+' m';}
   if(t.k==='raider'){const np=Math.max(0,t.pos-1);return np<=t.rng?'Slashes a soldier for '+t.dmg+' and bleeds you':'Advances to '+np+' m';}
   if(t.k==='boss'){if(t.pos-1>t.rng)return 'Lumbers closer';return [(t.charged?'Cannon: '+t.dmg*2:'Cannon: '+t.dmg)+' to you','Stomp: 2 Wet Feet and 2 to you','Charging: next cannon deals double'][t.ph%3];}
+  if(t.k==='hound'){const np=Math.max(0,t.pos-3);return np<=t.rng?'Bites you for '+t.dmg:'Runs to '+np+' m';}
+  if(t.k==='sniper')return t.ph%2?'Fires for '+t.dmg:'Takes aim';
+  if(t.k==='crawler'){const np=Math.max(0,t.pos-1);return np<=2?'Bursts: filter −30, HP −3':'Crawls to '+np+' m';}
   if(t.k==='rats')return t.pos<=1?'Steals 5 scrip':'Scurrying in';
   if(t.k==='wire')return 'Blocks the way';
   if(t.k==='mud')return 'Adds 2 Wet Feet when you reach it';
@@ -434,17 +470,21 @@ function endTurn(){
   for(const t of S.threats.slice()){
     const b=TH[t.k];
     if(t.k==='drone')t.pos=Math.max(1,t.pos-b.spd);
+    else if(t.k==='hound'||t.k==='crawler')t.pos=Math.max(0,t.pos-b.spd);
+    else if(t.k==='sniper')t.pos=Math.max(10,t.pos-b.spd);
     else if(t.k==='raider'||t.k==='rats'||t.k==='boss')t.pos=Math.max(t.k==='rats'?-1:(t.k==='boss'?4:0),t.pos-b.spd);
     else if(b.block)t.pos=Math.max(0,t.pos);
     if(S.trap&&t.max&&t.hp>0&&t.pos<=4){const tv=S.trap;S.trap=0;log('Tripwire!');hit(t,tv);if(t.hp<=0)continue;}
     if(t.k==='rats'&&t.pos<=0){S.scrip=Math.max(0,S.scrip-5);log('Rats get into your kit. −5 scrip.');rm(t);continue;}
     if(t.k==='mud'&&t.pos<=0){addWet(2);log('Deep mud. 2 Wet Feet in your pack.');rm(t);continue;}
     if(t.k==='gas'&&t.pos<=0){S.gasLeft=3;log('You walk into gas.');rm(t);continue;}
+    if(t.k==='crawler'&&t.pos<=2&&!t.stun&&!t.pin){S.filter=Math.max(0,S.filter-30);const d=hurtFeet(3);EMIT('hit',{pos:t.pos,k:t.k,d:0,dead:1});log('The gas crawler bursts. Filter −30'+(d?', HP −'+d:'')+'.');rm(t);continue;}
     if(t.rust>0)t.rust--;
     if(!t.dmg||t.pos>t.rng)continue;
     if(t.stun>0){t.stun--;continue;}
     if(t.pin){t.pin=0;continue;}
     if(b.squad&&alive().length){const s=pick(alive());const bl=Math.min(S.block,t.dmg);S.block-=bl;const d=t.dmg-bl;s.hp-=d;if(d)EMIT('hurt',{d,mate:1});if(d){log(t.n+' hits '+s.n+' for '+d+'. You are bleeding.');S.bleed=Math.max(S.bleed,2);}if(s.hp<=0)loseSoldier(s);}
+    else if(t.k==='sniper'){t.ph++;if(t.ph%2){log('A sniper takes aim.');}else{const d=hurtFeet(t.dmg);if(d)log('Sniper round. HP −'+d+'.');}}
     else if(t.k==='boss'){const ph=t.ph%3;t.ph++;
       if(ph===0){const d=hurtFeet(t.charged?t.dmg*2:t.dmg);t.charged=0;if(d)log('The walker fires. HP −'+d+'.');}
       else if(ph===1){addWet(2);const d=hurtFeet(2);log('The walker stomps. 2 Wet Feet'+(d?', HP −'+d:'')+'.');}
@@ -466,7 +506,11 @@ function takeSpoil(i){if(!S.spoils)return false;if(i>=0&&S.spoils.cards[i]){S.sp
 function deckView(on){S.deck=!!on;}
 function takeJob(yes){if(!S.offer)return;if(yes){S.job={k:S.offer,done:0,left:15};log('You take the job.');}S.offer=null;save();}
 function chooseRoute(k){
-  if(!S.fork||!ROUTES[k])return false;S.fork=null;S.route={k,left:10};
+  if(!S.fork||!ROUTES[k]||!forkOpts().includes(k))return false;const rc=ROUTES[k].cost||0;if(S.scrip<rc)return false;S.scrip-=rc;S.fork=null;S.route={k,left:10};
+  if(k==='crater'){S.dist+=6;S.threats.forEach(t=>{t.pos-=6;if(TH[t.k].block||t.k==='drone')t.pos=Math.max(TH[t.k].block?0:1,t.pos);});S.threats=S.threats.filter(t=>t.pos>-2);S.scrip+=15;addWet(1);}
+  if(k==='nomans'){S.water=0;S.scrip+=20;}
+  if(k==='chapel'){S.hp=Math.min(S.maxHp||30,S.hp+6);morale(1);}
+  if(k==='depot'){S.filter=100;S.feet=Math.min(S.maxFeet||10,S.feet+2);}
   if(k==='sap'){S.dist+=12;S.threats.forEach(t=>{t.pos-=12;if(TH[t.k].block||t.k==='drone')t.pos=Math.max(TH[t.k].block?0:1,t.pos);});S.threats=S.threats.filter(t=>t.pos>-2);segWater();}
   if(k==='tunnel')S.water=0;
   log('You take the '+ROUTES[k].n.toLowerCase()+'.');save();return true;
@@ -519,8 +563,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({best:meta.best,runs
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){meta.best=d.best||0;meta.runs=d.runs||0;meta.medals=d.medals||0;if(d.S&&!d.S.over){S=migrate(d.S);if(!S.kit)S.kit='standard';return true;}}}catch(e){}return false;}
 function kitsOpen(){return Object.keys(KITS).filter(k=>meta.medals>=KITS[k].m);}
 
-window.Trenchfoot={set onFx(f){EMIT=f;},newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
-  get S(){return S;},get meta(){return meta;},CARDS,TH,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
+window.Trenchfoot={set onFx(f){EMIT=f;},forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
+  get S(){return S;},get meta(){return meta;},CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
 
 /* ---------------- view ---------------- */
 const $=id=>document.getElementById(id);
@@ -565,6 +609,9 @@ function shortIntent(t){
   if(t.stun>0)return['ZAP','#5fe3d0'];if(t.pin)return['PINNED','#9aa6b2'];
   if(t.k==='drone'){return Math.max(1,t.pos-2)<=t.rng?['HIT '+t.dmg,'#ff5aa0']:['CLOSING','#ff5aa0'];}
   if(t.k==='raider')return Math.max(0,t.pos-1)<=t.rng?['SLASH '+t.dmg,'#ffb020']:['ADVANCING','#ffb020'];
+  if(t.k==='hound')return Math.max(0,t.pos-3)<=t.rng?['BITE '+t.dmg,'#ff6b5a']:['RUNNING','#ff6b5a'];
+  if(t.k==='sniper')return t.ph%2?['FIRE '+t.dmg,'#ff3b3b']:['AIMING','#ff3b3b'];
+  if(t.k==='crawler')return Math.max(0,t.pos-1)<=2?['BURST','#7cff6b']:['CRAWLING','#7cff6b'];
   if(t.k==='boss'){if(t.pos-1>t.rng)return['CLOSING','#ffb020'];return[['CANNON '+(t.charged?t.dmg*2:t.dmg),'STOMP','CHARGING'][t.ph%3],'#ffb020'];}
   return null;
 }
@@ -583,6 +630,21 @@ function threat(c,t,x,tm){
     c.fillStyle='#0c0d10';c.fillRect(x-8,y-86,16,16);c.fillStyle='#22252b';c.fillRect(x-10,y-88,20,4);
     c.fillStyle='#ffb020';c.fillRect(x-6,y-80,4,2);c.fillRect(x+2,y-80,4,2);glow(c,x,y-79,14,'rgba(255,176,32,.9)',.55);
     c.strokeStyle='#ffb020';c.lineWidth=2.5;c.beginPath();c.moveTo(x-10,y-54);c.lineTo(x-38,y-76);c.stroke();glow(c,x-28,y-68,18,'rgba(255,176,32,.8)',.4);}
+  else if(k==='hound'){const g=Math.sin(tm/90+t.id)*3,yy=y-24;
+    c.fillStyle='#08090b';c.fillRect(x-18,yy+6,4,18+g/2);c.fillRect(x-10,yy+6,4,18-g/2);c.fillRect(x+8,yy+6,4,18-g/2);c.fillRect(x+15,yy+6,4,18+g/2);
+    c.fillStyle=lin(c,0,yy-6,0,yy+10,['#3a3f47','#121418']);rr(c,x-22,yy-4,44,12,5);c.fill();c.fillStyle='#1c1f24';for(let i=0;i<4;i++)c.fillRect(x-16+i*9,yy-6,5,3);
+    c.fillStyle='#22262c';c.beginPath();c.moveTo(x-22,yy-2);c.lineTo(x-38,yy-8);c.lineTo(x-40,yy+2);c.lineTo(x-24,yy+6);c.fill();c.strokeStyle='#22262c';c.lineWidth=2;c.beginPath();c.moveTo(x+22,yy);c.lineTo(x+34,yy-10);c.stroke();
+    c.fillStyle='#ff4a3a';c.fillRect(x-35,yy-5,4,2);glow(c,x-33,yy-4,14,'rgba(255,74,58,.9)',.6);}
+  else if(k==='sniper'){const yy=y-66,aim=t.ph%2===1;
+    c.fillStyle='#07080a';c.beginPath();c.ellipse(x+4,yy,20,6,0,0,7);c.fill();c.fillStyle='#101216';c.beginPath();c.arc(x-14,yy-5,6,0,7);c.fill();c.fillStyle='#1c2026';c.fillRect(x-22,yy-11,14,4);
+    c.strokeStyle='#15181c';c.lineWidth=3;c.beginPath();c.moveTo(x-12,yy-2);c.lineTo(x-44,yy-4);c.stroke();c.fillStyle='#ff3b3b';c.fillRect(x-18,yy-7,3,2);
+    if(aim){c.strokeStyle='rgba(255,59,59,'+(.35+.25*Math.sin(tm/120))+')';c.lineWidth=1;c.beginPath();c.moveTo(x-44,yy-4);c.lineTo(SX+6,BASE-74);c.stroke();glow(c,SX+6,BASE-74,10,'rgba(255,59,59,.9)',.8);}
+    glow(c,x-44,yy-4,10,'rgba(255,59,59,.8)',.5);}
+  else if(k==='crawler'){const yy=y-14,b=Math.sin(tm/200+t.id)*1.5;
+    c.fillStyle='#0b0c0e';for(let i=0;i<5;i++){c.beginPath();c.arc(x-20+i*10,yy+10,4,0,7);c.fill();}
+    c.fillStyle=lin(c,0,yy-14,0,yy+8,['#3a3d34','#16170f']);rr(c,x-26,yy-10+b,52,18,6);c.fill();
+    for(let i=0;i<3;i++){c.fillStyle='#2a3a22';rr(c,x-18+i*13,yy-22+b,9,14,3);c.fill();c.fillStyle='#7cff6b';c.fillRect(x-16+i*13,yy-18+b,5,7);}
+    glow(c,x,yy-14,30,'rgba(124,255,107,.7)',.35+.15*Math.sin(tm/300));c.fillStyle='#7cff6b';c.fillRect(x-28,yy-3+b,3,2);}
   else if(k==='boss'){const yy=y-8,st=Math.sin(tm/500)*2;
     c.fillStyle='#0c0d0f';c.fillRect(x-28,yy-40+st,12,40);c.fillRect(x+16,yy-40-st,12,40);c.fillRect(x-34,yy-6,24,8);c.fillRect(x+10,yy-6,24,8);
     c.fillStyle=lin(c,0,yy-100,0,yy-40,['#30343b','#15171a']);rr(c,x-42,yy-100,84,60,8);c.fill();
@@ -596,7 +658,7 @@ function threat(c,t,x,tm){
   else if(k==='gas'){for(let i=0;i<7;i++)glow(c,x-30+i*10+Math.sin(tm/700+i)*6,y-50+Math.cos(tm/900+i)*10,40,'rgba(124,255,107,.6)',.3);}
   if(t.max){c.fillStyle='rgba(0,0,0,.75)';c.fillRect(x-20,y+14,40,5);c.fillStyle=k==='boss'?'#ffb020':'#ff2e88';c.fillRect(x-20,y+14,40*Math.max(0,t.hp)/t.max,5);
     if(t.mark){c.strokeStyle='#ffe7a0';c.lineWidth=1.5;const my=k==='drone'?y-118:y-60;c.beginPath();c.arc(x,my,12,0,7);c.moveTo(x-16,my);c.lineTo(x+16,my);c.moveTo(x,my-16);c.lineTo(x,my+16);c.stroke();}
-    const si=shortIntent(t);if(si)bubble(c,x,k==='drone'?y-142:(k==='boss'?y-122:y-96),si[0],si[1]);}
+    const si=shortIntent(t);if(si)bubble(c,x,k==='drone'?y-142:(k==='boss'?y-122:k==='sniper'?y-88:k==='hound'||k==='crawler'?y-52:y-96),si[0],si[1]);}
 }
 function drawFx(c,tm){
   for(const f of FX){const a=tm-f.t0;if(a<0||a>900)continue;
@@ -794,7 +856,8 @@ function sheet(){
   if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR KIT</h2><p>Medals from your runs unlock kits'+(meta.medals>=6?'.':' and, at 6 medals, Gaunt the sniper.')+' You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
     ks.forEach(k=>{const b=$('k_'+k);if(b)b.onclick=()=>{picking=false;newGame(null,k);shown=0;render();};});return;}
   if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p>You made it '+S.dist.toLocaleString()+' m and earned '+(S.earned||0)+' medals. Best '+meta.best.toLocaleString()+' m. You have '+meta.medals+' medals.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{startPick();};return;}
-  if(S.fork){ov.hidden=false;sh.innerHTML='<h2>JUNCTION</h2><p>The trench splits three ways.'+(rel('compass')?' The compass paid 5 scrip.':'')+'</p>'+btns(Object.keys(ROUTES).map(k=>['r_'+k,ROUTES[k].n,ROUTES[k].t]));Object.keys(ROUTES).forEach(k=>{$('r_'+k).onclick=()=>{chooseRoute(k);render();};});return;}
+  if(S.fork){ov.hidden=false;const fo=forkOpts(),RIC={sap:'M4 30 L14 6 L20 18 L26 4 L34 30',bay:'M4 26h30M8 26v-8h22v8M12 18v-6h14v6',tunnel:'M4 32V18a15 15 0 0 1 30 0v14M12 32V20a7 7 0 0 1 14 0v12',crater:'M3 26q16-16 32 0M8 26q11-8 22 0M19 10v6M13 12l2 4M25 12l-2 4',kennel:'M4 32V16L19 6l15 10v16M13 32v-9h12v9',nomans:'M3 28h32M8 28l3-10M27 28l-4-12M15 14l2-6 2 6M6 12h3M29 10h3',chapel:'M19 4v28M12 12h14M8 32V20l11-8 11 8v12',depot:'M4 14h30v18H4zM4 14l5-8h20l5 8M15 22h8'};
+    sh.innerHTML='<h2>JUNCTION</h2><p>The trench splits three ways. Each path lasts 10 steps.'+(rel('compass')?' The compass paid 5 scrip.':'')+'</p><div class="route">'+fo.map(k=>{const r=ROUTES[k],dis=r.cost&&S.scrip<r.cost;return '<button class="btn" id="r_'+k+'" type="button"'+(dis?' disabled':'')+'><svg viewBox="0 0 38 38" aria-hidden="true"><path d="'+RIC[k]+'" fill="none" stroke="#5a3a18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+r.n+'</span><small>'+r.t+'</small><span class="rk"><i class="good">+ '+r.good+'</i><i class="bad">− '+r.bad+'</i></span></button>';}).join('')+'</div>';fo.forEach(k=>{$('r_'+k).onclick=()=>{chooseRoute(k);render();};});return;}
   if(S.event!=null){const e=EVENTS[S.event];ov.hidden=false;sh.innerHTML='<h2>ON THE BOARDS</h2><p>'+e.t+'</p>'+btns(e.a.map((a,i)=>['e_'+i,a[0],a[1]]));e.a.forEach((a,i)=>{$('e_'+i).onclick=()=>{chooseEvent(i);render();};});return;}
   if(S.offer){const j=JOBS[S.offer];ov.hidden=false;sh.innerHTML='<h2>SIGNAL</h2><p>'+j.t+'</p><p>Pays '+j.pay+' scrip. You have 15 turns.</p><div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn" id="jn" type="button">IGNORE</button><button class="btn go" id="jy" type="button">TAKE IT</button></div>';$('jy').onclick=()=>{takeJob(true);render();};$('jn').onclick=()=>{takeJob(false);render();};return;}
   if(S.node){const n=S.node;ov.hidden=false;const dsc=(k,v)=>CARDS[k].t.replace(/#/g,v).replace(/<[^>]+>/g,'');
