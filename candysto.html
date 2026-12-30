@@ -422,7 +422,7 @@ function spawn(){
 function mkCust(id){
   const d=CBY[id],c={id,name:d.name,walk:0,cc:false,look:d.look(),pace:d.walk||1,tells:[],want:null};
   if(Array.isArray(d.lines))c.ask=pick(d.lines);
-  else{c.want=pick(d.want);c.ask=pick(d.lines[c.want])}
+  else{c.want=S.wish&&S.wish.id===id&&S.wish.day===S.day&&d.want.includes(S.wish.k)?S.wish.k:pick(d.want);c.ask=pick(d.lines[c.want])}
   const tl=d.tells.slice().sort(()=>rnd()-.5);let n=d.kind==='regular'?2:3;if(S.wx==='fog'&&d.kind==='threat')n=2;c.tells=tl.slice(0,n);
   if(['buyer','threat','nosy'].includes(d.kind)&&rnd()<.35){const pool=[].concat(...CAST.filter(x=>x.kind==='threat'||x.kind==='buyer').map(x=>x.tells)).filter(x=>!d.tells.includes(x));c.tells[ri(0,c.tells.length-1)]=pick(pool)}
   if(d.kind==='threat'&&(S.own.lookout||(S.emp&&S.emp.crew.some(x=>x.role==='lookout'&&x.at==='docks'))))c.tells.push('Your lookout kid whistles twice');
@@ -486,8 +486,9 @@ function act(id){
     else if(d.th==='journo'){sell(c.want);S.mods.story=1;r.t='She pays and asks how long you\u2019ve been "in business". Something in her bag strap glints.';r.tone='meh'}
     else if(d.th==='narc'){sell(c.want);heat(30);r.t='He pays, says the code phrase a third time, and leaves fast. Your stomach drops.';r.tone='bad'}
     else{ // a real buyer, a regular or the rival's plant
-      const k=c.want,g=sell(k);S.stats.sold+=g.q;goalTick('sold',g.q);if(!cnt(k))feed('Out of '+PROD[k].n.toLowerCase()+'. Tap RESTOCK to call it in.');
+      const k=c.want,g=sell(k);S.stats.sold+=g.q;goalTick('sold',g.q);if(!cnt(k))feed('Out of '+PROD[k].n.toLowerCase()+'. Tap RESTOCK to call it in.');else if(cnt(k)<=2){feed('Low on '+PROD[k].n.toLowerCase()+': '+cnt(k)+' left');try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
       if(g.stale){const back=Math.round(price(k)*g.stale*.5);S.cash-=back;S.under-=back;r.fx.push([g.stale+' stale, half price (-$'+back+')','r']);rep(-2)}
+      if(reg&&S.wish&&S.wish.id===c.id&&S.wish.day===S.day&&S.wish.k===k){money(30,'wish');rep(2);r.fx.push(['Wish list filled: +$30','g']);S.wish=null}
       if(reg){goalTick('reg');reg.t=clamp(reg.t+1,0,10);rep(2);if(reg.t>=8){const tip=ri(3,8);money(tip,'tip');if(rnd()<.45){S.hint={who:c.name};r.fx.push([c.name+' will eye up the next stranger','y'])}}}
       else if(d.th!=='plant'){heat(k==='chop'?0:1);rep(S.mark<0?2:S.mark>0?0:1)}
       if(g.dud){S.queue.push(mkCust('complaint'));S.seenDud=1}
@@ -666,6 +667,14 @@ function setStand(id,on){if(!STANDABLE.includes(id))return false;if(on&&S.call&&
 function standing(){const out=[];Object.keys(S.stand).forEach(id=>{const st=S.stand[id],s=SUP[id];if(!s)return;const o=supOffer(id),c=Math.round(o.unit*st.q*smallX(st.q)*(o.deal&&st.q===Math.max(...o.lots)?.75:1));
     if(!o.avail){out.push(['Standing order: '+s.n+' isn\u2019t answering today','y']);return}if(S.cash<c){out.push(['Standing order from '+s.n+' skipped: not enough cash','r']);return}if(st.k!=='lol'&&st.q>roomLeft()){out.push(['Standing order from '+s.n+' skipped: no room to hide it','r']);return}
     S.cash-=c;addHeat(o.risk);S.pend.push({k:st.k,q:st.q,day:S.day+(s.days||0),min:0,who:s.n,sup:id,seize:s.seize?(S.emp&&S.emp.docker?.05:s.seize):0,short:s.short||0,dud:s.dud||0});out.push(['Standing order: '+st.q+' '+(st.k==='lol'?'lollies':PROD[st.k].n.toLowerCase())+' from '+s.n+', -$'+c,'y'])});return out}
+function tabRoom(id){const t=S.tab;if(t&&t.id!==id)return 0;return(supRec(id).loy||0)>=3?150-(t?t.amt:0):0}
+function payTab(){const t=S.tab;if(!t)return[];const due=Math.round(t.amt*1.1),p=Math.min(due,Math.max(0,S.cash));S.cash-=p;const left=due-p;const n=SUP[t.id].n;
+  if(left>0){S.tab.amt=left;supRec(t.id).mood=Math.max(0,supRec(t.id).mood-1);return[[n+' wants the rest of the tab: $'+left+' still owed','r']]}S.tab=null;return[['Paid '+n+'\u2019s tab: $'+p,'y']]}
+function reorder(){const l=S.last;if(!l||!dial(l.id))return null;if(SUP[l.id].k==='pick')setK(l.k);setQty(l.q);if(S.call.q!==l.q)return'lot';return order()}
+const SELLB={chop:11,imp:10,vape:13};
+function sellBack(k){if(!cnt(k)||S.phase==='over'||S.raid)return false;take(k,1);S.cash+=SELLB[k];if(dayTime())S.min+=5;feed('Sold 1 '+PROD[k].u+' back to Kev for $'+SELLB[k]);save();return true}
+function wishNext(){const ids=Object.keys(S.reg||{}).filter(id=>!S.reg[id].gone&&CBY[id]);if(!ids.length||rnd()<.4){S.wish=null;return[]}const id=pick(ids),k=pick(CBY[id].want);S.wish={id,k,day:S.day+1};
+  return[[CBY[id].name+' rang: wants '+PROD[k].n.toLowerCase()+' tomorrow. Have it in for a $30 bonus','y']]}
 function setQty(q){if(S.call&&supOffer(S.call.id).lots.includes(q))S.call.q=q;save()}
 function haggle(){const c=S.call;if(!c||c.hag)return null;const rec=supRec(c.id);c.hag=1;
   const ch=.3+rec.mood*.15+Math.min(rec.loy||0,8)*.03;
@@ -675,8 +684,10 @@ function haggle(){const c=S.call;if(!c||c.hag)return null;const rec=supRec(c.id)
 function cost(){const c=S.call;if(!c)return 0;const o=supOffer(c.id);return Math.round(c.unit*c.q*smallX(c.q)*(c.rush?1.25:1)*(o.deal&&c.q===Math.max(...o.lots)?.75:1))}
 function order(){
   const c=S.call;if(!c)return null;const s=SUP[c.id],o=supOffer(c.id);const $$=cost();
-  if(S.cash<$$)return'poor';if(o.k!=='lol'&&total()+pendN()+c.q>cap()+lockFree())return'room';
-  S.cash-=$$;addHeat(o.risk);const rec=supRec(c.id);
+  const tabbed=S.cash<$$?tabRoom(c.id)>=$$-S.cash:false;
+  if(S.cash<$$&&!tabbed)return'poor';if(o.k!=='lol'&&total()+pendN()+c.q>cap()+lockFree())return'room';
+  if(tabbed){S.tab={id:c.id,amt:(S.tab&&S.tab.amt||0)+$$-S.cash};S.cash=$$;feed('$'+S.tab.amt+' on '+s.n+'\u2019s tab, paid back each morning with 10%')}
+  S.last={id:c.id,q:c.q,k:o.k};S.cash-=$$;addHeat(o.risk);const rec=supRec(c.id);
   if(o.now){const p={k:o.k,q:c.q,who:s.n,sup:c.id};S.call=null;if(dayTime())S.min+=s.trip;const m=arrive(p);m.forEach(x=>feed(x[0]));S.dropMsg=(S.dropMsg||[]).concat(m);save();return'ok'}
   let day=S.day,min=0;
   if(s.days)day=S.day+s.days;
@@ -691,7 +702,7 @@ function openDay(){
   if(S.phase!=='back'||S.evq.some(e=>!e.done))return false;
   S.day++;S.min=open(S.day);S.candy=0;S.under=0;S.sum=null;S.raidMsg=null;S.hint=null;S.feed=[];S.leave=null;S.dropMsg=null;S.evq=[];S.goal=mkGoal();
   S.phase='shop';prices();
-  const arr=(S.emp?empRuns():[]).concat(standing());S.pend=S.pend.filter(p=>{if(p.day<=S.day){arr.push(...arrive(p));return false}return true});
+  const arr=(S.emp?empRuns():[]).concat(payTab(),standing(),wishNext());S.pend=S.pend.filter(p=>{if(p.day<=S.day){arr.push(...arrive(p));return false}return true});
   const wx=[['rain',4],['sleet',2],['fog',2],['clear',3],['snow',1]];let t=rnd()*wx.reduce((a,x)=>a+x[1],0);for(const [k,w] of wx){if((t-=w)<0){S.wx=k;break}}
   prices();S.paper=paper();S.arr=arr;S.morning=1;S.phase='shop';
   if(S.heat>=50&&rnd()<(S.heat-40)/70){if(S.camp.land==='pay'&&rnd()<.4)S.paper.tip='Boris whispered: a raid nearly came for you this morning. He talked them out of it.';else startRaid('dawn')}
@@ -834,7 +845,7 @@ function empEv(v){const e=E();if(v==='gold'){S.cash+=goldOffer();end('gbought');
 function empRetire(){const e=E();if(!e||e.washed<8000||S.phase!=='back')return false;S.cash+=e.shops.length*1200;end('retire');return true}
 
 window.CandySto={get S(){return S},set S(v){S=v},fresh,migrate,sane,act,next,opts,openDay,evPick,closeUp,spawn,mkCust,alloc,cap,total,cnt,price,CAST,SUP,UPS,upgrade,setMark,restart,keepGoing,
-  dial,haggle,order,setQty,setK,setStand,standing,roomLeft,empStart,empNight,empSend,empPrice,empOpen,empScout,empHire,empFire,empRaise,empAssign,empMove,empLock,empVan,empDocker,empRetire,owned,capMove,SUBS,FRONTS,renderEmp:()=>renderEmp(),supOffer,phoneOpen,startRaid,raidBribe,raidGo,raidStash,raidTick,raidEnd,lolN,setRnd:f=>{rnd=f},render:()=>render(),draw:t=>draw(t),take,addInv,stale,duds,pendN};
+  dial,haggle,order,setQty,setK,setStand,reorder,sellBack,tabRoom,payTab,wishNext,standing,roomLeft,empStart,empNight,empSend,empPrice,empOpen,empScout,empHire,empFire,empRaise,empAssign,empMove,empLock,empVan,empDocker,empRetire,owned,capMove,SUBS,FRONTS,renderEmp:()=>renderEmp(),supOffer,phoneOpen,startRaid,raidBribe,raidGo,raidStash,raidTick,raidEnd,lolN,setRnd:f=>{rnd=f},render:()=>render(),draw:t=>draw(t),take,addInv,stale,duds,pendN};
 
 /* ---------- pixel drawing: 320x180 units at 2x, so .5 steps are real pixels ---------- */
 const W=320,H=180,cv=document.getElementById('cv'),X=cv.getContext('2d');
@@ -1179,15 +1190,18 @@ function renderPhone(){
       const what=o.k==='lol'?'lollies':o.k==='any'?'a bit of everything':SUP[id].k==='pick'?'any product':PROD[o.k].n.toLowerCase();
       const eta=o.now?'right now':o.eta>=1440?Math.round(o.eta/1440)+' days':day?o.eta+' min':'by morning';
       return'<button class="ct" type="button" data-c="'+id+'"'+(o.avail?'':' disabled')+'><b><span>'+esc(o.n)+(o.deal?'<i class="tag">DEAL</i>':'')+(S.stand[id]?'<i class="tag">DAILY</i>':'')+'</span><span>$'+o.unit.toFixed(2)+' each</span></b><span>'+what+' · '+eta+' · '+(o.risk?'+'+o.risk+' heat':'no heat')+' · '+o.mood+(o.loy>=3?' · '+(o.loy>=6?'\u2605\u2605':'\u2605'):'')+'</span>'+(o.avail?'':'<span>'+(o.quiet?'Not picking up':o.hung?'Hung up on you today':'No signal from this number today')+'</span>')+'</button>'}).join('')+
+      (S.last&&SUP[S.last.id]?'<button class="ct" type="button" id="phRe"><b><span>REORDER LAST</span><span>'+S.last.q+' '+(S.last.k==='lol'?'lollies':PROD[S.last.k].n.toLowerCase())+'</span></b><span>from '+esc(SUP[S.last.id].n)+'</span></button>':'')+
+      '<p style="margin-top:6px">Sell 1 back to Kev:</p><div class="q">'+PK.map(k=>'<button type="button" data-sb="'+k+'"'+(cnt(k)?'':' disabled')+'>'+PROD[k].n+' $'+SELLB[k]+'</button>').join('')+'</div>'+
+      (S.tab?'<p><b>On '+esc(SUP[S.tab.id].n)+'\u2019s tab: $'+S.tab.amt+'</b></p>':'')+(S.wish?'<p><b>'+esc(CBY[S.wish.id].name)+' wants '+PROD[S.wish.k].n.toLowerCase()+(S.wish.day===S.day?' today':' tomorrow')+'.</b></p>':'')+
       '<p style="margin-top:6px">'+(day?'Each call takes 10 minutes of shop time.':'Night orders arrive by morning.')+' DEAL: 25% off the biggest lot today. DAILY: a standing order that arrives each morning. Stars mean a loyal supplier.</p>';
     Kp.innerHTML='<button class="end" type="button" id="phX">CLOSE</button><button type="button" id="phT" disabled>'+(day?hhmm(S.min):'NIGHT')+'</button>';
-    L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{dial(b.dataset.c);render()});$('phX').onclick=()=>{$('ph').hidden=true;S.call=null;render()};return}
+    L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{dial(b.dataset.c);render()});L.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{sellBack(b.dataset.sb);render()});if($('phRe'))$('phRe').onclick=()=>{const r=reorder();if(r&&r!=='ok'&&S.call)S.call.msg=r==='room'?'No room for that many.':r==='poor'?'Not enough cash.':'';render()};$('phX').onclick=()=>{$('ph').hidden=true;S.call=null;render()};return}
   const s=SUP[c.id],o=supOffer(c.id),room=roomLeft(),fits=o.k==='lol'||c.q<=room,big=Math.max(...o.lots);
   L.innerHTML='<h3>'+esc(s.n.toUpperCase())+'<span>'+o.mood+'</span></h3><p>'+esc(s.note)+'.</p>'+(o.k==='any'?'<p>Today it\u2019s '+PROD[S.px.mysteryK].n.toLowerCase()+'.</p>':'')+(s.k==='pick'?'<div class="q">'+PK.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(o.k===k)+'">'+PROD[k].n+' ('+cnt(k)+')</button>').join('')+'</div>':'')+(o.deal?'<p><b>Deal of the day: 25% off a lot of '+big+'.</b></p>':'')+(c.msg?'<p><b>'+esc(c.msg)+'</b></p>':'')+
     '<div class="q">'+o.lots.map(q=>'<button type="button" data-q="'+q+'" aria-pressed="'+(c.q===q)+'"'+(o.k!=='lol'&&q>room?' disabled':'')+'>'+q+'</button>').join('')+'</div>'+
     '<p>$'+c.unit.toFixed(2)+' each'+(c.q<=2&&SMALL.includes(c.id)?' +20% for a handful':'')+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(o.now?'right now'+(day?', costs '+s.trip+' min of shop time':''):s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
-    (o.k!=='lol'&&room<o.lots[0]?'<p><b>No room to hide more ('+total()+' hidden, '+pendN()+' on the way). Sell some first, or build a stash in the back room.</b></p>':'')+(S.cash<cost()?'<p><b>Not enough cash.</b></p>':'');
-  Kp.innerHTML='<button type="button" id="phH"'+(c.hag?' disabled':'')+'>HAGGLE</button><button type="button" id="phR"'+(s.days||!day||o.now?' disabled':'')+'>'+(c.rush?'NO RUSH':'RUSH IT')+'</button><button class="end" type="button" id="phE">HANG UP</button><button class="call" type="button" id="phO"'+(S.cash<cost()||!fits?' disabled':'')+'>'+(o.now?'BUY $':'ORDER $')+cost()+'</button>'+(STANDABLE.includes(c.id)?'<button type="button" id="phS" style="grid-column:1/3" aria-pressed="'+!!S.stand[c.id]+'">'+(S.stand[c.id]?'STOP DAILY ORDER ('+S.stand[c.id].q+')':'ORDER THIS EVERY MORNING')+'</button>':'');
+    (o.k!=='lol'&&room<o.lots[0]?'<p><b>No room to hide more ('+total()+' hidden, '+pendN()+' on the way). Sell some first, or build a stash in the back room.</b></p>':'')+(S.cash<cost()?(S.cash+tabRoom(c.id)>=cost()?'<p><b>Short on cash: $'+(cost()-S.cash)+' goes on their tab.</b></p>':'<p><b>Not enough cash.</b></p>'):'');
+  Kp.innerHTML='<button type="button" id="phH"'+(c.hag?' disabled':'')+'>HAGGLE</button><button type="button" id="phR"'+(s.days||!day||o.now?' disabled':'')+'>'+(c.rush?'NO RUSH':'RUSH IT')+'</button><button class="end" type="button" id="phE">HANG UP</button><button class="call" type="button" id="phO"'+(S.cash+tabRoom(c.id)<cost()||!fits?' disabled':'')+'>'+(o.now?'BUY $':'ORDER $')+cost()+'</button>'+(STANDABLE.includes(c.id)?'<button type="button" id="phS" style="grid-column:1/3" aria-pressed="'+!!S.stand[c.id]+'">'+(S.stand[c.id]?'STOP DAILY ORDER ('+S.stand[c.id].q+')':'ORDER THIS EVERY MORNING')+'</button>':'');
   L.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQty(+b.dataset.q);render()});L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{setK(b.dataset.k);render()});if($('phS'))$('phS').onclick=()=>{setStand(c.id,!S.stand[c.id]);render()};
   $('phH').onclick=()=>{haggle();render()};$('phR').onclick=()=>{if(S.call){S.call.rush=S.call.rush?0:1;save()}render()};$('phE').onclick=()=>{S.call=null;save();render()};$('phO').onclick=()=>{order();render()}}
 $('phoneBtn').onclick=$('rsBtn').onclick=()=>{phoneOpen();$('ph').hidden=false;render()};
