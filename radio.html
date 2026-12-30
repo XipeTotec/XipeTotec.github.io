@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State Radio</title>
+<meta name="description" content="State Radio: eight dark synthwave chiptune tracks from the smoking games, played on an old wireless set.">
+<meta name="theme-color" content="#1b1613">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1b1613;color:#ecdcb4;color-scheme:dark}
+body{font:15px/1.45 "IBM Plex Mono",ui-monospace,monospace;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
+main{max-width:620px;margin:0 auto}
+a{color:#ecdcb4}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #dc9c2c;outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+h1{margin:0;font:700 32px/1 Oswald,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.top a{display:grid;place-items:center;min-height:44px}
+.set{background:#c4281c;padding:16px;border-bottom:8px solid #7d160e}
+.face{background:#ecdcb4;color:#1b1613;padding:14px}
+.dial{display:block;width:100%;height:auto;background:#dc9c2c}
+#needle{transition:transform .7s cubic-bezier(.3,1.5,.6,1)}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:12px 0 2px}
+.now b{font:700 24px/1.1 Oswald,Impact,sans-serif;letter-spacing:.5px}
+.now span{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+#msg{min-height:21px;margin:0;font-size:14px}
+input[type=range]{width:100%;height:32px;margin:4px 0 8px;accent-color:#c4281c;cursor:pointer}
+.keys{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}
+.keys button{background:#1b1613;color:#ecdcb4;min-height:54px;font:700 17px Oswald,Impact,sans-serif;letter-spacing:1px;border-bottom:4px solid #57483a}
+.keys button:active{transform:translateY(2px);border-bottom-width:2px}
+.keys #play{background:#c4281c;border-color:#7d160e;color:#fff}
+h2{font:700 20px/1 Oswald,Impact,sans-serif;letter-spacing:1px;margin:28px 0 6px}
+ol{list-style:none;margin:0;padding:0}
+li button{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 8px;border-bottom:1px solid #4a3d31}
+li b{display:block;font-weight:600;font-size:16px}
+li small{font-size:13px;color:#bfae88}
+li i{width:12px;height:12px;border:2px solid #8a7758;border-radius:50%}
+li button[aria-current=true]{background:#33271f}
+li button[aria-current=true] i{background:#e8402f;border-color:#e8402f}
+li button:hover{background:#2a201a}
+@media (prefers-reduced-motion:reduce){#needle{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>State Radio</h1><a href="/">Home</a></div>
+  <div class="set"><div class="face">
+    <svg class="dial" viewBox="0 0 320 74" aria-hidden="true"><g id="ticks" stroke="#1b1613"></g><g id="nums" fill="#1b1613" font-family="Oswald,Impact,sans-serif" font-weight="700" font-size="17" text-anchor="middle"></g><g id="needle"><path d="M0 35V70" stroke="#c4281c" stroke-width="4"/><circle cy="66" r="5" fill="#c4281c"/></g></svg>
+    <div class="now"><b id="title"></b><span id="time">0:00</span></div>
+    <p id="msg" role="status"></p>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the track">
+    <div class="keys"><button type="button" id="prev">BACK</button><button type="button" id="play">PLAY</button><button type="button" id="next">NEXT</button></div>
+  </div></div>
+  <h2>Long broadcasts</h2><ol id="long"></ol>
+  <h2>Game themes</h2><ol id="short"></ol>
+  <audio id="au" preload="none"></audio>
+</main>
+<script>
+(function(){
+  "use strict";
+  // Add a track: put the MP3 in /music and a line here. Fields: file, title, note, seconds.
+  var LONG=[["block-41","Block 41","Slow and heavy, 72 bpm",293],["the-ministry-of-ash","The Ministry of Ash","Iron march, 100 bpm",288],["curfew","Curfew","Sirens and running, 118 bpm",277],["snow-on-the-reactor","Snow on the Reactor","Cold and quiet, 76 bpm",328]];
+  var SHORT=[["take-a-drag","Take a Drag","Dragger",115],["five-year-plan","Five Year Plan","Tar Works",90],["twenty-in-the-pack","Twenty in the Pack","Pack Attack",69],["under-the-counter","Under the Counter","Candy Sto'",101]];
+  var T=LONG.concat(SHORT),$=function(i){return document.getElementById(i)},au=$("au"),cur=0,drag=false,NS="http://www.w3.org/2000/svg";
+  try{var s=+localStorage.getItem("xp-radio");if(T[s])cur=s}catch(e){}
+  function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+  function x(i){return 24+i*272/(T.length-1)}
+  for(var k=0;k<57;k++){var l=document.createElementNS(NS,"path"),px=24+k*272/56;l.setAttribute("d","M"+px+" "+(k%7?46:38)+"V56");l.setAttribute("stroke-width",k%7?1:2.5);$("ticks").appendChild(l)}
+  T.forEach(function(t,i){
+    var n=document.createElementNS(NS,"text");n.setAttribute("x",x(i));n.setAttribute("y",28);n.textContent=i+1;$("nums").appendChild(n);
+    var li=document.createElement("li"),b=document.createElement("button"),d=document.createElement("span"),h=document.createElement("b"),m=document.createElement("small"),z=document.createElement("small");
+    b.type="button";h.textContent=t[1];m.textContent=t[2];z.textContent=fmt(t[3]);d.append(h,m);b.append(document.createElement("i"),d,z);
+    b.onclick=function(){if(i===cur&&!au.paused)au.pause();else if(i===cur&&au.src)go();else{tune(i);go()}};
+    li.appendChild(b);$(i<LONG.length?"long":"short").appendChild(li);t.b=b});
+  function len(){return isFinite(au.duration)&&au.duration>0?au.duration:T[cur][3]}
+  function draw(){
+    var on=!au.paused;$("play").textContent=on?"PAUSE":"PLAY";
+    if(!drag){$("seek").value=au.currentTime/len()*1000}
+    $("time").textContent=fmt(drag?$("seek").value/1000*len():au.currentTime)+" / "+fmt(len());
+    $("seek").setAttribute("aria-valuetext",$("time").textContent)}
+  function tune(i){
+    cur=(i+T.length)%T.length;var t=T[cur];au.src="/music/"+t[0]+".mp3";$("msg").textContent="";show();
+    try{localStorage.setItem("xp-radio",cur)}catch(e){}}
+  function show(){var t=T[cur];$("title").textContent=t[1];$("needle").setAttribute("style","transform:translateX("+x(cur)+"px)");
+    T.forEach(function(o,j){o.b.setAttribute("aria-current",j===cur)});
+    if("mediaSession" in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t[1],artist:"State Radio",album:"XipeProjec",artwork:[{src:"/icon-512.png",sizes:"512x512",type:"image/png"}]});
+    draw()}
+  function go(){if(!au.src)tune(cur);$("msg").textContent=au.readyState<3?"Tuning in\u2026":"";var p=au.play();if(p)p.catch(function(e){if(e.name!=="AbortError")$("msg").textContent="Dead air. Check your connection and press play."})}
+  $("play").onclick=function(){au.paused?go():au.pause()};
+  function step(d){var was=!au.paused;tune(cur+d);if(was)go()}
+  $("next").onclick=function(){step(1)};$("prev").onclick=function(){if(au.currentTime>4)au.currentTime=0;else step(-1)};
+  $("seek").oninput=function(){drag=true;draw()};
+  $("seek").onchange=function(){var to=this.value/1000*len();drag=false;if(!au.src)tune(cur);
+    if(au.readyState>0)au.currentTime=to;else{au.addEventListener("loadedmetadata",function(){au.currentTime=to},{once:true});au.load()}draw()};
+  ["play","pause","timeupdate","loadedmetadata","seeked"].forEach(function(e){au.addEventListener(e,draw)});
+  au.addEventListener("playing",function(){$("msg").textContent="On the air"});
+  au.addEventListener("pause",function(){$("msg").textContent=""});
+  au.addEventListener("waiting",function(){$("msg").textContent="Tuning in\u2026"});
+  au.addEventListener("ended",function(){tune(cur+1);go()});
+  if("mediaSession" in navigator)[["play",go],["pause",function(){au.pause()}],["nexttrack",function(){tune(cur+1);go()}],["previoustrack",function(){tune(cur-1);go()}]].forEach(function(a){try{navigator.mediaSession.setActionHandler(a[0],a[1])}catch(e){}});
+  show();
+})();
+</script>
+</body>
+</html>
