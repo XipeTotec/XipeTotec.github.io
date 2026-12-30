@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trenchfoot</title>
+<meta name="description" content="Trenchfoot: a grim cyberpunk trench walker deck builder. Walk the endless trench, keep your feet dry and your section alive.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Special+Elite&display=swap">
+<style>
+/* Trenchfoot: walker deck builder. Game logic lives on window.Trenchfoot (plain functions, seeded RNG) so it can be tested without a browser. Save key trenchfoot-v1. */
+*,*::before,*::after{box-sizing:border-box}
+html,html body{margin:0;background:#0b0c0e;color:#c9c4b6}
+body{font:13px/1.35 "Chakra Petch",system-ui,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:460px;margin:0 auto;padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:6px}
+h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e4ddc8;flex:1}
+.top a,.top button{color:#8d887c;font-size:11px;text-decoration:none;border:1px solid #2c3036;background:#14161a;padding:6px 8px;min-height:32px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.chip{background:#14161a;border:1px solid #2c3036;padding:4px 6px;min-width:0}
+.chip small{display:block;color:#8d887c;font-size:10px;letter-spacing:1px}
+.chip b{font-size:15px;color:#e4ddc8}
+.chip.bad b{color:#ff6b5a}.chip.cy b{color:#5fe3d0}
+.sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8d887c;flex-wrap:wrap}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid #23262b;background:#07080a}
+.panel{background:#101215;border:1px solid #23262b;padding:8px}
+.ttl{font-size:10px;letter-spacing:1px;color:#8d887c;margin-bottom:4px;display:flex;justify-content:space-between}
+.ahead div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+.ahead .drone{color:#ff2e88}.ahead .gas{color:#7cff6b}.ahead .boss{color:#ffb020}.ahead .unk{color:#555a60}
+.squad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.sq{font-size:11px;background:#14161a;border:1px solid #2c3036;padding:3px 5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sq.dead{opacity:.35;text-decoration:line-through}
+.sq i{font-style:normal;color:#5fe3d0}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.card{background:#15181c;border:1px solid #3a3e44;padding:6px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:112px;min-width:0}
+.card b{font-size:12px;color:#e4ddc8}.card span{font-size:10.5px;line-height:1.25}
+.card em{font-style:normal;font-size:10px;color:#8d887c}
+.card.cy{border-color:#5fe3d0}.card.cy b{color:#5fe3d0}
+.card.wet{background:#1a1410;border:1px dashed #6b4a36}.card.wet b{color:#c08a6a}
+.card:disabled{opacity:.45}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.acts button{min-height:50px;font-weight:700;font-size:15px;letter-spacing:1px;border:1px solid #3a3e44;background:#14161a}
+.acts .go{background:#ff2e88;color:#0b0c0e;border-color:#ff6aa8}
+.acts button:disabled{opacity:.45}
+.log{font-size:12px;color:#a8a294;min-height:48px}
+.log div:first-child{color:#e4ddc8}
+.job{font-size:12px;color:#5fe3d0}
+.ov{position:fixed;inset:0;background:rgba(5,6,7,.88);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.ov[hidden]{display:none}
+.sheet{background:#101215;border:1px solid #3a3e44;border-bottom:0;width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font:20px "Special Elite",monospace;letter-spacing:2px;color:#e4ddc8}
+.sheet p{margin:0;font-size:13px}
+.sheet .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sheet .btn{min-height:46px;border:1px solid #3a3e44;background:#14161a;padding:8px;text-align:left}
+.sheet .btn.go{background:#ff2e88;color:#0b0c0e;border-color:#ff6aa8;text-align:center;font-weight:700}
+.sheet .btn:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>TRENCHFOOT</h1><button id="helpB" type="button">HOW TO</button><button id="newB" type="button">NEW RUN</button><a href="/">HOME</a></div>
+  <div class="stats">
+    <div class="chip bad" id="cFeet"><small>FEET</small><b id="feet">10</b></div>
+    <div class="chip cy"><small>CHARGE</small><b id="charge">3</b></div>
+    <div class="chip"><small>FILTER</small><b id="filter">100%</b></div>
+    <div class="chip"><small>SCRIP</small><b id="scrip">0</b></div>
+  </div>
+  <div class="sub"><span id="dist">0 m</span><span id="phase">Day</span><span id="water">Dry</span><span id="best">Best 0 m</span></div>
+  <canvas id="cv" width="240" height="100" aria-label="Side view of the trench ahead"></canvas>
+  <div class="panel ahead" aria-live="polite"><div class="ttl"><span>AHEAD ON THE DUCKBOARDS</span><span id="nextNode"></span></div><div id="ahead"></div></div>
+  <div class="job" id="job"></div>
+  <div class="hand" id="hand"></div>
+  <div class="sub"><span id="pk">Pack 0</span><span id="sp">Spent 0</span><span id="wt">Wet Feet 0</span><span id="imp">No implants</span></div>
+  <div class="acts"><button id="holdB" type="button">HOLD</button><button id="stepB" class="go" type="button">STEP FORWARD →</button></div>
+  <div class="panel log" id="log" aria-live="polite"></div>
+  <div class="panel"><div class="ttl"><span>YOUR SECTION</span><span id="alive"></span></div><div class="squad" id="squad"></div></div>
+</div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+"use strict";
+(function(){
+const KEY='trenchfoot-v1';
+const CARDS={
+ shot:{n:'Rifle shot',c:1,t:'5 damage to the nearest thing within 16 m.'},
+ nade:{n:'Grenade',c:2,t:'8 damage to the nearest, 3 to things 6 m behind it.'},
+ cover:{n:'Cover',c:1,t:'Block 5 damage this turn.'},
+ jam:{n:'Jam signal',c:1,t:'Every drone and walker misses its next strike.',cy:1},
+ boots:{n:'Trench boots',c:1,t:'Feet +1. Your next move adds no Wet Feet.'},
+ powder:{n:'Foot powder',c:1,t:'Remove up to 2 Wet Feet in your hand for good.'},
+ duck:{n:'Duckboard rig',c:2,t:'Your next 3 moves add no Wet Feet.'},
+ over:{n:'Overclock',c:0,t:'Charge +2. Feet −1.',cy:1},
+ cut:{n:'Wire cutters',c:1,t:'Clear wire within 6 m.'},
+ supp:{n:'Suppressing fire',c:2,t:'3 damage to all within 12 m. Raiders lose their next hit.'},
+ dress:{n:'Field dressing',c:1,t:'Heal the most hurt soldier 2, or Feet +2 if no one is hurt.'},
+ mask:{n:'Mask swap',c:1,t:'Filter +30%.'},
+ flare:{n:'Flare',c:1,t:'See all ahead for 3 moves. Drones close in 4 m.'},
+ ration:{n:'Ration tin',c:0,t:'Feet +1, draw 1. Used up.',ex:1},
+ emp:{n:'EMP spike',c:2,t:'6 damage to every drone and walker in sight.',cy:1},
+ bayo:{n:'Bayonet',c:1,t:'7 damage to something within 3 m.'},
+ wet:{n:'Wet feet',c:-1,t:"Can't be played. Feet −1 if still in hand when you step."}
+};
+const REWARD=['shot','nade','cover','jam','boots','powder','duck','over','cut','supp','dress','mask','flare','ration','emp','bayo'];
+const IMPLANTS={
+ lens:{n:'Night lenses',t:'See 24 m at night.'},
+ lung:{n:'Lung filter',t:'Gas drains your filter half as fast.'},
+ knees:{n:'Steel knees',t:'Bad feet cost no extra charge.'},
+ cell:{n:'Cap cell',t:'Charge +1 every turn.'},
+ mag:{n:'Mag soles',t:'Water adds Wet Feet only every other move.'},
+ eye:{n:'Target eye',t:'Your attacks deal +2.'}
+};
+const TH={
+ drone:{n:'Hunter drone',hp:6,dmg:4,rng:6,spd:2,scrip:8,cls:'drone'},
+ raider:{n:'Raider',hp:9,dmg:2,rng:3,spd:1,scrip:10,block:1,squad:1},
+ rats:{n:'Rats',hp:2,scrip:2},
+ wire:{n:'Wire',hp:3,block:1,scrip:0},
+ mud:{n:'Deep mud'},
+ gas:{n:'Gas pocket',cls:'gas'},
+ boss:{n:'Armoured walker',hp:40,dmg:5,rng:10,block:1,scrip:60,cls:'boss'}
+};
+const SQUAD=[
+ {id:'brick',n:'Brick',r:'gunner',cards:['supp','shot']},
+ {id:'ansel',n:'Sister Ansel',r:'medic',cards:['dress','powder']},
+ {id:'splice',n:'Splice',r:'sapper',cards:['cut','nade']},
+ {id:'static',n:'Static',r:'signaller',cards:['jam','flare']},
+ {id:'hask',n:'Corporal Hask',r:'corporal',cards:['cover','bayo']},
+ {id:'moth',n:'Moth',r:'scout',cards:['boots','shot']}
+];
+const JOBS={
+ carry:{t:'Carry a wounded runner to the aid post: 6 moves, each costs 1 more charge.',need:6,pay:30},
+ cable:{t:'Fix a cut signal cable: hold here 2 turns.',need:2,pay:20},
+ hunt:{t:'Down 2 hunter drones.',need:2,pay:35}
+};
+const STEP=4,NODE=150,BOSS=1000,HAND=5;
+
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+let R=Math.random;
+function pick(a){return a[Math.floor(R()*a.length)];}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+let S=null,best=0,runs=0;
+
+function newGame(seed){
+  if(seed!=null)R=rng(seed);
+  const pack=['shot','shot','cover','cover','boots','mask','powder'].map(k=>({k,o:'me'}));
+  const squad=SQUAD.map(s=>({id:s.id,n:s.n,r:s.r,hp:4,max:4}));
+  SQUAD.forEach(s=>s.cards.forEach(k=>pack.push({k,o:s.id})));
+  S={dist:0,moves:0,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
+     threats:[],block:0,dry:0,flare:0,gasLeft:0,water:0,seg:-1,held:false,jam:0,supp:0,filterHit:false,
+     implants:[],job:null,offer:null,node:null,boss:false,nextNode:NODE,nextBoss:BOSS,log:['You climb down into the trench. It never ends.'],over:false,tid:0};
+  segWater();startTurn();return S;
+}
+function log(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,4);}
+function tier(){return Math.floor(S.dist/500);}
+function night(){return Math.floor(S.dist/200)%2===1;}
+function vis(){if(S.flare>0)return 99;if(!night())return 30;return has('lens')?24:12;}
+function has(k){return S.implants.includes(k);}
+function wetCount(){return [...S.pack,...S.hand,...S.spent].filter(c=>c.k==='wet').length;}
+function segWater(){const sg=Math.floor(S.dist/50);if(sg!==S.seg){S.seg=sg;S.water=R()<0.45?0:(R()<0.7?1:2);}}
+function draw(n){for(let i=0;i<n;i++){if(!S.pack.length){if(!S.spent.length)return;S.pack=shuffle(S.spent);S.spent=[];}S.hand.push(S.pack.pop());}}
+function startTurn(){
+  let c=3+(has('cell')?1:0)+(S.held?1:0)-(S.filterHit?1:0);
+  S.charge=Math.max(0,c);S.block=0;S.filterHit=false;draw(HAND);
+}
+function addWet(n){for(let i=0;i<n&&wetCount()<6;i++)S.spent.push({k:'wet',o:'me'});}
+function hurtFeet(d){d=Math.max(0,d-S.block);S.block=Math.max(0,S.block-d);S.feet-=d;return d;}
+function alive(){return S.squad.filter(s=>s.hp>0);}
+function loseSoldier(s){
+  s.hp=0;const f=c=>c.o!==s.id;S.pack=S.pack.filter(f);S.hand=S.hand.filter(f);S.spent=S.spent.filter(f);
+  log(s.n+' is gone. Their cards go with them.');
+}
+function targets(range){return S.threats.filter(t=>t.hp>0&&t.pos<=range&&t.pos<=vis()).sort((a,b)=>a.pos-b.pos);}
+function hit(t,d){
+  d+=has('eye')?2:0;t.hp-=d;
+  if(t.hp<=0){S.threats=S.threats.filter(x=>x!==t);S.scrip+=t.scrip||0;log(t.n+' down. +'+(t.scrip||0)+' scrip.');
+    if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
+    if(t.k==='boss'){S.boss=false;log('The walker falls. Command check passed.');}
+  }
+}
+function spawn(k,pos){
+  const b=TH[k],tr=tier(),m=1+0.25*tr;
+  const t={id:++S.tid,k,n:b.n,pos,hp:b.hp?Math.round(b.hp*m):0,max:b.hp?Math.round(b.hp*m):0,dmg:b.dmg?b.dmg+Math.floor(tr/2):0,rng:b.rng||0,spd:b.spd||0,scrip:Math.round((b.scrip||0)*m),stun:0};
+  S.threats.push(t);return t;
+}
+function playable(i){const c=S.hand[i];if(!c||S.over||S.node||S.offer)return false;const d=CARDS[c.k];return d.c>=0&&d.c<=S.charge;}
+function play(i){
+  if(!playable(i))return false;
+  const c=S.hand[i],d=CARDS[c.k];S.charge-=d.c;S.hand.splice(i,1);let t;
+  switch(c.k){
+   case'shot':t=targets(16)[0];if(t)hit(t,5);else log('Nothing in range.');break;
+   case'nade':t=targets(16)[0];if(t){const p=t.pos;hit(t,8);S.threats.filter(x=>x.hp>0&&x.pos>p&&x.pos<=p+6).forEach(x=>hit(x,3));}else log('The grenade lands in empty mud.');break;
+   case'bayo':t=targets(3)[0];if(t)hit(t,7);else log('Nothing close enough.');break;
+   case'cover':S.block+=5;break;
+   case'jam':S.jam=1;log('Drones and walkers lose the signal.');break;
+   case'boots':S.feet=Math.min(S.maxFeet,S.feet+1);S.dry=Math.max(S.dry,1);break;
+   case'powder':{let n=0;S.hand=S.hand.filter(x=>{if(x.k==='wet'&&n<2){n++;return false;}return true;});log('Removed '+n+' Wet Feet.');break;}
+   case'duck':S.dry=Math.max(S.dry,3);break;
+   case'over':S.charge+=2;S.feet-=1;break;
+   case'cut':S.threats.filter(x=>x.k==='wire'&&x.pos<=6).forEach(x=>hit(x,99));break;
+   case'supp':targets(12).slice().forEach(x=>hit(x,3));S.supp=1;break;
+   case'dress':{const h=alive().filter(s=>s.hp<s.max).sort((a,b)=>a.hp-b.hp)[0];if(h)h.hp=Math.min(h.max,h.hp+2);else S.feet=Math.min(S.maxFeet,S.feet+2);break;}
+   case'mask':S.filter=Math.min(100,S.filter+30);break;
+   case'flare':S.flare=3;S.threats.forEach(x=>{if(x.k==='drone')x.pos=Math.max(1,x.pos-4);});log('The flare lights the trench. Something sees you.');break;
+   case'ration':S.feet=Math.min(S.maxFeet,S.feet+1);draw(1);break;
+   case'emp':S.threats.filter(x=>(x.k==='drone'||x.k==='boss')&&x.pos<=vis()).slice().forEach(x=>hit(x,6));break;
+  }
+  if(!d.ex)S.spent.push(c);
+  if(S.feet<=0)die();
+  save();return true;
+}
+function blocker(){return S.threats.find(t=>TH[t.k].block&&t.pos<=STEP);}
+function stepCost(){let c=0;if(S.feet<=3&&!has('knees'))c++;if(S.job&&S.job.k==='carry')c++;return c;}
+function canStep(){return !S.over&&!S.node&&!S.offer&&!blocker()&&S.charge>=stepCost();}
+function step(){
+  if(!canStep())return false;
+  S.charge-=stepCost();S.dist+=STEP;S.moves++;S.held=false;
+  S.threats.forEach(t=>{t.pos-=STEP;});
+  if(S.water>0&&S.dry<=0&&!(has('mag')&&S.moves%2)&&R()<0.35+S.water*0.2)addWet(S.water>=3?2:1);
+  if(S.dry>0)S.dry--;
+  if(S.flare>0)S.flare--;
+  if(S.job){S.job.left--;if(S.job.k==='carry')S.job.done++;}
+  segWater();
+  if(S.dist>=S.nextBoss){S.nextBoss+=BOSS;S.boss=true;spawn('boss',14);log('An armoured walker blocks the trench. Command check.');}
+  else if(!S.boss&&R()<0.55)spawnRandom();
+  if(!S.job&&!S.boss&&R()<0.07)S.offer=pick(Object.keys(JOBS));
+  endTurn();
+  if(!S.over&&S.dist>=S.nextNode){S.nextNode+=NODE;if(!S.boss)openNode();}
+  save();return true;
+}
+function hold(){
+  if(S.over||S.node||S.offer)return false;
+  S.held=true;if(S.water>0){S.water=Math.min(3,S.water+1);log('You hold. Water rises.');}else{S.feet=Math.min(S.maxFeet,S.feet+1);log('You rest on dry boards. Feet +1.');}
+  S.threats.forEach(t=>{if(t.k==='drone')t.pos-=2;});
+  if(S.job&&S.job.k==='cable')S.job.done++;
+  if(S.job)S.job.left--;
+  endTurn();save();return true;
+}
+function spawnRandom(){
+  const tr=tier(),w=[['drone',3+tr],['raider',2+tr],['rats',2],['wire',2],['mud',2],['gas',1+tr]];
+  let tot=w.reduce((a,b)=>a+b[1],0),r=R()*tot;for(const[k,v]of w){if((r-=v)<0){spawn(k,24+Math.floor(R()*6));return;}}
+}
+function endTurn(){
+  // things ahead act
+  for(const t of S.threats.slice()){
+    const b=TH[t.k];
+    if(t.k==='drone')t.pos=Math.max(1,t.pos-b.spd);
+    else if(t.k==='raider'||t.k==='rats')t.pos=Math.max(t.k==='raider'?0:-1,t.pos-b.spd);
+    else if(b.block)t.pos=Math.max(0,t.pos);
+    if(t.k==='rats'&&t.pos<=0){S.scrip=Math.max(0,S.scrip-5);log('Rats get into your kit. −5 scrip.');rm(t);continue;}
+    if(t.k==='mud'&&t.pos<=0){addWet(2);log('Deep mud. 2 Wet Feet in your pack.');rm(t);continue;}
+    if(t.k==='gas'&&t.pos<=0){S.gasLeft=3;log('You walk into gas.');rm(t);continue;}
+    if(t.dmg&&t.pos<=t.rng){
+      if(t.stun>0){t.stun--;continue;}
+      if((t.k==='drone'||t.k==='boss')&&S.jam){continue;}
+      if(t.k==='raider'&&S.supp){continue;}
+      if(b.squad&&alive().length){const s=pick(alive());const d=Math.max(0,t.dmg-S.block);S.block=Math.max(0,S.block-t.dmg);s.hp-=d;if(d)log(t.n+' hits '+s.n+' for '+d+'.');if(s.hp<=0)loseSoldier(s);}
+      else{const d=hurtFeet(t.dmg);if(d)log(t.n+' hits you. Feet −'+d+'.');}
+      if(t.k==='boss')addWet(1);
+    }
+  }
+  S.jam=0;S.supp=0;
+  S.threats=S.threats.filter(t=>t.pos>-2);
+  if(S.gasLeft>0){S.gasLeft--;S.filter=Math.max(0,S.filter-(has('lung')?10:20));}
+  if(S.filter<=0){S.feet-=1;S.filterHit=true;log('Your filter is empty. You choke.');}
+  const wet=S.hand.filter(c=>c.k==='wet').length;
+  if(wet&&!S.held){S.feet-=1;log('Wet feet rot. Feet −1.');}
+  if(S.water===0)S.hand=S.hand.filter(c=>!(c.k==='wet'&&R()<0.5));
+  if(S.job){const j=JOBS[S.job.k];if(S.job.done>=j.need){S.scrip+=j.pay;log('Job done. +'+j.pay+' scrip.');S.job=null;}else if(S.job.left<=0){log('The signal goes dead. Job lost.');S.job=null;}}
+  S.spent.push(...S.hand);S.hand=[];
+  if(S.feet<=0){die();return;}
+  startTurn();
+}
+function rm(t){S.threats=S.threats.filter(x=>x!==t);}
+function die(){S.feet=0;S.over=true;S.node=null;S.offer=null;if(S.dist>best)best=S.dist;runs++;log('Your feet give out at '+S.dist+' m.');saveMeta();}
+function takeJob(yes){if(!S.offer)return;if(yes){S.job={k:S.offer,done:0,left:15};log('You take the job.');}S.offer=null;save();}
+function openNode(){
+  const pool=shuffle(REWARD.slice()).slice(0,3);
+  const left=Object.keys(IMPLANTS).filter(k=>!has(k));
+  S.node={cards:pool,picked:false,implant:S.implants.length<3&&left.length?pick(left):null};
+  log('Supply node. Mother Vell keeps the ration dugout.');
+}
+const PRICES={mask:10,socks:15,patch:15,implant:40};
+function nodeBuy(what,arg){
+  const n=S.node;if(!n)return false;
+  if(what==='card'){if(n.picked)return false;S.spent.push({k:n.cards[arg],o:'me'});n.picked=true;return true;}
+  const p=PRICES[what];if(S.scrip<p)return false;
+  if(what==='mask'){S.filter=100;}
+  else if(what==='socks'){let k=2;const f=c=>{if(c.k==='wet'&&k>0){k--;return false;}return true;};S.spent=S.spent.filter(f);S.pack=S.pack.filter(f);S.hand=S.hand.filter(f);}
+  else if(what==='patch'){alive().forEach(s=>s.hp=Math.min(s.max,s.hp+2));S.feet=Math.min(S.maxFeet,S.feet+2);}
+  else if(what==='implant'){if(!n.implant)return false;S.implants.push(n.implant);n.implant=null;}
+  S.scrip-=p;save();return true;
+}
+function leaveNode(){S.node=null;save();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({best,runs,S}));}catch(e){}}
+function saveMeta(){save();}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){best=d.best||0;runs=d.runs||0;if(d.S&&!d.S.over){S=d.S;return true;}}}catch(e){}return false;}
+
+window.Trenchfoot={newGame,play,step,hold,takeJob,nodeBuy,leaveNode,openNode,spawn,canStep,playable,get S(){return S;},get best(){return best;},CARDS,TH,IMPLANTS,JOBS};
+
+/* ---------- view ---------- */
+const $=id=>document.getElementById(id);
+if(!$('cv'))return;
+const cv=$('cv'),g=cv.getContext&&cv.getContext('2d');
+let bob=0;
+function scene(){
+  if(!g)return;const W=240,H=100,nt=night(),off=(S.dist*3)%40;
+  g.fillStyle=nt?'#050607':'#101318';g.fillRect(0,0,W,H);
+  g.fillStyle=nt?'#0d0e11':'#1b1e23';for(let x=-off;x<W;x+=40){g.fillRect(x+8,4,4,26);g.fillRect(x+26,10,3,20);}
+  g.strokeStyle='#ff2e88';g.globalAlpha=.7;g.beginPath();for(let x=0;x<=W;x+=4)g.lineTo(x,42+Math.sin((x+S.dist*3)/18)*4);g.stroke();g.globalAlpha=1;
+  g.fillStyle='#2a2724';for(let x=-(off%14);x<W;x+=14){g.fillRect(x,30,13,6);g.fillRect(x+7,36,13,6);}
+  g.fillStyle='#121214';g.fillRect(0,42,W,40);
+  g.fillStyle='#5fe3d0';for(let x=-off;x<W;x+=80){g.globalAlpha=.8;g.fillRect(x+50,50,16,6);g.globalAlpha=1;}
+  const wl=82-S.water*3;g.fillStyle='#0f1a1c';g.fillRect(0,wl,W,H-wl);
+  g.fillStyle='#2a2420';for(let x=-(off%20);x<W;x+=20)g.fillRect(x,82,16,3);
+  const v=vis();
+  for(const t of S.threats){
+    const x=40+t.pos*7;if(x>W+8)continue;
+    if(t.pos>v){g.fillStyle='#333840';g.fillRect(x-1,60,3,3);continue;}
+    if(t.k==='drone'){g.fillStyle='#2a2d33';g.fillRect(x-6,46,12,4);g.fillStyle='#ff2e88';g.fillRect(x-1,50,2,2);}
+    else if(t.k==='raider'){g.fillStyle='#000';g.fillRect(x-3,62,6,20);g.fillRect(x-4,58,8,5);g.fillStyle='#ffb020';g.fillRect(x-2,60,1,1);g.fillRect(x+1,60,1,1);}
+    else if(t.k==='boss'){g.fillStyle='#1c1d20';g.fillRect(x-12,46,24,22);g.fillRect(x-10,68,5,14);g.fillRect(x+5,68,5,14);g.fillStyle='#ffb020';g.fillRect(x-8,52,16,2);}
+    else if(t.k==='wire'){g.strokeStyle='#6a6458';g.beginPath();for(let i=0;i<5;i++){g.moveTo(x-6,62+i*4);g.lineTo(x+6,64+i*4);}g.stroke();}
+    else if(t.k==='rats'){g.fillStyle='#4a4038';g.fillRect(x-4,80,4,2);g.fillRect(x+1,81,4,2);}
+    else if(t.k==='mud'){g.fillStyle='#2b2016';g.fillRect(x-8,78,16,5);}
+    else if(t.k==='gas'){g.fillStyle='rgba(124,255,107,.18)';g.beginPath();g.arc(x,64,14,0,7);g.fill();}
+  }
+  if(S.gasLeft>0){g.fillStyle='rgba(124,255,107,.12)';g.fillRect(0,0,W,H);}
+  const y=Math.round(Math.sin(bob)*1.5);
+  g.fillStyle='#000';g.fillRect(36,60+y,8,22-y);g.fillRect(35,54+y,10,7);g.fillRect(43,64+y,10,2);
+  g.fillStyle='#5fe3d0';g.fillRect(37,57+y,2,2);g.fillRect(41,57+y,2,2);
+  if(nt&&S.flare<=0){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(40+v*7,0,W,H);}
+  if(S.flare>0){g.fillStyle='rgba(255,240,180,.08)';g.fillRect(0,0,W,H);}
+}
+function animStep(){let n=0;const f=()=>{bob+=.9;scene();if(++n<6&&typeof requestAnimationFrame==='function')requestAnimationFrame(f);};f();}
+function render(){
+  $('feet').textContent=S.feet+' / '+S.maxFeet;$('charge').textContent=S.charge;$('filter').textContent=S.filter+'%';$('scrip').textContent=S.scrip;
+  $('dist').textContent=S.dist.toLocaleString()+' m';$('phase').textContent=(night()?'Night':'Day')+(S.flare>0?' · flare':'');
+  $('water').textContent=['Dry','Sump water','Ankle deep','Knee deep'][S.water];$('best').textContent='Best '+Math.max(best,S.dist).toLocaleString()+' m';
+  $('nextNode').textContent=S.boss?'COMMAND CHECK':'Node in '+(S.nextNode-S.dist)+' m';
+  const v=vis(),ah=$('ahead');ah.innerHTML='';
+  const list=S.threats.slice().sort((a,b)=>a.pos-b.pos);
+  if(!list.length)ah.innerHTML='<div><span class="unk">Nothing you can see</span></div>';
+  for(const t of list){const d=document.createElement('div');
+    if(t.pos>v){d.className='unk';d.innerHTML='<span>Movement</span><span>'+t.pos+' m</span>';}
+    else{d.className=TH[t.k].cls||'';let info=t.pos<=0?'here':t.pos+' m';if(t.max)info+=' · '+t.hp+' hp';if(t.dmg)info+=' · hits '+t.dmg+' within '+t.rng+' m';d.innerHTML='<span>'+t.n+'</span><span>'+info+'</span>';}
+    ah.appendChild(d);}
+  $('job').textContent=S.job?('Signal job: '+JOBS[S.job.k].t+' ('+S.job.done+'/'+JOBS[S.job.k].need+', '+S.job.left+' turns left)'):'';
+  const h=$('hand');h.innerHTML='';
+  S.hand.forEach((c,i)=>{const d=CARDS[c.k],b=document.createElement('button');b.type='button';b.className='card'+(c.k==='wet'?' wet':d.cy?' cy':'');
+    const own=c.o==='me'?'':(S.squad.find(s=>s.id===c.o)||{}).n||'';
+    b.innerHTML='<b>'+(d.c>=0?d.c+' · ':'')+d.n+'</b><span>'+d.t+'</span>'+(own?'<em>'+own+'</em>':'');
+    b.disabled=!playable(i);b.onclick=()=>{if(play(i))render();};h.appendChild(b);});
+  $('pk').textContent='Pack '+S.pack.length;$('sp').textContent='Spent '+S.spent.length;$('wt').textContent='Wet Feet '+wetCount();
+  $('imp').textContent=S.implants.length?S.implants.map(k=>IMPLANTS[k].n).join(', '):'No implants';
+  $('cFeet').className='chip'+(S.feet<=3?' bad':'');
+  const bl=blocker(),sc=stepCost();
+  $('stepB').disabled=!canStep();$('stepB').textContent=bl?'BLOCKED: '+bl.n.toUpperCase():(sc?'STEP (−'+sc+' CHARGE) →':'STEP FORWARD →');
+  $('holdB').disabled=S.over||!!S.node||!!S.offer;
+  $('log').innerHTML=S.log.map(m=>'<div>'+m+'</div>').join('');
+  const q=$('squad');q.innerHTML='';S.squad.forEach(s=>{const d=document.createElement('div');d.className='sq'+(s.hp<=0?' dead':'');d.innerHTML=s.n+' <i>'+(s.hp>0?s.hp+'/'+s.max:'lost')+'</i>';d.title=s.r;q.appendChild(d);});
+  $('alive').textContent=alive().length+' of 6 still walking';
+  scene();sheet();
+}
+function sheet(){
+  const ov=$('ov'),sh=$('sheet');
+  if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p>You made it '+S.dist.toLocaleString()+' m. Best '+best.toLocaleString()+' m over '+runs+' runs.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{newGame();render();};return;}
+  if(S.offer){const j=JOBS[S.offer];ov.hidden=false;sh.innerHTML='<h2>SIGNAL</h2><p>'+j.t+'</p><p>Pays '+j.pay+' scrip. You have 15 turns.</p><div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn" id="jn" type="button">IGNORE</button><button class="btn go" id="jy" type="button">TAKE IT</button></div>';$('jy').onclick=()=>{takeJob(true);render();};$('jn').onclick=()=>{takeJob(false);render();};return;}
+  if(S.node){const n=S.node;ov.hidden=false;
+    let h='<h2>SUPPLY NODE</h2><p>"Broth\'s cold. Scrip or cards, pick one and keep walking." You have '+S.scrip+' scrip.</p><p>Take one card for your pack:</p><div class="row3">';
+    n.cards.forEach((k,i)=>{const d=CARDS[k];h+='<button class="btn" data-c="'+i+'" type="button"'+(n.picked?' disabled':'')+'><b>'+d.c+' · '+d.n+'</b><br><small>'+d.t+'</small></button>';});
+    h+='</div><button class="btn" data-b="mask" type="button">Fill filter to 100% · 10 scrip</button><button class="btn" data-b="socks" type="button">Dry socks: remove 2 Wet Feet · 15 scrip</button><button class="btn" data-b="patch" type="button">Patch up: section +2, Feet +2 · 15 scrip</button>';
+    if(n.implant)h+='<button class="btn" data-b="implant" type="button">Implant: '+IMPLANTS[n.implant].n+'. '+IMPLANTS[n.implant].t+' · 40 scrip</button>';
+    h+='<button class="btn go" id="lv" type="button">WALK ON →</button>';sh.innerHTML=h;
+    sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{nodeBuy('card',+b.dataset.c);render();});
+    sh.querySelectorAll('[data-b]').forEach(b=>{b.disabled=S.scrip<PRICES[b.dataset.b];b.onclick=()=>{nodeBuy(b.dataset.b);render();};});
+    $('lv').onclick=()=>{leaveNode();render();};return;}
+  if(help){ov.hidden=false;sh.innerHTML='<h2>HOW TO WALK</h2><p>Every move is a turn. Play cards with your Charge, then Step forward 4 m or Hold.</p><p>Feet are your health. Water adds Wet Feet cards to your pack. Stepping with a Wet Feet card in hand costs a Foot. You carry 6 at most. On dry boards they sometimes dry out. Boots, powder and duckboards help.</p><p>Things ahead come closer as you walk. Wire, raiders and walkers block the way until you clear them. Gas drains your filter.</p><p>Holding gives +1 Charge next turn and drones close in. On dry boards it rests your feet; in water, the water rises. Under 4 Feet, each step costs a Charge.</p><p>Each soldier in your section adds cards. Lose one and their cards go too. At night you see less. Supply nodes come every 150 m, and a command check every 1,000 m. The trench never ends.</p><button class="btn go" id="hx" type="button">GOT IT</button>';$('hx').onclick=()=>{help=false;try{localStorage.setItem(KEY+'-help','1');}catch(e){}render();};return;}
+  ov.hidden=true;sh.innerHTML='';
+}
+let help=false;try{help=!localStorage.getItem(KEY+'-help');}catch(e){}
+if(!load())newGame();
+$('stepB').onclick=()=>{if(step()){animStep();render();}};
+$('holdB').onclick=()=>{if(hold())render();};
+$('newB').onclick=()=>{if(S.over||confirm('Start a new run? This walk ends.')){if(!S.over&&S.dist>best)best=S.dist;newGame();render();}};
+$('helpB').onclick=()=>{help=true;render();};
+render();
+})();
+</script>
+</body>
+</html>
