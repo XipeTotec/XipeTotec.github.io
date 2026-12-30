@@ -75,3 +75,18 @@ judge|gobble|A worm of the court|eat
 stack|drop|The one at the bottom|two
 whaler|wrap|A bone from the inside|gill
 late|swap|Yourself|see
+clown|flip|A laugh that isn't yours|slip
+floss|follow|A pink wisp, sticky|start
+strong|twice|A clapping hand|two
+twist|wrap|A joint that goes the other way|move
+ring|ring|A yard of tent|undo
+canary|dark|A small yellow conscience|see
+lode|drop|A vein of gold|purse
+cart|slide|A squeaking wheel|first
+damp|dark|A handful of dark|swap
+foreman|drop|A pit prop, load-bearing|salt
+hook|long|A cut of him|heart
+calf|misere|A cowbell|charm
+mincer|follow|A strand with manners|gill
+apprentice|twice|A thumb|two
+matron|gobble|Her third-best mouth|eat
