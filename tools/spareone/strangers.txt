@@ -691,3 +691,132 @@
 -- Leave my face ~ H ~ I HAVE ONLY HAD A LITTLE. IT WAS NOT THE GOOD PART. HERE IS HALF OF SOMETHING.
 -- Try the sheriff ~ P ~ I DID. IT WAS LIKE LICKING A PLATE. YOU ARE FUNNY. FUNNY IS A SORT OF YELLOW. TWO.
 - You're glowing ~ B ~ I AM TRYING NOT TO. IT IS LIKE HOLDING IN A WORD.
+# clown | Rodeo clown, still being thrown | Cheerful, Airborne | coat|-|bald|-|clown,melt|1|1
+: The bull died in 'sixty-one. I've not come down yet. Don't laugh. Well, no. Do laugh. It's what holds me up.
+- *laugh* ~ Oh, that's the stuff. I went up a foot. Do it again, but mean it.
+-- *mean it* ~ WS ~ Look at me! I can see my wife from here! She's remarried! Have one!
+-- I can't ~ B ~ No. Nobody can, twice. Here. It's a bit squashed. It was under the bull.
+- What happens if it stops? ~ Then I land. And there's a good deal of me to land, and some of it's bull.
+-- I'll catch you ~ PN ~ You'd be the first. Take two. You'll want your hands steady.
+-- I'll stand over there ~ R ~ They all stand over there.
+- Got a smoke, funny man? ~ H ~ I've half. The other half's still going round the ring.
+# floss | Woman spun out of sugar | Sweet, Sticky | smock|-|bald|-|floss|1|1
+: Don't lick. Everybody licks. I had a neck on Tuesday.
+- You smell wonderful ~ I know. It's the wasps that know it best. I've a little one living in my cheek. He's no trouble.
+-- Can I meet him? ~ W ~ He likes you. He says have one. He says it in the only way he can. Sorry about your hand.
+-- *lick* ~ R ~ That was my ELBOW.
+- What were you before? ~ c>Sugar. Before that I was a girl who leaned over the machine to see.
+-- Was it worth seeing? ~ PS ~ Oh, it was all the colours. I'd lean again. Take these, they stick to me.
+-- I'm sorry ~ H ~ Don't be. I'm in every child in three counties.
+- Is any of this a cigarette? ~ B ~ That bit. No, up. That bit. It's mostly paper.
+# strong | Strongman who lifted something he shouldn't | Mighty, Tired | bare|-|bald|m|heldarm,arms,stitch|1.2|1.06
+: I picked it up in Abilene for a bet. They never said how you put it DOWN.
+- Put what down? ~ The arms. They were on the floor. I lifted. Now they lift.
+-- Do they get tired? ~ W ~ Never. They clap at night. Take one of these, they roll them for me and I don't even smoke.
+-- Arm wrestle me ~ R ~ With WHICH? You've to say which. Ow. Sorry. Which.
+- Lift me ~ *He does. It is a long time. You see over the tents, and past that, and a thing out there looks back.*
+-- Down now, please ~ PS ~ You're light, friend. There's not so much of you as you think. Here. Weigh yourself down.
+-- Higher ~ L ~ That's as high as there is. You left this up there. It's full now.
+- You must need a smoke ~ H ~ I need a chair that'll have me.
+# twist | Contortionist, folded wrong | Bendy, Philosophical | apron|-|bun|-|longlegs,neck,palmeye|.8|1
+: I did the trick where you climb in the box. Then I did the one where you climb in yourself. Is it still Wednesday? In here it's still Wednesday.
+- It's Thursday ~ Oh, that's a weight off. That's a weight off all of my backs.
+-- How many backs? ~ W ~ You'd have to unfold me and I'd have to be a letter. Here. It was in one of the creases.
+-- Let me help you out ~ m>R ~ Not that WAY. That's how you get two of me.
+- What's it like in there? ~ Red. Close. There's a little door at the end, and I can hear me on the other side, laughing.
+-- Don't open it ~ PN ~ Everyone says don't. You're the first who said it kindly. Take two.
+-- Open it ~ C ~ ...It was coins. It was just coins. I've been frightened of coins.
+- Spare one, if you can reach ~ H ~ I can reach everything but the ground.
+# ring | The Ringmaster, who is the tent | Smoking, Grand, Canvas | cape|-|slick|m|doorlit,swarm0,voideyes|1.15|1.08
+: LADIES AND GENTLEMEN AND WHATEVER THIS IS. You are not at the show. You came in under my coat. You ARE the show.
+- I'd like my money back ~ R ~ It's in the lion. The lion's in me. FORM A QUEUE.
+- What time does it end? ~ It ends when somebody doesn't clap.
+-- *clap* ~ P ~ OH, he's a good one, he's a good crowd all by himself. For YOU, sir.
+-- *don't* ~ N ~ *A long way off, inside him, a drum stops.*
+- Who's that behind you? ~ H ~ That's you, sir, later on. You were marvellous.
+# canary | Miner with the canary kept safe | Kindly, Hollow | short|-|short|b|cage,lampcap|1|1
+: He's all right in there. It's warm and there's no gas but mine. He sings when I lie. *tweet* I'm feeling much better, thanks.
+- What happened to you? ~ Nothing! *tweet* There was a bit of a fall. *tweet* I got out. *tweet tweet tweet*
+-- Did you get out? ~ PS ~ *The canary is quiet a good while.* No. No, I don't believe I did. Have these. Tell them I was cheerful.
+-- Good for you ~ W ~ *tweet* Aye. Good for me. Have one, on the two of us.
+- Can I feed him? ~ You've to go in past the ribs. He'll have a crumb. He'll have a fingernail, he's not proud.
+-- *offer a crumb* ~ WC ~ Look at that! He's coughed up what he was saving. That's yours by rights.
+-- *offer a fingernail* ~ R ~ He says it's bitter. He says you worry too much.
+- Is there gas down here? ~ M ~ *silence* ...Take these. Don't light them near him.
+# lode | Man who struck gold and it struck back | Rich, Rigid | coat|-|wild|B|gold|1.05|1
+: I found the vein and I followed it, and I followed it, and it went up my arm. I'm worth nine thousand dollars. I can't bend my knees.
+- I could take some off you ~ That's what my brother said. He's in the seam. He's worth two thousand, but he was always smaller.
+-- Just a finger ~ c>PC ~ ...Quick, then. The little one. Oh, that's cold. That's a cold wind through there.
+-- I was only joking ~ W ~ Nobody's ever only joking. But you stopped. Have one. I can't feel my mouth anyhow.
+- Does it hurt? ~ It's when it thinks. You feel it thinking. It thinks very slowly and it's all about down.
+-- What does it want? ~ SN ~ To be let alone. Same as you. Same as anyone that's worth something.
+-- Down where? ~ R ~ *He looks at the floor a long time, and so do you, and it is a mistake.*
+- Rich man, spare a smoke? ~ H ~ It's gone gold halfway. The rest'll burn.
+# cart | Half a man and the cart that has the other half | Hasty, Downhill | short|-|short|-|cart|1|.95
+: CAN'T STOP. Well, I can. I've no legs to be going on with. But I like to say it. CAN'T STOP. It keeps the others respectful.
+- Where are the legs? ~ Still at the top. They've done well for themselves. They're the shift boss.
+-- Do they write? ~ W ~ They kick a message down the shaft. It's mostly swearing. Here, they sent these for the boys.
+-- We could fetch them ~ H ~ And tell them what? They've a FAMILY.
+- Give me a ride ~ c>Get in. Mind the other fellow. He's only bones but he's particular about the window seat.
+-- Wheee ~ PS ~ THAT'S IT! That's what I was missing! It was SAYING it!
+-- Let me out ~ R ~ That's what HE said.
+- Spare one before you go? ~ B ~ CAN'T ST- oh, all right. Under the seat.
+# damp | Something the lamp went out on | Quiet, Behind you | gown|-|bald|-|noface,hands0,tent|.95|1.12
+: *The lamp goes down. A voice, close, very pleasant.* I am so sorry. Was that yours? I only wanted it to be nice in here.
+- Who's there? ~ Nobody. I'm what's there when it's nobody. I've had wonderful reviews.
+-- Can I have a light? ~ L ~ *Something is put in your hand, and it is full, and the hand it came from is far too long.* Don't look till I've gone.
+-- *reach out* ~ R ~ Oh, that's my face. That's all right. That's all of it.
+- Leave me be ~ N ~ *You have never been left be so thoroughly.*
+- It is nice in here ~ Do you think? DO you? I've had it like this since before there were eyes.
+-- I'd stay if I could ~ PN ~ That's the kindest thing. That's what the others said, and they did. Take these. Go on, quick, before I'm selfish.
+-- What was before eyes? ~ S ~ Peace. Peace, and me.
+# foreman | The Foreman, promoted by the rock | Stern, Load-bearing | coat|-|bald|B|lampcap,poles,gold|1.2|1.06
+: You're late. Shift started before there were hills. Pick up that and hit that with it till one of them is you.
+- I don't work here ~ R ~ That's what the last seam said.
+- What are we digging for? ~ The way out. It's further in than you'd think.
+-- We should dig up ~ P ~ ...Up. UP, he says. *He writes it on his hand. He has been forty years looking at his hand.* Smoke break. SMOKE BREAK.
+-- Fair enough ~ H ~ Good lad. Half now. Half when they find you.
+- Is it safe? ~ B ~ It's never fallen on ME. I'm what it leans on.
+# hook | Side of man, hung to season | Patient, Marbled | bare|-|bald|b|hookup,ribs,stitch|1.05|1.05
+: Twenty-one days they say. It brings the flavour out. I'm on nineteen, and I'll be honest, I'm starting to fancy myself.
+- Shall I get you down? ~ And waste nineteen days? I've an ENGAGEMENT. I'm a wedding, Saturday.
+-- Congratulations ~ PS ~ Thank you. Thank you. They're a lovely couple. He's having the shoulder. Take these, they'd only smoke the meat.
+-- It's murder ~ R ~ It's CATERING.
+- Does it hurt? ~ Only the first bit, going in. After that you hang about. You get to thinking you were always the shape of the hook.
+-- I know the feeling ~ W ~ You do. I can see where it went in. Have one of mine.
+-- Swing me round, would you ~ S ~ *He turns, slowly, and sees the other wall, and says oh, and says it's lovely.*
+- Got a smoke in your pocket? ~ H ~ What pocket? That's a flap. ...There's half a one in it.
+# calf | Cow who does the killing now | Even-handed, Hooved | gore|-|-|-|cowhead,knife|1.1|1.08
+: Don't take on. We drew lots. They'd had their turn and it was a long one and we're only up to the Tuesdays.
+- What did I do? ~ Nothing. That's what we said. We said it every morning, and you said moo, moo, isn't that nice.
+-- I'm sorry ~ W ~ That's all we wanted. Well. It's not ALL we wanted. Have one while you wait.
+-- Moo ~ PN ~ ...That's not bad. That's my mother's accent. Go on. Get out by the side door. I never saw you.
+- Is the pay good? ~ It's grass. I've come to think of it as a vocation.
+-- I'd do it for a dart ~ H ~ You'd do the dog for half of one. Here.
+-- You've blood on you ~ R ~ Have I. HAVE I.
+- Spare one, miss? ~ B ~ It's been in the trough. So have better than you.
+# mincer | Woman the machine gave back | Chatty, In strands | apron|-|wild|-|worms,melt,hairy0|1|.96
+: I went in a size twelve and I came out as this and d'you know I've never slept better. It's the not having a middle.
+- How do you hold together? ~ Manners. You'd be surprised what's held together by manners. My sister let hers go and she's a stain.
+-- You look well ~ WS ~ I look like supper, but thank you. Take one. No, that's me. That one.
+-- Which bit's talking? ~ R ~ Well there's no call for THAT.
+- Can they put you back? ~ c>They tried. They put me back in the wrong order and I was a bench for a year.
+-- A good bench? ~ PC ~ People SAT on me, love. All sorts. They dropped things. I kept it all.
+-- I've sat on worse ~ H ~ You'll have sat on my sister.
+- Any tobacco in there? ~ B ~ There's a bit of everything in there. Pick it out yourself.
+# apprentice | Slaughterman's boy, all thumbs | Eager, Extra | gore|-|short|-|sausages,arms,peek|.95|.92
+: He said I was all thumbs so I went and looked and he was RIGHT. There's one coming on my knee! He says it's a waste. I says of WHAT.
+- Give us a thumbs up ~ *It goes on for some time.*
+-- *clap* ~ P ~ I've a gift! Nobody ever said I'd a gift! Have two! I can't hold them anyway!
+-- That's enough now ~ H ~ That one's still going. He's shy. There he goes.
+- What do you do here? ~ I hold things down. Then I hold them up. Then I'm sick. I'm getting quicker at it.
+-- You should leave ~ SW ~ ...Could I? Is that a thing that's allowed? Here. Here, take it. I'm going to go and look at a tree.
+-- Good for you ~ N ~ He said you'd say that. He said they all say that on the way in.
+- Can you roll me one? ~ m>B ~ With THESE? ...It's more of a parcel.
+# matron | Mother of the Works, still being served | Vast, Generous | gown|-|bun|-|belly,eggs0,arms,eyes3,hookup0|1.45|1.1
+: Come in, come in, you're letting the cold out. Have you eaten? You've not. You've been eaten AT, I can see that. Sit. Sit. On what, she says. On your bottom, while you've one.
+- I'm not hungry ~ R ~ Nobody asked if YOU were hungry.
+- What's for dinner? ~ Well, now. That's the question. We go round the table and it's whoever's sat nearest the gravy.
+-- I'll pour ~ P ~ A guest who pours! Oh, I could eat you. I could. I will. Have these for after.
+-- I'll stand ~ N ~ They all end up sat, my darling.
+- You've been kind ~ S ~ I've been FULL, dear. It's the same from the outside.

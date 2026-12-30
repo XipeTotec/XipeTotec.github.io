@@ -75,4 +75,19 @@ surgeon|Army surgeon who couldn't find a place to stop|cavalry|-|I went in for t
 goat|Goat, standing|-|gunbelt,kerch,spurs|Yes. I stood up. It was offered and I took it. You needn't look like that. You were on all fours yourself and not so long since.
 rider|Rider, no horse, no country|stetson|duster,gunbelt,spurs|I rode out of a country and when I looked back it had not been there. The horse knew. The horse would not look at me after.
 colour|A colour, wearing a cowboy|tan|gunbelt,kerch,chaps|HELLO. I FELL IN A WELL AND THEN I WAS THE WELL AND NOW I AM THIS. IS THIS HOW THE ARMS GO.
+clown|x|derby|kerchy|
+floss|x|-|-|
+strong|x|-|chain|
+twist|x|-|-|
+ring|x|top|star,sleeve|
+canary|x|-|kerch|
+lode|x|tan|-|
+cart|x|-|kerch|
+damp|x|-|-|
+foreman|x|-|gunbelt|
+hook|x|-|-|
+calf|x|-|knife,gunbelt|
+mincer|x|bonnet|-|
+apprentice|x|derby|-|
+matron|x|-|-|
 cop|-|stetson|star,gunbelt|-
