@@ -22,4 +22,6 @@ def r(a,b,n=1):
     assert s.count(a)==n,(a[:70],s.count(a));s=s.replace(a,b)
 i=s.index('const PEOPLE=[');j=s.index(';\n',s.index('"philos"'));s=s[:i]+'const PEOPLE='+json.dumps(P,ensure_ascii=False,separators=(',',':')).replace('],["','],\n["')+s[j:]
 s=re.sub(r'const ORDER=\[.*?\],PW',lambda m:'const ORDER='+json.dumps(json.load(open('ids.json')),separators=(',',':'))+',PW',s,count=1)
+T={l.split('|')[0]:l.rstrip('\n').split('|')[1:] for l in open('cast.txt')}
+i=s.index('const TRADE=');j=s.index(';\n',i);s=s[:i]+'const TRADE='+json.dumps(T,ensure_ascii=False,separators=(',',':')).replace('],"','],\n"')+s[j:]
 open(F,'w').write(s)
