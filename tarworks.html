@@ -65,7 +65,7 @@ h3{margin:10px 0 4px;font:500 15px Oswald,sans-serif;letter-spacing:1px}
 .bb{flex:none;width:66px;padding:4px 2px 5px;text-align:center;font-size:10px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
 .bb canvas{width:32px;height:32px}.bb b{font:500 11px Oswald,sans-serif;letter-spacing:.5px}
 .bb.on{border-color:#e8b13a;background:#3a3220}.bb.no{opacity:.5}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#16150f;border-top:1px solid #3a382f;z-index:4;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#16150f;border-top:1px solid #3a382f;z-index:7;padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs>div{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;min-height:52px;color:#a8a18c;border-top:3px solid transparent;font-size:10px;letter-spacing:1px;position:relative}
 .tab.on{color:#e8b13a;border-top-color:#e8b13a}.tab svg{stroke:currentColor}
@@ -76,9 +76,21 @@ h3{margin:10px 0 4px;font:500 15px Oswald,sans-serif;letter-spacing:1px}
 .btn.no{opacity:.45}
 .ov{position:fixed;inset:0;background:#16150f;display:none;overflow:auto;z-index:5}
 .ov.show{display:block}
-.pop{background:rgba(10,10,8,.82);display:none;align-items:flex-end;justify-content:center;padding:12px 12px 64px}
+.pop{background:rgba(10,10,8,.55);display:none;align-items:flex-end;justify-content:center;padding:0 0 calc(56px + env(safe-area-inset-bottom,0px));overflow:hidden}
 .pop.show{display:flex}
-.form{background:#e4ddc8;color:#16150f;max-width:440px;width:100%;padding:14px;border:2px solid #0e0d0a;border-top:4px solid #e8b13a;max-height:84vh;overflow:auto;box-shadow:0 8px 30px #000}
+.form{background:#e4ddc8;color:#16150f;max-width:460px;width:100%;padding:0 14px 16px;border:2px solid #0e0d0a;border-bottom:0;border-top:4px solid #e8b13a;border-radius:12px 12px 0 0;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 -8px 30px #000;animation:sheet .18s ease-out}
+.form.dk{background:#16150f;color:#e4ddc8;border-color:#3a382f;border-top-color:#e8b13a}
+@keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.shh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;height:30px;margin:0 -14px 4px;background:inherit;touch-action:none}
+.shh i{width:44px;height:5px;border-radius:3px;background:#8a8574}
+.shh .x{position:absolute;right:6px;top:0;width:44px;height:44px;font-size:18px;color:inherit}
+.app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
+h1{min-width:0}h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{min-height:44px;white-space:nowrap}.ib{width:44px;height:44px}
+.form .btn{min-height:44px}
+.radio{cursor:pointer}
+.res span{overflow:hidden}.res b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.lock{overflow:hidden}
 .form h2{color:#16150f;margin-bottom:6px}
 .form p{margin:6px 0}
 .form .btn{background:#16150f;color:#e4ddc8;padding:7px 10px;margin:3px 3px 0 0;min-height:40px;border-bottom:3px solid #000}
@@ -156,8 +168,8 @@ h3{margin:10px 0 4px;font:500 15px Oswald,sans-serif;letter-spacing:1px}
   <button class="tab" data-tab="hire"><span class="dot"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a5 5 0 0 0-4-5"/></svg>LABOUR</button>
   <button class="tab" data-tab="min"><span class="dot"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 21h18M4 10h16M12 3l9 7H3zM6 10v11M10 10v11M14 10v11M18 10v11"/></svg>MINISTRY</button>
 </div></nav>
-<div class="ov" id="det"><div class="app" id="detIn"></div></div>
-<div class="ov pop" id="pop"><div class="form" id="popIn"></div></div>
+<div class="ov pop" id="det"><div class="form dk"><div class="shh"><i></i><button class="x" data-a="back" aria-label="Close">✕</button></div><div id="detIn"></div></div></div>
+<div class="ov pop" id="pop"><div class="form"><div class="shh"><i></i><button class="x" data-a="close" aria-label="Close">✕</button></div><div id="popIn"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 (()=>{
@@ -435,7 +447,7 @@ function inspArrive(){
   const why=S.bm&&S.bm.on?'contraband from a black market contract':S.q.got<S.q.target*.3&&S.q.t<SHIFT*.6?'slacking on the shift quota':'';
   if(!why){gain('coupons',25);S.unrest=Math.max(0,S.unrest-10);radio('The inspector found nothing. +25 ₡ and a pat on the back.');return}
   const m=twist()===2?2:1;S.insp={why,fine:Math.round(40*Math.pow(1.3,S.shift-1)*m),bribe:Math.round((5+2*S.shift)*m),t:90};
-  radio('An inspector is at the gate. They found '+why+'.');if(!SIM&&!popFn)show(ministryHTML);
+  radio('An inspector is at the gate. They found '+why+'.');if(!SIM)toast('Inspector at the gate');
 }
 function inspect(how){const I=S.insp;if(!I)return false;
   if(how==='bribe'){if(!pay({tar:I.bribe}))return false;radio('A quiet word and '+I.bribe+' tar. The inspector saw nothing.')}
@@ -618,7 +630,20 @@ function drawScene(cv,i,t){
 // UI
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 let lastBuild='',lastDetLow='',TL=[];
-function radio(s){if(SIM)return;$('radio').innerHTML='<b>STATE RADIO:</b> '+esc(s)}
+const LOG=[];
+function radio(s){if(SIM)return;const d=new Date();LOG.unshift((''+d.getHours()).padStart(2,'0')+':'+(''+d.getMinutes()).padStart(2,'0')+' '+s);if(LOG.length>30)LOG.pop();$('radio').innerHTML='<b>STATE RADIO:</b> '+esc(s)}
+function logHTML(){return '<h2>RADIO LOG</h2>'+(LOG.length?LOG.map(l=>`<div class="dr"><span>${esc(l)}</span></div>`).join(''):'<p class="mut">Nothing yet.</p>')}
+// Update a container in place so buttons survive refreshes (no lost taps, no scroll jumps)
+function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+  if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}if(a.nodeType!==1)return;
+  for(const at of [...a.attributes])if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+  for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+  if(a.nodeName==='CANVAS')return;const ac=[...a.childNodes],bc=[...b.childNodes];
+  bc.forEach((n,k)=>{if(k<ac.length)morph(ac[k],n);else a.appendChild(n)});for(let k=bc.length;k<ac.length;k++)ac[k].remove()}
+const PH={};function patch(el,html){if(!el||PH[el.id]===html)return;PH[el.id]=html;const t=document.createElement('div');t.innerHTML=html;morph2(el,t)}
+function morph2(el,t){const ac=[...el.childNodes],bc=[...t.childNodes];bc.forEach((n,k)=>{if(k<ac.length)morph(ac[k],n);else el.appendChild(n)});for(let k=bc.length;k<ac.length;k++)ac[k].remove()}
+const ARM={id:'',t:0};const cf=(id,l)=>ARM.id===id&&Date.now()<ARM.t?'Tap again':l;
+function armed(id){if(ARM.id===id&&Date.now()<ARM.t){ARM.id='';return true}ARM.id=id;ARM.t=Date.now()+3000;toast('Tap again to confirm');return false}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
 function initYard(){$('yard').innerHTML=S.g.map((c,i)=>`<div class="t" data-i="${i}" role="button"><canvas width="${TS}" height="${TS}"></canvas><span class="lb"></span><span class="lv"></span><span class="fl"></span><span class="nt"></span><canvas class="lt" width="${TS}" height="${TS}"></canvas></div>`).join('')+'<div class="sl a"></div><div class="sl b"></div><div class="fog" id="fog"></div>';
   TL=[...$('yard').querySelectorAll('.t')].map(el=>({el,cv:el.children[0],lb:el.children[1],lv:el.children[2],fl:el.children[3],lt:el.children[5],key:'',cls:''}));
@@ -631,7 +656,7 @@ function renderYard(){
   S.g.forEach((c,i)=>{const T=TL[i],[key,mk]=spriteOf(i);
     if(T.key!==key){T.key=key;const src=tileCanvas(key,mk),ctx=ctxOf(T.cv);if(src&&ctx){ctx.clearRect(0,0,TS,TS);ctx.drawImage(src,0,0)}const lsrc=SPC[key+'L'],lc=ctxOf(T.lt);if(lc){lc.clearRect(0,0,TS,TS);if(lsrc)lc.drawImage(lsrc,0,0)}
       T.el.setAttribute('aria-label',c.k==='lock'?'Locked plot':c.k==='empty'?'Empty plot':B[c.k].n+' level '+c.lv);T.lv.textContent=B[c.k]&&!B[c.k].flat?ROM[c.lv]:'';T.lv.style.display=T.lv.textContent?'':'none'}
-    let cls='t';if(c.k==='lock')cls+=' lk';if(i===S.sel&&B[c.k])cls+=' sel';if((c.k==='hut'&&!L.sup.has(i))||(c.k==='field'&&L.smog.has(i)))cls+=' bad';
+    let cls='t';if(c.k==='lock')cls+=' lk';if(i===S.sel&&(B[c.k]||c.k==='lock'))cls+=' sel';if((c.k==='hut'&&!L.sup.has(i))||(c.k==='field'&&L.smog.has(i)))cls+=' bad';
     if(S.mode&&c.k==='empty')cls+=' can';if(L.smog.has(i))cls+=' smg';if(cls!==T.cls){T.el.className=cls;T.cls=cls}
     const lb=c.k==='lock'?'+'+plotCost().coupons+' ₡':'';if(T.lb.textContent!==lb)T.lb.textContent=lb;
     const h=c.k==='hut'&&L.huts.find(h=>h.i===i);T.fl.style.display=h&&h.ws.some(w=>S.w[w].s>=100)?'block':'none'})}
@@ -663,19 +688,20 @@ function render(){
   renderYard();
   const bh=ORDER.map(t=>{const c=costOf(t);return t+(S.mode===t)+can(c)+costT(c)}).join('|');
   if(bh!==lastBuild){lastBuild=bh;ORDER.forEach((t,k)=>{const el=$('build').children[k],c=costOf(t);el.className='pn bb'+(S.mode===t?' on':'')+(can(c)?'':' no');el.lastChild.textContent=costT(c)})}
-  $('selP').innerHTML=panel();
+  patch($('selP'),panel());
   const al=alert_();$('alP').className='alert'+(al?'':' ok');
-  $('alP').innerHTML=al?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2c9c3" stroke-width="2" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v1"/></svg><div><b>${al[0]}</b> ${al[1]}</div>${al[2]?`<button data-act="${al[2][1]}">${al[2][0]}</button>`:''}`
-    :'<div><b style="color:#9cc25a">ALL QUIET.</b> The yard runs itself, even while you are away.</div>';
+  patch($('alP'),al?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2c9c3" stroke-width="2" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v1"/></svg><div><b>${al[0]}</b> ${al[1]}</div>${al[2]?`<button data-act="${al[2][1]}">${al[2][0]}</button>`:''}`
+    :'<div><b style="color:#9cc25a">ALL QUIET.</b> The yard runs itself, even while you are away.</div>');
   const tabHot={mkt:S.mkt.hit,rail:S.medals>=1&&!S.rail.on,research:count('institute')&&!S.cur,hire:S.strike||S.unrest>60||S.lm.pool.length>0&&S.w.length<L.cap,min:!!(S.insp||(S.bm&&(!S.bm.on||S.res[S.bm.k]>=S.bm.amt)))};
   document.querySelectorAll('.tab').forEach(el=>{const t=el.dataset.tab;el.classList.toggle('hot',!!tabHot[t]);el.classList.toggle('on',t===(popFn&&$('pop').classList.contains('show')?popTab:'yard'))});
   if($('det').classList.contains('show'))renderDet();
-  if(popFn&&$('pop').classList.contains('show')){const h=popFn();if(h!==lastPop){$('popIn').innerHTML=h;lastPop=h}if($('railMap'))$('railMap').innerHTML=railMap()}
+  if(popFn&&$('pop').classList.contains('show')){const h=popFn();if(h!==lastPop){patch($('popIn'),h);lastPop=h}if($('railMap'))patch($('railMap'),railMap())}
 }
 let popTab='yard';
 function panel(){
   if(S.mode)return `<div><b class="n">BUILD: ${esc(B[S.mode].n.toUpperCase())}</b><small>${esc(B[S.mode].d)} Tap an empty plot.</small></div><button class="b2" data-b="${S.mode}">Done</button>`;
   const i=S.sel,c=S.g[i];
+  if(c&&c.k==='lock'){const pc=plotCost();return `<div><b class="n">LOCKED PLOT</b><small>Clear it to build here.</small></div><button class="b1${can(pc)?'':' no'}" data-a="unlock" data-p="${i}">Buy plot<br>${costT(pc)}</button>`}
   if(!c||!B[c.k])return `<div><b class="n">YARD ${S.yard}</b><small>Tap a building to manage it, or pick something below to build. Workers ${S.w.length}/${L.cap}.</small></div><button class="b2" data-a="depot">Sell goods</button>`;
   const up=!B[c.k].flat&&c.lv<3,need=up&&c.lv===2&&!has(B[c.k].rs),cc=up?lvCost(c):null;
   return `<div><b class="n">${esc(B[c.k].n.toUpperCase())} · <span>LV ${c.lv}</span></b><small>${line(i)}</small></div><button class="b2" data-a="open">Details</button>`+
@@ -696,7 +722,7 @@ function line(i){
 }
 function alert_(){
   if(S.strike)return['Strike!','Nothing moves until unrest falls.',['Calm them','tab:hire']];
-  if(S.insp)return['Inspector at the gate.',`Found ${S.insp.why}. ${Math.ceil(S.insp.t)}s to decide.`,['Deal','tab:min']];
+  if(S.insp)return['Inspector at the gate.',`Found ${S.insp.why}. Decide within ${Math.ceil(S.insp.t/30)*30}s.`,['Deal','tab:min']];
   const st=L.huts.find(h=>!h.ok);if(st)return['Hut starved.','No belt reaches it from a plant or mine.',['Lay belt','mode:belt']];
   if(L.huts.some(h=>h.ws.length)&&S.res.darts<1)return['Darts run dry.','Workers are cranky. Roll or mine more.',['Build field','mode:field']];
   if(S.owed>0)return[`Wages owed: ${fmt(S.owed)} ₡.`,'Unrest is climbing.',['Sell goods','a:depot']];
@@ -710,8 +736,8 @@ function alert_(){
   if(count('institute')&&!S.cur)return['Institute idle.','Pick a research project.',['Research','tab:research']];
   return null;
 }
-function openDet(i){S.sel=i;lastDetLow='';$('detIn').innerHTML='';$('det').classList.add('show');$('det').scrollTop=0;renderDet()}
-function closeDet(){$('det').classList.remove('show');$('detIn').innerHTML=''}
+function openDet(i){hidePop();document.body.classList.add('lock');S.sel=i;lastDetLow='';PH.detLow=null;$('detIn').innerHTML='';$('det').classList.add('show');$('det').firstChild.scrollTop=0;renderDet()}
+function closeDet(){if(!$('det').classList.contains('show'))return;$('det').classList.remove('show');$('detIn').innerHTML='';document.body.classList.remove('lock')}
 const bar=(k,v,p,col)=>`<div class="ql"><span>${k}</span><span>${v}</span></div><div class="mbar"><div style="width:${Math.max(0,Math.min(100,p))}%;background:${col}"></div></div>`;
 function renderDet(){
   const i=S.sel,c=S.g[i];if(!c||!B[c.k]){closeDet();return}
@@ -737,15 +763,15 @@ function renderDet(){
     `<div class="pn up"><div><b>Level ${nx} · ${LVN[nx]}</b><br><span>+50% output or capacity${need?'. Needs research: '+RS.find(x=>x.id===B[c.k].rs).n:''}</span></div><button class="b1${need||!can(lvCost(c))?' no':''}" data-a="level">${need?'Needs research':'Upgrade '+costT(lvCost(c))}</button></div>`}
   const ups=(UP[c.k]||[]).map(x=>{const l=lv(c,x.id),mx=l>=x.max,cc=x.c(l);
     return `<div class="pn up"><div><b>${x.n}${x.max>1?' ('+l+'/'+x.max+')':''}</b><br><span>${x.d}</span></div><button class="${mx?'b2':'b1'}${mx||!can(cc)?' no':''}" data-u="${x.id}">${mx?'DONE':costT(cc)}</button></div>`}).join('');
-  const low=`<div class="stats">${st.map(([k,v])=>`<div class="pn"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div><div>${bars}</div>${acts}${lvl?'<div class="uh">LEVEL</div>'+lvl:''}${ups?'<div class="uh">UPGRADES</div>'+ups:''}<button class="b2" data-a="demo" style="border-color:#d9473d;color:#f2c9c3">Demolish (40% back)</button>`;
-  if(!$('detCv')){$('detIn').innerHTML=`<div class="dhead"><div><h2 id="detH"></h2><div class="sub" id="detS"></div></div><button class="back" data-a="back">BACK TO YARD</button></div><div class="scene"><canvas id="detCv" width="488" height="304" role="img"></canvas></div><div id="detLow" style="display:flex;flex-direction:column;gap:8px"></div>`;lastDetLow=''}
+  const low=`<div class="stats">${st.map(([k,v])=>`<div class="pn"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div><div>${bars}</div>${acts}${lvl?'<div class="uh">LEVEL</div>'+lvl:''}${ups?'<div class="uh">UPGRADES</div>'+ups:''}<button class="b2" data-a="demo" style="border-color:#d9473d;color:#f2c9c3">${cf('demo'+i,'Demolish (40% back)')}</button>`;
+  if(!$('detCv')){$('detIn').innerHTML=`<div class="dhead"><div><h2 id="detH"></h2><div class="sub" id="detS"></div></div></div><div class="scene"><canvas id="detCv" width="488" height="304" role="img"></canvas></div><div id="detLow" style="display:flex;flex-direction:column;gap:8px"></div>`;lastDetLow=''}
   $('detH').textContent=B[c.k].n.toUpperCase();$('detS').className='sub';$('detS').textContent='LEVEL '+c.lv+' '+LVN[c.lv]+' · ROW '+((i/COLS|0)+1)+', PLOT '+(i%COLS+1);
   drawScene($('detCv'),i,t);$('detCv').setAttribute('aria-label',B[c.k].n+' scene');
-  if(low!==lastDetLow){$('detLow').innerHTML=low;lastDetLow=low}
+  if(low!==lastDetLow){patch($('detLow'),low);lastDetLow=low}
 }
 const TABF=()=>({research:researchHTML,hire:hireHTML,min:ministryHTML,mkt:marketHTML,rail:railHTML});
-function show(fn){if(!Object.values(TABF()).includes(fn))popTab='yard';if(fn===marketHTML)S.mkt.hit=0;popFn=fn;lastPop=fn();$('popIn').innerHTML=lastPop;$('pop').classList.add('show')}
-function hidePop(){popFn=null;$('pop').classList.remove('show')}
+function show(fn){closeDet();document.body.classList.add('lock');if(!Object.values(TABF()).includes(fn))popTab='yard';if(fn===marketHTML)S.mkt.hit=0;popFn=fn;lastPop=fn();PH.popIn=null;$('popIn').innerHTML=lastPop;$('pop').classList.add('show');$('pop').firstChild.scrollTop=0}
+function hidePop(){popFn=null;$('pop').classList.remove('show');document.body.classList.remove('lock')}
 const pb=(got,tg)=>`<div class="qb"><div style="width:${Math.min(100,got/tg*100)}%"></div></div>`;
 const ico=(k,sz)=>{const c=document.createElement('canvas');c.width=c.height=16;drawIcon(c,k);let u='';try{u=c.toDataURL()}catch(e){}return u&&u.length>30?`<img src="${u}" width="${sz||22}" height="${sz||22}" alt="" style="image-rendering:pixelated">`:''};
 const ICU={};const icon=(k,sz)=>(ICU[k+sz]=ICU[k+sz]||ico(k,sz));
@@ -759,7 +785,7 @@ function resHTML(){const k=RR.k,H=S.h.r[k].slice(-RR.rng/10|0),P=S.h.p[k]?S.h.p[
   <svg class="chart" viewBox="0 0 300 110" width="100%" height="120" aria-label="${RN[k]} stock chart">${H.length<2?'<text x="150" y="58" fill="#a8a18c" font-size="11" text-anchor="middle">Collecting history… check back in a minute</text>':''}${lineSVG(H,'#e8b13a',300,110,0)}${P.length>1?lineSVG(P,'#6aa0b0',300,110):''}</svg>
   <p class="mut"><b style="color:#b8860b">━</b> stock ${P.length>1?' &nbsp; <b style="color:#4a8aa0">━</b> market price ('+sellP(k).toFixed(2)+' ₡)':''}</p>
   <h3>WHERE IT COMES FROM AND GOES (PER MIN)</h3>${fl2.length?fl2.map(([l,v])=>`<div class="dr"><span>${l}</span><b class="${v>0?'pos':'neg'}">${v>0?'+':'-'}${Math.abs(v)<10?Math.abs(v).toFixed(1):fmt(Math.abs(v))}</b></div>`).join(''):'<p class="mut">Measuring flows. Give it 30 seconds.</p>'}
-  ${TRADE.includes(k)?`<button class="btn" data-mk="trade:${k}">Trade on the exchange</button>`:''}<button class="btn" data-a="close">Close</button>`}
+  ${TRADE.includes(k)?`<button class="btn" data-mk="trade:${k}">Trade on the exchange</button>`:''}`}
 function candles(k,reg){const C=S.mkt.c[k].slice(-30),m=regMul(reg,k);if(C.length<1)return'<text x="150" y="58" fill="#a8a18c" font-size="11" text-anchor="middle">First prices arrive within 30 seconds</text>';
   const bp=buyP(k,reg),hi=Math.max(bp,...C.map(c=>c.h*m)),lo=Math.min(...C.map(c=>c.l*m)),Y=v=>4+(hi-v)/(hi-lo||1)*102,w=300/30;
   return C.map((c,j)=>{const x=j*w+w/2,up=c.c>=c.o,col=up?'#7fb04a':'#d9473d',t=Y(Math.max(c.o,c.c)*m),b=Y(Math.min(c.o,c.c)*m);
@@ -779,7 +805,7 @@ function marketHTML(){const M=S.mkt,k=MK.k,reg=MK.reg,regs=['yard'].concat(Objec
   <h3>PRICE ALERT</h3><p>${a?`Alerting when ${RN[k].toLowerCase()} goes ${a.dir>0?'above':'below'} ${a.p.toFixed(2)} ₡.`:'No alert set.'}</p>
   <div class="seg"><button class="btn" data-mk="al:up">Above +15%</button><button class="btn" data-mk="al:down">Below -15%</button><button class="btn" data-mk="al:off">Off</button></div>
   <p class="mut">Wage index x${S.lm.idx.toFixed(2)} · wages ${S.w.reduce((s,w)=>s+w.wage,0).toFixed(1)} ₡ a shift</p>
-  <button class="btn" data-a="close">Close</button>`}
+  `}
 function railMap(){const R=S.rail,n=night(),t=Date.now()/1000;let o=`<rect width="360" height="230" fill="${n>.5?'#0f1420':'#3a4048'}"/>`;
   for(let k=0;k<26;k++)o+=`<rect x="${(k*53)%360}" y="${(k*29)%90}" width="1" height="1" fill="#fff" opacity="${n*.8}"/>`;
   o+=`<rect y="200" width="360" height="30" fill="#1d1c17"/>`;
@@ -798,10 +824,10 @@ function railHTML(){const R=S.rail;
     !r.laid?`<button class="btn${can(g.track)?'':' no'}" data-rl="lay:${id}">Lay track ${costT(g.track)}</button>`:
     (g.out?'':`<button class="btn" data-rl="exp:${id}">${r.exp?'Exporting':'Paused'}</button>`)+(r.wag<3?`<button class="btn${can({coupons:300*(r.wag+1)})?'':' no'}" data-rl="wag:${id}">Wagons ${300*(r.wag+1)} ₡</button>`:'')}</div>`}).join('')}
   <p class="mut">Linked regions also open their own prices on the exchange, so you can buy low in one and sell high in another.</p>
-  <button class="btn" data-a="close">Close</button>`}
+  `}
 function depotHTML(){return `<h2>STATE DEPOT</h2><p>The state buys at fixed prices for now. A floating market comes later.</p>`+
   RES.filter(k=>k!=='coupons').map(k=>`<div class="dr"><span><b>${RN[k]}</b> ${fmt(S.res[k])}<small>${price(k)} ₡ each</small></span><button class="btn" data-sell="${k}" data-f=".5">Half</button><button class="btn" data-sell="${k}" data-f="1">All</button></div>`).join('')+
-  `<button class="btn" data-a="close">Close</button>`}
+  ``}
 function hireHTML(){const M=S.lm,mx=Math.max(...M.hist,1.2),mn=Math.min(...M.hist,.8);
   const pts=M.hist.map((v,k)=>(k/(Math.max(1,M.hist.length-1))*200).toFixed(1)+','+(36-(v-mn)/(mx-mn||1)*32).toFixed(1)).join(' ');
   const bill=S.w.reduce((s,w)=>s+w.wage,0);
@@ -812,8 +838,8 @@ function hireHTML(){const M=S.lm,mx=Math.max(...M.hist,1.2),mn=Math.min(...M.his
   <h3>UNREST ${Math.round(S.unrest)}%${S.strike?' · STRIKE':''}</h3>${pb(S.unrest,100)}
   <div class="dr"><span><b>Rations</b><small>Hand out 20 darts: -15 unrest</small></span><button class="btn${S.res.darts>=20?'':' no'}" data-calm="rations">20 darts</button></div>
   <div class="dr"><span><b>Crackdown</b><small>-40 unrest, but every worker's lungs take +15 strain</small></span><button class="btn${S.res.tar>=5?'':' no'}" data-calm="crack">5 tar</button></div>
-  <h3>WORKFORCE (${S.w.length})</h3>${S.w.map((w,k)=>`<div class="dr"><span><b>${esc(w.n)}</b> · ${(TR[w.tr]||TR.steady).n}<small>${w.wage} ₡/shift · lungs ${Math.round(w.s/5)*5}%${w.s>=100?' WORN':''}</small></span><button class="btn" data-fire="${k}">Fire</button></div>`).join('')}
-  <button class="btn" data-a="close">Close</button>`}
+  <h3>WORKFORCE (${S.w.length})</h3>${S.w.map((w,k)=>`<div class="dr"><span><b>${esc(w.n)}</b> · ${(TR[w.tr]||TR.steady).n}<small>${w.wage} ₡/shift · lungs ${Math.round(w.s/5)*5}%${w.s>=100?' WORN':''}</small></span><button class="btn" data-fire="${k}">${cf('fire'+k,'Fire')}</button></div>`).join('')}
+  `}
 function ministryHTML(){const P=S.plan,b=S.bm,I=S.insp;
   return `<h2>THE MINISTRY</h2>
   ${I?`<h3>INSPECTOR AT THE GATE</h3><p>They found ${I.why}. Decide within ${Math.ceil(I.t/10)*10}s or the fine is taken.</p><button class="btn${S.res.tar>=I.bribe?'':' no'}" data-insp="bribe">Bribe ${I.bribe} tar</button><button class="btn" data-insp="fine">Pay fine ${I.fine} ₡</button>`:''}
@@ -822,14 +848,14 @@ function ministryHTML(){const P=S.plan,b=S.bm,I=S.insp;
   <h3>BLACK MARKET</h3>${b?b.on?`<p>Contract: ${b.amt} ${b.k} for ${b.reward} ₡. ${Math.ceil(b.t/60)} min left. Inspectors count it as contraband.</p><button class="btn${S.res[b.k]>=b.amt?'':' no'}" data-bm="deliver">Deliver (${fmt(S.res[b.k])}/${b.amt})</button>`
     :`<p>A man in a long coat wants ${b.amt} ${b.k} within 10 minutes for ${b.reward} ₡, about triple the state price.</p><button class="btn" data-bm="accept">Accept</button><button class="btn" data-bm="ignore">Ignore</button>`:'<p class="mut">No offers right now.</p>'}
   <h3>REASSIGNMENT · YARD ${S.yard} · ${S.medals} MEDALS</h3><p>${S.shift>=8?'You can move to a harsher yard and keep your medals and perks. You would earn '+reassignMedals()+' more medals.':'Reach shift 8 to be reassigned to a new yard. Medals come from plans and reassignment.'} Next yard: ${TW[S.yard%TW.length].n.toLowerCase()}.</p>
-  <button class="btn${S.shift>=8?'':' no'}" data-a="reassign">Reassign me</button>
+  <button class="btn${S.shift>=8?'':' no'}" data-a="reassign">${cf('reassign','Reassign me')}</button>
   ${Object.keys(PERK).map(k=>`<div class="dr"><span><b>${PERK[k].n}</b> ${perk(k)}/3<small>${PERK[k].d}</small></span><button class="btn${perk(k)<3&&S.medals>perk(k)?'':' no'}" data-perk="${k}">${perk(k)>=3?'MAX':(perk(k)+1)+' medal'+(perk(k)?'s':'')}</button></div>`).join('')}
-  <button class="btn" data-a="close">Close</button>`}
+  `}
 function researchHTML(){return `<h2>RESEARCH</h2><p>Costs tar and ash, then takes time at your institutes (${count('institute')} built, speed x${L.inst.toFixed(1)}). One project at a time.</p>`+
   ['Agriculture','Industry','Labour'].map(br=>`<h3>${br.toUpperCase()}</h3>`+RS.filter(n=>n.br===br).map(n=>{const s=rsState(n),T=tierOf(n),x=(n.req||[]).find(y=>y[0]!==n.id[0]);
     return `<div class="dr"><span><b>${n.n}</b>${s==='done'?' ✓':''}<small>${n.d}${x?' · also needs '+RS.find(z=>z.id===x).n:''}</small></span>${
     s==='done'?'':s==='busy'?`<b>${Math.floor(S.cur.p/RTIME[T]*10)*10}%</b>`:`<button class="btn${s==='open'&&!S.cur&&can(RCOST[T])&&count('institute')?'':' no'}" data-rs="${n.id}">${costT(RCOST[T])}</button>`}</div>`}).join('')).join('')+
-  `<button class="btn" data-a="close">Close</button>`}
+  ``}
 function helpHTML(){return `<h2>HOW IT WORKS</h2>
 <p><b>Fields</b> grow tobacco. <b>Rolling plants</b> turn it into darts, and <b>mines</b> dig darts straight up. Both make <b>smog</b>, which slows crops and wears lungs. <b>Green belts</b> clean it.</p>
 <p><b>Smoko huts</b> need a belt or a plant or mine next to them. Workers smoke darts and leave <b>ash</b>. A <b>tar harvester</b> beside a hut collects <b>tar</b>.</p>
@@ -837,8 +863,12 @@ function helpHTML(){return `<h2>HOW IT WORKS</h2>
 <p>Every building has levels 1 to 3. <b>Research</b> at an institute unlocks level 3 and new methods.</p>
 <p>The <b>exchange</b> prices move every 30 seconds with the radio news. Buy low, sell high. Tap any resource up top for its chart. Earn a medal to open the <b>rail line</b> to new regions.</p>
 <p>The <b>Ministry</b> sets a shift quota and a five-year plan, sends inspectors, and lets you be reassigned to a new yard for medals. Black market contracts pay well but count as contraband. The yard keeps working while you're away (up to 8 hours).</p>
-<button class="btn" data-a="close">Back to work</button> <button class="btn" data-a="reset" style="background:#5a1f1a">Start over</button>`}
+<button class="btn" data-a="close">Back to work</button> <button class="btn" data-a="reset" style="background:#5a1f1a">${cf('reset','Start over')}</button>`}
 
+['pop','det'].forEach(id=>{const o=$(id);o.addEventListener('click',e=>{if(e.target===o){id==='pop'?hidePop():closeDet();render()}});
+  let y0=null;o.addEventListener('touchstart',e=>{if(e.target.closest('.shh'))y0=e.touches[0].clientY},{passive:true});
+  o.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>60){id==='pop'?hidePop():closeDet();render()}y0=null})});
+$('radio').addEventListener('click',()=>{show(logHTML);render()});
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-res],[data-mk],[data-rl],[data-rr],[data-tab],[data-act],[data-i],[data-b],[data-a],[data-u],[data-rc],[data-sell],[data-hire],[data-fire],[data-calm],[data-insp],[data-bm],[data-perk],[data-rs]');if(!el)return;
   const d=el.dataset,i=S.sel;
@@ -853,10 +883,10 @@ document.addEventListener('click',e=>{
     else if(k==='trade'){MK.k=v;popTab='mkt';show(marketHTML);popTab='mkt'}
     render();return}
   if(d.rl){const [a,id]=d.rl.split(':');if(!railAct(a,id))toast(a==='open'?'Needs a medal from a five-year plan':'Not enough yet');render();return}
-  if(d.tab){closeDet();if(d.tab==='yard')hidePop();else{popTab=d.tab;show(TABF()[d.tab]);popTab=d.tab}render();return}
+  if(d.tab){closeDet();if(d.tab==='yard'||(popTab===d.tab&&popFn))hidePop();else{popTab=d.tab;show(TABF()[d.tab]);popTab=d.tab}render();return}
   if(d.act){const [k,v]=d.act.split(':');if(k==='tab'){popTab=v;show(TABF()[v]);popTab=v}else if(k==='mode'){S.mode=v;hidePop()}else if(k==='a'){popTab='mkt';show(marketHTML);popTab='mkt'}else if(k==='bm')bmAct(v);else if(k==='open')openDet(+v);render();return}
   if(d.i!==undefined){const j=+d.i,c=S.g[j];
-    if(c.k==='lock'){const pc=plotCost();show(()=>`<h2>BUY PLOT</h2><p>Clear this plot for ${costT(pc)}?</p><button class="btn${can(pc)?'':' no'}" data-a="unlock" data-p="${j}">Buy for ${costT(pc)}</button><button class="btn" data-a="close">Not now</button>`)}
+    if(c.k==='lock'){S.mode=null;S.sel=j}else if(false){const pc=plotCost();show(()=>`<h2>BUY PLOT</h2><p>Clear this plot for ${costT(pc)}?</p><button class="btn${can(pc)?'':' no'}" data-a="unlock" data-p="${j}">Buy for ${costT(pc)}</button><button class="btn" data-a="close">Not now</button>`)}
     else if(c.k==='empty'){if(S.mode){if(build(j,S.mode)){toast(B[S.mode].n+' built');if(!can(costOf(S.mode)))S.mode=null}}else toast('Pick something to build below')}
     else{S.mode=null;if(S.sel===j)openDet(j);else S.sel=j}
   }else if(d.b)S.mode=S.mode===d.b?null:d.b;
@@ -864,7 +894,7 @@ document.addEventListener('click',e=>{
   else if(d.rc){if(!setRecipe(i,d.rc))toast('Unlock it with an upgrade or research first')}
   else if(d.sell){const g=sell(d.sell,+d.f);if(g)toast('Sold for '+fmt(g)+' ₡')}
   else if(d.hire){if(hire(+d.hire))toast('Hired')}
-  else if(d.fire){if(confirm('Fire '+S.w[+d.fire].n+'? Unrest will rise.'))fire(+d.fire)}
+  else if(d.fire){if(armed('fire'+d.fire))fire(+d.fire)}
   else if(d.calm){if(!calm(d.calm))toast('Not enough')}
   else if(d.insp){if(!inspect(d.insp))toast('Not enough tar')}
   else if(d.bm){if(!bmAct(d.bm))toast('Not enough yet')}
@@ -875,22 +905,22 @@ document.addEventListener('click',e=>{
     else if(a==='retire'){if(!retireIn(i))toast(L.compost?'Nobody to retire':'Build a compost yard first')}
     else if(a==='spread'){if(!spread(i))toast('Need 10 fertiliser')}
     else if(a==='level'){if(!levelUp(i))toast(S.g[i].lv===2&&!has(B[S.g[i].k].rs)?'Needs research first':'Not enough yet')}
-    else if(a==='demo'){if(confirm('Demolish this '+B[S.g[i].k].n.toLowerCase()+'?')){demolish(i);closeDet()}}
+    else if(a==='demo'){if(armed('demo'+i)){demolish(i);closeDet()}}
     else if(a==='close')hidePop();
     else if(a==='open'){if(B[S.g[i].k])openDet(i)}
     else if(a==='depot'){popTab='mkt';show(marketHTML);popTab='mkt'}else if(a==='hire')show(hireHTML);else if(a==='min')show(ministryHTML);else if(a==='help')show(helpHTML);
     else if(a==='research')show(researchHTML);
     else if(a==='pool'){if(!refreshPool())toast('Not enough coupons')}
-    else if(a==='unlock'){if(unlock(+d.p)){toast('Plot cleared');hidePop()}else toast('Not enough coupons')}
-    else if(a==='reassign'){if(S.shift>=8&&confirm('Leave this yard for Yard '+(S.yard+1)+'? You keep medals and perks, nothing else.')){reassign();hidePop();initYard()}}
-    else if(a==='reset'){if(confirm('Wipe everything, medals too, and start over?')){S=fresh();norm();dirty=true;save();hidePop();initYard()}}
+    else if(a==='unlock'){if(unlock(+d.p))toast('Plot cleared');else toast('Not enough coupons')}
+    else if(a==='reassign'){if(S.shift>=8&&armed('reassign')){reassign();hidePop();initYard()}}
+    else if(a==='reset'){if(armed('reset')){S=fresh();norm();dirty=true;save();hidePop();initYard()}}
   }
   render();
 });
 
 const off=load();layout();initYard();render();
 if(off){const h=Math.floor(off.el/3600),m=Math.floor(off.el%3600/60),d=off.d.filter(([k,v])=>Math.abs(v)>=1);
-  show(()=>`<h2>WHILE YOU WERE AWAY</h2><p>${h?h+'h ':''}${m}m of shifts ran without you.</p>`+d.map(([k,v])=>`<div class="dr"><span>${RN[k]}</span><b>${v>0?'+':'-'}${fmt(Math.abs(v))}</b></div>`).join('')+'<button class="btn" data-a="close">Back to work</button>')}
+  const msg='While you were away ('+(h?h+'h ':'')+m+'m): '+(d.map(([k,v])=>(v>0?'+':'-')+fmt(Math.abs(v))+' '+RN[k].toLowerCase()).join(', ')||'nothing changed')+'.';radio(msg);toast('Welcome back. Tap the radio for details.')}
 else if(!S.seen){S.seen=1;show(helpHTML)}
 let lastT=Date.now(),saveT=0,orbT=0;
 function tick(){const now=Date.now(),dt=Math.min(MAXOFF,(now-lastT)/1000);lastT=now;
