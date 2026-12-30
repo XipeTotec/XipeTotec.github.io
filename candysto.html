@@ -62,6 +62,31 @@ h1 em{font-style:normal;color:#d68aa0}
 .tell.cc i{background:#2f4a3a;color:#9cc25a}.tell.cc{color:#b9d79a}.tell.in i{background:#4a3a5a;color:#d6b4f0}.tell.in{color:#d6c4e4}
 .tell em{font-style:normal;color:#e2574c;font-size:10px}
 .choices{display:flex;flex-direction:column;gap:6px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;bottom:0;z-index:6;background:#16150f;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+#choices:empty{display:none}
+#choices .ch{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px;min-height:60px;padding:6px 4px;border-left-width:1px;border-top:4px solid #57534a}
+#choices .ch b{font-size:14px}#choices .ch span{font-size:10px}
+#choices .ch.lo{border-top-color:#6aa0b0}#choices .ch.a{border-top-color:#e8b13a}#choices .ch.hi{border-top-color:#d0703a}#choices .ch.b{border-top-color:#d68aa0}#choices .ch.l{border-top-color:#9a7ab0}#choices .ch.c{border-top-color:#7a9a6a}
+#choices .s2{grid-column:span 2}#choices .s3,#choices .go{grid-column:span 3;margin:0}
+.tb{display:flex;gap:8px;align-items:flex-start}
+#pt{image-rendering:pixelated;width:136px;height:136px;flex:none;border:2px solid #0b0a08;box-shadow:3px 3px 0 #0b0a08;background:#1b1a15}
+.ticons{display:flex;flex-wrap:wrap;gap:5px;flex:1;align-content:flex-start}
+.ti{width:40px;height:40px;font:700 18px/1 Oswald,Impact,sans-serif;background:#2c2a22;border:1px solid #57534a;color:#e8b13a;padding:0}
+.ti.cc{color:#6aa0b0}.ti.in{color:#e8d070}.ti.nt{border:2px solid #c0392b;color:#e85a4a}.ti[aria-pressed=true]{background:#e8b13a;color:#16150f}
+.tip{font:11px/1.35 'Courier New',monospace;margin-top:6px;min-height:30px;color:#2a2618;background:#cfc6a4;border:1px solid #0b0a08;box-shadow:2px 2px 0 #0b0a08;padding:5px 7px;background-image:repeating-linear-gradient(transparent 0 13px,rgba(60,50,30,.18) 13px 14px)}
+.tip em{color:#9a2418!important}
+.res{position:relative}.stamp{position:absolute;right:10px;top:8px;transform:rotate(-12deg);border:3px solid currentColor;padding:2px 8px;font:700 15px/1 Oswald,Impact,sans-serif;letter-spacing:2px;opacity:.82;pointer-events:none}
+.stamp.ok{color:#6a9a3a}.stamp.meh{color:#c8962a}.stamp.bad{color:#c0392b}
+.tip em{color:#e85a4a;font-style:normal}
+.peek{font-size:10px;color:#a8a18c;margin:0 0 6px;letter-spacing:.5px}
+.askb{float:right;font-size:10px;font-weight:700;padding:3px 10px;background:#3a372d;color:#e8b13a;border:1px solid #57534a}
+.ptabs{display:flex;gap:4px;margin-bottom:6px}.ptabs button{flex:1;min-height:34px;background:#b9cb8d;border:2px solid #1e2814;font-weight:700;font-size:11px}.ptabs button[aria-pressed=true]{background:#1e2814;color:#a9bb7d}
+.cart{border:2px dashed #1e2814;padding:5px;margin:6px 0}
+.tree{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tree h4{margin:0 0 4px;font-size:11px;color:#e8b13a}
+.tstep{font-size:10px;padding:4px;border:1px solid #3a382f;margin-bottom:4px;background:#23221c}.tstep b{display:block;font-size:11px}
+.tstep.own{border-color:#5a7a3a;color:#a8c88a}.tstep.lock{opacity:.45}.tstep button{width:100%;margin-top:3px;min-height:32px;background:#e8b13a;border:0;font-weight:700;color:#16150f}
+#cv{filter:saturate(.7) contrast(1.12) brightness(.88)}
+.scene::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(8,7,5,.55))}
 .ch{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:50px;padding:8px 10px;background:#2c2a22;border:1px solid #3a382f;border-left:5px solid #57534a}
 .ch b{display:block;font:700 15px Oswald,Impact,sans-serif;letter-spacing:1px}
 .ch span{font-size:10px;color:#a8a18c}
@@ -175,7 +200,8 @@ h1 em{font-style:normal;color:#d68aa0}
   <div id="counter">
     <div id="morning" hidden></div>
     <div id="raidBox" hidden></div>
-    <div class="panel" id="tellBox" style="margin-bottom:8px"><div class="hd">TELLS <span id="who"></span></div><div class="tells" id="tells"></div></div>
+    <div class="panel" id="tellBox" style="margin-bottom:8px"><div class="hd">TELLS <span id="who"></span><button class="askb" id="askBtn" type="button">ASK · 5 MIN</button></div><div class="tb"><canvas id="pt" width="336" height="336" aria-label="Customer portrait"></canvas><div class="ticons" id="tells"></div></div><div class="tip" id="tip">Tap a sign to read it.</div></div>
+    <div class="peek" id="peek"></div>
     <div class="choices" id="choices"></div>
     <div class="panel res" id="res" hidden></div>
   </div>
@@ -186,6 +212,7 @@ h1 em{font-style:normal;color:#d68aa0}
     <div class="panel" style="margin-bottom:8px"><div class="hd">UNDER-COUNTER PRICES <span>for tomorrow</span></div><div class="seg" id="markSeg"></div></div>
     <div class="panel" style="margin-bottom:8px"><div class="hd">HIDDEN STOCK <span id="capTxt"></span></div><div class="spots" id="spots"></div></div>
     <div class="panel" style="margin-bottom:8px"><div class="hd">ON THE WAY <span>order on the burner</span></div><div id="pendList"></div></div>
+    <div class="panel" style="margin-bottom:8px"><div class="hd">UPGRADE TREE <span>each step needs the one above</span></div><div class="tree" id="tree"></div></div>
     <div class="panel" style="margin-bottom:8px"><div class="hd">SHOP UPGRADES</div><div id="ups"></div></div>
     <button class="go green" id="empBtn" type="button" hidden>CITY MAP · EMPIRE</button>
     <button class="go" id="openBtn" type="button">OPEN DAY 2</button>
@@ -228,8 +255,8 @@ const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
 const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const PROD={chop:{n:'Chop chop',u:'pouch',p:28},imp:{n:'Import packs',u:'pack',p:24},vape:{n:'Vapes',u:'vape',p:32}};
 const PK=['chop','imp','vape'];
-const SPOTS={comp:{n:'Counter compartment',cap:10,find:.15},floor:{n:'Under the floor',cap:50,find:.08},freezer:{n:'Fake freezer',cap:30,find:.35},shelf:{n:'Lolly shelf',cap:24,find:.7},shop2:{n:'Docks 2 back room',cap:25,find:.3},boxes:{n:'Boxes in the back room',cap:40,find:.85}};
-const SPOT_ORDER=['floor','comp','shop2','freezer','shelf','boxes'];
+const SPOTS={t_shelf:{n:'Back-room racks',cap:10,find:.6},t_wall:{n:'False wall',cap:20,find:.12},t_tun:{n:'Cellar tunnel',cap:30,find:.05},comp:{n:'Counter compartment',cap:10,find:.15},floor:{n:'Under the floor',cap:50,find:.08},freezer:{n:'Fake freezer',cap:30,find:.35},shelf:{n:'Lolly shelf',cap:24,find:.7},shop2:{n:'Docks 2 back room',cap:25,find:.3},boxes:{n:'Boxes in the back room',cap:40,find:.85}};
+const SPOT_ORDER=['t_tun','floor','t_wall','comp','shop2','freezer','t_shelf','shelf','boxes'];
 const UPS={comp:{n:'Hidden compartment',d:'+10 space inside the counter, rarely found',cost:180},freezer:{n:'Fake freezer',d:'+30 hidden space',cost:250},floor:{n:'Under-floor stash',d:'+50 space, raids rarely find it',cost:600},
   backdoor:{n:'Back door',d:'Raids: shove stock out the back. Drops are seen less',cost:300},cctv:{n:'Better CCTV',d:'Checks take 10 min, not 30, and show more',cost:200},
   books:{n:"Cousin's books",d:'Real takings can be 8x lolly sales before the audit meter moves (not 4x)',cost:350},
@@ -513,7 +540,105 @@ const CAST=[
  {id:'oldfriend',name:'Old school friend',kind:'threat',th:'narc',want:['chop','imp','vape'],
   lines:{chop:['It\u2019s me! From school! You remember. The brown lollies, a bag. The brown.'],imp:['Long time! Special mints out back? The special mints.'],vape:['Mate! It\u2019s me. Fruit stick. The fruit stick.']},
   tells:['You did not go to school with him','Says the code phrase twice','Knows the code phrase','Name-drops a regular','School tie from the wrong school'],cc:'Read your name off a piece of paper outside',
-  look:()=>base({coat:'#3a4a5a',out:'jumper',hs:'slick',acc:['tie'],w:1.04})}
+  look:()=>base({coat:'#3a4a5a',out:'jumper',hs:'slick',acc:['tie'],w:1.04})},
+ {id:'nadia',name:'Nadia the nurse',kind:'buyer',want:['vape'],tag:['night'],
+  lines:{vape:['Two vapes. Night shift. Don\u2019t ask.','Mint ones, if you\u2019ve got them. Quick.']},tells:['Scrubs under her coat','Pays the exact amount','Eyes like she hasn\u2019t slept'],cc:'Hospital lanyard swinging as she crossed the road',
+  re:{dear:'"On a nurse\u2019s pay? No." She walks.',later:'"I start in twenty minutes." She doesn\u2019t come back.'},
+  look:()=>base({coat:'#4a6a6a',out:'long',hs:'bun',glasses:pick(['','square'])})},
+ {id:'udave',name:'Uni Dave',kind:'buyer',want:['chop'],tight:1,tag:['school'],
+  lines:{chop:['Just one pouch. Student discount?','Cheapest loose you have, man.']},tells:['Backpack covered in badges','Counts out coins twice','Asks what everything costs'],cc:'Rode a bike with no brakes',
+  re:{dear:'"Lucky Lollies is cheaper, man." He\u2019s gone.',cheap:'"Legend." He\u2019ll tell his whole share house.'},
+  look:()=>base({coat:'#5a4a6a',out:'jumper',hs:'wild',hair:pick(HAIR),h:1.02})},
+ {id:'petrova',name:'Mrs Petrova',kind:'nosy',
+  lines:['Lollies for the grandchildren. And what\u2019s in that back room, dear?','Two bags of humbugs. You\u2019re busy for a lolly shop.'],tells:['Looks past you at the back door','Asks how business is','Knows everyone on the block'],cc:'Watched your door from the bus stop for an hour',
+  look:()=>base({skin:'#efc9a8',coat:'#4a3a3a',out:'long',hat:'scarf',hair:'#c8c4b4',glasses:'round',h:.88}),walk:.7},
+ {id:'crew',name:'The tradie crew',kind:'buyer',want:['chop','imp'],bulk:5,tag:['pay','footy'],
+  lines:{chop:['Five pouches, mate. For the whole site.','Smoko run. Five of the loose.'],imp:['Five packs. Boss is paying.']},tells:['Three utes parked out front','Cement dust on everything','One wad of cash for all of them'],cc:'A ute full of blokes, motor running',
+  re:{dear:'"For five? Get stuffed." The ute pulls away.'},
+  look:()=>base({coat:'#d8a020',out:'vest',hat:'hardhat',beard:pick([0,1]),w:1.15})},
+ {id:'ilya',name:'Father Ilya',kind:'regular',want:['imp'],
+  lines:{imp:['Two packs. For a friend, you understand.','The red ones, my son. Bless you.']},tells:['You know him: the priest from St Nikolai','Black robe, very clean shoes','Pays in coins from the collection bag'],cc:'Came from the church, looked both ways twice',
+  look:()=>base({coat:'#141414',out:'long',hat:'none',hs:'bald',beard:1,hair:'#8a8578',h:1.02}),walk:.8},
+ {id:'sam',name:'Courier Sam',kind:'buyer',want:['vape'],
+  lines:{vape:['One vape, fast. Van\u2019s double parked.','Got any of the blue ones?']},tells:['Van parked on the footpath','Scanner gun on the belt','Talks about every street in town'],cc:'Delivery van, hazard lights on',
+  look:()=>base({coat:'#a83a2a',out:'puffer',hat:'cap',h:1})},
+ {id:'cousin',name:'Lucky\u2019s cousin',kind:'threat',th:'plant',
+  lines:{imp:['Packs. Who\u2019s your supplier, by the way?']},want:['imp'],tells:['Asks where you get your stock','Same nose as the Lucky Lollies man','Pays with a fresh note'],cc:'Walked straight over from Lucky Lollies',
+  look:()=>base({coat:'#a82a3a',out:'track',hs:'slick',hair:'#1a1612',acc:['chain']})},
+ {id:'gosha',name:'Taxi Gosha',kind:'buyer',want:['imp','chop'],tag:['night'],
+  lines:{imp:['Three packs. Long night ahead.','Packs. The ones with the camel.'],chop:['Pouch of the brown. For the cab.']},tells:['Taxi light on the roof outside','Smells of pine air freshener','Tells you a story nobody asked for'],cc:'Left the meter running',
+  look:()=>base({coat:'#3a3a2a',out:'coat',hat:'flat',moust:1,w:1.12})},
+ {id:'fakeid',name:'Kid with a fake ID',kind:'threat',th:'teen',want:['vape'],
+  lines:{vape:['I\u2019m eighteen. Here\u2019s my licence. One vape.','Vape. Grape. I\u2019m old enough, look.']},tells:['Licence photo doesn\u2019t match','School shoes','Voice hasn\u2019t broken'],cc:'An adult in a parked car watched the whole time',
+  re:{later:'"Whatever." They don\u2019t come back. A car pulls away.'},
+  look:()=>base({coat:'#3a5a3a',out:'jumper',hs:'crop',h:.82})},
+ {id:'insp2',name:'Smiling woman, clipboard',kind:'threat',th:'inspector',want:['vape'],
+  lines:{vape:['Hello! Just one vape for my nephew.','Lovely shop. Any vapes under the counter, love?']},tells:['Clipboard in her handbag','Too friendly by half','Writes something down as she enters'],cc:'Car with a council parking permit',
+  look:()=>base({coat:'#6a6a7a',out:'long',hs:'bob',hair:pick(HAIR),glasses:'square'})},
+ {id:'vera',name:'Babushka Vera',kind:'regular',want:['chop'],tag:['pension'],
+  lines:{chop:['A pouch, dear. I brought you pickles.','The brown one. For my Vanya\u2019s pipe.']},tells:['You know her: brings pickles','Shopping trolley with one bad wheel','Calls you "little dove"'],cc:'Took twenty minutes to cross the road',
+  look:()=>base({skin:'#efc9a8',coat:'#3a5a3a',hat:'scarf',hair:'#c8c4b4',h:.82,acc:['cane']}),walk:.6},
+ {id:'landlord',name:'The landlord',kind:'nosy',
+  lines:['Just checking on my property. What\u2019s in the boxes?','Business good? Rent might need to go up.'],tells:['Owns the building','Looks at your stock, not you','Jangles a big ring of keys'],cc:'Parked his Mercedes in the loading zone',
+  look:()=>base({coat:'#2a2a2a',out:'coat',hat:'fedora',moust:1,w:1.2})},
+ {id:'sergei',name:'Sergei the bouncer',kind:'buyer',want:['vape'],bulk:4,tag:['night'],
+  lines:{vape:['Four vapes. For the door boys.','Four. Mixed. Fast.']},tells:['Neck wider than his head','Earpiece still in','Knuckles scarred'],cc:'Walked from the nightclub, people stepped aside',
+  look:()=>base({coat:'#121212',out:'coat',hs:'bald',w:1.3,h:1.12})},
+ {id:'lyuba',name:'Postie Lyuba',kind:'nosy',
+  lines:['Parcel for you. Heavy. From overseas, isn\u2019t it?','Got a parcel here that rattles. What\u2019s inside?'],tells:['Postal bag over the shoulder','Reads the labels out loud','Knows who gets what'],cc:'Postal bike leaning on your window',
+  look:()=>base({coat:'#a83a2a',out:'coat',hat:'cap',hs:'pony',hair:pick(HAIR)})},
+ {id:'coach',name:'Footy coach',kind:'buyer',want:['chop'],tag:['footy'],
+  lines:{chop:['Lollies for the team. And a pouch for me.','Brown bag. Don\u2019t tell the kids.']},tells:['Whistle round the neck','Club tracksuit','A bag of oranges'],cc:'Minibus full of under-12s outside',
+  look:()=>base({coat:'#2a4a8a',out:'track',hat:'cap',beard:1,w:1.1})},
+ {id:'merc',name:'Rich kid in a Merc',kind:'buyer',want:['vape'],rich:1,tag:['night'],
+  lines:{vape:['Three. Whatever\u2019s best. Keep the change.','Got anything nice? Price doesn\u2019t matter.']},tells:['Car alarm chirps outside','Gold watch','Flashes a thick wallet'],cc:'Merc parked across the bus stop',
+  re:{dear:'He pays without looking. Somebody across the road takes a photo of the Merc.'},
+  look:()=>base({coat:'#e4ddc8',out:'coat',hs:'slick',hair:'#a07040',glasses:'shades'})},
+ {id:'gson',name:'Old Gennady\u2019s son',kind:'nosy',
+  lines:['You sell my dad his tobacco. Stop it, or I call someone.','Dad\u2019s doctor says no more pouches. Who sells them?'],tells:['Looks like Gennady, forty years younger','Arms folded','Phone out, recording?'],cc:'Came in Gennady\u2019s car',
+  look:()=>base({coat:'#5a5040',out:'coat',hs:'short',hair:'#5a3a22'})},
+ {id:'rita',name:'Market stall Rita',kind:'buyer',want:['imp'],bulk:4,
+  lines:{imp:['Four packs. I\u2019ll move them at the market.','Four of the red. Trade price, yes?']},tells:['Bum bag full of change','Wants a discount for quantity','Talks over you'],cc:'Trolley of market gear parked outside',
+  look:()=>base({coat:'#8a3a5a',out:'puffer',hs:'perm',hair:'#a07040',w:1.15})},
+ {id:'plain',name:'Polite man, new shoes',kind:'threat',th:'cop',want:['chop','imp'],
+  lines:{chop:['Pouch of the loose, please. Thank you.'],imp:['Two packs of the imports, please. Thank you very much.']},tells:['Brand new shoes','Says please and thank you too much','Haircut like a ruler'],cc:'Got out of an unmarked sedan with two aerials',
+  look:()=>base({coat:'#3a4a5a',out:'coat',hs:'crop',hair:'#2a2016'})},
+ {id:'bus',name:'Tourist group',kind:'candy',
+  lines:['Six bags of lollies! Very traditional, yes?','We all want the famous sweets! Six please!'],tells:['Matching lanyards','Guide with an umbrella up','Everyone filming'],cc:'Coach parked outside, engine running',
+  look:()=>base({coat:'#d88a2a',out:'puffer',hat:'bucket',acc:['camera']})},
+ {id:'welder',name:'Welder off shift',kind:'buyer',want:['chop'],tag:['pay'],
+  lines:{chop:['Pouch. Big one. Long week.','Loose stuff. Don\u2019t care what brand.']},tells:['Burn holes in his jacket','Goggles round his neck','Hands black with grease'],cc:'Walked from the factory gate',
+  look:()=>base({coat:'#4a3a2a',out:'coat',hat:'weld',beard:1})},
+ {id:'widow',name:'Widow Klava',kind:'regular',want:['imp'],tag:['pension'],
+  lines:{imp:['One pack. He used to smoke these. I just like the smell.','The red pack, dear.']},tells:['You know her: black scarf, every Wednesday','Wedding ring on a chain','Never smiles'],cc:'Walked from the cemetery',
+  look:()=>base({skin:'#efc9a8',coat:'#141414',hat:'veil',hair:'#c8c4b4',h:.86}),walk:.7},
+ {id:'dj',name:'DJ Kostya',kind:'buyer',want:['vape'],tag:['night'],
+  lines:{vape:['Three vapes, the loud flavours.','Bubblegum. Two. The party starts at midnight.']},tells:['Headphones round the neck','Hasn\u2019t slept since Friday','Glitter on his face'],cc:'Hatchback with the bass so loud the window shook',
+  look:()=>base({coat:'#2a1a3a',out:'leather',hs:'wild',hair:pick(['#d65aa0','#6ac04a','#2a2016']),glasses:'shades'})},
+ {id:'guard',name:'Shopping centre guard',kind:'buyer',want:['imp'],
+  lines:{imp:['Pack of the red. I\u2019m on break.','Two packs. Quick, before my boss calls.']},tells:['Security badge on the shirt','Radio crackling','Checks the street before talking'],cc:'Came from the shopping centre car park',
+  look:()=>base({coat:'#2a3a5a',out:'coat',hat:'peaked',moust:1})},
+ {id:'border2',name:'Man with a sniffer dog',kind:'threat',th:'border',want:['imp'],
+  lines:{imp:['Packs. Imported ones, if you have them.']},tells:['Dog sits down at your counter','Boots too clean','Asks where the packs come from'],cc:'Van with government plates round the corner',
+  look:()=>base({coat:'#2a3a2a',out:'coat',hat:'cap',hs:'crop'})},
+ {id:'reporter2',name:'Student with a notepad',kind:'threat',th:'journo',want:['vape'],
+  lines:{vape:['A vape please. For, um, research.','Do you sell vapes? Asking for an article. I mean a friend.']},tells:['Notepad in the pocket','Asks how long you\u2019ve been open','Phone held at a funny angle'],cc:'Wrote something down before coming in',
+  look:()=>base({coat:'#6a5a3a',out:'long',hs:'bob',glasses:'round'})},
+ {id:'baker',name:'Baker Misha',kind:'regular',want:['chop'],
+  lines:{chop:['Pouch, brother. I brought bread.','The usual brown. Fresh loaf for you.']},tells:['You know him: bakery on the corner','Flour on his sleeves','Smells of fresh bread'],cc:'Ran over in his apron',
+  look:()=>base({coat:'#e4ddc8',out:'apron',hat:'cook',moust:1,w:1.15})},
+ {id:'drunk',name:'Man who slept outside',kind:'candy',
+  lines:['Mints. And a bit of quiet.','Do you have anything for a headache? No? Lollies then.'],tells:['Coat with one sleeve torn','Bloodshot eyes','Counts out bus tickets as money'],cc:'Slept in your doorway last night',
+  look:()=>base({coat:'#3a3a30',out:'long',hat:'beanie',beard:1,hair:'#8a8578'}),walk:.7},
+ {id:'twin2',name:'Teen in school uniform',kind:'threat',th:'teen',want:['vape'],
+  lines:{vape:['Can I get a vape? My mum said it\u2019s fine.','One vape. I\u2019ll pay extra.']},tells:['School tie loosened','Backpack with a name tag','Keeps looking at the door'],cc:'A woman with a council lanyard waited at the corner',
+  look:()=>base({coat:'#2a3a6a',out:'jumper',hs:'short',h:.84})},
+ {id:'fisher',name:'Fisherman Pyotr',kind:'buyer',want:['chop','imp'],tag:['night'],
+  lines:{chop:['Pouch. For the boat.','Brown leaf. The damp gets into everything.'],imp:['Two packs. The salty ones.']},tells:['Smells of fish','Rubber boots','Hands cracked by cold'],cc:'Walked up from the harbour with a bucket',
+  look:()=>base({coat:'#e8b13a',out:'coat',hat:'souwester',beard:1,w:1.1})},
+{id:'lachie',name:'Lachie from up the road',kind:'regular',want:['vape','imp'],
+  lines:{vape:['G\u2019day! One vape, mate. Big week.','Mango ice if you\u2019ve got it. Legend.'],imp:['Pack of the reds, cheers mate.']},tells:['You know him: grins at everyone','Short dark hair, blue eyes','Always says "legend"'],cc:'Walked in smiling, waved at the camera',
+  look:()=>base({skin:'#dcae8a',hair:'#3a2618',hs:'wild',coat:'#141414',out:'coat',me:1,h:1.04,w:.92})},
 ];
 const CBY={};CAST.forEach(c=>CBY[c.id]=c);
 /* Share of the street per kind. Adding faces to CAST adds variety without changing how often each kind turns up. */
@@ -529,7 +654,7 @@ function mkGoal(){const g=pick(GOALS);return{id:g.id,t:g.t,n:g.n,rw:g.rw,c:0,pai
 function fresh(){return{v:2,day:1,min:8*60,cash:300,candy:0,under:0,heat:8,rep:50,audit:0,mark:0,
   inv:{chop:[{q:6,a:0,d:0}],imp:[{q:5,a:0,d:0}],vape:[{q:3,a:0,d:0}]},lol:[{q:60,a:0}],
   own:{},pend:[],cust:null,queue:[],res:null,phase:'shop',evq:[],mods:{},sup:{},px:{},sell:{},quiet:{},
-  reg:{},note:{},days:[],tot:0,best:0,feed:[],wx:'rain',paper:null,raid:null,raidMsg:null,riv:{open:0},camp:{},endless:0,hint:null,leave:null,call:null,stats:{sold:0,raids:0,clean:0},stand:{},morning:1,over:null,goal:mkGoal()}}
+  reg:{},note:{},days:[],tot:0,best:0,feed:[],wx:'rain',paper:null,raid:null,raidMsg:null,riv:{open:0},camp:{},endless:0,hint:null,leave:null,call:null,stats:{sold:0,raids:0,clean:0},stand:{},later:[],peek:[],tree:{front:0,back:0,street:0},cart:[],ptab:'chop',morning:1,over:null,goal:mkGoal()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const dow=d=>(d-1)%7, week=d=>Math.floor((d-1)/7)+1;
 const open=d=>dow(d)===6?10*60:8*60, close=d=>dow(d)===6?18*60:20*60;
@@ -547,17 +672,18 @@ function migrate(o){ // v1 saves become v2: same day, money, stock and upgrades;
   return s}
 function sane(o){const f=fresh();Object.keys(f).forEach(k=>{if(o[k]===undefined||(o[k]===null&&f[k]!==null))o[k]=f[k]});['cash','heat','rep','audit','min','day','tot','best','mark'].forEach(k=>o[k]=num(o[k],f[k]));
   if(!o.inv||typeof o.inv!=='object')o.inv=f.inv;PK.forEach(k=>{if(!Array.isArray(o.inv[k]))o.inv[k]=[];o.inv[k]=o.inv[k].filter(b=>b&&b.q>0)});
-  ['lol','pend','evq','queue','feed','days'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
-  ['own','mods','sup','px','sell','quiet','reg','note','riv','camp','stats','goal','stand'].forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]=f[k]});
-  if(o.cust&&!CBY[o.cust.id])o.cust=null;o.queue=o.queue.filter(c=>c&&CBY[c.id]);
+  ['lol','pend','evq','queue','feed','days','later','peek','cart'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['own','mods','sup','px','sell','quiet','reg','note','riv','camp','stats','goal','stand','tree'].forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]=f[k]});
+  if(o.cust&&!CBY[o.cust.id])o.cust=null;o.queue=o.queue.filter(c=>c&&CBY[c.id]);o.later=o.later.filter(x=>x&&x.c&&CBY[x.c.id]);o.peek=o.peek.filter(id=>CBY[id]);
   if(!['shop','back','over'].includes(o.phase))o.phase='shop';return o}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return null;if(o.v===2)return sane(o);if(o.v===1)return migrate(o)}catch(e){}return null}
 const cnt=k=>S.inv[k].reduce((a,b)=>a+b.q,0);
 const total=()=>PK.reduce((a,k)=>a+cnt(k),0);
 const lolN=()=>S.lol.reduce((a,b)=>a+b.q,0);
 const duds=()=>S.inv.vape.reduce((a,b)=>a+b.d,0);
-const stale=()=>S.inv.chop.filter(b=>b.a>=6).reduce((a,b)=>a+b.q,0);
-const spotOn=k=>k==='shelf'||k==='boxes'||(k==='shop2'?!!S.emp:!!S.own[k]);
+const STALE=()=>S.tree&&S.tree.back>=3?999:6;
+const stale=()=>S.inv.chop.filter(b=>b.a>=STALE()).reduce((a,b)=>a+b.q,0);
+const spotOn=k=>k==='shelf'||k==='boxes'||(k==='t_shelf'?S.tree.back>=1:k==='t_wall'?S.tree.back>=2:k==='t_tun'?S.tree.back>=5:0)||(k==='shop2'?!!S.emp:!!S.own[k]);
 const cap=()=>SPOT_ORDER.reduce((a,k)=>a+(spotOn(k)?SPOTS[k].cap:0),0);
 const lockFree=()=>S.emp&&S.emp.lock?S.emp.lock.cap-S.emp.lock.q:0;
 const pendN=()=>S.pend.filter(p=>p.k!=='lol').reduce((a,p)=>a+p.q,0);
@@ -567,7 +693,7 @@ function addInv(k,q,d,age){if(q>0)S.inv[k].push({q,a:age||0,d:Math.min(d||0,q)})
 function take(k,q){ // oldest stock first; returns how many, and how many were duds or stale
   const r={q:0,dud:0,stale:0};const L=S.inv[k];L.sort((a,b)=>b.a-a.a);
   while(q>0&&L.length){const b=L[0],n=Math.min(q,b.q);for(let i=0;i<n;i++){if(b.d>0&&rnd()<b.d/(b.q-i)){b.d--;r.dud++}}
-    if(k==='chop'&&b.a>=6)r.stale+=n;b.q-=n;q-=n;r.q+=n;if(b.d>b.q)b.d=b.q;if(b.q<=0)L.shift()}
+    if(k==='chop'&&b.a>=STALE())r.stale+=n;b.q-=n;q-=n;r.q+=n;if(b.d>b.q)b.d=b.q;if(b.q<=0)L.shift()}
   return r}
 function loseRandom(n){const lost={chop:0,imp:0,vape:0};for(let i=0;i<n;i++){const ks=PK.filter(k=>cnt(k)>0);if(!ks.length)break;const k=pick(ks);take(k,1);lost[k]++}return lost}
 function takeLol(n){let got=0;S.lol.sort((a,b)=>b.a-a.a);while(n>0&&S.lol.length){const b=S.lol[0],m=Math.min(n,b.q);b.q-=m;n-=m;got+=m;if(b.q<=0)S.lol.shift()}return got}
@@ -596,31 +722,38 @@ function weight(c){
   if(t.includes('school'))w*=wk===2?2:aft?1.8:d>=5?1:.5;
   if(t.includes('night')&&S.min>=17*60)w*=1.6;
   if(c.kind==='buyer'&&m.war&&!m.match)w*=.6;
+  if(c.kind==='buyer'&&S.tree.front>=3)w*=1.2;if(c.kind==='regular'&&S.tree.street>=2)w*=1.3;if(S.tree.street>=5&&(c.th==='plant'||c.kind==='nosy'))w*=c.th==='plant'?0:.5;
   return Math.max(0,w)}
 function spawn(){
+  const li=S.later.findIndex(x=>x.at<=S.min);if(li>=0){const c=S.later.splice(li,1)[0].c;c.walk=0;c.back=1;c.ask=(CBY[c.id].re&&CBY[c.id].re.back)||pick(['I\u2019m back. Like you said.','Right. Later is now.','Is it later yet?']);return S.cust=c}
   if(S.queue.length){S.cust=S.queue.shift();S.cust.walk=0;return S.cust}
+  while(S.peek.length<3)S.peek.push(pickId());let id=S.peek.shift();if(!CBY[id]||(S.reg[id]&&S.reg[id].gone))id=pickId();
+  return S.cust=mkCust(id)}
+function pickId(){
   const ws=CAST.map(c=>[c,weight(c)*share(c)]);let t=rnd()*ws.reduce((a,x)=>a+x[1],0),c=CAST[0];for(const [k,x] of ws){if((t-=x)<0){c=k;break}}
-  return S.cust=mkCust(c.id)}
+  return c.id}
+const OZ=[[/\bcomrade\b/gi,'cuz'],[/\bmy friend\b/gi,'brus'],[/\bfriend\b/g,'brus'],[/\blittle brother\b/gi,'lad'],[/\bbrother\b/gi,'bro'],[/\bmy son\b/gi,'young fella'],[/\bdear\b/g,'love'],[/\bHello\b/g,'Oi'],[/Thank you very much/g,'Cheers big ears'],[/\b[Tt]hank you\b/g,'cheers'],[/\bplease\b/g,'ta'],[/\bcigarettes\b/gi,'darts'],[/\bvape\b/g,'vape, eh'],[/\bman\b/g,'cuz'],[/\bYes\b/g,'Yeah nah, yeah'],[/\bmoney\b/g,'coin']];
+const oz=t=>{let o=String(t||'');OZ.forEach(([r,w])=>{o=o.replace(r,w)});return o};
 function mkCust(id){
-  const d=CBY[id],c={id,name:d.name,walk:0,cc:false,look:d.look(),pace:d.walk||1,tells:[],want:null};
+  const d=CBY[id],c={id,seed:Math.floor(rnd()*1e9),name:d.name,walk:0,cc:false,look:d.look(),pace:d.walk||1,tells:[],want:null};
   if(Array.isArray(d.lines))c.ask=pick(d.lines);
   else{c.want=S.wish&&S.wish.id===id&&S.wish.day===S.day&&d.want.includes(S.wish.k)?S.wish.k:pick(d.want);c.ask=pick(d.lines[c.want])}
   const tl=d.tells.slice().sort(()=>rnd()-.5);let n=d.kind==='regular'?2:3;if(S.wx==='fog'&&d.kind==='threat')n=2;c.tells=tl.slice(0,n);
   if(['buyer','threat','nosy'].includes(d.kind)&&rnd()<.35){const pool=[].concat(...CAST.filter(x=>x.kind==='threat'||x.kind==='buyer').map(x=>x.tells)).filter(x=>!d.tells.includes(x));c.tells[ri(0,c.tells.length-1)]=pick(pool)}
   if(d.kind==='threat'&&(S.own.lookout||(S.emp&&S.emp.crew.some(x=>x.role==='lookout'&&x.at==='docks'))))c.tells.push('Your lookout kid whistles twice');
   if(S.hint&&id!=='complaint'&&d.kind!=='regular'){c.tells.push(S.hint.who+(d.kind==='threat'?' frowned at this one on the way out':' nodded at this one on the way out'));S.hint=null}
-  if(d.kind==='regular'){const r=S.reg[id]||(S.reg[id]={t:5,v:0});r.v++;c.q=r.t>=8?3:2;if(r.t<=2)c.ask='Last chance, friend. '+c.ask}else c.q=id==='docker'?ri(2,3):ri(1,2);
-  return c}
+  if(d.kind==='regular'){const r=S.reg[id]||(S.reg[id]={t:5,v:0});r.v++;c.q=r.t>=8?3:2;if(r.t<=2)c.ask='Last chance, friend. '+c.ask}else c.q=d.bulk||(id==='docker'?ri(2,3):ri(1,2));
+  c.ask=oz(c.ask);return c}
 function opts(){
-  const c=S.cust;if(!c)return[];const d=CBY[c.id];
-  if(c.id==='complaint')return[{id:'a',t:'Give a refund',s:'Pay back $'+price('vape')+', keep it quiet'},{id:'b',t:'Blame the weather',s:'"Damp gets into them, mate"'},cctvOpt(c)];
+  const c=S.cust;if(!c)return[];const d=CBY[c.id],L={id:'l',t:'LATER',s:'come back in a bit'};
+  if(c.id==='complaint')return[{id:'a',t:'REFUND',s:'-$'+price('vape')+', keep it quiet',w:3},{id:'b',t:'BLAME THE DAMP',s:'"Weather gets in them"',w:2},cctvOpt(c)];
   if(!c.want){
-    const a=d.kid?{id:'a',t:'Not to a kid',s:'You have some lines',dis:1}:{id:'a',t:'Offer the special',s:'Lean in and mention the back room'};
-    return[a,lolN()>0?{id:'b',t:'Sell the lollies',s:'A paper bag of lollies, nothing else'}:{id:'b',t:'Say you\u2019re sold out',s:'No lollies left. Odd, for a lolly shop'},cctvOpt(c)]}
-  const has=cnt(c.want)>0,q=Math.min(c.q,cnt(c.want));
-  return[{id:'a',t:'Sell under the counter',s:has?q+' '+PROD[c.want].u+(q>1?'s':'')+' of '+PROD[c.want].n.toLowerCase():'None in stock',k:has?'$'+price(c.want)*q:'',dis:!has},
-    {id:'b',t:'Play dumb, sell mints',s:d.kind==='regular'?'They\u2019ll remember this':'"Mints? We have mints."'},cctvOpt(c)]}
-function cctvOpt(c){return{id:'c',t:'Check the CCTV',s:c.cc?'Already checked':'Costs '+(S.own.cctv?10:30)+' minutes',dis:c.cc}}
+    const a=d.kid?{id:'a',t:'NOT TO A KID',s:'you have some lines',dis:1,w:3}:{id:'a',t:'OFFER THE SPECIAL',s:'lean in, mention the back room',w:3};
+    return[a,lolN()>0?{id:'b',t:'LOLLIES',s:'paper bag'}:{id:'b',t:'SOLD OUT',s:'odd, for a lolly shop'},L,cctvOpt(c)]}
+  const has=cnt(c.want)>0,q=Math.min(c.q,cnt(c.want)),bs=price(c.want)*q*(d.bulk?.9:1),P=m=>has?'$'+Math.round(bs*m):'none';
+  return[{id:'a-',t:'-20%',s:P(.8)+' · +rep',dis:!has},{id:'a',t:'SELL '+(has?q:''),s:has?P(1):'none in stock',dis:!has},{id:'a+',t:'+20%',s:P(1.2)+' · -rep',dis:!has},
+    {id:'b',t:'MINTS',s:d.kind==='regular'?'they\u2019ll remember':'play dumb'},L,cctvOpt(c)]}
+function cctvOpt(c){return{id:'c',t:'CCTV',s:c.cc?'checked':(S.own.cctv?10:30)+' min',dis:c.cc}}
 function learn(th,tells){const n=S.note[th]||(S.note[th]={met:0,tells:[]});n.met++;const own=[].concat(...CAST.filter(x=>x.th===th).map(x=>x.tells));tells.forEach(t=>{if(own.includes(t)&&!n.tells.includes(t))n.tells.push(t)})}
 function noted(t){return Object.keys(S.note).filter(k=>S.note[k].tells.includes(t)).map(k=>TH[k])}
 
@@ -629,16 +762,23 @@ function act(id){
   const money=(n,lbl)=>{S.cash+=n;r.fx.push([(n>=0?'+$':'-$')+Math.abs(n)+(lbl?' '+lbl:''),n>=0?'g':'r'])};
   const heat=n=>{if(!n)return;addHeat(n);r.fx.push(['Heat '+(n>0?'+':'')+n,n>0?'r':'g'])};
   const rep=n=>{addRep(n);if(Math.abs(n)>=3)r.fx.push(['Street '+(n>0?'+':'')+n,n>0?'g':'r'])};
-  const lolly=()=>{const got=takeLol(ri(1,3)+(S.own.fridge?1:0));if(!got)return 0;const v=got*ri(2,3)+(dow(S.day)===3&&(d.tag||[]).includes('pension')?2:0);S.candy+=v;S.cash+=v;r.fx.push(['+$'+v+' lollies','y']);goalTick('lol');return v};
-  const sell=k=>{const q=Math.min(c.q,cnt(k));const g=take(k,q);const p=price(k)*q;S.under+=p;money(p);return g};
+  const lolly=()=>{const got=takeLol(ri(1,3)+(S.own.fridge?1:0));if(!got)return 0;const v=got*ri(2,3)+(S.tree.front>=2?2:0)+(dow(S.day)===3&&(d.tag||[]).includes('pension')?2:0);S.candy+=v;S.cash+=v;r.fx.push(['+$'+v+' lollies','y']);goalTick('lol');return v};
+  const sell=(k,m)=>{const q=Math.min(c.q,cnt(k));const g=take(k,q);const p=Math.round(price(k)*q*(m||1));S.under+=p;money(p);return g};
   if(id==='c'){
     if(c.cc)return null;c.cc=true;S.min+=S.own.cctv?10:30;S.cctv={id:c.id};goalTick('cctv');
     c.tells.push('CCTV: '+d.cc);if(S.own.cctv){const more=d.tells.find(x=>!c.tells.includes(x));if(more)c.tells.push('CCTV: '+more.charAt(0).toLowerCase()+more.slice(1))}
     save();return'cctv'}
+  if(id==='q'){if(c.asked)return null;c.asked=1;S.min+=5;const more=d.tells.find(x=>!c.tells.includes(x));c.tells.push(more||'Dodges the question');save();return'ask'}
+  let px=0;if(id==='a-'){id='a';px=-1}else if(id==='a+'){id='a';px=1}
+  if(id==='l'){if(c.id==='complaint')return null;S.min+=5;const reg0=d.kind==='regular'?S.reg[c.id]:null;if(reg0)reg0.t=clamp(reg0.t-1,0,10);
+    const back=d.kind==='threat'?rnd()<.3:d.kind==='buyer'?rnd()<.75:true;
+    if(d.kind==='threat'&&!back)heat(-2);if(back)S.later.push({c,at:S.min+ri(60,180)});
+    r.t=(d.re&&d.re.later)||(back?pick(['"Fine. Later."','They shrug: "I\u2019ll come back."','"Busy, are we? Right."']):'They leave and don\u2019t look back.');r.tone='meh';
+    r.id=c.id;r.who=c.name;S.res=r;S.leave={look:c.look,t:0,pace:c.pace};S.cust=null;S.cctv=null;save();return'later'}
   if(id!=='a'&&id!=='b')return null;
   if(id==='a'&&d.kid)return null;
   if(id==='a'&&c.want&&!cnt(c.want))return null;
-  S.min+=ri(14,28);
+  S.min+=ri(14,28)-(S.tree.front>=4?8:0);
   const reg=d.kind==='regular'?S.reg[c.id]:null;
   if(c.id==='complaint'){
     if(id==='a'){money(-price('vape'),'refund');rep(3);r.t='You hand back the cash with a sigh. He leaves, still muttering.';r.tone='meh'}
@@ -668,7 +808,8 @@ function act(id){
     else if(d.th==='journo'){sell(c.want);S.mods.story=1;r.t='She pays and asks how long you\u2019ve been "in business". Something in her bag strap glints.';r.tone='meh'}
     else if(d.th==='narc'){sell(c.want);heat(30);r.t='He pays, says the code phrase a third time, and leaves fast. Your stomach drops.';r.tone='bad'}
     else{ // a real buyer, a regular or the rival's plant
-      const k=c.want,g=sell(k);S.stats.sold+=g.q;goalTick('sold',g.q);if(!cnt(k))feed('Out of '+PROD[k].n.toLowerCase()+'. Tap RESTOCK to call it in.');else if(cnt(k)<=2){feed('Low on '+PROD[k].n.toLowerCase()+': '+cnt(k)+' left');try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+      const k=c.want;if(px>0&&!d.rich&&rnd()<(d.tight?.7:reg?.15:.3)){rep(-2);if(reg)reg.t=clamp(reg.t-1,0,10);r.t=(d.re&&d.re.dear)||pick(['"For that? Lucky Lollies is cheaper." They walk out.','They laugh at the price and leave.','"You\u2019re dreaming, mate." Gone.']);r.tone='meh'}else{
+      const g=sell(k,(1+.2*px)*(d.bulk?.9:1)+(S.tree.street>=4?2/price(k):0));S.stats.sold+=g.q;goalTick('sold',g.q);if(!cnt(k))feed('Out of '+PROD[k].n.toLowerCase()+'. Tap RESTOCK to call it in.');else if(cnt(k)<=2){feed('Low on '+PROD[k].n.toLowerCase()+': '+cnt(k)+' left');try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
       if(g.stale){const back=Math.round(price(k)*g.stale*.5);S.cash-=back;S.under-=back;r.fx.push([g.stale+' stale, half price (-$'+back+')','r']);rep(-2)}
       if(reg&&S.wish&&S.wish.id===c.id&&S.wish.day===S.day&&S.wish.k===k){money(30,'wish');rep(2);r.fx.push(['Wish list filled: +$30','g']);S.wish=null}
       if(reg){goalTick('reg');reg.t=clamp(reg.t+1,0,10);rep(2);if(reg.t>=8){const tip=ri(3,8);money(tip,'tip');if(rnd()<.45){S.hint={who:c.name};r.fx.push([c.name+' will eye up the next stranger','y'])}}}
@@ -676,6 +817,8 @@ function act(id){
       if(g.dud){S.queue.push(mkCust('complaint'));S.seenDud=1}
       if(d.th==='plant'){S.mods.tip=(S.mods.tip||0)+15;r.t='He pays, smirks, and heads straight back to Lucky Lollies. That felt wrong.';r.tone='meh'}
       else r.t=pick(['Cash under the till, '+PROD[k].u+' into a lolly bag. Smooth.','A nod, a wink, a paper bag. Done.','"Pleasure doing business." They tuck it in a coat.'])+(g.dud?' (One was a dud.)':'');
+      if(px){rep(px<0?2:-2);if(px>0)heat(1);if(reg)reg.t=clamp(reg.t-px,0,10);if(d.re&&d.re[px<0?'cheap':'dear'])r.t=d.re[px<0?'cheap':'dear']}
+      if(d.bulk)heat(2);if(reg&&S.tree.front>=5)reg.t=clamp(reg.t+1,0,10)}
     }
   }
   if(d.kind==='threat'){learn(d.th,c.tells);r.reveal=' It was '+{inspector:'a health inspector',border:'Border Force',council:'a council officer',cop:'an off-duty cop',journo:'a journalist',plant:'Lucky Lollies\u2019 plant',teen:'a council test purchase',narc:'a narc'}[d.th]+'.'}
@@ -714,7 +857,7 @@ function startRaid(src){const out=Math.min(total(),12);const b=allocN(total()-ou
 function raidBribe(){const R=S.raid;if(!R||R.st!=='warn')return null;const c=R.bribe;if(S.cash<c)return'poor';S.cash-=c;
   if(rnd()<(S.camp.land==='pay'?.75:.55)){S.raid=null;addHeat(-5);feed('The sergeant took the envelope. -$'+c);S.raidMsg={t:'The sergeant counts the envelope, nods and leaves. The raid "found nothing".',fx:[['-$'+c+' bribe','r'],['Heat -5','g']],tone:'meh'};save();return'paid'}
   addHeat(10);R.st='scramble';R.tl=5;R.failed=1;save();return'failed'}
-function raidGo(){const R=S.raid;if(!R||R.st!=='warn')return;R.st='scramble';R.tl=10;save()}
+function raidGo(){const R=S.raid;if(!R||R.st!=='warn')return;R.st='scramble';R.tl=S.tree.back>=4?15:10;save()}
 function raidStash(w){const R=S.raid;if(!R||R.st!=='scramble'||R.tl<=0||R.out<=0)return false;
   if(w==='back'||w==='flush'){if(w==='back'&&!S.own.backdoor)return false;const n=Math.min(3,R.out);R[w]+=n;R.out-=n;save();return true}
   if(!(R.free[w]>0))return false;const m=Math.min(3,R.out,R.free[w]);R.free[w]-=m;R.put[w]+=m;R.out-=m;save();return true}
@@ -750,7 +893,7 @@ function closeUp(){
   S.lol.forEach(b=>b.a++);const life=S.own.fridge?14:8;S.lol=S.lol.filter(b=>{if(b.a>life){sum.notes.push([b.q+' lollies expired, binned','r']);return false}return true});
   if(S.day%7===0){const rent=rentFor(week(S.day))+(S.camp.land==='refuse'?150:0);S.cash-=rent;sum.notes.push(['Rent paid: -$'+rent,'r']);sum.rent=rent}
   S.tot+=S.candy+S.under;S.days.push({d:S.day,c:S.candy,u:S.under});if(S.days.length>60)S.days.shift();
-  S.sum=sum;S.call=null;S.cust=null;S.queue=[];S.cctv=null;S.leave=null;
+  S.sum=sum;S.call=null;S.cust=null;S.queue=[];S.later=[];S.peek=[];S.cctv=null;S.leave=null;
   Object.keys(S.quiet).forEach(k=>{if(--S.quiet[k]<=0)delete S.quiet[k]});
   ['war','spikeN','fake','boostN'].forEach(k=>{if(S.mods[k]&&--S.mods[k]<=0){delete S.mods[k];if(k==='spikeN')delete S.mods.spike;if(k==='war')delete S.mods.match}});
   delete S.mods.sweep;
@@ -857,6 +1000,11 @@ const SELLB={chop:11,imp:10,vape:13};
 function sellBack(k){if(!cnt(k)||S.phase==='over'||S.raid)return false;take(k,1);S.cash+=SELLB[k];if(dayTime())S.min+=5;feed('Sold 1 '+PROD[k].u+' back to Kev for $'+SELLB[k]);save();return true}
 function wishNext(){const ids=Object.keys(S.reg||{}).filter(id=>!S.reg[id].gone&&CBY[id]);if(!ids.length||rnd()<.4){S.wish=null;return[]}const id=pick(ids),k=pick(CBY[id].want);S.wish={id,k,day:S.day+1};
   return[[CBY[id].name+' rang: wants '+PROD[k].n.toLowerCase()+' tomorrow. Have it in for a $30 bonus','y']]}
+function supList(){const t=S.ptab||'chop';return Object.keys(SUP).filter(id=>{const k=SUP[id].k;return t==='lol'?k==='lol':k===t||k==='pick'||(id==='mystery'&&S.px.mysteryK===t)}).sort((a,b)=>{const A=supOffer(a),B=supOffer(b);return(B.avail-A.avail)||(A.unit-B.unit)})}
+function fillQ(big){const c=S.call;if(!c)return;const o=supOffer(c.id),f=o.lots.filter(q=>o.k==='lol'||q<=roomLeft());if(f.length)setQty(big?f[Math.min(1,f.length-1)]:f[f.length-1])}
+function addCart(){const c=S.call;if(!c)return false;const o=supOffer(c.id);S.cart.push({id:c.id,k:o.k,q:c.q});S.call=null;save();return true}
+function cartCost(){return S.cart.reduce((a,x)=>a+Math.round(supOffer(x.id).unit*x.q*smallX(x.q)),0)}
+function orderAll(){const out=[];S.cart.forEach(x=>{if(!dial(x.id)){out.push('no answer');return}if(SUP[x.id].k==='pick')setK(x.k);setQty(x.q);const r=order();if(r!=='ok'){S.call=null;feed(SUP[x.id].n+': '+(r==='room'?'no room':r==='poor'?'not enough cash':'failed'))}out.push(r)});S.cart=[];save();return out}
 function setQty(q){if(S.call&&supOffer(S.call.id).lots.includes(q))S.call.q=q;save()}
 function haggle(){const c=S.call;if(!c||c.hag)return null;const rec=supRec(c.id);c.hag=1;
   const ch=.3+rec.mood*.15+Math.min(rec.loy||0,8)*.03;
@@ -883,11 +1031,12 @@ function order(){
 function openDay(){
   if(S.phase!=='back'||S.evq.some(e=>!e.done))return false;
   S.day++;S.min=open(S.day);S.candy=0;S.under=0;S.sum=null;S.raidMsg=null;S.hint=null;S.feed=[];S.leave=null;S.dropMsg=null;S.evq=[];S.goal=mkGoal();
-  S.phase='shop';prices();
+  S.phase='shop';prices();if(S.tree.front>=1)addRep(1);
   const arr=(S.emp?empRuns():[]).concat(payTab(),standing(),wishNext());S.pend=S.pend.filter(p=>{if(p.day<=S.day){arr.push(...arrive(p));return false}return true});
   const wx=[['rain',4],['sleet',2],['fog',2],['clear',3],['snow',1]];let t=rnd()*wx.reduce((a,x)=>a+x[1],0);for(const [k,w] of wx){if((t-=w)<0){S.wx=k;break}}
   prices();S.paper=paper();S.arr=arr;S.morning=1;S.phase='shop';
-  if(S.heat>=50&&rnd()<(S.heat-40)/70){if(S.camp.land==='pay'&&rnd()<.4)S.paper.tip='Boris whispered: a raid nearly came for you this morning. He talked them out of it.';else startRaid('dawn')}
+  if(S.heat>=50&&rnd()<(S.heat-40)/70&&S.tree.street>=3&&S.mateWk!==week(S.day)){S.mateWk=week(S.day);S.paper.tip='Your mate on the force called off a raid this morning.'}
+  else if(S.heat>=50&&rnd()<(S.heat-40)/70){if(S.camp.land==='pay'&&rnd()<.4)S.paper.tip='Boris whispered: a raid nearly came for you this morning. He talked them out of it.';else startRaid('dawn')}
   spawn();save();return true}
 function paper(){const d=dow(S.day),m=S.mods,h=[];
   if(m.sweep)h.push(['HEALTH DEPT VOWS CRACKDOWN ON "CHOP CHOP"','Inspectors will be out in force, a spokesman said.']);
@@ -905,6 +1054,11 @@ function paper(){const d=dow(S.day),m=S.mods,h=[];
   if(!h.length)h.push(pick([['TRACTOR QUOTA EXCEEDED AGAIN','Workers celebrate with a moment of silence.'],['CITY BUDGET: MORE GREY PAINT','The council says beige was "too cheerful".'],['BREAD QUEUE NOW "VERY ORDERLY"','A spokesman thanked citizens for their patience.']]));
   const W={rain:'Rain all day. Fewer people out.',sleet:'Sleet. Miserable. Fewer people out.',fog:'Thick fog. Hard to read faces: threats show fewer tells.',clear:'A rare clear day. Busy streets.',snow:'Snow. Hardly anyone out.'}[S.wx];
   return{h:h[0][0],s:h[0][1],more:h.slice(1,3).map(x=>x[0]),wx:W}}
+const TREE={front:{n:'FRONT',s:[['Fresh paint','+1 street rep every morning'],['Glass jars','Lolly sales +$2'],['Neon sign','20% more buyers'],['Second till','Each sale takes 8 fewer minutes'],['Loyalty cards','Regulars trust you faster']]},
+  back:{n:'BACK ROOM',s:[['Back-room racks','+10 hidden space'],['False wall','+20 hidden space, rarely found'],['Cold room','Chop chop never goes stale'],['Bolt hole','Raids give you 15 seconds, not 10'],['Cellar tunnel','+30 hidden space, almost never found']]},
+  street:{n:'STREET',s:[['Lookout kid','Threats get an extra tell ($20 a night)'],['Word of mouth','Regulars come 30% more'],['Mate on the force','One dawn raid a week called off'],['Corner boys','+$2 on every under-counter sale'],['Own the corner','No more rival plants, fewer nosy neighbours']]}};
+const TCOST=[150,250,400,600,900];
+function treeBuy(b){const t=TREE[b];if(!t||S.phase!=='back')return false;const lv=S.tree[b]||0;if(lv>=5||S.cash<TCOST[lv])return false;S.cash-=TCOST[lv];S.tree[b]=lv+1;if(b==='street'&&lv===0)S.own.lookout=1;save();return true}
 function upgrade(k){const u=UPS[k];if(!u||S.phase!=='back'||S.own[k]||S.cash<u.cost||(u.wk&&week(S.day)<u.wk))return false;S.cash-=u.cost;S.own[k]=1;if(k==='second'){empStart();empPrep()}save();return true}
 function setMark(v){if(S.phase!=='back'||![-1,0,1].includes(v))return false;S.mark=v;save();return true}
 function restart(){const b=S.best,n=S.note;S=fresh();S.best=b;S.note=n||{};prices();S.paper=paper();spawn();save()}
@@ -1027,7 +1181,7 @@ function empEv(v){const e=E();if(v==='gold'){S.cash+=goldOffer();end('gbought');
 function empRetire(){const e=E();if(!e||e.washed<8000||S.phase!=='back')return false;S.cash+=e.shops.length*1200;end('retire');return true}
 
 window.CandySto={get S(){return S},set S(v){S=v},fresh,migrate,sane,act,next,opts,openDay,evPick,closeUp,spawn,mkCust,alloc,cap,total,cnt,price,CAST,SUP,UPS,upgrade,setMark,restart,keepGoing,
-  dial,haggle,order,setQty,setK,setStand,reorder,sellBack,tabRoom,payTab,wishNext,standing,roomLeft,empStart,empNight,empSend,empPrice,empOpen,empScout,empHire,empFire,empRaise,empAssign,empMove,empLock,empVan,empDocker,empRetire,owned,capMove,SUBS,FRONTS,renderEmp:()=>renderEmp(),supOffer,phoneOpen,startRaid,raidBribe,raidGo,raidStash,raidTick,raidEnd,lolN,setRnd:f=>{rnd=f},render:()=>render(),draw:t=>draw(t),take,addInv,stale,duds,pendN};
+  dial,haggle,order,setQty,setK,setStand,CBY,mkCust,treeBuy,TREE,orderAll,addCart,fillQ,portrait,spawn,opts,reorder,sellBack,tabRoom,payTab,wishNext,standing,roomLeft,empStart,empNight,empSend,empPrice,empOpen,empScout,empHire,empFire,empRaise,empAssign,empMove,empLock,empVan,empDocker,empRetire,owned,capMove,SUBS,FRONTS,renderEmp:()=>renderEmp(),supOffer,phoneOpen,startRaid,raidBribe,raidGo,raidStash,raidTick,raidEnd,lolN,setRnd:f=>{rnd=f},render:()=>render(),draw:t=>draw(t),take,addInv,stale,duds,pendN};
 
 /* ---------- pixel drawing: 320x180 units at 2x, so .5 steps are real pixels ---------- */
 const W=320,H=180,cv=document.getElementById('cv'),X=cv.getContext('2d');
@@ -1406,7 +1560,7 @@ function render(){
   if(!$('ph').hidden){if(S.phase==='over'||S.raid)$('ph').hidden=true;else renderPhone()}}
 function renderCounter(){
   const bub=$('bub'),mo=$('morning'),rb=$('raidBox'),res=$('res');mo.hidden=true;rb.hidden=true;res.hidden=true;
-  const clear=()=>{bub.hidden=true;$('tellBox').hidden=true;$('choices').innerHTML=''};
+  const clear=()=>{bub.hidden=true;$('tellBox').hidden=true;$('peek').textContent='';$('choices').innerHTML=''};
   if(S.morning){clear();const P=S.paper;let h='';
     if(P)h+='<div class="paper"><div class="mast">THE BLOCK GAZETTE<span>'+DOW[dow(S.day)]+', day '+S.day+'</span></div><h3>'+esc(P.h)+'</h3><p>'+esc(P.s)+'</p>'+(P.more.length?'<p><b>Also:</b> '+P.more.map(esc).join(' · ')+'</p>':'')+(P.tip?'<p><b>'+esc(P.tip)+'</b></p>':'')+'<div class="wx">'+esc(P.wx)+(S.goal?' Today\u2019s target: '+esc(S.goal.t.toLowerCase())+' (+$'+S.goal.rw+').':'')+'</div></div>';
     if(S.arr&&S.arr.length)h+='<div class="panel" style="margin-bottom:8px"><div class="hd">OVERNIGHT</div>'+fx(S.arr)+'</div>';
@@ -1428,14 +1582,154 @@ function renderCounter(){
     res.innerHTML='<p>'+esc(R.t)+'</p>'+fx(R.fx)+'<button class="go" id="rmBtn" type="button">BACK TO WORK</button>';$('rmBtn').onclick=()=>{S.raidMsg=null;S.res=null;if(S.phase==='shop'){if(S.min>=close(S.day))closeUp();else if(!S.cust)spawn()}save();render()};return}
   if(S.res){clear();const R=S.res;res.hidden=false;res.className='panel res'+(R.tone==='bad'?' bad':R.tone==='meh'?' meh':'');
     const last=S.min+10>=close(S.day);
-    res.innerHTML='<p>'+esc(R.t)+esc(R.reveal||'')+'</p>'+fx(R.fx)+(S.dropMsg?fx(S.dropMsg):'')+'<button class="go" id="nextBtn" type="button">'+(last?'CLOSE UP':'NEXT CUSTOMER')+'</button>';
+    res.innerHTML='<div class="stamp '+(R.tone||'ok')+'">'+(R.tone==='bad'?'TROUBLE':R.tone==='meh'?'NOTED':'DONE')+'</div><p style="padding-right:84px">'+esc(R.t)+esc(R.reveal||'')+'</p>'+fx(R.fx)+(S.dropMsg?fx(S.dropMsg):''); $('choices').innerHTML='<button class="go" id="nextBtn" type="button">'+(last?'CLOSE UP':'NEXT CUSTOMER')+'</button>';
     S.dropMsg=null;$('nextBtn').onclick=()=>{next();render()};return}
   if(!S.cust){spawn();save()}
   const C=S.cust;$('tellBox').hidden=false;$('who').textContent=C.name;
   bub.hidden=C.walk<1;bub.innerHTML='<b>'+esc(C.name.toUpperCase())+'</b>'+esc(C.ask);bub.style.top=Math.max(2,((170-88*(C.look.h||1)-44)/180)*100)+'%';
-  $('tells').innerHTML=C.tells.map(t=>{const cc=t.startsWith('CCTV'),inl=/frowned|nodded/.test(t);const n=cc||inl?[]:noted(t);return'<div class="tell'+(cc?' cc':inl?' in':'')+'"><i>'+(cc?'\u25c9':inl?'\u2605':'!')+'</i><span>'+esc(cc?t.slice(6):t)+(n.length?' <em>noted: '+esc(n.join(', '))+'</em>':'')+'</span></div>'}).join('');
-  $('choices').innerHTML=opts().map(o=>'<button class="ch '+o.id+'" data-o="'+o.id+'" type="button"'+(o.dis?' disabled':'')+'><div><b>'+esc(o.t)+'</b><span>'+esc(o.s)+'</span></div>'+(o.k?'<span class="k">'+o.k+'</span>':'')+'</button>').join('');
+  if(C.want)$('who').textContent=C.name+' · wants '+C.q+' '+PROD[C.want].n.toLowerCase();
+  while(S.peek.length<2)S.peek.push(pickId());
+  $('peek').textContent='NEXT: '+S.peek.slice(0,2).map(id=>{const d=CBY[id];return d&&(d.kind==='regular'||d.kind==='candy')?d.name:'a stranger'}).join(' · ')+(S.later.length?' · '+S.later.length+' coming back':'');
+  portrait($('pt'),C.look,C.seed||C.name.length*7919);
+  $('askBtn').disabled=!!C.asked;$('askBtn').onclick=()=>{if(S.cust&&S.cust.walk<1)S.cust.walk=1;act('q');render()};
+  $('tells').innerHTML=C.tells.map((t,i)=>{const cc=t.startsWith('CCTV'),inl=/frowned|nodded/.test(t);const n=cc||inl?[]:noted(t);return'<button type="button" class="ti'+(cc?' cc':inl?' in':'')+(n.length?' nt':'')+'" data-ti="'+i+'" aria-label="'+esc(t)+'">'+tIcon(t)+'</button>'}).join('');
+  $('tells').querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{const t=C.tells[+b.dataset.ti],cc=t.startsWith('CCTV'),n=cc?[]:noted(t);$('tells').querySelectorAll('[data-ti]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('tip').innerHTML=esc(cc?'CCTV: '+t.slice(6):t)+(n.length?' <em>noted: '+esc(n.join(', '))+'</em>':'')});
+  $('tip').textContent='Tap a sign to read it. Red ones match your notebook.';
+  const cls={'a-':'lo',a:'a','a+':'hi',b:'b',l:'l',c:'c'};
+  $('choices').innerHTML=opts().map(o=>'<button class="ch '+cls[o.id]+(o.w?' s'+o.w:'')+'" data-o="'+o.id+'" type="button"'+(o.dis?' disabled':'')+'><b>'+esc(o.t)+'</b><span>'+esc(o.s)+'</span></button>').join('');
   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(S.cust&&S.cust.walk<1)S.cust.walk=1;act(b.dataset.o);render()})}
+const TICONS=[[/CCTV/,'\u25b6'],[/frowned|nodded|know (him|her)|You know/i,'\u2605'],[/lookout|whistle/i,'\u266a'],[/dog/i,'\u00b6'],[/cash|coin|note|wallet|pays|change|money|ticket|collection/i,'$'],[/phone|record|film|camera|photo|notepad|writes|scanner/i,'\u25c9'],[/car|van|ute|merc|taxi|bike|bus|sedan|hatchback|truck|parked|cab|coach|minibus/i,'\u25a3'],[/badge|lanyard|clipboard|council|permit|government|crest|licence|ID\b/i,'\u270e'],[/smell|stink/i,'\u2248'],[/code phrase|asks|question|talks|says|voice|story|please/i,'?'],[/eyes|look|watch|stare|glance|behind|door/i,'\u25ce'],[/hand|knuckle|neck|tattoo|scar|nose|face/i,'\u00a4'],[/kid|school|young|teen/i,'\u2659'],[/shoe|boot|coat|jacket|track|uniform|scrubs|robe|apron|vis|tie|scarf|hat|haircut|glitter|chain|watch/i,'\u25b2']];
+function tIcon(t){for(const [r,i] of TICONS)if(r.test(t))return i;return'!'}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function portrait(cv,L,seed){if(!cv||!L)return;const N=112,o=document.createElement('canvas');o.width=o.height=N;portraitV(o,L,seed);const x=o.getContext('2d');if(!x)return;
+  const im=x.getImageData(0,0,N,N),d=im.data,lv=14,st=255/(lv-1);
+  for(let i=0;i<d.length;i+=4){const p=i/4,t=(BAYER[(p%N&3)+((Math.floor(p/N)&3)<<2)]/16-.5)*st*.45;
+    let r=(d[i]-128)*1.22+128+t,g=(d[i+1]-128)*1.22+128+t,b=(d[i+2]-128)*1.22+128+t;const m=(r+g+b)/3;r=r*.8+m*.2;g=g*.8+m*.2+4;b=b*.8+m*.2-6;
+    d[i]=Math.round(Math.max(0,Math.min(255,r))/st)*st;d[i+1]=Math.round(Math.max(0,Math.min(255,g))/st)*st;d[i+2]=Math.round(Math.max(0,Math.min(255,b))/st)*st}
+  x.putImageData(im,0,0);const g=cv.getContext('2d');if(!g)return;g.imageSmoothingEnabled=false;g.drawImage(x.canvas||o,0,0,cv.width,cv.height)}
+function portraitV(cv,L,seed){if(!cv||!L)return;const g=cv.getContext('2d');if(!g)return;let z=(seed>>>0)||1;const R=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};const pk=a=>a[Math.floor(R()*a.length)];
+  const hx=c=>{let n=parseInt(String(c||'#777').slice(1,7),16);return isNaN(n)?[119,119,119]:[n>>16,n>>8&255,n&255]};
+  const C=(c,f,a)=>{const [r,gg,b]=hx(c),q=v=>Math.max(0,Math.min(255,Math.round(v*f)));return'rgba('+q(r)+','+q(gg)+','+q(b)+','+(a==null?1:a)+')'};
+  const mute=(c,k)=>{const [r,gg,b]=hx(c),m=(r+gg+b)/3,q=v=>Math.round(v*(1-k)+m*k);return'#'+[q(r),q(gg),q(b)].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('')};
+  const P=()=>g.beginPath(),E=(x,y,rx,ry,f,rot)=>{P();g.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2);g.fillStyle=f;g.fill()};
+  const RG=(x,y,r,c0,c1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c0);q.addColorStop(1,c1);return q};
+  const blob=(x,y,rx,col)=>{g.save();g.translate(x,y);g.fillStyle=RG(0,0,rx,col,col.replace(/[\d.]+\)$/,'0)'));g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()};
+  const strands=(n,x0,x1,y0,y1,col,len,w,lean)=>{g.lineWidth=w||.6;for(let i=0;i<n;i++){const x=x0+R()*(x1-x0),y=y0+R()*(y1-y0);g.strokeStyle=col;P();g.moveTo(x,y);g.quadraticCurveTo(x+(lean||0)*len*.5+R()*2-1,y+len*.5,x+(lean||0)*len+R()*2-1,y+len);g.stroke()}};
+  g.setTransform(cv.width/128,0,0,cv.width/128,0,0);g.lineCap='round';g.lineJoin='round';
+  const skin=mute(L.skin||'#e0b48f',.12),hair=mute(L.hair||'#2a2016',.3),coat=mute(L.coat||'#4f5a5e',.45),hs=L.hs||'short',hat=L.hat||'none',old=/^#(c8|8a|a8a)/i.test(L.hair||'');
+  const lx=22,ly=8; // key light up-left
+  // wall
+  g.fillStyle='#34322a';g.fillRect(0,0,128,128);g.fillStyle=RG(30,10,110,'rgba(210,195,150,.38)','rgba(0,0,0,0)');g.fillRect(0,0,128,128);
+  for(let i=0;i<900;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.08)':'rgba(255,240,200,.04)';g.fillRect(R()*128,R()*128,1+R(),1)}
+  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.8;for(let y=12;y<128;y+=18){P();g.moveTo(0,y);g.lineTo(128,y+R()*2-1);g.stroke()}
+  const neon=pk(['255,60,170','40,220,230','255,150,40','150,255,90']);g.fillStyle=RG(112,24,70,'rgba('+neon+',.35)','rgba('+neon+',0)');g.fillRect(0,0,128,128);
+  g.strokeStyle='rgba('+neon+',.75)';g.lineWidth=1.4;P();g.moveTo(100,10+R()*8);g.lineTo(124,10+R()*8);g.stroke();
+  g.strokeStyle='rgba(200,220,230,.1)';g.lineWidth=.6;for(let i=0;i<40;i++){const x=R()*128,y=R()*128;P();g.moveTo(x,y);g.lineTo(x-2,y+8);g.stroke()}
+  // proportions
+  const me=!!L.me,W=(L.w||1),fw=me?20:19.5+R()*3+(W-1)*10,cx=64+(me?0:R()*2-1),top=me?18:18+R()*4,chin=me?98:95+R()*3,jawW=me?.64:.6+R()*.16,cheek=me?.93:.9+R()*.06,eyY=top+(chin-top)*.47,ed=9+R()*1.6+(fw-22)*.15,es=2.3+R()*.5;
+  const nL=(chin-top)*.23+(me?1:R()*3),nW=me?3.4:3+R()*2,mY=eyY+nL+7+(me?1:R()*1.5),grin=!me&&(L.grin||R()<.04),mW=(me?9:5.5+R()*3)+(grin&&!me?3:0),ang=grin?0:me?0:pk([-1,-1,-1,1,0]);
+  // shoulders + coat
+  const sh=()=>{P();g.moveTo(-6,128);g.bezierCurveTo(-2,104,22,96,cx,95);g.bezierCurveTo(104,96,130,104,134,128);g.closePath()};
+  sh();g.fillStyle=coat;g.fill();g.save();sh();g.clip();const cg=g.createLinearGradient(0,95,128,128);cg.addColorStop(0,'rgba(255,240,210,.18)');cg.addColorStop(.5,'rgba(0,0,0,.1)');cg.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=cg;g.fillRect(0,90,128,40);
+  for(let i=0;i<500;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.05)';g.fillRect(R()*128,94+R()*34,1,1)}
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;for(let i=0;i<4;i++){P();const x=20+R()*90;g.moveTo(x,100);g.quadraticCurveTo(x+4,112,x+2,128);g.stroke()}g.restore();
+  const sing=L.out==='tank'||(!L.me&&R()<.22),vis=L.out==='vest'||(!sing&&R()<.18);
+  if(sing){sh();g.fillStyle=C(skin,.8);g.fill();g.save();sh();g.clip();g.fillStyle='rgba(20,8,4,.35)';g.fillRect(cx+10,90,70,40);g.restore();const sc=pk(['#d8d4c4','#1a1a1a','#2a3a6a','#7a2020']);P();g.moveTo(cx-24,128);g.lineTo(cx-20,100);g.lineTo(cx-15,99);g.quadraticCurveTo(cx,114,cx+15,99);g.lineTo(cx+20,100);g.lineTo(cx+24,128);g.closePath();g.fillStyle=sc;g.fill();g.fillStyle='rgba(0,0,0,.3)';g.fillRect(cx+6,100,20,28)}
+  if(vis){g.save();sh();g.clip();g.fillStyle='rgba(230,120,20,.9)';g.fillRect(0,96,128,32);g.fillStyle='rgba(225,225,210,.85)';g.fillRect(0,110,128,3.5);g.fillRect(cx-22,96,4,32);g.fillRect(cx+18,96,4,32);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(cx+12,96,60,32);g.restore()}
+  // collar / shirt
+  if(!sing){  P();g.moveTo(cx-13,96);g.lineTo(cx,116);g.lineTo(cx+13,96);g.closePath();g.fillStyle=C(coat,.45);g.fill();
+  P();g.moveTo(cx-15,95);g.lineTo(cx-2,118);g.lineTo(cx-8,95);g.closePath();g.fillStyle=C(coat,1.2);g.fill();P();g.moveTo(cx+15,95);g.lineTo(cx+2,118);g.lineTo(cx+8,95);g.closePath();g.fillStyle=C(coat,.7);g.fill()}
+  // long hair behind
+  const veil=['scarf','veil','hood','helm','gas','bandana'].includes(hat);
+  if(['long','bob','braids','perm','beehive','pony'].includes(hs)&&!veil){const hb=hs==='long'||hs==='braids'?chin+12:hs==='bob'?chin-6:chin;P();g.moveTo(cx-fw-6,top+18);g.bezierCurveTo(cx-fw-10,hb,cx+fw+10,hb,cx+fw+6,top+18);g.closePath();g.fillStyle=C(hair,.75);g.fill();strands(60,cx-fw-7,cx+fw+7,top+16,hb-16,C(hair,.45,.7),16,.6);strands(25,cx-fw-6,cx-fw*.2,top+16,hb-16,C(hair,1.5,.25),14,.6)}
+  const mull=!L.me&&['short','crop','wild','slick'].includes(hs)&&!veil&&R()<.4;
+  if(mull){P();g.moveTo(cx-fw-1,eyY);g.quadraticCurveTo(cx-fw-6,chin+6,cx-fw+2,chin+14);g.lineTo(cx+fw-2,chin+14);g.quadraticCurveTo(cx+fw+6,chin+6,cx+fw+1,eyY);g.closePath();g.fillStyle=C(hair,.75);g.fill();strands(50,cx-fw-4,cx+fw+4,eyY,chin+8,C(hair,.45,.7),9,.6)}
+  // neck
+  const nk=g.createLinearGradient(cx-10,0,cx+10,0);nk.addColorStop(0,C(skin,.95));nk.addColorStop(1,C(skin,.55));g.fillStyle=nk;const nw2=fw*.62+W*2;P();g.moveTo(cx-nw2,chin-14);g.lineTo(cx+nw2,chin-14);g.lineTo(cx+nw2+4,97);g.lineTo(cx-nw2-4,97);g.closePath();g.fill();g.strokeStyle='rgba(40,18,10,.35)';g.lineWidth=.9;P();g.moveTo(cx-nw2*.6,chin-2);g.lineTo(cx-2,96);g.moveTo(cx+nw2*.6,chin-2);g.lineTo(cx+2,96);g.stroke();g.fillStyle=g.createLinearGradient(0,chin-14,0,chin+4);g.fillStyle='rgba(20,10,5,.45)';g.fillRect(cx-11,chin-10,22,10);
+  if(old||R()<.4){g.strokeStyle='rgba(40,20,10,.35)';g.lineWidth=.7;P();g.moveTo(cx-4,chin+2);g.lineTo(cx-3,chin+10);g.moveTo(cx+4,chin+2);g.lineTo(cx+3,chin+10);g.stroke()}
+  // ears
+  [-1,1].forEach(sd=>{const ex=cx+sd*(fw+1.5),ey=eyY+5;E(ex,ey,4.2,8,C(skin,sd<0?.9:.6));blob(ex,ey,3,C(skin,.5,.6).replace(/,[\d.]+\)$/,',.6)'),0);g.strokeStyle=C(skin,.4,.7);g.lineWidth=.8;P();g.arc(ex+sd*.3,ey,2.4,sd<0?.6*Math.PI:-.4*Math.PI,sd<0?1.4*Math.PI:.4*Math.PI);g.stroke()});
+  // head shape
+  const head=()=>{P();g.moveTo(cx,top);g.bezierCurveTo(cx+fw*1.05,top,cx+fw*1.02,eyY-14,cx+fw*cheek,eyY+4);g.bezierCurveTo(cx+fw*.98,mY-4,cx+fw*jawW+4,chin-4,cx,chin);g.bezierCurveTo(cx-fw*jawW-4,chin-4,cx-fw*.98,mY-4,cx-fw*cheek,eyY+4);g.bezierCurveTo(cx-fw*1.02,eyY-14,cx-fw*1.05,top,cx,top);g.closePath()};
+  head();g.fillStyle=skin;g.fill();g.save();head();g.clip();
+  const lg=g.createLinearGradient(cx-fw,top,cx+fw+6,chin);lg.addColorStop(0,'rgba(255,238,200,.28)');lg.addColorStop(.42,'rgba(0,0,0,0)');lg.addColorStop(.7,'rgba(30,14,8,.5)');lg.addColorStop(1,'rgba(15,6,3,.85)');g.fillStyle=lg;g.fillRect(0,0,128,128);
+  blob(cx-fw*.25,top+10,14,'rgba(255,240,210,.28)');blob(cx-fw*.55,eyY+9,7,'rgba(255,235,205,.22)');blob(cx+fw*.6,eyY+9,6,'rgba(255,235,205,.08)');
+  blob(cx+fw*.95,eyY,10,'rgba(20,8,4,.35)');blob(cx-fw*.95,eyY-2,7,'rgba(20,8,4,.18)');
+  [-1,1].forEach(sd=>blob(cx+sd*ed,eyY-.5,7,'rgba(30,12,6,'+(sd>0?.7:.5)+')'));[-1,1].forEach(sd=>blob(cx+sd*fw*.62,eyY+13,6,'rgba(25,10,5,'+(sd>0?.45:.2)+')'));
+  blob(cx,eyY-9,9,'rgba(255,240,210,.12)');
+  // nose volume
+  const nb=g.createLinearGradient(cx-nW,0,cx+nW+2,0);nb.addColorStop(0,'rgba(255,240,210,.22)');nb.addColorStop(.45,'rgba(0,0,0,0)');nb.addColorStop(1,'rgba(30,12,6,.45)');P();g.moveTo(cx-1.5,eyY);g.lineTo(cx+1.5,eyY);g.lineTo(cx+nW+1,eyY+nL);g.lineTo(cx-nW,eyY+nL);g.closePath();g.fillStyle=nb;g.fill();
+  blob(cx,eyY+nL+.5,nW+1.5,'rgba(60,28,16,.25)');E(cx-.5,eyY+nL-1.5,nW*.7,2.2,C(skin,1.1,.6));blob(cx,eyY+nL+4,5.5,'rgba(20,8,4,.7)');
+  E(cx-nW*.45,eyY+nL+.8,1.1,.7,'rgba(30,12,8,.9)');E(cx+nW*.55,eyY+nL+.8,1.1,.7,'rgba(30,12,8,.9)');
+  // folds
+  g.strokeStyle='rgba(40,18,10,.35)';g.lineWidth=1.1;[-1,1].forEach(sd=>{P();g.moveTo(cx+sd*(nW+2),eyY+nL-3);g.quadraticCurveTo(cx+sd*(nW+6),mY-1,cx+sd*(mW+2.5),mY+5);g.stroke()});
+  if(old||R()<.5){g.strokeStyle='rgba(40,18,10,.28)';g.lineWidth=.8;for(let i=0;i<(old?4:2);i++){P();g.moveTo(cx-10+i,top+8+i*3);g.quadraticCurveTo(cx,top+6+i*3,cx+10-i,top+8+i*3);g.stroke()}[-1,1].forEach(sd=>{for(let i=0;i<3;i++){P();g.moveTo(cx+sd*(ed+5),eyY+i*1.5);g.lineTo(cx+sd*(ed+8),eyY-1+i*2.2);g.stroke()}})}
+  // mouth and lips
+  const lip=C(skin,.68).replace(/,1\)$/,',.9)');P();g.moveTo(cx-mW,mY);g.quadraticCurveTo(cx,mY-1.8,cx+mW,mY);g.quadraticCurveTo(cx,mY+3.2,cx-mW,mY);g.fillStyle=lip;g.fill();
+  if(grin){P();g.moveTo(cx-mW,mY-1);g.quadraticCurveTo(cx,mY-2.5,cx+mW,mY-1);g.quadraticCurveTo(cx,mY+7,cx-mW,mY-1);g.fillStyle='#2a120c';g.fill();g.save();g.clip();g.fillStyle='#e6dfca';g.fillRect(cx-mW,mY-2.5,mW*2,3.6);g.fillStyle='rgba(120,100,80,.6)';for(let i=-mW+2;i<mW;i+=2.6)g.fillRect(cx+i,mY-2.5,.6,3.4);g.fillStyle='#c8bfa8';g.fillRect(cx-mW*.6,mY+3,mW*1.2,1.6);g.restore();
+    g.strokeStyle='rgba(25,10,6,.9)';g.lineWidth=1;P();g.moveTo(cx-mW,mY-1);g.quadraticCurveTo(cx,mY+7,cx+mW,mY-1);g.stroke();g.strokeStyle='rgba(40,18,10,.45)';g.lineWidth=1.1;[-1,1].forEach(sd=>{P();g.moveTo(cx+sd*(mW+1),mY-3);g.quadraticCurveTo(cx+sd*(mW+3),mY+1,cx+sd*(mW+1.5),mY+4);g.stroke();blob(cx+sd*fw*.5,eyY+11,5,'rgba(255,235,205,.18)')})}
+  else{g.strokeStyle='rgba(25,10,6,.85)';g.lineWidth=1;const cy2=mY+(ang<0?1.6:ang>0?.8:0);P();g.moveTo(cx-mW,cy2+(me?.8:0));g.quadraticCurveTo(cx,mY+(ang<0?-1.4:ang>0?-1:.2),cx+mW,cy2-(me?1.2:0));g.stroke();if(ang<0){g.strokeStyle='rgba(40,18,10,.4)';g.lineWidth=.9;[-1,1].forEach(sd=>{P();g.moveTo(cx+sd*mW,cy2);g.lineTo(cx+sd*(mW+1.5),cy2+4);g.stroke()})}}
+  blob(cx,mY+5,5,'rgba(25,10,6,.35)');blob(cx-1,chin-7,6,'rgba(255,238,205,.16)');
+  // stubble + pores + blotches
+  const stub=L.beard?0:me?.3:R()<.85?R()*.25+.14:0;if(stub){for(let i=0;i<650;i++){const a=R()*Math.PI*2,r=Math.sqrt(R());const x=cx+Math.cos(a)*fw*.85*r,y=mY+1+Math.sin(a)*13*r;if(y<eyY+nL-2&&Math.abs(x-cx)<nW+2)continue;g.fillStyle='rgba(30,22,16,'+stub+')';g.fillRect(x,y,.8,.8)}}
+  for(let i=0;i<900;i++){g.fillStyle=R()<.55?'rgba(40,20,10,.07)':'rgba(255,240,220,.05)';g.fillRect(cx-fw+R()*fw*2,top+R()*(chin-top),.8,.8)}
+  if(R()<.3)for(let i=0;i<4;i++)blob(cx-fw*.7+R()*fw*1.4,eyY+R()*20,1.5+R()*2,'rgba(120,50,40,.22)');
+  if(R()<.15){g.strokeStyle='rgba(140,70,60,.65)';g.lineWidth=1;P();const sx=cx+pk([-1,1])*fw*.55;g.moveTo(sx,eyY-8);g.lineTo(sx+3,eyY+10);g.stroke()}
+  g.restore();
+  // soft edge + rim light
+  head();g.strokeStyle='rgba(20,10,5,.55)';g.lineWidth=1.4;g.stroke();g.save();head();g.clip();g.strokeStyle='rgba(255,235,190,.25)';g.lineWidth=2.5;g.translate(1.5,1);head();g.stroke();g.restore();
+  g.save();P();g.rect(cx+fw*.45,0,64,128);g.clip();g.strokeStyle='rgba('+neon+',.5)';g.lineWidth=1.6;head();g.stroke();g.restore();
+  const cyb=R();if(cyb<.12){g.fillStyle='#5a5a58';P();g.moveTo(cx+fw*.35,mY-2);g.lineTo(cx+fw*.9,eyY+8);g.lineTo(cx+fw*.75,chin-6);g.lineTo(cx+fw*.2,chin-3);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.25)';[[.45,0],[.7,-6],[.55,6]].forEach(q=>g.fillRect(cx+fw*q[0],mY+q[1],1,1))}
+  else if(cyb<.22){g.fillStyle='rgba(20,20,20,.75)';for(let i=0;i<9;i++)g.fillRect(cx-fw*.6+i*1.4,chin-1+(i%2),.8,4)}
+  // eyes
+  const iris=me?'#8a9c8c':L.eye||pk(['#4a6a8a','#5a7a9a','#4a5a4a','#3a2a1a','#36465a','#5a4a2a','#2a2420']);
+  [-1,1].forEach(sd=>{const x=cx+sd*ed,y=eyY;
+    P();g.moveTo(x-es-2,y);g.quadraticCurveTo(x,y-es-.6,x+es+2,y);g.quadraticCurveTo(x,y+es*.75,x-es-2,y);g.fillStyle='rgba(205,195,170,.95)';g.fill();
+    g.save();g.clip();E(x+sd*.3,y,es*.85,es*.85,iris);E(x+sd*.3,y,es*.38,es*.38,'#0e0b08');g.fillStyle='rgba(30,15,10,.5)';g.fillRect(x-es-3,y-es-1,es*2+6,es*(ang<0?1.35:.9));g.restore();
+    g.fillStyle='rgba(255,250,235,.9)';g.fillRect(x+sd*.3-1.3,y-1,1,1);if(sd>0&&cyb>=.22&&cyb<.32){blob(x,y,4.5,'rgba('+neon+',.8)');E(x,y,1.2,1.2,'#fff')}
+    g.strokeStyle='rgba(20,8,4,.95)';g.lineWidth=1.1;P();g.moveTo(x-es-2,y);g.quadraticCurveTo(x,y-es-.8,x+es+2,y);g.stroke();
+    g.strokeStyle='rgba(40,18,10,.45)';g.lineWidth=.8;P();g.moveTo(x-es-1.5,y-2.8);g.quadraticCurveTo(x,y-es-3.3,x+es+1.5,y-2.6);g.stroke();
+    if(ang<0)blob(x,y+4,5,'rgba(70,30,40,.28)');g.strokeStyle='rgba(60,30,30,.45)';P();g.moveTo(x-es,y+2.5);g.quadraticCurveTo(x,y+es+2,x+es,y+2.3);g.stroke();
+    const inner=x-sd*3.8,outer=x+sd*6.5,by=y-6-(me?.5:R());g.strokeStyle=C(hair,.5,.9);g.lineWidth=me?1.05:.85;for(let i=0;i<(me?22:18);i++){const t=i/15,bx=inner+(outer-inner)*t,yy=by+(ang>0?(1-t)*2.6:ang<0?t*1.5-1:Math.sin(t*Math.PI)*-1.2);P();g.moveTo(bx,yy+1);g.lineTo(bx+sd*1.5,yy-.6);g.stroke()}});
+  if(ang>0){g.strokeStyle='rgba(30,12,6,.45)';g.lineWidth=.8;P();g.moveTo(cx-1.5,eyY-8);g.lineTo(cx-1,eyY-4);g.moveTo(cx+1.5,eyY-8);g.lineTo(cx+1,eyY-4);g.stroke()}
+  // facial hair
+  if(L.moust){P();g.moveTo(cx-mW-2.5,mY+1);g.quadraticCurveTo(cx-2,mY-6,cx,mY-4);g.quadraticCurveTo(cx+2,mY-6,cx+mW+2.5,mY+1);g.quadraticCurveTo(cx,mY-1.5,cx-mW-2.5,mY+1);g.fillStyle=C(hair,.8);g.fill();strands(40,cx-mW-2,cx+mW+2,mY-5,mY-1,C(hair,.45,.8),3,.5);strands(12,cx-mW,cx,mY-5,mY-3,C(hair,1.6,.3),2,.5)}
+  if(L.beard){const bt=eyY+9;P();g.moveTo(cx-fw*cheek+1,bt);g.bezierCurveTo(cx-fw*.95,mY+6,cx-fw*jawW-2,chin+8,cx,chin+9);g.bezierCurveTo(cx+fw*jawW+2,chin+8,cx+fw*.95,mY+6,cx+fw*cheek-1,bt);g.quadraticCurveTo(cx+fw*.6,mY-2,cx+mW+2,mY-3);g.quadraticCurveTo(cx,mY+4,cx-mW-2,mY-3);g.quadraticCurveTo(cx-fw*.6,mY-2,cx-fw*cheek+1,bt);g.closePath();g.fillStyle=C(hair,.75);g.fill();
+    g.save();g.clip();const bg=g.createLinearGradient(cx-fw,0,cx+fw,0);bg.addColorStop(0,'rgba(255,240,210,.15)');bg.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=bg;g.fillRect(0,0,128,128);strands(260,cx-fw,cx+fw,bt,chin+6,C(hair,.4,.7),5,.5,.1);strands(90,cx-fw,cx,bt,chin+4,C(hair,1.7,.25),4,.5);g.restore();
+    g.strokeStyle='rgba(20,8,4,.8)';g.lineWidth=1;P();g.moveTo(cx-mW*.7,mY+.6);g.quadraticCurveTo(cx,mY+1,cx+mW*.7,mY+.6);g.stroke()}
+  if(R()<.28&&!L.beard&&!grin){const x=cx+mW*.5;g.strokeStyle='rgba(15,10,5,.8)';g.lineWidth=2.4;P();g.moveTo(x,mY+.5);g.lineTo(x+13,mY+3.5);g.stroke();g.strokeStyle='#ddd6c4';g.lineWidth=1.6;P();g.moveTo(x,mY+.5);g.lineTo(x+13,mY+3.5);g.stroke();g.strokeStyle='#a89060';P();g.moveTo(x,mY+.5);g.lineTo(x+3,mY+1.2);g.stroke();blob(x+13.5,mY+3.6,2.5,'rgba(230,110,40,.9)');
+    g.strokeStyle='rgba(210,210,200,.22)';g.lineWidth=1.6;P();g.moveTo(x+14,mY+2);g.bezierCurveTo(x+22,mY-10,x+8,mY-22,x+20,mY-38);g.stroke()}
+  // glasses
+  if(L.glasses){const sq=L.glasses==='square',dk=L.glasses==='shades';[-1,1].forEach(sd=>{const x=cx+sd*ed;P();if(sq)g.rect(x-6.5,eyY-4.5,13,9);else g.ellipse(x,eyY,6.6,5.6,0,0,Math.PI*2);g.fillStyle=dk?'rgba(14,14,12,.92)':'rgba(210,225,215,.08)';g.fill();g.strokeStyle='rgba(20,16,10,.95)';g.lineWidth=1.3;g.stroke();
+    g.strokeStyle='rgba(255,255,240,'+(dk?.35:.4)+')';g.lineWidth=.8;P();g.moveTo(x-3.5,eyY-3);g.lineTo(x-.5,eyY-4.3);g.stroke()});P();g.moveTo(cx-ed+6.5,eyY-1);g.quadraticCurveTo(cx,eyY-2.5,cx+ed-6.5,eyY-1);g.strokeStyle='rgba(20,16,10,.95)';g.lineWidth=1.3;g.stroke();
+    [-1,1].forEach(sd=>{P();g.moveTo(cx+sd*(ed+6.5),eyY-1);g.lineTo(cx+sd*(fw+1),eyY+1);g.stroke()})}
+  // hair on top / hats
+  const hc=L.hc?mute(L.hc,.4):C(coat,.6);
+  const hairTop=th=>{const hp=()=>{P();g.moveTo(cx-fw*cheek-1,eyY-2);g.bezierCurveTo(cx-fw*1.15,top-th,cx+fw*1.15,top-th,cx+fw*cheek+1,eyY-2);g.quadraticCurveTo(cx+fw*.95,top+14,cx+fw*.35,top+12+R()*3);g.quadraticCurveTo(cx-fw*.2,top+16,cx-fw*.7,top+13);g.quadraticCurveTo(cx-fw*1.02,top+16,cx-fw*cheek-1,eyY-2);g.closePath()};
+    hp();g.fillStyle=hair;g.fill();g.save();hp();g.clip();const hg=g.createLinearGradient(cx-fw,top-th,cx+fw,eyY);hg.addColorStop(0,'rgba(255,240,210,.25)');hg.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=hg;g.fillRect(0,0,128,128);
+    strands(140,cx-fw*1.1,cx+fw*1.1,top-th,top+8,C(hair,.45,.6),7,.5,.3);strands(50,cx-fw,cx+fw*.2,top-th,top+4,C(hair,1.8,.28),6,.5,.3);g.restore()};
+  if(hat==='none'||hat==='mohawk'){
+    if(hat==='mohawk'){g.fillStyle=mute(L.hair||'#6ac04a',.3);for(let i=0;i<9;i++){P();const x=cx-6+i*1.5;g.moveTo(x-1.5,top+5);g.lineTo(x+1,top-14-R()*6);g.lineTo(x+2.5,top+5);g.fill()}}
+    else if(hs==='bald'){blob(cx-fw*.3,top+7,9,'rgba(255,245,220,.35)');g.fillStyle='rgba(0,0,0,0)'}
+    else{hairTop(hs==='buzz'||hs==='crop'?4:['wild','perm','beehive'].includes(hs)?14:hs==='slick'?6:me?11:9);
+      if(hs==='bun'||hs==='beehive'||hs==='topknot'){E(cx,top-(hs==='beehive'?8:3),8,7,hair);strands(30,cx-8,cx+8,top-10,top+2,C(hair,.5,.6),4,.5,.4)}
+      if(hs==='slick')blob(cx-6,top+2,7,'rgba(255,250,230,.3)')}}
+  else if(veil){const vp=()=>{P();g.moveTo(cx-fw-6,chin+2);g.bezierCurveTo(cx-fw-12,top-14,cx+fw+12,top-14,cx+fw+6,chin+2);g.quadraticCurveTo(cx+fw*.9,eyY-4,cx,top+9);g.quadraticCurveTo(cx-fw*.9,eyY-4,cx-fw-6,chin+2);g.closePath()};
+    vp();g.fillStyle=hat==='veil'?'#1a1a18':hc;g.fill();g.save();vp();g.clip();const vg2=g.createLinearGradient(cx-fw,0,cx+fw,0);vg2.addColorStop(0,'rgba(255,240,210,.2)');vg2.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg2;g.fillRect(0,0,128,128);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.7;for(let i=0;i<10;i++){P();const x=cx-fw-8+i*(fw*2+16)/10;g.moveTo(x,top-10);g.quadraticCurveTo(x+3,eyY,x-1,chin);g.stroke()}g.restore()}
+  else{const tall=['top','cook','helm','papakha','furhat','ushanka'].includes(hat),fur=['ushanka','furhat','papakha'].includes(hat),brim=['cap','flat','peaked','bucket','fedora','sailor','souwester','hardhat','top','pilotka','moto'].includes(hat);
+    const hh=tall?22:hat==='hardhat'?16:12,col=hat==='hardhat'?'#b88a2a':hat==='cook'?'#d6d0bc':fur?'#4a3a28':hc;
+    if(['short','bob','long','perm','wild','pony'].includes(hs))hairTop(2);
+    const hp=()=>{P();g.moveTo(cx-fw-3,top+12);g.bezierCurveTo(cx-fw-1,top-hh,cx+fw+1,top-hh,cx+fw+3,top+12);g.closePath()};hp();g.fillStyle=col;g.fill();
+    g.save();hp();g.clip();const hg=g.createLinearGradient(cx-fw,0,cx+fw,0);hg.addColorStop(0,'rgba(255,240,210,.3)');hg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=hg;g.fillRect(0,0,128,128);
+    if(fur)strands(160,cx-fw-3,cx+fw+3,top-hh,top+12,'rgba(0,0,0,.35)',2,.6);else for(let i=0;i<300;i++){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(cx-fw+R()*fw*2,top-hh+R()*(hh+12),.8,.8)}g.restore();
+    hp();g.strokeStyle='rgba(15,10,5,.7)';g.lineWidth=1.2;g.stroke();
+    if(hat==='peaked'||hat==='pilotka')E(cx,top-1,2.8,2.8,'#9a3020');
+    if(brim){const ext=hat==='cap'||hat==='peaked'||hat==='flat'?16:8;P();g.moveTo(cx-fw-7,top+12);g.quadraticCurveTo(cx,top+8,cx+fw+ext,top+13);g.lineTo(cx+fw+ext-2,top+16);g.quadraticCurveTo(cx,top+13,cx-fw-7,top+15);g.closePath();g.fillStyle=C(col,.7);g.fill();g.strokeStyle='rgba(15,10,5,.7)';g.stroke();g.fillStyle='rgba(15,8,4,.5)';g.fillRect(cx-fw,top+15,fw*2,6)}
+    if(hat==='ushanka')[-1,1].forEach(sd=>{E(cx+sd*(fw+2),eyY+2,6,12,'#4a3a28',sd*.12);strands(30,cx+sd*(fw+2)-5,cx+sd*(fw+2)+5,eyY-8,eyY+12,'rgba(0,0,0,.35)',2,.6)})}
+  // grade
+  g.globalCompositeOperation='multiply';g.fillStyle='#d8d2b8';g.fillRect(0,0,128,128);g.globalCompositeOperation='source-over';
+  const vg=g.createRadialGradient(58,52,34,64,64,96);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(6,5,3,.6)');g.fillStyle=vg;g.fillRect(0,0,128,128);
+  g.setTransform(1,0,0,1,0,0)}
 function renderBack(){
   const s=S.sum||{notes:[],candy:0,under:0};const lim=S.own.books?8:4;
   $('night').innerHTML='<div class="hd">DAY '+S.day+' LEDGER <span>'+DOW[dow(S.day)]+'</span></div><div class="ledger"><div>Front books (lollies)<b>$'+s.candy+'</b>'+(s.under>Math.max(40,s.candy*lim)?'too small to explain your takings':'believable for a lolly shop')+'</div><div class="real">Real books<b>$'+(s.candy+s.under)+'</b>$'+s.under+' under the counter</div></div>'+
@@ -1451,29 +1745,32 @@ function renderBack(){
   $('spots').innerHTML=['shelf','boxes','freezer','comp','floor'].concat(S.emp?['shop2']:[]).map(k=>{const on=spotOn(k);return'<div class="spot'+(on?'':' off')+'"><span>'+SPOTS[k].n+(on?'':' (not built)')+'</span><span>'+(on?a[k]+' / '+SPOTS[k].cap+' · raids find '+Math.round(SPOTS[k].find*100)+'%':'')+'</span><div class="m"><i style="width:'+(on?a[k]/SPOTS[k].cap*100:0)+'%"></i></div></div>'}).join('');
   $('pendList').innerHTML=S.pend.length?S.pend.map(p=>'<div style="font-size:11px;margin-bottom:3px">'+p.q+' '+(p.k==='lol'?'lollies':PROD[p.k].n.toLowerCase())+' from '+esc(p.who)+' · '+(p.day>S.day+1?'day '+p.day:'by morning')+'</div>').join(''):'<div style="font-size:11px;color:#a8a18c">Nothing ordered. Use the burner phone to call suppliers.</div>';
   $('ups').innerHTML=Object.keys(UPS).map(k=>{const u=UPS[k],own=S.own[k],lock=u.wk&&week(S.day)<u.wk;return'<div class="offer"><div class="nm"><b>'+u.n+'</b><span>'+u.d+(lock?' · from week '+u.wk:'')+'</span></div><button class="buy'+(own?' done':'')+'" data-u="'+k+'" type="button"'+(own||lock||S.cash<u.cost?' disabled':'')+'>'+(own?'Built':'$'+u.cost)+'</button></div>'}).join('');
+  $('tree').innerHTML=Object.keys(TREE).map(b=>{const lv=S.tree[b]||0;return'<div><h4>'+TREE[b].n+'</h4>'+TREE[b].s.map((st,i)=>'<div class="tstep'+(i<lv?' own':i>lv?' lock':'')+'"><b>'+st[0]+'</b>'+st[1]+(i===lv?'<button type="button" data-tb="'+b+'"'+(S.cash<TCOST[i]?' disabled':'')+'>$'+TCOST[i]+'</button>':'')+'</div>').join('')+'</div>'}).join('');
+  $('tree').querySelectorAll('[data-tb]').forEach(x=>x.onclick=()=>{treeBuy(x.dataset.tb);render()});
   $('ups').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{upgrade(b.dataset.u);render()});
   $('empBtn').hidden=!S.emp;$('openBtn').disabled=!!e;$('openBtn').className='go'+(e?' grey':'');$('openBtn').textContent=e?'DEAL WITH THE NEWS FIRST':'OPEN DAY '+(S.day+1)}
 $('empBtn').onclick=()=>{$('emp').hidden=false;render()};$('empX').onclick=()=>{$('emp').hidden=true;render()};
 $('openBtn').onclick=()=>{if(openDay()){render();window.scrollTo&&window.scrollTo(0,0)}};
 function renderPhone(){
   const L=$('lcd'),Kp=$('keys'),c=S.call,day=dayTime();
-  if(!c){L.innerHTML='<h3>CONTACTS<span>'+money(S.cash)+' · '+(total()+pendN())+'/'+cap()+'</span></h3>'+Object.keys(SUP).map(id=>{const o=supOffer(id);
+  if(!c){const SL=supList(),CH=SL.find(id=>supOffer(id).avail);L.innerHTML='<h3>CONTACTS<span>'+money(S.cash)+' · '+(total()+pendN())+'/'+cap()+'</span></h3><div class="ptabs">'+['chop','imp','vape','lol'].map(k=>'<button type="button" data-pt="'+k+'" aria-pressed="'+(S.ptab===k)+'">'+(k==='lol'?'LOLLIES':PROD[k].n.toUpperCase())+' '+(k==='lol'?lolN():cnt(k))+'</button>').join('')+'</div>'+
+      (S.cart.length?'<div class="cart"><b>BASKET</b>'+S.cart.map(x=>'<p style="margin:2px 0">'+x.q+' '+(x.k==='lol'?'lollies':PROD[x.k].n.toLowerCase())+' from '+esc(SUP[x.id].n)+'</p>').join('')+'<div class="q"><button type="button" id="phAll">ORDER ALL ~$'+cartCost()+'</button><button type="button" id="phClr">CLEAR</button></div></div>':'')+SL.map(id=>{const o=supOffer(id);
       const what=o.k==='lol'?'lollies':o.k==='any'?'a bit of everything':SUP[id].k==='pick'?'any product':PROD[o.k].n.toLowerCase();
       const eta=o.now?'right now':o.eta>=1440?Math.round(o.eta/1440)+' days':day?o.eta+' min':'by morning';
-      return'<button class="ct" type="button" data-c="'+id+'"'+(o.avail?'':' disabled')+'><b><span>'+esc(o.n)+(o.deal?'<i class="tag">DEAL</i>':'')+(S.stand[id]?'<i class="tag">DAILY</i>':'')+'</span><span>$'+o.unit.toFixed(2)+' each</span></b><span>'+what+' · '+eta+' · '+(o.risk?'+'+o.risk+' heat':'no heat')+' · '+o.mood+(o.loy>=3?' · '+(o.loy>=6?'\u2605\u2605':'\u2605'):'')+'</span>'+(o.avail?'':'<span>'+(o.quiet?'Not picking up':o.hung?'Hung up on you today':'No signal from this number today')+'</span>')+'</button>'}).join('')+
+      return'<button class="ct" type="button" data-c="'+id+'"'+(o.avail?'':' disabled')+'><b><span>'+esc(o.n)+(id===CH?'<i class="tag">CHEAPEST</i>':'')+(o.now?'<i class="tag">NOW</i>':'')+(o.deal?'<i class="tag">DEAL</i>':'')+(S.stand[id]?'<i class="tag">DAILY</i>':'')+'</span><span>$'+o.unit.toFixed(2)+' each</span></b><span>'+what+' · '+eta+' · '+(o.risk?'+'+o.risk+' heat':'no heat')+' · '+o.mood+(o.loy>=3?' · '+(o.loy>=6?'\u2605\u2605':'\u2605'):'')+'</span>'+(o.avail?'':'<span>'+(o.quiet?'Not picking up':o.hung?'Hung up on you today':'No signal from this number today')+'</span>')+'</button>'}).join('')+
       (S.last&&SUP[S.last.id]?'<button class="ct" type="button" id="phRe"><b><span>REORDER LAST</span><span>'+S.last.q+' '+(S.last.k==='lol'?'lollies':PROD[S.last.k].n.toLowerCase())+'</span></b><span>from '+esc(SUP[S.last.id].n)+'</span></button>':'')+
       '<p style="margin-top:6px">Sell 1 back to Kev:</p><div class="q">'+PK.map(k=>'<button type="button" data-sb="'+k+'"'+(cnt(k)?'':' disabled')+'>'+PROD[k].n+' $'+SELLB[k]+'</button>').join('')+'</div>'+
       (S.tab?'<p><b>On '+esc(SUP[S.tab.id].n)+'\u2019s tab: $'+S.tab.amt+'</b></p>':'')+(S.wish?'<p><b>'+esc(CBY[S.wish.id].name)+' wants '+PROD[S.wish.k].n.toLowerCase()+(S.wish.day===S.day?' today':' tomorrow')+'.</b></p>':'')+
       '<p style="margin-top:6px">'+(day?'Each call takes 10 minutes of shop time.':'Night orders arrive by morning.')+' DEAL: 25% off the biggest lot today. DAILY: a standing order that arrives each morning. Stars mean a loyal supplier.</p>';
     Kp.innerHTML='<button class="end" type="button" id="phX">CLOSE</button><button type="button" id="phT" disabled>'+(day?hhmm(S.min):'NIGHT')+'</button>';
-    L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{dial(b.dataset.c);render()});L.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{sellBack(b.dataset.sb);render()});if($('phRe'))$('phRe').onclick=()=>{const r=reorder();if(r&&r!=='ok'&&S.call)S.call.msg=r==='room'?'No room for that many.':r==='poor'?'Not enough cash.':'';render()};$('phX').onclick=()=>{$('ph').hidden=true;S.call=null;render()};return}
+    L.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{dial(b.dataset.c);if(S.call&&SUP[S.call.id].k==='pick'&&PK.includes(S.ptab)){setK(S.ptab);fillQ(1)}render()});L.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{S.ptab=b.dataset.pt;save();render()});if($('phAll'))$('phAll').onclick=()=>{orderAll();render()};if($('phClr'))$('phClr').onclick=()=>{S.cart=[];save();render()};L.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{sellBack(b.dataset.sb);render()});if($('phRe'))$('phRe').onclick=()=>{const r=reorder();if(r&&r!=='ok'&&S.call)S.call.msg=r==='room'?'No room for that many.':r==='poor'?'Not enough cash.':'';render()};$('phX').onclick=()=>{$('ph').hidden=true;S.call=null;render()};return}
   const s=SUP[c.id],o=supOffer(c.id),room=roomLeft(),fits=o.k==='lol'||c.q<=room,big=Math.max(...o.lots);
   L.innerHTML='<h3>'+esc(s.n.toUpperCase())+'<span>'+o.mood+'</span></h3><p>'+esc(s.note)+'.</p>'+(o.k==='any'?'<p>Today it\u2019s '+PROD[S.px.mysteryK].n.toLowerCase()+'.</p>':'')+(s.k==='pick'?'<div class="q">'+PK.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(o.k===k)+'">'+PROD[k].n+' ('+cnt(k)+')</button>').join('')+'</div>':'')+(o.deal?'<p><b>Deal of the day: 25% off a lot of '+big+'.</b></p>':'')+(c.msg?'<p><b>'+esc(c.msg)+'</b></p>':'')+
-    '<div class="q">'+o.lots.map(q=>'<button type="button" data-q="'+q+'" aria-pressed="'+(c.q===q)+'"'+(o.k!=='lol'&&q>room?' disabled':'')+'>'+q+'</button>').join('')+'</div>'+
+    '<div class="q"><button type="button" data-sp="-1">\u2212</button>'+o.lots.map(q=>'<button type="button" data-q="'+q+'" aria-pressed="'+(c.q===q)+'"'+(o.k!=='lol'&&q>room?' disabled':'')+'>'+q+'</button>').join('')+'<button type="button" data-sp="1">+</button><button type="button" data-fill="1">FILL</button></div>'+
     '<p>$'+c.unit.toFixed(2)+' each'+(c.q<=2&&SMALL.includes(c.id)?' +20% for a handful':'')+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(o.now?'right now'+(day?', costs '+s.trip+' min of shop time':''):s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
     (o.k!=='lol'&&room<o.lots[0]?'<p><b>No room to hide more ('+total()+' hidden, '+pendN()+' on the way). Sell some first, or build a stash in the back room.</b></p>':'')+(S.cash<cost()?(S.cash+tabRoom(c.id)>=cost()?'<p><b>Short on cash: $'+(cost()-S.cash)+' goes on their tab.</b></p>':'<p><b>Not enough cash.</b></p>'):'');
-  Kp.innerHTML='<button type="button" id="phH"'+(c.hag?' disabled':'')+'>HAGGLE</button><button type="button" id="phR"'+(s.days||!day||o.now?' disabled':'')+'>'+(c.rush?'NO RUSH':'RUSH IT')+'</button><button class="end" type="button" id="phE">HANG UP</button><button class="call" type="button" id="phO"'+(S.cash+tabRoom(c.id)<cost()||!fits?' disabled':'')+'>'+(o.now?'BUY $':'ORDER $')+cost()+'</button>'+(STANDABLE.includes(c.id)?'<button type="button" id="phS" style="grid-column:1/3" aria-pressed="'+!!S.stand[c.id]+'">'+(S.stand[c.id]?'STOP DAILY ORDER ('+S.stand[c.id].q+')':'ORDER THIS EVERY MORNING')+'</button>':'');
-  L.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQty(+b.dataset.q);render()});L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{setK(b.dataset.k);render()});if($('phS'))$('phS').onclick=()=>{setStand(c.id,!S.stand[c.id]);render()};
+  Kp.innerHTML='<button type="button" id="phH"'+(c.hag?' disabled':'')+'>HAGGLE</button><button type="button" id="phR"'+(s.days||!day||o.now?' disabled':'')+'>'+(c.rush?'NO RUSH':'RUSH IT')+'</button><button class="end" type="button" id="phE">HANG UP</button><button type="button" id="phB"'+(!fits?' disabled':'')+'>+ BASKET</button><button class="call" type="button" id="phO"'+(S.cash+tabRoom(c.id)<cost()||!fits?' disabled':'')+'>'+(o.now?'BUY $':'ORDER $')+cost()+'</button>'+(STANDABLE.includes(c.id)?'<button type="button" id="phS" style="grid-column:1/3" aria-pressed="'+!!S.stand[c.id]+'">'+(S.stand[c.id]?'STOP DAILY ORDER ('+S.stand[c.id].q+')':'ORDER THIS EVERY MORNING')+'</button>':'');
+  L.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQty(+b.dataset.q);render()});L.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const l=o.lots,i=Math.max(0,Math.min(l.length-1,l.indexOf(c.q)+(+b.dataset.sp)));setQty(l[i]);render()});L.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{fillQ();render()});if($('phB'))$('phB').onclick=()=>{addCart();render()};L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{setK(b.dataset.k);render()});if($('phS'))$('phS').onclick=()=>{setStand(c.id,!S.stand[c.id]);render()};
   $('phH').onclick=()=>{haggle();render()};$('phR').onclick=()=>{if(S.call){S.call.rush=S.call.rush?0:1;save()}render()};$('phE').onclick=()=>{S.call=null;save();render()};$('phO').onclick=()=>{order();render()}}
 $('phoneBtn').onclick=$('rsBtn').onclick=()=>{phoneOpen();$('ph').hidden=false;render()};
 $('ph').onclick=e=>{if(e.target===$('ph')){$('ph').hidden=true;S.call=null;render()}};
