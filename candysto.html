@@ -114,15 +114,16 @@ h1 em{font-style:normal;color:#d68aa0}
 .stash button{min-height:54px;background:#3a382f;border:1px solid #57534a;border-bottom:3px solid #16150f;padding:4px;font-weight:600;font-size:11px;line-height:1.25}
 .stash button span{display:block;font-weight:400;font-size:9.5px;color:#a8a18c}
 .stash button:active:not(:disabled){transform:translateY(2px)}.stash button:disabled{opacity:.4}
-.ov{position:fixed;inset:0;background:rgba(11,10,8,.88);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20;overflow:auto}
-.card{max-width:400px;width:100%;background:#23221c;border:1px solid #57534a;padding:14px;box-shadow:6px 6px 0 #0b0a08;max-height:100%;overflow:auto}
+.ov{position:fixed;inset:0;background:rgba(11,10,8,.88);display:flex;align-items:flex-start;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:20;overflow:auto;overscroll-behavior:contain}.ov>*{margin:auto}
+.card{max-width:400px;width:100%;background:#23221c;border:1px solid #57534a;padding:14px;box-shadow:6px 6px 0 #0b0a08;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto}
+.card>.go:last-child,.empc #empX{position:sticky;bottom:-14px;box-shadow:0 -10px 12px #23221c}
 .card h2{margin:0 0 8px;font:700 20px Oswald,Impact,sans-serif;letter-spacing:2px}
 .card p,.card li{font-size:11.5px}.card ul{padding-left:16px;margin:6px 0 12px}
 .nb h4{margin:8px 0 2px;font:700 13px Oswald,Impact,sans-serif;letter-spacing:1px;color:#e8b13a}.nb p{margin:0;font-size:10.5px;color:#a8a18c}
 .nb ul{margin:3px 0 0;padding-left:15px}.nb li{font-size:11px}
-.phone{width:100%;max-width:330px;background:linear-gradient(#3e3d38,#2a2925);border:2px solid #0b0a08;border-radius:26px 26px 34px 34px;padding:16px 14px 18px;box-shadow:6px 6px 0 #0b0a08,inset 0 2px 0 #57564f}
-.phone .ear{width:60px;height:5px;background:#16150f;border-radius:3px;margin:0 auto 10px}
-.lcd{background:#a9bb7d;color:#1e2814;border:3px solid #16150f;border-radius:4px;padding:8px;min-height:250px;max-height:58vh;overflow:auto;font-size:11px;box-shadow:inset 0 0 12px rgba(30,40,20,.45)}
+.phone{display:flex;flex-direction:column;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);width:100%;max-width:330px;background:linear-gradient(#3e3d38,#2a2925);border:2px solid #0b0a08;border-radius:26px 26px 34px 34px;padding:12px 12px 14px;box-shadow:6px 6px 0 #0b0a08,inset 0 2px 0 #57564f}
+.phone .ear{flex:none;width:60px;height:5px;background:#16150f;border-radius:3px;margin:0 auto 8px}
+.lcd{background:#a9bb7d;color:#1e2814;border:3px solid #16150f;border-radius:4px;padding:8px;flex:1 1 auto;min-height:140px;overflow:auto;overscroll-behavior:contain;font-size:11px;box-shadow:inset 0 0 12px rgba(30,40,20,.45)}
 .lcd h3{margin:0 0 6px;font:700 13px Oswald,Impact,sans-serif;letter-spacing:2px;display:flex;justify-content:space-between;gap:6px}
 .lcd h3 span{font:400 10px "IBM Plex Mono",monospace;letter-spacing:0}
 .ct{display:block;width:100%;text-align:left;border-bottom:1px dashed #5d6e44;padding:6px 2px;color:inherit}
@@ -131,8 +132,8 @@ h1 em{font-style:normal;color:#d68aa0}
 .lcd p{margin:0 0 6px}.lcd .q{display:flex;gap:5px;margin:6px 0;flex-wrap:wrap}
 .lcd .q button{flex:1;min-height:34px;border:2px solid #1e2814;font-weight:600;background:#b9cb8d}.lcd .q button[aria-pressed=true]{background:#1e2814;color:#a9bb7d}
 .lcd .q button:disabled{opacity:.4}
-.keys{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
-.keys button{min-height:44px;background:#57564f;border:1px solid #0b0a08;border-radius:12px;font-weight:600;font-size:11.5px;color:#e4ddc8;box-shadow:0 3px 0 #16150f}
+.keys{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.keys button{min-height:42px;background:#57564f;border:1px solid #0b0a08;border-radius:12px;font-weight:600;font-size:11.5px;color:#e4ddc8;box-shadow:0 3px 0 #16150f}
 .keys button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #16150f}.keys button:disabled{opacity:.4}
 .keys .call{background:#4f7a3a}.keys .end{background:#8a3a2a}
 .empc{max-width:460px}.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:8px}.tabs button{min-height:36px;background:#2c2a22;border:1px solid #3a382f;font-size:10px;font-weight:600;letter-spacing:1px}.tabs button[aria-pressed=true]{background:#e8b13a;color:#16150f}
@@ -649,19 +650,20 @@ function prices(){ // daily moving prices and moods
   PK.forEach(k=>S.sell[k]=+((.92+rnd()*.18)*(S.mods.spike===k?1.15:1)).toFixed(2))}
 function supOffer(id){const s=SUP[id],rec=supRec(id),loy=rec.loy||0;const k=id==='mystery'?S.px.mysteryK:s.k==='pick'?((S.call&&S.call.id===id&&S.call.k)||'chop'):s.k;
   const unit=(S.px[id]||s.base)*(loy>=6?.9:loy>=3?.95:1);
-  const lots=s.lots.concat(loy>=6&&id!=='coop'?[s.lots[s.lots.length-1]*2]:[]);
+  const lots=(SMALL.includes(id)?[1,2]:[]).concat(s.lots).concat(loy>=6&&id!=='coop'?[s.lots[s.lots.length-1]*2]:[]);
   const avail=!S.quiet[id]&&!(id==='mystery'&&!S.px.mysteryOn)&&!rec.hung;
   return{id,n:s.n,k,unit,lots,deal:S.px.deal===id,now:s.eta===0,eta:s.days?s.days*1440:s.eta,risk:s.risk,mood:MOODS[rec.mood],loy,avail,note:s.note,quiet:!!S.quiet[id],hung:!!rec.hung}}
+const SMALL=['vinnie','dmitri','kev','cc','mate','mystery'],smallX=q=>q<=2?1.2:1;
 const dayTime=()=>S.phase==='shop'&&!S.raid;
 const roomLeft=()=>cap()-total()-pendN()+lockFree();
-function bestQ(o){const f=o.lots.filter(q=>o.k==='lol'||q<=roomLeft());return f.length?f[Math.min(1,f.length-1)]:o.lots[0]}
+function bestQ(o){const f=o.lots.filter(q=>q>2).filter(q=>o.k==='lol'||q<=roomLeft());return f.length?f[Math.min(1,f.length-1)]:o.lots[0]}
 function phoneOpen(){prices();S.call=null;save()}
 function dial(id){if(S.phase==='over'||S.raid||!SUP[id])return false;const o=supOffer(id);if(!o.avail)return false;if(dayTime())S.min+=10;
   const k0=SUP[id].k==='pick'?PK.slice().sort((a,b)=>cnt(a)-cnt(b))[0]:null;
   S.call={id,k:k0,q:bestQ(Object.assign({},o,{k:k0||o.k})),unit:o.unit,hag:0,rush:0,msg:id==='mystery'&&S.px.sting&&rnd()<.6?'The voice sounds like it\u2019s reading from a script.':''};save();return true}
 function setK(k){if(S.call&&SUP[S.call.id].k==='pick'&&PK.includes(k)){S.call.k=k;save()}}
 function setStand(id,on){if(!STANDABLE.includes(id))return false;if(on&&S.call&&S.call.id===id){const o=supOffer(id);S.stand[id]={q:S.call.q,k:o.k}}else delete S.stand[id];save();return true}
-function standing(){const out=[];Object.keys(S.stand).forEach(id=>{const st=S.stand[id],s=SUP[id];if(!s)return;const o=supOffer(id),c=Math.round(o.unit*st.q*(o.deal&&st.q===Math.max(...o.lots)?.75:1));
+function standing(){const out=[];Object.keys(S.stand).forEach(id=>{const st=S.stand[id],s=SUP[id];if(!s)return;const o=supOffer(id),c=Math.round(o.unit*st.q*smallX(st.q)*(o.deal&&st.q===Math.max(...o.lots)?.75:1));
     if(!o.avail){out.push(['Standing order: '+s.n+' isn\u2019t answering today','y']);return}if(S.cash<c){out.push(['Standing order from '+s.n+' skipped: not enough cash','r']);return}if(st.k!=='lol'&&st.q>roomLeft()){out.push(['Standing order from '+s.n+' skipped: no room to hide it','r']);return}
     S.cash-=c;addHeat(o.risk);S.pend.push({k:st.k,q:st.q,day:S.day+(s.days||0),min:0,who:s.n,sup:id,seize:s.seize?(S.emp&&S.emp.docker?.05:s.seize):0,short:s.short||0,dud:s.dud||0});out.push(['Standing order: '+st.q+' '+(st.k==='lol'?'lollies':PROD[st.k].n.toLowerCase())+' from '+s.n+', -$'+c,'y'])});return out}
 function setQty(q){if(S.call&&supOffer(S.call.id).lots.includes(q))S.call.q=q;save()}
@@ -670,7 +672,7 @@ function haggle(){const c=S.call;if(!c||c.hag)return null;const rec=supRec(c.id)
   if(rnd()<ch){c.unit=+(c.unit*.85).toFixed(2);c.msg='"Fine. For you." Price down 15%.';save();return'ok'}
   rec.mood=Math.max(0,rec.mood-1);if(rec.mood===0&&rnd()<.35){rec.hung=1;S.call=null;feed(SUP[c.id].n+' hung up on you.');save();return'hung'}
   c.msg='"Don\u2019t push it." No discount.';save();return'no'}
-function cost(){const c=S.call;if(!c)return 0;const o=supOffer(c.id);return Math.round(c.unit*c.q*(c.rush?1.25:1)*(o.deal&&c.q===Math.max(...o.lots)?.75:1))}
+function cost(){const c=S.call;if(!c)return 0;const o=supOffer(c.id);return Math.round(c.unit*c.q*smallX(c.q)*(c.rush?1.25:1)*(o.deal&&c.q===Math.max(...o.lots)?.75:1))}
 function order(){
   const c=S.call;if(!c)return null;const s=SUP[c.id],o=supOffer(c.id);const $$=cost();
   if(S.cash<$$)return'poor';if(o.k!=='lol'&&total()+pendN()+c.q>cap()+lockFree())return'room';
@@ -1183,7 +1185,7 @@ function renderPhone(){
   const s=SUP[c.id],o=supOffer(c.id),room=roomLeft(),fits=o.k==='lol'||c.q<=room,big=Math.max(...o.lots);
   L.innerHTML='<h3>'+esc(s.n.toUpperCase())+'<span>'+o.mood+'</span></h3><p>'+esc(s.note)+'.</p>'+(o.k==='any'?'<p>Today it\u2019s '+PROD[S.px.mysteryK].n.toLowerCase()+'.</p>':'')+(s.k==='pick'?'<div class="q">'+PK.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(o.k===k)+'">'+PROD[k].n+' ('+cnt(k)+')</button>').join('')+'</div>':'')+(o.deal?'<p><b>Deal of the day: 25% off a lot of '+big+'.</b></p>':'')+(c.msg?'<p><b>'+esc(c.msg)+'</b></p>':'')+
     '<div class="q">'+o.lots.map(q=>'<button type="button" data-q="'+q+'" aria-pressed="'+(c.q===q)+'"'+(o.k!=='lol'&&q>room?' disabled':'')+'>'+q+'</button>').join('')+'</div>'+
-    '<p>$'+c.unit.toFixed(2)+' each'+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(o.now?'right now'+(day?', costs '+s.trip+' min of shop time':''):s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
+    '<p>$'+c.unit.toFixed(2)+' each'+(c.q<=2&&SMALL.includes(c.id)?' +20% for a handful':'')+(c.rush?' +25% rush':'')+' = <b>$'+cost()+'</b></p><p>Arrives: '+(o.now?'right now'+(day?', costs '+s.trip+' min of shop time':''):s.days?'in '+s.days+' days':!day?'by morning':(c.rush?Math.round(o.eta/2):o.eta)+' min, through the back door')+(s.seize?' · '+Math.round(s.seize*100)+'% customs risk':'')+(s.short?' · may come short':'')+(s.dud?' · some duds':'')+'</p>'+
     (o.k!=='lol'&&room<o.lots[0]?'<p><b>No room to hide more ('+total()+' hidden, '+pendN()+' on the way). Sell some first, or build a stash in the back room.</b></p>':'')+(S.cash<cost()?'<p><b>Not enough cash.</b></p>':'');
   Kp.innerHTML='<button type="button" id="phH"'+(c.hag?' disabled':'')+'>HAGGLE</button><button type="button" id="phR"'+(s.days||!day||o.now?' disabled':'')+'>'+(c.rush?'NO RUSH':'RUSH IT')+'</button><button class="end" type="button" id="phE">HANG UP</button><button class="call" type="button" id="phO"'+(S.cash<cost()||!fits?' disabled':'')+'>'+(o.now?'BUY $':'ORDER $')+cost()+'</button>'+(STANDABLE.includes(c.id)?'<button type="button" id="phS" style="grid-column:1/3" aria-pressed="'+!!S.stand[c.id]+'">'+(S.stand[c.id]?'STOP DAILY ORDER ('+S.stand[c.id].q+')':'ORDER THIS EVERY MORNING')+'</button>':'');
   L.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{setQty(+b.dataset.q);render()});L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{setK(b.dataset.k);render()});if($('phS'))$('phS').onclick=()=>{setStand(c.id,!S.stand[c.id]);render()};
