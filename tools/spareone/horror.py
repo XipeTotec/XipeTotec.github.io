@@ -5,7 +5,8 @@ from gaunt import Fig,limb,RAMP,W,H,BY
 hx6=g.hexr
 RAMP['gore']=hx6('1a0507 4a1014 8c282a c65450 f0aaa0');RAMP['sick']=hx6('0a140a 1c3a1a 3e7434 7ab850 ccf492');RAMP['eye']=hx6('4a4238 948c7a cfc8b4 efe9d8 ffffff');RAMP['tooth']=hx6('3a2c1c 7c6c4c b8aa80 e0d6b0 fffae0');RAMP['violet']=hx6('0e0812 2a1838 52306a 8a5ca8 d0a8e8')
 RAMP['face']=hx6('2e1f20 5e4542 97736a c9a294 efd3c4')
-COL={'face','gore','sick','eye','tooth','violet'}
+RAMP['hide']=hx6('1c0f08 3c2212 6a3f20 9a6434 c99656');RAMP['felt']=hx6('241a10 4a3722 7a5c38 a8845a d2b284');RAMP['dust']=hx6('1a1510 32291f 544533 7a664c a08a6a');RAMP['clothr']=hx6('2a0808 5c1212 94221c c0402e e07858');RAMP['clothy']=hx6('30200a 664612 a67820 d0a43c efd07c')
+COL={'hide','felt','dust','clothr','clothy','face','gore','sick','eye','tooth','violet'}
 GORE=(190,60,58);SICK=(140,214,96);BONE=(224,214,178);INK=(8,8,10)
 MUT={'nurse':'arms','widow':'eyes','clerk':'belly','twinA':'half1','twinB':'half2','magnate':'eels','gran':'eggs','spy':'noface','postie':'tongue','butler':'headtray','conspir':'antenna,brain','swimmer':'gills,fishface','twitcher':'nest','chef':'claw','usher':'bigeye,beam','grave':'skull,roots','busker':'ribs','colonelw':'barn','tattoo':'inkeyes','inventor':'brain,bubbles','monk':'tentface,voideyes','dealer':'coateyes','drunk':'melt','exsmoker':'lungpet','snowman':'heldarm','painter':'neck','bouncer':'doorlit','florist':'bloom','judge':'worms','trumpet':'cheeks','teacher':'jar','tourist':'stack0,slip','kidnapped':'casemouth','sweeper':'spider','actress':'slip','barber':'hairy','plongeur':'hands','mystic':'palmeye','builder':'poles','mourner':'inktears','fencer':'swords','postcard':'spoon,weed','goalie':'holes9','lamplighter':'lure','hitman':'casetent','lotto':'belly','editor':'bar','dogless':'dogman','pilot':'propeller','santa2':'antlers,sackhands','philos':'twohead','cop':'eyes3'}
 NEW={}
@@ -23,6 +24,7 @@ b=src[i:j].replace("def build(sp,smoke,step):","def build(sp,smoke,step,M):",1)
 def rp(a,c):
     global b
     assert b.count(a)==1,a;b=b.replace(a,c)
+rp("f=Fig();f.acc=[]","f=Fig();f.acc=[];f.sp=sp;f.hatk=WHAT[id];f.gear=GEAR[id]")
 rp("    # legs\n","    before(f,M,X,step,ac,ln)\n    # legs\n")
 rp("    g.head(f,60,hy,cig=smoke,eye=(214,216,204) if not P('specs') else None)\n","    heads(f,M,smoke,P,ac)\n")
 rp("    if hair in('slick','short','buzz','bob','long','pony','bun'):\n","    if hair in('slick','short','buzz','bob','long','pony','bun') and not({'headtray','swarm','hands','flame'}&M):\n")
@@ -124,7 +126,60 @@ def heads(f,M,smoke,P,ac):
         for x in(52,62):ac([(x+i,34+j) for i in range(7) for j in range(7) if (i not in(0,6) or j not in(0,6))],INK);ac([(x+3,38)],(230,60,30))
         ac([(60,43),(59,44),(61,44),(59,45),(61,45)],INK);ac([(55+i,51+j) for i in range(0,11,2) for j in range(5)],INK);ac([(55+i,53) for i in range(11)],INK)
         if smoke:ac([(65+k,53+k//4) for k in range(9)],(226,220,204));ac([(74,55),(75,55)],(255,150,60))
+GOLDY=(232,184,72)
+def hat(f,k,ac,dx=0,dy=0):
+    q=lambda p,r,**a:f.part([(x+dx,y+dy) for x,y in p],r,**a);r={'tan':'felt','cavalry':'black'}.get(k,'black');b=.12 if r=='black' else 0;A=lambda p,c:ac([(x+dx,y+dy) for x,y in p],c)
+    band=lambda y,x0,x1,c:A([(x,y+j) for x in range(x0,x1) for j in(0,1)],c)
+    if k in('stetson','tan','cavalry'):
+        q([(46,31),(48,15),(53,9),(60,13),(67,9),(72,15),(75,31)],r,bias=b);q([(27,23),(34,28),(46,31),(75,31),(87,28),(94,23),(92,31),(80,37),(60,39),(41,37),(29,31)],r,bias=b+.1);band(28,48,74,GOLDY if k=='cavalry' else (150,36,28) if k=='stetson' else (74,40,20))
+        if k=='cavalry':A([(56+i,17+i//2) for i in range(10)]+[(65-i,17+i//2) for i in range(10)],GOLDY)
+    if k=='gaucho':q([(47,31),(49,18),(72,18),(74,31)],r,bias=b);q([(28,30),(93,30),(95,33),(88,36),(33,36),(26,33)],r,bias=b+.1);band(28,48,74,(190,180,150))
+    if k=='sombrero':q([(49,28),(54,8),(60,3),(66,8),(72,28)],'felt');q([(16,20),(22,29),(48,30),(73,30),(99,29),(105,20),(104,31),(86,39),(35,39),(18,31)],'felt',bias=.05);band(26,50,72,(170,40,30));A([(20+i*6,31+(1 if 3<i<11 else 0)) for i in range(14)],GOLDY)
+    if k=='derby':q([(48,31),(48,20),(54,13),(67,13),(73,20),(73,31)],r,bias=b);q([(39,27),(47,31),(74,31),(82,27),(81,32),(72,35),(49,35),(40,32)],r,bias=b+.1);band(28,48,74,(110,96,74))
+    if k=='bonnet':q([(43,60),(40,30),(46,16),(60,10),(75,16),(81,30),(78,60),(71,54),(72,34),(66,26),(54,26),(49,34),(50,54)],'dust',bias=.12);A([(60+i,62+abs(i)//3) for i in range(-9,10)],(150,36,28))
+    if k=='widowhat':q([(50,27),(52,15),(69,15),(71,27)],'black',bias=.12);q([(32,22),(48,27),(73,27),(90,20),(88,31),(66,34),(36,32)],'black',bias=.2);circ(f,[(74+dx,20+dy,4),(78+dx,24+dy,3)],'clothr')
+GEAR={};WHAT={}
+for l in open('west.txt'):
+    a=l.rstrip().split('|');WHAT[a[0]]=a[2];GEAR[a[0]]=set(a[3].split(','))
+def gear(f,g,X,s,ac,ln,sp):
+    pt=lambda p,r,**k:f.part([(X(x),y) for x,y in p],r,**k);body=sp.split('|')[1]
+    if 'duster' in g:
+        for sd in(-1,1):pt([(60+sd*7,64),(60+sd*17,63),(60+sd*26,74),(60+sd*20,112),(60+sd*31,202),(60+sd*12,204),(60+sd*13,112)],'dust',bias=.05)
+        pt([(46,64),(58,70),(48,84)],'dust',bias=.2);pt([(74,64),(62,70),(72,84)],'dust',bias=.1)
+    if 'vest' in g:
+        for sd in(-1,1):pt([(60+sd*3,96),(60+sd*12,66),(60+sd*20,68),(60+sd*19,126),(60+sd*4,132)],'hide',bias=-.05)
+        ac([(60,100+k*8) for k in range(4)],GOLDY)
+    if 'chaps' in g:
+        for sd in(-1,1):
+            pt([(60+sd*2,146),(60+sd*19,142),(60+sd*21,212),(60+sd*3,210)],'hide',bias=.02);ac([(X(60+sd*(22+k%2)),150+k*4+j) for k in range(15) for j in(0,1)],(120,76,40))
+    if 'poncho' in g:
+        pt([(44,61),(77,61),(94,92),(101,124),(80,138),(60,146),(40,138),(19,124),(27,92)],'clothr',bias=-.1)
+        for y0,c in((92,(214,180,110)),(96,(40,70,74)),(112,(214,180,110)),(116,(40,70,74)),(120,(214,180,110))):ac([(x,y0+(12-abs(x-60)*.3)+(x//3%2)*2+j) for x in range(26 if y0<100 else 24,95 if y0<100 else 97) for j in(0,1)],c)
+    if 'shawl' in g:pt([(45,60),(76,60),(90,80),(84,98),(60,122),(37,98),(31,80)],'clothr',bias=-.25);ac([(x,98+(24-abs(x-60)*1.0)*.95+j) for x in range(38,84,2) for j in range(4)],(170,60,44))
+    if 'bandol' in g:
+        for a in((44,70,80,126),(76,70,40,126)):
+            f.part([(a[0]-4,a[1]),(a[0]+4,a[1]-3),(a[2]+4,a[3]),(a[2]-4,a[3]+3)],'hide');n=11;ac([(a[0]+(a[2]-a[0])*k/n+i,a[1]+(a[3]-a[1])*k/n+j) for k in range(1,n) for i in(0,1) for j in(-1,0,1)],GOLDY)
+    if 'sleeve' in g:ac([(30+i,96+j) for i in range(9) for j in range(3)],(150,36,28))
+    if 'gunbelt' in g:
+        y=128;pt([(39,y-2),(60,y+4),(81,y-3),(82,y+4),(60,y+12),(39,y+5)],'hide',bias=.12);ac([(X(x),y+1+(3 if 48<x<72 else 0)+j) for x in list(range(42,55,3))+list(range(67,80,3)) for j in(0,1,2)],GOLDY);ac([(57+i,y+4+j) for i in range(7) for j in range(5) if i in(0,6) or j in(0,4)],GOLDY)
+        pt([(76,y+3),(87,y+1),(88,y+20),(84,y+34),(78,y+33)],'hide',bias=.05);pt([(78,y+3),(80,y-7),(86,y-9),(88,y-4),(85,y+3)],'tooth',bias=-.1);ac([(X(82)+i,y+36) for i in(-1,0,1)],(120,76,40))
+    if 'rope' in g:
+        for r in(9,11,13):ac([(X(37)+r*.7*np.cos(a),138+r*np.sin(a)) for a in np.linspace(0,6.3,70)],(176,142,88))
+    if 'knife' in g:ln((X(42),124),(X(38),146),(190,200,206),3);ln((X(43),114),(X(42),123),(120,76,40),3)
+    if 'chain' in g:ac([(X(x),110+8*np.sin((x-48)/24*np.pi)+j) for x in range(48,73) for j in(0,1) if x%3],GOLDY);ac([(60,96),(60,104),(60,88)],GOLDY)
+    if 'star' in g:ac([(70+i,86+j) for i,j in((0,-5),(0,-4),(-1,-3),(0,-3),(1,-3),(-5,-1),(-4,-1),(-3,-1),(-2,-1),(-1,-1),(0,-1),(1,-1),(2,-1),(3,-1),(4,-1),(5,-1),(-1,-2),(0,-2),(1,-2),(-3,0),(-2,0),(-1,0),(0,0),(1,0),(2,0),(3,0),(-2,1),(-1,1),(0,1),(1,1),(2,1),(-3,2),(-2,2),(2,2),(3,2),(-3,3),(3,3))],GOLDY)
+    if 'kerch' in g or 'kerchy' in g:
+        r='clothr' if 'kerch' in g else 'clothy';f.part([(48,58),(73,58),(75,66),(67,72),(60,84),(54,72),(46,66)],r,bias=.05);ac([(54+k*4,65+(k%2)*4) for k in range(4)],(240,226,196))
+    if 'mask' in g:f.part([(49,42),(72,42),(72,54),(61,72),(49,54)],'clothr',bias=.1)
+    if 'cameo' in g:circ(f,[(60,68,3)],'tooth')
+    if 'noose' in g:
+        ln((48,62),(73,62),(190,158,100),3);ln((66,64),(68,100),(190,158,100),2);ac([(65+i,66+k*3) for k in range(5) for i in range(5)],(130,100,58))
+    if 'spurs' in g and body not in('gown','robe'):
+        for sd in(-1,1):x=60+sd*8+s*5*sd;ac([(x-8*1,216),(x-9,217),(x-7,217),(x-8,217),(x-8,218),(x-9,215),(x-7,215)]+[(x-6+i,214) for i in range(13)],GOLDY)
 def after(f,M,X,s,ac,ln,hx,hy,smoke):
+    gear(f,f.gear,X,s,ac,ln,f.sp)
+    if f.hatk!='-':hat(f,f.hatk,ac)
+    if 'feather' in f.gear:tentacle(f,68,24,16,-22,16,3.4,'clothr',.5,2)
     if 'eyes' in M:[eye(f,x,y,r,ac) for x,y,r in((52,38,3),(59,35,3),(67,38,3),(54,46,2),(63,44,3),(70,45,2),(58,52,2),(66,52,2),(61,29+4,2))]
     if 'eyes3' in M:[eye(f,x,y,3,ac) for x,y in((54,38),(61,37),(68,38))]
     if 'belly' in M:mouth(f,60,122,17,15,ac)
@@ -135,7 +190,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
     if 'eggs' in M:circ(f,[(50,108,7),(62,104,8),(73,110,7),(46,120,7),(58,119,8),(70,122,8),(52,132,7),(65,134,8),(76,132,6),(58,145,7),(70,146,6)],'sick',bias=-.1,n=3);[eye(f,x,y,2,ac,INK) for x,y in((62,104),(52,132),(70,122))]
     if 'tongue' in M:tentacle(f,60,51,26,62+s*3,46,4,'gore',.4,7);ac([(84,112+j) for j in range(5)],BONE)
     if 'headtray' in M:
-        addhead(f,hx-7,hy-46)
+        addhead(f,hx-7,hy-46);hat(f,'gaucho',ac,hx-67,hy-70)
     if 'antenna' in M:ln((66,16),(80,-2),(130,146,152));ac([(80,0),(81,1),(80,1),(79,1)],(230,60,30))
     if 'brain' in M:circ(f,[(53,22,5),(59,17,6),(66,18,6),(70,23,4),(62,23,6)],'gore',n=4,bias=.05);ac([(56,19),(57,20),(58,20),(60,22),(61,21),(63,19),(64,20),(66,22),(67,21)],(90,24,26));ln((50,27),(71,27),(224,150,140))
     if 'bubbles' in M:ac([(62+np.cos(a)*r+k,8+np.sin(a)*r) for k,r in((-8,2),(6,3),(12,1.5)) for a in np.linspace(0,6.2,12)],SICK)
@@ -286,9 +341,11 @@ def shade(f,smoke,seed):
             e&=~m&~acc
             for m2,_,r2 in f.L[i+1:]:e&=~m2
             o[e]=(6,5,7,255)
+    o[:,0]=0;o[:,-1]=0
     return cut(o,f,seed)
 def frame(id,sp,sm,M,step,i):
     a=(sp.split('|')+['1','1'])[:8]
+    if WHAT[id] !='-':a[2]='-'
     f=build('|'.join(a),sm,step,M);f.M=M;h=float(sp.split('|')[7]) if len(sp.split('|'))>7 else 1
     return em.height(shade(f,sm,i),h)
 if __name__=='__main__':
