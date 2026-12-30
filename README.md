@@ -23,10 +23,12 @@ Each page is a single self-contained HTML file (Wordl lives in its own folder as
 
 The site look ("Tide chart": Fraunces headings, Nunito Sans text) lives in `site.css` and `site.js`. Each page loads both first in `<head>`. `site.js` sets `data-colour` (mangrove or night) and `data-page` on `<html>` and keeps each game's own light/dark switch in step; `site.css` points each page's colour variables at the shared tokens. Meridian, Nightcliff Tides and NT Business Finder keep their own looks for now.
 
-The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto') each have a two-track soundtrack from `music/`, about ten minutes long, streamed by `music.js`. It starts off, loads only when the music button (`#mus`) is tapped, and keeps one on/off choice for all four in `localStorage` (`xp-music`). `data-tracks` on the script tag lists the files to play in order.
+The smoking games (Dragger, Tar Works, Pack Attack, Candy Sto', Spare One?) each have a two-track soundtrack from `music/`, about ten minutes long, streamed by `music.js`. It starts off, loads only when the music button (`#mus`) is tapped, and keeps one on/off choice for all of them in `localStorage` (`xp-music`). `data-tracks` on the script tag lists the files to play in order.
 
-`radio.html` is State Radio, a player for all eight tracks in `music/`. To add one, put the MP3 in `music/` and add a line to the list at the top of its script.
+`radio.html` is State Radio, a player for all nine tracks in `music/`. To add one, put the MP3 in `music/` and add a line to the list at the top of its script.
 
 The homepage footer shows a version number: the count of commits on `main`, stamped by the deploy workflow in place of `<!--version-->` in `index.html`.
+
+`spareone.html` is Spare One?, a first-person street game. Its people are drawn by a copy of the `person()` code in `candysto.html`, so new customers there don't appear in it by themselves.
 
 To add a new game, put its HTML file in the root and add a card for it in `index.html`.
