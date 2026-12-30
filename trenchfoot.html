@@ -212,9 +212,23 @@ const CARDS={
  watch:{n:'Overwatch',c:2,ty:'atk',v:4,u:6,t:'Next turn, everything within 16 m takes #.'},
  last:{n:'Last ditch',c:1,ty:'feet',v:10,u:14,t:'HP +#. Used up.',ex:1},
  drykit:{n:'Dry kit',c:1,cu:0,ty:'feet',v:0,u:0,t:'Every Wet Feet in your hand leaves your deck for good.'},
+ pistol:{n:'Trench pistol',c:0,ty:'atk',v:3,u:5,t:'# damage to the nearest thing within 6 m.'},
+ mg:{n:'Machine gun nest',c:2,ty:'atk',v:4,u:6,t:'# damage to each of the 3 nearest things in sight.'},
+ flame:{n:'Flamethrower',c:2,ty:'atk',v:6,u:9,t:'# damage to all within 5 m, and <em>Rust</em> them.'},
+ mortar:{n:'Mortar',c:2,ty:'atk',v:10,u:14,t:'# damage to the farthest thing in sight.'},
+ silver:{n:'Silver rounds',c:1,ty:'atk',v:6,u:9,t:'# damage to the nearest. Triple against monsters and the undead.'},
+ helmet:{n:'Brodie helmet',c:1,ty:'def',v:6,u:9,t:'Block # damage this turn. Morale +1.'},
+ smoke:{n:'Smoke screen',c:1,ty:'def',v:5,u:8,t:'Block #. Snipers and gunners lose their aim.'},
+ shore:{n:'Shore up',c:1,ty:'def',v:7,u:10,t:'Block #, filter +10%.'},
+ hack:{n:'Spoof signal',c:1,ty:'tech',v:2,u:3,t:'<em>Shock</em> the nearest thing for # turns.'},
+ recon:{n:'Periscope',c:0,ty:'tech',v:1,u:2,t:'Draw #. <em>Mark</em> the nearest thing.'},
+ battery:{n:'Spare cell',c:0,ty:'tech',v:2,u:3,t:'Charge +#. Used up.',ex:1},
+ morph:{n:'Morphine',c:1,ty:'feet',v:8,u:11,t:'HP +#, morale −1.'},
+ medic:{n:'Stretcher bearer',c:2,ty:'feet',v:3,u:5,t:'Heal every soldier #, HP +3.'},
+ grease:{n:'Whale oil',c:1,ty:'feet',v:2,u:3,t:'Feet +#, shake off 1 Wet Feet.'},
  wet:{n:'Wet feet',c:-1,ty:'wet',t:'While held, each step costs a Foot. Tap twice to shake off for 1 charge.'}
 };
-const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
+const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
 const RNAME={c:'Common',u:'Uncommon',r:'Rare'};
 function rewardPick(n,rareBoost){const out=[];let guard=0;while(out.length<n&&guard++<200){const r=R()*100,want=r<(rareBoost?45:8)?'r':r<(rareBoost?85:40)?'u':'c';const pool=Object.keys(RAR).filter(k=>RAR[k]===want&&!out.includes(k));if(pool.length)out.push(pick(pool));}return out;}
 const IMPLANTS={
@@ -228,7 +242,13 @@ const RELICS={
  socks:{n:'Wax socks',t:'Every third Wet Feet you would get is ignored.'},
  tags:{n:'Dog tags',t:'Losing a mate costs 1 morale, not 3.'},
  rosary:{n:'Rusted rosary',t:'Heal 2 Feet at every supply node.'},
- mascot:{n:'Mascot dog',t:'Morale never falls below 4.'}
+ mascot:{n:'Mascot dog',t:'Morale never falls below 4.'},
+ flask:{n:'Hip flask',t:'Every junction gives morale +1.'},
+ hobnail:{n:'Hobnail soles',t:'Deep mud adds 1 Wet Feet, not 2.'},
+ pouch:{n:'Ammo pouch',t:'Rifle shot deals 2 more damage.'},
+ canister:{n:'Spare canister',t:'Gas drains your filter half as fast.'},
+ photo:{n:'Faded photo',t:'Heal 4 HP at every supply node.'},
+ garlic:{n:'Garlic string',t:'Monsters and the undead deal 1 less damage.'}
 };
 const TH={
  drone:{n:'Hunter drone',hp:6,dmg:4,rng:6,spd:2,scrip:8,cls:'drone'},
@@ -240,6 +260,17 @@ const TH={
  hound:{n:'Steel hound',hp:5,dmg:3,rng:1,spd:3,scrip:9},
  sniper:{n:'Wire sniper',hp:6,dmg:5,rng:16,spd:1,scrip:12},
  crawler:{n:'Gas crawler',hp:8,spd:1,scrip:10},
+ gunner:{n:'Trench gunner',hp:10,dmg:2,rng:8,spd:1,hold:6,scrip:14,verb:'Sprays you',col:'#ffb020',gen:1},
+ mine:{n:'Creeping mine',hp:3,spd:1,scrip:6},
+ ghoul:{n:'Trench ghoul',hp:8,dmg:3,rng:1,spd:1,scrip:9,verb:'Claws you',col:'#b8d890',mon:1,gen:1},
+ wraith:{n:'Gas wraith',hp:5,dmg:2,rng:4,spd:2,scrip:10,verb:'Chills you',col:'#a8f0ff',mon:1,gen:1},
+ sentry:{n:'Sentry gun',hp:10,dmg:3,rng:10,spd:1,hold:8,scrip:12,verb:'Fires',col:'#5fe3d0',gen:1},
+ swarm:{n:'Scrap swarm',hp:4,dmg:2,rng:1,spd:3,scrip:7,verb:'Cuts you',col:'#5fe3d0',gen:1},
+ vamp:{n:'Pale officer',hp:10,dmg:3,rng:2,spd:2,scrip:12,verb:'Bites you',col:'#ff3b5a',mon:1,gen:1},
+ wolf:{n:'Trench wolf',hp:12,dmg:4,rng:1,spd:2,scrip:14,verb:'Mauls you',col:'#ffcf6a',mon:1,gen:1},
+ punk:{n:'Spike punk',hp:8,dmg:3,rng:2,spd:2,scrip:9,verb:'Swings at you',col:'#ff6ad5',gen:1},
+ buggy:{n:'War buggy',hp:12,dmg:4,rng:1,spd:4,scrip:13,verb:'Rams you',col:'#ff9a3a',gen:1},
+ horror:{n:'Trench horror',hp:20,dmg:5,rng:2,spd:1,scrip:30,verb:'Tears at you',col:'#c06aff',mon:1,gen:1},
  boss:{n:'Armoured walker',hp:40,dmg:5,rng:10,spd:1,block:1,scrip:60,cls:'boss'}
 };
 const SQUAD=[
@@ -271,6 +302,8 @@ const ROUTES={
  kennel:{n:'Kennels',t:'Where the steel hounds sleep.',good:'Hound kills pay double',bad:'Steel hounds'},
  nomans:{n:"No man's land",t:'Over the top, fast and exposed.',good:'Dry ground, +20 scrip',bad:'Snipers watch'},
  chapel:{n:'Ruined chapel',t:'A broken nave with a dry floor.',good:'HP +6, morale +1',bad:'Gas crawlers'},
+ rail:{n:'Light railway',t:'A trolley line runs along the parados.',good:'16 m free',bad:'Creeping mines'},
+ redoubt:{n:'Gun redoubt',t:'A strongpoint full of machine guns.',good:'Spoils every 2 kills',bad:'Trench gunners'},
  depot:{n:'Supply depot',t:'Quartermaster trades through a hatch.',good:'Filter full, Feet +2',bad:'Costs 15 scrip',cost:15}
 };
 function forkOpts(){if(Array.isArray(S.fork))return S.fork;return ['sap','bay','tunnel'];}
@@ -281,7 +314,14 @@ const EVENTS=[
  {k:'dog',t:'A thin dog follows you along the duckboards.',a:[['Let it stay','A mascot (or morale +2)'],['Shoo it off','Nothing happens']]},
  {k:'dugout',t:'An abandoned dugout. The door hangs open.',a:[['Search it','Half the time a relic, otherwise rats'],['Walk past','Nothing happens']]},
  {k:'raider',t:'A wounded raider begs for water.',a:[['Give water','Filter −10, morale +2'],['Leave him','Morale −1']]},
- {k:'drop',t:'A supply drone lies smashed in the mud.',a:[['Strip it','+15 scrip and upgrade a random card'],['Leave it','Nothing happens']]}
+ {k:'drop',t:'A supply drone lies smashed in the mud.',a:[['Strip it','+15 scrip and upgrade a random card'],['Leave it','Nothing happens']]},
+ {k:'chaplain',t:'A chaplain is holding a short service in a dugout.',a:[['Kneel a while','HP +5, morale +1'],['Keep walking','Nothing happens']]},
+ {k:'cache',t:'A sealed ammunition cache sits half under water.',a:[['Pry it open','+30 scrip, 2 Wet Feet'],['Leave it','Nothing happens']]},
+ {k:'gambler',t:'Two sappers play crown and anchor on an upturned crate.',a:[['Bet 15 scrip','Half the time win 40'],['Watch','Morale +1']]},
+ {k:'tinker',t:'A signaller is rewiring a dead drone.',a:[['Trade 10 scrip','Add a Spare cell card'],['Leave him to it','Nothing happens']]},
+ {k:'grave',t:'A fresh grave, and the soil is moving.',a:[['Dig','Half the time a relic, otherwise a ghoul'],['Back away','Nothing happens']]},
+ {k:'moon',t:'A full moon. Something howls in the wire.',a:[['Melt your crucifix into rounds','Add Silver rounds. Morale −1'],['Pray','Morale +1']]},
+ {k:'toll',t:'Spike punks have built a toll gate across the trench.',a:[['Pay 15 scrip','Pass safely'],['Push through','A spike punk attacks']]}
 ];
 const STEP=4,NODE=150,BOSS=1000,FORK=100,HANDMAX=7;
 
@@ -299,7 +339,7 @@ function newGame(seed,kit){
   const roster=SQUAD.concat(meta.medals>=6?[GAUNT]:[]);
   const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:4,max:4}));
   roster.forEach(s=>s.cards.forEach(k=>pack.push({k,o:s.id})));
-  S={dist:0,moves:0,turn:0,hp:30,maxHp:30,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
+  S={dist:0,moves:0,turn:0,hp:35,maxHp:35,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
      threats:[],block:0,dry:0,flare:0,gasLeft:0,water:0,seg:-1,held:false,jam:0,supp:0,filterHit:false,
      implants:[],job:null,offer:null,node:null,boss:false,nextNode:NODE,nextBoss:BOSS,log:['You climb down into the trench. It never ends.'],over:false,tid:0};
   migrate(S);
@@ -315,6 +355,8 @@ function migrate(s){
 }
 function log(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,4);}
 function tier(){return Math.floor(S.dist/500);}
+const ZONES=[{n:'The line',f:[],tint:0},{n:'Dead ground',f:['ghoul','wraith'],tint:'rgba(120,170,90,.10)',boss:'Bone engine'},{n:'Machine sector',f:['sentry','swarm'],tint:'rgba(60,200,190,.10)',boss:'Iron colossus'},{n:'Moonlit woods',f:['vamp','wolf'],tint:'rgba(150,40,80,.12)',boss:'The Blood Count'},{n:'Punk badlands',f:['punk','buggy'],tint:'rgba(255,120,60,.10)',boss:'Warlord rig'}];
+function zone(){return ZONES[Math.floor(S.dist/600)%ZONES.length];}
 function night(){return Math.floor(S.dist/200)%2===1;}
 function has(k){return S.implants.includes(k);}
 function rel(k){return S.relics.includes(k);}
@@ -351,10 +393,11 @@ function targets(range){return S.threats.filter(t=>t.hp>0&&t.pos<=range&&t.pos<=
 function hit(t,d){
   d+=has('eye')?2:0;if(t.rust>0)d+=2;if(t.mark){d*=2;t.mark=0;}
   t.hp-=d;EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d,dead:t.hp<=0});
+  if(t.hp<=0&&t.k==='ghoul'&&!t.rose&&R()<0.5){t.rose=1;t.hp=4;log('The ghoul gets back up.');return;}
   if(t.hp<=0){
     S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
     if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
-    if(t.k==='boss')S.spoils={cards:rewardPick(3,true),boss:1};else if(['drone','raider','hound','sniper','crawler'].includes(t.k)&&++S.kills%3===0&&!S.spoils)S.spoils={cards:rewardPick(3,false)};
+    if(t.k==='boss')S.spoils={cards:rewardPick(3,true),boss:1};else if(t.k!=='wire'&&t.k!=='rats'&&++S.kills%(S.route&&S.route.k==='redoubt'?2:3)===0&&!S.spoils)S.spoils={cards:rewardPick(3,false)};
     if(t.k==='boss'){S.boss=false;S.bosses++;morale(2);log('The walker falls. Command check passed.');giveRelic();}
     else if(t.k==='raider'&&R()<0.06)giveRelic();
   }
@@ -367,7 +410,7 @@ function spawn(k,pos){
 }
 function val(c){const d=CARDS[c.k];return c.u?d.u:d.v;}
 function cost(c){const d=CARDS[c.k];if(c.k==='wet')return 1;let x=c.u&&d.cu!==undefined?d.cu:d.c;if(S&&S.primed&&d.ty==='tech'&&c.k!=='over')x=0;return x;}
-const HEAL=new Set(['dress','last','ration','letter','tea']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
+const HEAL=new Set(['dress','last','ration','letter','tea','morph','medic']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
 function cardText(c){const d=CARDS[c.k];return d.t.replace(/#/g,val(c));}
 function busy(){return S.over||S.node||S.offer||S.event!=null||S.fork||S.spoils||S.deck;}
 function playable(i){const c=S.hand[i];if(!c||busy())return false;return cost(c)<=S.charge;}
@@ -377,7 +420,7 @@ function play(i){
   if(d.ty==='tech'&&c.k!=='over')S.primed=false;
   switch(c.k){
    case'wet':S.spent.push(c);log('You wring out your socks.');save();return true;
-   case'shot':t=targets(mate('gaunt')?24:16)[0];if(t)hit(t,v);else log('Nothing in range.');break;
+   case'shot':t=targets(mate('gaunt')?24:16)[0];if(t)hit(t,v+(rel('pouch')?2:0));else log('Nothing in range.');break;
    case'nade':t=targets(16)[0];if(t){const p=t.pos,r=mate('splice')?9:6;hit(t,v);S.threats.filter(x=>x.hp>0&&x.pos>p&&x.pos<=p+r).forEach(x=>hit(x,3));}else log('The grenade lands in empty mud.');break;
    case'bayo':t=targets(3)[0];if(t)hit(t,v+(t.pin?3:0));else log('Nothing close enough.');break;
    case'supp':targets(12).slice().forEach(x=>{x.pin=1;hit(x,v+(mate('brick')?1:0));});break;
@@ -394,6 +437,20 @@ function play(i){
    case'scope':{const ts=targets(99);if(ts.length)ts[ts.length-1].mark=1;draw(v);break;}
    case'stim':S.charge+=v;draw(1);S.hp-=2;break;
    case'sandbag':S.block+=v;break;
+   case'pistol':t=targets(6)[0];if(t)hit(t,v);else log('Nothing in range.');break;
+   case'mg':targets(99).slice(0,3).forEach(x=>hit(x,v));break;
+   case'flame':targets(5).slice().forEach(x=>{x.rust=Math.max(x.rust,3);hit(x,v);});break;
+   case'mortar':{const ts=targets(99);if(ts.length)hit(ts[ts.length-1],v);else log('Nothing in sight.');break;}
+   case'silver':t=targets(99)[0];if(t)hit(t,TH[t.k].mon?v*3:v);else log('Nothing in sight.');break;
+   case'helmet':S.block+=v;morale(1);break;
+   case'smoke':S.block+=v;S.threats.forEach(x=>{if(x.k==='sniper')x.ph=0;if(x.k==='gunner'||x.k==='sentry')x.stun=Math.max(x.stun,1);});break;
+   case'shore':S.block+=v;S.filter=Math.min(100,S.filter+10);break;
+   case'hack':t=targets(99)[0];if(t)t.stun=Math.max(t.stun,v);break;
+   case'recon':draw(v);t=targets(99)[0];if(t)t.mark=1;break;
+   case'battery':S.charge+=v;break;
+   case'morph':S.hp=Math.min(S.maxHp,S.hp+v);morale(-1);break;
+   case'medic':alive().forEach(x=>x.hp=Math.min(x.max,x.hp+v));S.hp=Math.min(S.maxHp,S.hp+3);break;
+   case'grease':{S.feet=Math.min(S.maxFeet,S.feet+v);const i=S.hand.findIndex(x=>x.k==='wet');if(i>=0)S.spent.push(S.hand.splice(i,1)[0]);break;}
    case'trap':S.trap=Math.max(S.trap,v);break;
    case'volley':targets(99).slice().forEach(x=>hit(x,v));break;
    case'watch':S.watch=v;break;
@@ -424,12 +481,13 @@ function step(){
   if(S.route){S.route.left--;if(S.route.left<=0){log('You come out of the '+ROUTES[S.route.k].n.toLowerCase()+'.');S.route=null;}}
   if(S.job){S.job.left--;if(S.job.k==='carry')S.job.done++;}
   segWater();
-  if(S.dist>=S.nextBoss){S.nextBoss+=BOSS;S.boss=true;spawn('boss',16);log('An armoured walker blocks the trench. Command check.');}
+  if(S.dist>=S.nextBoss){S.nextBoss+=BOSS;S.boss=true;const bt=spawn('boss',16),zn=zone();if((S.bosses||0)%2===1)bt.v2=1;if(zn.boss)bt.n=zn.boss;else if(bt.v2)bt.n='Siege crawler';bt.zc=ZONES.indexOf(zn);log(bt.n+' blocks the trench. Command check.');}
   else if(!S.boss&&R()<0.55)spawnRandom();
   endTurn();
   if(!S.over){
+    if(Math.floor(S.dist/600)!==Math.floor((S.dist-STEP)/600)){S.hp=Math.min(S.maxHp,S.hp+8);morale(1);log('You enter '+zone().n+'. A relief party patches you up: HP +8.');}
     if(S.dist>=S.nextNode){S.nextNode+=NODE;if(!S.boss)openNode();}
-    else if(S.dist>=S.nextFork){S.nextFork+=FORK;if(!S.boss&&!S.route){const ks=Object.keys(ROUTES);for(let i=ks.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}S.fork=ks.slice(0,3);if(rel('compass'))S.scrip+=5;}}
+    else if(S.dist>=S.nextFork){S.nextFork+=FORK;if(!S.boss&&!S.route){const ks=Object.keys(ROUTES);for(let i=ks.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}S.fork=ks.slice(0,3);if(rel('compass'))S.scrip+=5;if(rel('flask'))morale(1);}}
     else if(!S.boss&&!S.job&&R()<0.06)S.offer=pick(Object.keys(JOBS));
     else if(!S.boss&&R()<0.07)S.event=Math.floor(R()*EVENTS.length);
   }
@@ -447,7 +505,8 @@ function hold(){
 }
 function spawnRandom(){
   const tr=tier(),rt=S.route&&S.route.k;
-  const w=[['drone',rt==='tunnel'?0:3+tr],['raider',(rt==='bay'?6:2)+tr],['rats',rt==='sap'?4:2],['wire',2],['mud',rt==='sap'||rt==='crater'?5:(rt==='tunnel'||rt==='nomans'?0:2)],['gas',(rt==='tunnel'?5:1)+tr],['hound',rt==='kennel'?7:(S.dist>150?1+tr:0)],['sniper',rt==='nomans'?6:(S.dist>300?tr:0)],['crawler',rt==='chapel'?5:(S.dist>200?1:0)]];
+  const w=[['drone',rt==='tunnel'?0:3+tr],['raider',(rt==='bay'?6:2)+tr],['rats',rt==='sap'?4:2],['wire',2],['mud',rt==='sap'||rt==='crater'?5:(rt==='tunnel'||rt==='nomans'?0:2)],['gas',(rt==='tunnel'?5:1)+tr],['hound',rt==='kennel'?7:(S.dist>250?.5+tr:0)],['sniper',rt==='nomans'?6:(S.dist>300?tr:0)],['crawler',rt==='chapel'?5:(S.dist>200?1:0)],['gunner',rt==='redoubt'?6:(S.dist>500?.5:0)],['mine',rt==='rail'?6:(S.dist>300?.4:0)],['horror',S.dist>400?.2:0]];
+  for(const f of zone().f)w.push([f,1+tr/4]);
   let tot=w.reduce((a,b)=>a+b[1],0),r=R()*tot;for(const[k,v]of w){if((r-=v)<0){spawn(k,24+Math.floor(R()*6));return;}}
 }
 function intent(t){
@@ -455,8 +514,11 @@ function intent(t){
   if(t.pin)return 'Pinned: does nothing';
   if(t.k==='drone'){const np=Math.max(1,t.pos-2);return np<=t.rng?'Strikes you for '+t.dmg:'Closes to '+np+' m';}
   if(t.k==='raider'){const np=Math.max(0,t.pos-1);return np<=t.rng?'Slashes a soldier for '+t.dmg+' and bleeds you':'Advances to '+np+' m';}
+  if(t.k==='boss'&&t.v2){if(t.pos-1>t.rng)return 'Grinds closer';return ['Shells: '+t.dmg+' to you, 2 to a mate','Vents gas for 2 turns','Reloads and strips your block'][t.ph%3];}
   if(t.k==='boss'){if(t.pos-1>t.rng)return 'Lumbers closer';return [(t.charged?'Cannon: '+t.dmg*2:'Cannon: '+t.dmg)+' to you','Stomp: 2 Wet Feet and 2 to you','Charging: next cannon deals double'][t.ph%3];}
   if(t.k==='hound'){const np=Math.max(0,t.pos-3);return np<=t.rng?'Bites you for '+t.dmg:'Runs to '+np+' m';}
+  if(t.k==='mine'){const np=t.pos-1;return np<=0?'Explodes: HP −4, 1 Wet Feet':'Creeps to '+np+' m';}
+  if(TH[t.k].gen){const b=TH[t.k],np=Math.max(b.hold||0,t.pos-b.spd);return np<=t.rng?b.verb+' for '+t.dmg+(t.k==='wraith'?', morale −1':t.k==='vamp'?', heals 3':t.k==='buggy'?', then backs off':''):'Closes to '+np+' m';}
   if(t.k==='sniper')return t.ph%2?'Fires for '+t.dmg:'Takes aim';
   if(t.k==='crawler'){const np=Math.max(0,t.pos-1);return np<=2?'Bursts: filter −30, HP −3':'Crawls to '+np+' m';}
   if(t.k==='rats')return t.pos<=1?'Steals 5 scrip':'Scurrying in';
@@ -472,19 +534,27 @@ function endTurn(){
     if(t.k==='drone')t.pos=Math.max(1,t.pos-b.spd);
     else if(t.k==='hound'||t.k==='crawler')t.pos=Math.max(0,t.pos-b.spd);
     else if(t.k==='sniper')t.pos=Math.max(10,t.pos-b.spd);
+    else if(b.gen)t.pos=Math.max(b.hold||0,t.pos-(t.k==='wolf'&&night()?b.spd+1:b.spd));
+    else if(t.k==='mine')t.pos=Math.max(-1,t.pos-b.spd);
     else if(t.k==='raider'||t.k==='rats'||t.k==='boss')t.pos=Math.max(t.k==='rats'?-1:(t.k==='boss'?4:0),t.pos-b.spd);
     else if(b.block)t.pos=Math.max(0,t.pos);
     if(S.trap&&t.max&&t.hp>0&&t.pos<=4){const tv=S.trap;S.trap=0;log('Tripwire!');hit(t,tv);if(t.hp<=0)continue;}
     if(t.k==='rats'&&t.pos<=0){S.scrip=Math.max(0,S.scrip-5);log('Rats get into your kit. −5 scrip.');rm(t);continue;}
-    if(t.k==='mud'&&t.pos<=0){addWet(2);log('Deep mud. 2 Wet Feet in your pack.');rm(t);continue;}
+    if(t.k==='mud'&&t.pos<=0){addWet(rel('hobnail')?1:2);log('Deep mud. 2 Wet Feet in your pack.');rm(t);continue;}
     if(t.k==='gas'&&t.pos<=0){S.gasLeft=3;log('You walk into gas.');rm(t);continue;}
+    if(t.k==='mine'&&t.pos<=0&&!t.stun){const d=hurtFeet(4);addWet(1);log('A creeping mine goes off. HP −'+d+', 1 Wet Feet.');rm(t);continue;}
     if(t.k==='crawler'&&t.pos<=2&&!t.stun&&!t.pin){S.filter=Math.max(0,S.filter-30);const d=hurtFeet(3);EMIT('hit',{pos:t.pos,k:t.k,d:0,dead:1});log('The gas crawler bursts. Filter −30'+(d?', HP −'+d:'')+'.');rm(t);continue;}
     if(t.rust>0)t.rust--;
     if(!t.dmg||t.pos>t.rng)continue;
     if(t.stun>0){t.stun--;continue;}
     if(t.pin){t.pin=0;continue;}
     if(b.squad&&alive().length){const s=pick(alive());const bl=Math.min(S.block,t.dmg);S.block-=bl;const d=t.dmg-bl;s.hp-=d;if(d)EMIT('hurt',{d,mate:1});if(d){log(t.n+' hits '+s.n+' for '+d+'. You are bleeding.');S.bleed=Math.max(S.bleed,2);}if(s.hp<=0)loseSoldier(s);}
+    else if(b.gen){const d=hurtFeet(Math.max(0,t.dmg-(b.mon&&rel('garlic')?1:0)));if(d)log(t.n+' hits you. HP −'+d+'.');if(t.k==='wraith')morale(-1);if(t.k==='vamp'&&d)t.hp=Math.min(t.max,t.hp+3);if(t.k==='buggy'){t.pos+=6;}}
     else if(t.k==='sniper'){t.ph++;if(t.ph%2){log('A sniper takes aim.');}else{const d=hurtFeet(t.dmg);if(d)log('Sniper round. HP −'+d+'.');}}
+    else if(t.k==='boss'&&t.v2){const ph=t.ph%3;t.ph++;
+      if(ph===0){const d=hurtFeet(t.dmg);const m=alive();if(m.length){const sx=pick(m);sx.hp-=2;if(sx.hp<=0)loseSoldier(sx);}log('Shells land. HP −'+d+', a mate takes 2.');}
+      else if(ph===1){S.gasLeft=Math.max(S.gasLeft,2);log(t.n+' vents gas.');}
+      else{S.block=0;log(t.n+' reloads and tears your cover away.');}}
     else if(t.k==='boss'){const ph=t.ph%3;t.ph++;
       if(ph===0){const d=hurtFeet(t.charged?t.dmg*2:t.dmg);t.charged=0;if(d)log('The walker fires. HP −'+d+'.');}
       else if(ph===1){addWet(2);const d=hurtFeet(2);log('The walker stomps. 2 Wet Feet'+(d?', HP −'+d:'')+'.');}
@@ -493,7 +563,7 @@ function endTurn(){
   }
   S.threats=S.threats.filter(t=>t.pos>-2);
   if(S.bleed>0){S.bleed--;S.hp-=1;log('You bleed. HP −1.');}
-  if(S.gasLeft>0){S.gasLeft--;S.filter=Math.max(0,S.filter-(has('lung')?10:20));}
+  if(S.gasLeft>0){S.gasLeft--;S.filter=Math.max(0,S.filter-Math.round((has('lung')?10:20)*(rel('canister')?.5:1)));}
   if(S.filter<=0){S.hp-=2;S.filterHit=true;log('Your filter is empty. You choke.');}
   if(S.job){const j=JOBS[S.job.k];if(S.job.done>=j.need){S.scrip+=j.pay;morale(1);log('Job done. +'+j.pay+' scrip.');S.job=null;}else if(S.job.left<=0){log('The signal goes dead. Job lost.');S.job=null;}}
   if(S.feet<=0||S.hp<=0){if(rel('tin')&&!S.tinUsed){S.tinUsed=true;S.feet=Math.max(S.feet,3);S.hp=Math.max(S.hp,10);log('The lucky tin stops a splinter. You get up.');}else{die();return;}}
@@ -509,6 +579,7 @@ function chooseRoute(k){
   if(!S.fork||!ROUTES[k]||!forkOpts().includes(k))return false;const rc=ROUTES[k].cost||0;if(S.scrip<rc)return false;S.scrip-=rc;S.fork=null;S.route={k,left:10};
   if(k==='crater'){S.dist+=6;S.threats.forEach(t=>{t.pos-=6;if(TH[t.k].block||t.k==='drone')t.pos=Math.max(TH[t.k].block?0:1,t.pos);});S.threats=S.threats.filter(t=>t.pos>-2);S.scrip+=15;addWet(1);}
   if(k==='nomans'){S.water=0;S.scrip+=20;}
+  if(k==='rail'){S.dist+=16;S.threats.forEach(t=>{t.pos-=16;if(TH[t.k].block||t.k==='drone')t.pos=Math.max(TH[t.k].block?0:1,t.pos);});S.threats=S.threats.filter(t=>t.pos>-2);}
   if(k==='chapel'){S.hp=Math.min(S.maxHp||30,S.hp+6);morale(1);}
   if(k==='depot'){S.filter=100;S.feet=Math.min(S.maxFeet||10,S.feet+2);}
   if(k==='sap'){S.dist+=12;S.threats.forEach(t=>{t.pos-=12;if(TH[t.k].block||t.k==='drone')t.pos=Math.max(TH[t.k].block?0:1,t.pos);});S.threats=S.threats.filter(t=>t.pos>-2);segWater();}
@@ -525,10 +596,19 @@ function chooseEvent(a){
     else if(e.k==='dugout'){if(R()<0.5)giveRelic();else{S.scrip=Math.max(0,S.scrip-5);log('Rats! −5 scrip.');}}
     else if(e.k==='raider'){S.filter=Math.max(0,S.filter-10);morale(2);}
     else if(e.k==='drop'){S.scrip+=15;upgradeRandom();}
+    else if(e.k==='chaplain'){S.hp=Math.min(S.maxHp,S.hp+5);morale(1);}
+    else if(e.k==='cache'){S.scrip+=30;addWet(2);}
+    else if(e.k==='gambler'){if(S.scrip>=15){S.scrip-=15;if(R()<0.5){S.scrip+=40;log('You win 40.');}else log('You lose.');}}
+    else if(e.k==='tinker'){if(S.scrip>=10){S.scrip-=10;S.spent.push({k:'battery',o:'me'});}}
+    else if(e.k==='grave'){if(R()<0.5)giveRelic();else spawn('ghoul',3);}
+    else if(e.k==='moon'){S.spent.push({k:'silver',o:'me'});morale(-1);}
+    else if(e.k==='toll'){if(S.scrip>=15)S.scrip-=15;else spawn('punk',4);}
   }else{
     if(e.k==='letter')S.spent.push({k:'letter',o:'me'});
     else if(e.k==='deserter'){S.scrip+=25;morale(-1);}
     else if(e.k==='raider')morale(-1);
+    else if(e.k==='gambler'||e.k==='moon')morale(1);
+    else if(e.k==='toll')spawn('punk',4);
   }
   log(e.a[a][0]+'.');save();return true;
 }
@@ -536,7 +616,7 @@ function openNode(){
   const pool=rewardPick(3,false);
   const left=Object.keys(IMPLANTS).filter(k=>!has(k));
   S.node={cards:pool,picked:false,upg:false,rm:false,implant:S.implants.length<3&&left.length?pick(left):null};
-  morale(1);if(rel('rosary')){S.feet=Math.min(S.maxFeet,S.feet+2);S.hp=Math.min(S.maxHp,S.hp+4);}
+  morale(1);if(rel('photo'))S.hp=Math.min(S.maxHp,S.hp+4);if(rel('rosary')){S.feet=Math.min(S.maxFeet,S.feet+2);S.hp=Math.min(S.maxHp,S.hp+4);}
   log('Supply node. Mother Vell keeps the ration dugout.');
 }
 const PRICES={mask:10,socks:15,patch:15,implant:40,upgrade:20,remove:15,hpup:25,bag:30,drill:45,feetup:20};
@@ -604,14 +684,29 @@ function soldier(c,x,y,ph,nt){
   c.strokeStyle='rgba(95,227,208,.45)';c.lineWidth=1;c.beginPath();c.moveTo(x+12,y-74);c.lineTo(x+17,y-30);c.moveTo(x-6,y-95);c.lineTo(x+10,y-95);c.stroke();
   c.strokeStyle='rgba(255,46,136,.35)';c.beginPath();c.moveTo(x-15,y-30);c.lineTo(x-11,y-72);c.stroke();
 }
+function foe(c,t,x,y,tm){const k=t.k,cl=TH[k].col,b=Math.sin(tm/260+t.id);c.fillStyle='#07080a';
+  if(k==='ghoul'){c.save();c.translate(x,y);c.rotate(.12+b*.04);c.fillRect(-7,-34,6,34);c.fillRect(2,-34,6,30);c.fillStyle='#2a2e24';c.beginPath();c.moveTo(-12,-34);c.lineTo(-9,-66);c.lineTo(10,-66);c.lineTo(12,-34);c.fill();c.fillStyle='#3a4232';c.beginPath();c.arc(0,-74,8,0,7);c.fill();c.strokeStyle='#2a2e24';c.lineWidth=4;c.beginPath();c.moveTo(-8,-60);c.lineTo(-30,-58+b*3);c.stroke();c.fillStyle=cl;c.fillRect(-5,-76,3,2);c.fillRect(2,-76,3,2);c.restore();glow(c,x-2,y-75,12,'rgba(184,216,144,.8)',.4);}
+  else if(k==='wraith'){const yy=y-70+b*6;for(let i=0;i<6;i++){c.globalAlpha=.35-i*.04;c.fillStyle=cl;c.beginPath();c.ellipse(x+Math.sin(tm/300+i)*4,yy+i*9,16-i*1.5,10,0,0,7);c.fill();}c.globalAlpha=1;c.fillStyle='#0b1418';c.fillRect(x-6,yy-4,4,4);c.fillRect(x+2,yy-4,4,4);glow(c,x,yy+10,36,'rgba(168,240,255,.7)',.35);}
+  else if(k==='sentry'){c.fillStyle='#16181c';c.fillRect(x-14,y-10,28,10);c.fillRect(x-4,y-34,8,24);c.fillStyle=lin(c,0,y-50,0,y-30,['#3a3f47','#15181d']);rr(c,x-16,y-50,32,18,5);c.fill();c.fillStyle='#0a0b0c';c.fillRect(x-40,y-44,26,5);c.fillStyle=cl;c.fillRect(x-10,y-44,8,4);glow(c,x-6,y-42,14,'rgba(95,227,208,.9)',.6);}
+  else if(k==='swarm'){for(let i=0;i<6;i++){const sx=x-18+(i%3)*14+Math.sin(tm/80+i)*4,sy=y-30-Math.floor(i/3)*16+Math.cos(tm/90+i)*4;c.fillStyle='#2c3037';c.fillRect(sx-5,sy-2,10,4);c.fillStyle=cl;c.fillRect(sx-1,sy-1,2,2);}glow(c,x,y-38,28,'rgba(95,227,208,.6)',.25);}
+  else if(k==='vamp'){c.fillRect(x-7,y-36,6,36);c.fillRect(x+2,y-36,6,36);c.fillStyle='#120a0e';c.beginPath();c.moveTo(x-22,y-10+b*2);c.lineTo(x-10,y-72);c.lineTo(x+10,y-72);c.lineTo(x+22,y-10-b*2);c.closePath();c.fill();c.fillStyle='#5a0e1c';c.beginPath();c.moveTo(x-8,y-70);c.lineTo(x,y-40);c.lineTo(x+8,y-70);c.fill();c.fillStyle='#d8d4cc';c.beginPath();c.arc(x,y-80,7,0,7);c.fill();c.fillStyle='#0a0608';c.fillRect(x-8,y-90,16,5);c.fillStyle=cl;c.fillRect(x-4,y-81,2,2);c.fillRect(x+2,y-81,2,2);glow(c,x,y-80,12,'rgba(255,59,90,.8)',.45);}
+  else if(k==='wolf'){const yy=y-30;c.fillStyle='#1a1410';c.beginPath();c.ellipse(x,yy,24,13,-.15,0,7);c.fill();for(const lx of[-16,-6,8,18])c.fillRect(x+lx,yy+6,5,22+((lx>0)?b:-b)*2);c.beginPath();c.moveTo(x-20,yy-6);c.lineTo(x-40,yy-14);c.lineTo(x-36,yy+2);c.lineTo(x-20,yy+6);c.fill();c.beginPath();c.moveTo(x-28,yy-12);c.lineTo(x-24,yy-24);c.lineTo(x-20,yy-10);c.fill();c.fillStyle=cl;c.fillRect(x-34,yy-9,4,2);glow(c,x-32,yy-8,14,'rgba(255,207,106,.9)',.6);}
+  else if(k==='punk'){c.fillRect(x-8,y-34,7,34);c.fillRect(x+2,y-34,7,34);c.fillStyle='#1c1218';c.fillRect(x-12,y-68,24,34);c.fillStyle='#0c0d10';c.fillRect(x-7,y-82,14,14);c.fillStyle=cl;for(let i=0;i<5;i++){c.beginPath();c.moveTo(x-6+i*3,y-82);c.lineTo(x-5+i*3,y-96+Math.abs(i-2)*3);c.lineTo(x-3+i*3,y-82);c.fill();}c.fillStyle='#9aa2aa';for(let i=0;i<4;i++)c.fillRect(x-14+i*8,y-70,3,4);c.strokeStyle='#6a5a48';c.lineWidth=4;c.beginPath();c.moveTo(x-10,y-56);c.lineTo(x-34,y-80);c.stroke();c.fillStyle='#9aa2aa';c.fillRect(x-38,y-86,8,8);}
+  else if(k==='buggy'){c.fillStyle='#16181c';c.beginPath();c.arc(x-20,y-8,8,0,7);c.arc(x+20,y-8,8,0,7);c.fill();c.fillStyle=lin(c,0,y-34,0,y-12,['#4a3a2a','#1a140e']);c.beginPath();c.moveTo(x-34,y-12);c.lineTo(x-26,y-30);c.lineTo(x+18,y-30);c.lineTo(x+32,y-14);c.closePath();c.fill();c.fillStyle='#9aa2aa';for(let i=0;i<4;i++){c.beginPath();c.moveTo(x-34,y-24+i*4);c.lineTo(x-44,y-22+i*4);c.lineTo(x-34,y-20+i*4);c.fill();}c.fillStyle=cl;c.fillRect(x-30,y-26,4,3);glow(c,x-28,y-24,16,'rgba(255,154,58,.8)',.5);}
+  else if(k==='horror'){const yy=y-50;c.fillStyle='#120c16';c.beginPath();c.ellipse(x,yy,30,34+b*2,0,0,7);c.fill();c.strokeStyle='#120c16';c.lineWidth=5;for(let i=0;i<5;i++){c.beginPath();c.moveTo(x-20+i*10,yy+24);c.quadraticCurveTo(x-30+i*14+b*6,yy+40,x-24+i*12,y);c.stroke();}c.fillStyle=cl;for(let i=0;i<5;i++){c.beginPath();c.arc(x-14+i*7,yy-14+(i%2)*6,2.5,0,7);c.fill();}glow(c,x,yy-10,44,'rgba(192,106,255,.7)',.4);}
+  else if(k==='gunner'){const yy=y-40;c.fillStyle='#3a3020';for(let i=0;i<4;i++){rr(c,x-26+i*13,y-16,13,8,4);c.fill();}c.fillStyle='#0a0b0d';c.fillRect(x-4,yy-6,14,22);c.fillStyle='#16181c';c.fillRect(x-6,yy-18,16,12);c.fillStyle='#22262c';c.fillRect(x-8,yy-20,20,3);c.fillStyle='#2c3037';c.fillRect(x-34,yy+2,32,5);c.fillStyle=cl;c.fillRect(x,yy-13,4,2);glow(c,x-36,yy+4,12,'rgba(255,176,32,.8)',.4+.3*Math.sin(tm/80));}
+}
 function bubble(c,x,y,txt,col){c.font='bold 11px "Chakra Petch",sans-serif';const w=c.measureText(txt).width+10;c.fillStyle='rgba(8,9,11,.85)';rr(c,x-w/2,y-14,w,16,3);c.fill();c.strokeStyle=col;c.lineWidth=1;c.stroke();c.fillStyle=col;c.textAlign='center';c.fillText(txt,x,y-2);c.textAlign='left';}
 function shortIntent(t){
   if(t.stun>0)return['ZAP','#5fe3d0'];if(t.pin)return['PINNED','#9aa6b2'];
   if(t.k==='drone'){return Math.max(1,t.pos-2)<=t.rng?['HIT '+t.dmg,'#ff5aa0']:['CLOSING','#ff5aa0'];}
   if(t.k==='raider')return Math.max(0,t.pos-1)<=t.rng?['SLASH '+t.dmg,'#ffb020']:['ADVANCING','#ffb020'];
   if(t.k==='hound')return Math.max(0,t.pos-3)<=t.rng?['BITE '+t.dmg,'#ff6b5a']:['RUNNING','#ff6b5a'];
+  if(t.k==='mine')return t.pos-1<=0?['BOOM 4','#ff5a3a']:['CREEPING','#ff5a3a'];
+  if(TH[t.k].gen){const b=TH[t.k];return Math.max(b.hold||0,t.pos-b.spd)<=t.rng?[b.verb.split(' ')[0].toUpperCase()+' '+t.dmg,b.col]:['CLOSING',b.col];}
   if(t.k==='sniper')return t.ph%2?['FIRE '+t.dmg,'#ff3b3b']:['AIMING','#ff3b3b'];
   if(t.k==='crawler')return Math.max(0,t.pos-1)<=2?['BURST','#7cff6b']:['CRAWLING','#7cff6b'];
+  if(t.k==='boss'&&t.v2){if(t.pos-1>t.rng)return['CLOSING','#7cff6b'];return[['SHELLS '+t.dmg,'GAS','RELOAD'][t.ph%3],'#7cff6b'];}
   if(t.k==='boss'){if(t.pos-1>t.rng)return['CLOSING','#ffb020'];return[['CANNON '+(t.charged?t.dmg*2:t.dmg),'STOMP','CHARGING'][t.ph%3],'#ffb020'];}
   return null;
 }
@@ -635,6 +730,9 @@ function threat(c,t,x,tm){
     c.fillStyle=lin(c,0,yy-6,0,yy+10,['#3a3f47','#121418']);rr(c,x-22,yy-4,44,12,5);c.fill();c.fillStyle='#1c1f24';for(let i=0;i<4;i++)c.fillRect(x-16+i*9,yy-6,5,3);
     c.fillStyle='#22262c';c.beginPath();c.moveTo(x-22,yy-2);c.lineTo(x-38,yy-8);c.lineTo(x-40,yy+2);c.lineTo(x-24,yy+6);c.fill();c.strokeStyle='#22262c';c.lineWidth=2;c.beginPath();c.moveTo(x+22,yy);c.lineTo(x+34,yy-10);c.stroke();
     c.fillStyle='#ff4a3a';c.fillRect(x-35,yy-5,4,2);glow(c,x-33,yy-4,14,'rgba(255,74,58,.9)',.6);}
+  else if(k==='mine'){const yy=y-8,bl=Math.sin(tm/150+t.id)>0;c.fillStyle='#1a1b1d';c.beginPath();c.arc(x,yy,10,Math.PI,0);c.fill();c.fillRect(x-12,yy-1,24,4);c.strokeStyle='#2c2f33';c.lineWidth=2;for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(x+i*8,yy+2);c.lineTo(x+i*12,yy+9);c.stroke();}
+    c.fillStyle=bl?'#ff5a3a':'#5a1a10';c.fillRect(x-2,yy-12,4,3);if(bl)glow(c,x,yy-11,12,'rgba(255,90,58,.9)',.7);}
+  else if(TH[k].gen)foe(c,t,x,y,tm);
   else if(k==='sniper'){const yy=y-66,aim=t.ph%2===1;
     c.fillStyle='#07080a';c.beginPath();c.ellipse(x+4,yy,20,6,0,0,7);c.fill();c.fillStyle='#101216';c.beginPath();c.arc(x-14,yy-5,6,0,7);c.fill();c.fillStyle='#1c2026';c.fillRect(x-22,yy-11,14,4);
     c.strokeStyle='#15181c';c.lineWidth=3;c.beginPath();c.moveTo(x-12,yy-2);c.lineTo(x-44,yy-4);c.stroke();c.fillStyle='#ff3b3b';c.fillRect(x-18,yy-7,3,2);
@@ -645,6 +743,10 @@ function threat(c,t,x,tm){
     c.fillStyle=lin(c,0,yy-14,0,yy+8,['#3a3d34','#16170f']);rr(c,x-26,yy-10+b,52,18,6);c.fill();
     for(let i=0;i<3;i++){c.fillStyle='#2a3a22';rr(c,x-18+i*13,yy-22+b,9,14,3);c.fill();c.fillStyle='#7cff6b';c.fillRect(x-16+i*13,yy-18+b,5,7);}
     glow(c,x,yy-14,30,'rgba(124,255,107,.7)',.35+.15*Math.sin(tm/300));c.fillStyle='#7cff6b';c.fillRect(x-28,yy-3+b,3,2);}
+  else if(k==='boss'&&t.v2){const yy=y-6;c.fillStyle='#0c0d0f';rr(c,x-56,yy-18,112,22,10);c.fill();c.fillStyle='#22252b';for(let i=0;i<7;i++){c.beginPath();c.arc(x-46+i*15.3,yy-7,6,0,7);c.fill();}
+    c.fillStyle=lin(c,0,yy-70,0,yy-18,['#3a3d34','#16170f']);c.beginPath();c.moveTo(x-48,yy-18);c.lineTo(x-38,yy-64);c.lineTo(x+40,yy-64);c.lineTo(x+50,yy-18);c.fill();
+    c.save();c.translate(x-30,yy-56);c.rotate(-.5);c.fillStyle='#0a0b0c';c.fillRect(-4,-40,10,40);c.restore();for(let i=0;i<4;i++){c.fillStyle='#2a3a22';rr(c,x-6+i*11,yy-78,8,16,3);c.fill();c.fillStyle='#7cff6b';c.fillRect(x-4+i*11,yy-74,4,8);}
+    glow(c,x+10,yy-70,40,'rgba(124,255,107,.7)',.45);}
   else if(k==='boss'){const yy=y-8,st=Math.sin(tm/500)*2;
     c.fillStyle='#0c0d0f';c.fillRect(x-28,yy-40+st,12,40);c.fillRect(x+16,yy-40-st,12,40);c.fillRect(x-34,yy-6,24,8);c.fillRect(x+10,yy-6,24,8);
     c.fillStyle=lin(c,0,yy-100,0,yy-40,['#30343b','#15171a']);rr(c,x-42,yy-100,84,60,8);c.fill();
@@ -658,7 +760,7 @@ function threat(c,t,x,tm){
   else if(k==='gas'){for(let i=0;i<7;i++)glow(c,x-30+i*10+Math.sin(tm/700+i)*6,y-50+Math.cos(tm/900+i)*10,40,'rgba(124,255,107,.6)',.3);}
   if(t.max){c.fillStyle='rgba(0,0,0,.75)';c.fillRect(x-20,y+14,40,5);c.fillStyle=k==='boss'?'#ffb020':'#ff2e88';c.fillRect(x-20,y+14,40*Math.max(0,t.hp)/t.max,5);
     if(t.mark){c.strokeStyle='#ffe7a0';c.lineWidth=1.5;const my=k==='drone'?y-118:y-60;c.beginPath();c.arc(x,my,12,0,7);c.moveTo(x-16,my);c.lineTo(x+16,my);c.moveTo(x,my-16);c.lineTo(x,my+16);c.stroke();}
-    const si=shortIntent(t);if(si)bubble(c,x,k==='drone'?y-142:(k==='boss'?y-122:k==='sniper'?y-88:k==='hound'||k==='crawler'?y-52:y-96),si[0],si[1]);}
+    const si=shortIntent(t);if(si)bubble(c,x,k==='drone'?y-142:(k==='boss'?y-122:k==='sniper'?y-88:k==='hound'||k==='crawler'||k==='mine'||k==='swarm'||k==='buggy'||k==='sentry'?y-60:k==='wolf'?y-66:k==='wraith'||k==='horror'?y-104:y-100),si[0],si[1]);}
 }
 function drawFx(c,tm){
   for(const f of FX){const a=tm-f.t0;if(a<0||a>900)continue;
@@ -718,6 +820,7 @@ function scene(tm){
   if(wx==='fog'){for(let i=0;i<5;i++){c.fillStyle='rgba(150,160,170,.10)';c.fillRect(0,110+i*30+Math.sin(tm/1500+i)*6,W,26);}}
   if(wx==='frost'){c.fillStyle='rgba(180,210,255,.07)';c.fillRect(0,0,W,H);c.fillStyle='rgba(230,240,255,.7)';for(let i=0;i<60;i++){c.fillRect((i*67+tm*.05*(1+i%3))%W,(i*29+tm*.06)%H,1.5,1.5);}}
   if(S.gasLeft>0){c.fillStyle='rgba(124,255,107,.12)';c.fillRect(0,0,W,H);}
+  {const zt=zone().tint;if(zt){c.fillStyle=zt;c.fillRect(0,0,W,H);}}
   if(S.route&&S.route.k==='tunnel'){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,165);}
   if((nt||v<30)&&S.flare<=0){const fx=SX+18+v*PX;c.fillStyle=lin(c,fx-60,0,fx+60,0,['rgba(0,0,0,0)','rgba(0,0,0,.82)']);c.fillRect(fx-60,0,W,H);if(nt){c.fillStyle='rgba(0,0,10,.25)';c.fillRect(0,0,W,H);}
     c.save();c.globalAlpha=.08;c.fillStyle='#bff8ee';c.beginPath();c.moveTo(SX+8,BASE-82);c.lineTo(fx,BASE-150);c.lineTo(fx,BASE+10);c.fill();c.restore();}
@@ -773,6 +876,20 @@ function art(cn,k,up){
    case'watch':x.beginPath();x.ellipse(0,0,30,16,0,0,7);x.strokeStyle=col;x.lineWidth=3;x.stroke();x.fillStyle=col;x.beginPath();x.arc(0,0,9,0,7);x.fill();x.fillStyle='#e8dcc0';x.beginPath();x.arc(-3,-3,3,0,7);x.fill();break;
    case'last':x.fillStyle=col;x.fillRect(-7,-24,14,48);x.fillRect(-24,-7,48,14);x.strokeStyle='#241a10';x.lineWidth=2;x.strokeRect(-24,-24,48,48);break;
    case'drykit':x.fillStyle=lin(x,0,-26,0,22,['#d8cfb8','#9a8a6a']);P([[-10,-26],[10,-26],[10,6],[28,12],[26,24],[-14,20]]);x.closePath();x.fill();x.strokeStyle=col;x.lineWidth=2;P([[-30,-10],[30,-10]]);x.stroke();break;
+   case'pistol':x.fillStyle=metal;x.fillRect(-26,-10,44,10);x.fillStyle='#3a2a1c';P([[-20,0],[-6,0],[-12,24],[-26,22]]);x.fill();x.fillStyle=col;x.beginPath();x.arc(22,-5,3,0,7);x.fill();break;
+   case'mg':x.strokeStyle='#5a4630';x.lineWidth=3;P([[-30,22],[0,-2],[30,22]]);x.stroke();x.fillStyle=metal;x.fillRect(-34,-10,64,10);x.fillRect(-40,-14,14,18);x.fillStyle=col;for(let i=0;i<3;i++)x.fillRect(34+i*7,-7+i*2,5,3);break;
+   case'flame':x.fillStyle=metal;x.fillRect(-46,-4,40,8);x.beginPath();x.arc(-46,0,10,0,7);x.fill();for(let i=0;i<6;i++){x.globalAlpha=.8-i*.1;x.fillStyle=i%2?col:'#ffe0a0';x.beginPath();x.ellipse(i*9,-i*1.5,8+i*2,6+i,0,0,7);x.fill();}x.globalAlpha=1;break;
+   case'mortar':x.save();x.rotate(-.6);x.fillStyle=metal;x.fillRect(-8,-34,16,46);x.restore();x.fillStyle='#5a4630';x.fillRect(-26,16,52,6);x.strokeStyle=col;x.lineWidth=2;x.setLineDash([3,4]);x.beginPath();x.moveTo(14,-26);x.quadraticCurveTo(40,-44,54,-6);x.stroke();x.setLineDash([]);break;
+   case'silver':for(let i=0;i<4;i++){x.fillStyle=lin(x,-30+i*16,0,-20+i*16,0,['#f4f6f8','#8a929a']);rr(x,-34+i*16,-18,10,36,4);x.fill();x.fillStyle='#b08a3a';x.fillRect(-34+i*16,8,10,10);}glow(x,0,0,40,'rgba(220,230,255,.8)',.3);break;
+   case'helmet':x.beginPath();x.ellipse(0,6,40,8,0,0,7);F(metal);x.beginPath();x.arc(0,6,26,Math.PI,0);F(metal);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.arc(0,6,26,Math.PI,0);x.stroke();break;
+   case'smoke':for(let i=0;i<9;i++){x.globalAlpha=.55;x.fillStyle=i%2?'#cfd4da':'#9aa2aa';x.beginPath();x.arc(-40+i*10,Math.sin(i)*10,12+(i%3)*4,0,7);x.fill();}x.globalAlpha=1;x.fillStyle=metal;x.fillRect(-6,10,12,18);break;
+   case'shore':x.fillStyle='#5a4630';for(let i=0;i<5;i++)x.fillRect(-46+i*19,-24,14,50);x.fillStyle=col;x.fillRect(-50,-6,100,5);x.fillRect(-50,12,100,5);break;
+   case'hack':rr(x,-22,-14,44,28,4);F(metal);x.fillStyle='#0b0c0e';x.fillRect(-16,-8,32,16);x.strokeStyle=col;x.lineWidth=1.5;P([[-14,0],[-8,0],[-5,-6],[0,6],[4,-4],[8,0],[14,0]]);x.stroke();for(let i=1;i<4;i++){x.beginPath();x.arc(0,-14,8*i,-2.4,-.7);x.stroke();}break;
+   case'recon':x.fillStyle=metal;x.fillRect(-6,-30,12,56);x.fillRect(-6,-30,26,10);x.fillStyle=col;x.fillRect(14,-28,6,6);x.fillRect(-26,18,20,8);break;
+   case'battery':rr(x,-18,-26,36,52,5);F(metal);x.fillStyle='#0b0c0e';x.fillRect(-12,-18,24,38);x.fillStyle=col;for(let i=0;i<4;i++)x.fillRect(-9,10-i*9,18,6);x.fillStyle=metal;x.fillRect(-6,-31,12,5);break;
+   case'morph':x.fillStyle='rgba(220,230,240,.85)';x.fillRect(-36,-6,50,12);x.fillStyle=col;x.fillRect(-30,-4,26,8);x.fillStyle=metal;x.fillRect(14,-2,30,4);x.fillRect(-44,-10,8,20);break;
+   case'medic':x.fillStyle='#d8cfb8';x.fillRect(-50,-6,100,14);x.fillStyle='#5a4630';x.fillRect(-56,-2,10,4);x.fillRect(46,-2,10,4);x.fillStyle='#c02030';x.fillRect(-5,-4,10,10);x.fillRect(-10,-1,20,4);break;
+   case'grease':x.beginPath();x.moveTo(-16,-14);x.lineTo(16,-14);x.lineTo(20,24);x.lineTo(-20,24);x.closePath();F(metal);x.fillStyle='#0b0c0e';x.fillRect(-6,-24,12,10);x.fillStyle=col;x.beginPath();x.moveTo(0,-2);x.quadraticCurveTo(10,12,0,16);x.quadraticCurveTo(-10,12,0,-2);x.fill();break;
    case'wet':x.beginPath();x.moveTo(0,-28);x.quadraticCurveTo(22,4,0,22);x.quadraticCurveTo(-22,4,0,-28);F(lin(x,0,-28,0,22,['#c8a882','#5a3e28']));x.strokeStyle='rgba(154,122,90,.6)';x.lineWidth=1.5;for(let i=0;i<3;i++){x.beginPath();x.ellipse(0,27,14+i*10,3+i,0,0,7);x.stroke();}break;
   }
   x.restore();
@@ -819,7 +936,7 @@ function render(){
   $('morale').textContent=S.morale;bars('moBar',Math.ceil(S.morale/2),5);
   $('dist').textContent=S.dist.toLocaleString()+' m';$('sc2').textContent=S.scrip+' scrip';$('best').textContent='Best '+Math.max(meta.best,S.dist).toLocaleString()+' m';
   $('phase').textContent=(night()?'Night':'Day')+(S.flare>0?' · flare':'');$('weather').textContent=WEATHER[S.weather];
-  $('water').textContent=['Dry boards','Sump water','Ankle deep','Knee deep'][S.water];$('route').textContent=S.route?ROUTES[S.route.k].n+' · '+S.route.left+' steps':'';
+  $('water').textContent=['Dry boards','Sump water','Ankle deep','Knee deep'][S.water];$('route').textContent=zone().n+(S.route?' · ':'')+(S.route?ROUTES[S.route.k].n+' · '+S.route.left+' steps':'');
   $('nextNode').textContent=S.boss?'COMMAND CHECK':'Node in '+(S.nextNode-S.dist)+' m';
   const v=vis(),ah=$('ahead');ah.innerHTML='';
   const list=S.threats.slice().sort((a,b)=>a.pos-b.pos);
@@ -856,7 +973,7 @@ function sheet(){
   if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR KIT</h2><p>Medals from your runs unlock kits'+(meta.medals>=6?'.':' and, at 6 medals, Gaunt the sniper.')+' You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
     ks.forEach(k=>{const b=$('k_'+k);if(b)b.onclick=()=>{picking=false;newGame(null,k);shown=0;render();};});return;}
   if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p>You made it '+S.dist.toLocaleString()+' m and earned '+(S.earned||0)+' medals. Best '+meta.best.toLocaleString()+' m. You have '+meta.medals+' medals.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{startPick();};return;}
-  if(S.fork){ov.hidden=false;const fo=forkOpts(),RIC={sap:'M4 30 L14 6 L20 18 L26 4 L34 30',bay:'M4 26h30M8 26v-8h22v8M12 18v-6h14v6',tunnel:'M4 32V18a15 15 0 0 1 30 0v14M12 32V20a7 7 0 0 1 14 0v12',crater:'M3 26q16-16 32 0M8 26q11-8 22 0M19 10v6M13 12l2 4M25 12l-2 4',kennel:'M4 32V16L19 6l15 10v16M13 32v-9h12v9',nomans:'M3 28h32M8 28l3-10M27 28l-4-12M15 14l2-6 2 6M6 12h3M29 10h3',chapel:'M19 4v28M12 12h14M8 32V20l11-8 11 8v12',depot:'M4 14h30v18H4zM4 14l5-8h20l5 8M15 22h8'};
+  if(S.fork){ov.hidden=false;const fo=forkOpts(),RIC={sap:'M4 30 L14 6 L20 18 L26 4 L34 30',bay:'M4 26h30M8 26v-8h22v8M12 18v-6h14v6',tunnel:'M4 32V18a15 15 0 0 1 30 0v14M12 32V20a7 7 0 0 1 14 0v12',crater:'M3 26q16-16 32 0M8 26q11-8 22 0M19 10v6M13 12l2 4M25 12l-2 4',kennel:'M4 32V16L19 6l15 10v16M13 32v-9h12v9',nomans:'M3 28h32M8 28l3-10M27 28l-4-12M15 14l2-6 2 6M6 12h3M29 10h3',chapel:'M19 4v28M12 12h14M8 32V20l11-8 11 8v12',depot:'M4 14h30v18H4zM4 14l5-8h20l5 8M15 22h8',rail:'M3 30h32M3 22h32M8 18v16M16 18v16M24 18v16M32 18v16M10 12h18v6H10z',redoubt:'M4 32V14h30v18M4 14l4-6h22l4 6M12 22h14M19 22l14-6'};
     sh.innerHTML='<h2>JUNCTION</h2><p>The trench splits three ways. Each path lasts 10 steps.'+(rel('compass')?' The compass paid 5 scrip.':'')+'</p><div class="route">'+fo.map(k=>{const r=ROUTES[k],dis=r.cost&&S.scrip<r.cost;return '<button class="btn" id="r_'+k+'" type="button"'+(dis?' disabled':'')+'><svg viewBox="0 0 38 38" aria-hidden="true"><path d="'+RIC[k]+'" fill="none" stroke="#5a3a18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+r.n+'</span><small>'+r.t+'</small><span class="rk"><i class="good">+ '+r.good+'</i><i class="bad">− '+r.bad+'</i></span></button>';}).join('')+'</div>';fo.forEach(k=>{$('r_'+k).onclick=()=>{chooseRoute(k);render();};});return;}
   if(S.event!=null){const e=EVENTS[S.event];ov.hidden=false;sh.innerHTML='<h2>ON THE BOARDS</h2><p>'+e.t+'</p>'+btns(e.a.map((a,i)=>['e_'+i,a[0],a[1]]));e.a.forEach((a,i)=>{$('e_'+i).onclick=()=>{chooseEvent(i);render();};});return;}
   if(S.offer){const j=JOBS[S.offer];ov.hidden=false;sh.innerHTML='<h2>SIGNAL</h2><p>'+j.t+'</p><p>Pays '+j.pay+' scrip. You have 15 turns.</p><div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn" id="jn" type="button">IGNORE</button><button class="btn go" id="jy" type="button">TAKE IT</button></div>';$('jy').onclick=()=>{takeJob(true);render();};$('jn').onclick=()=>{takeJob(false);render();};return;}
