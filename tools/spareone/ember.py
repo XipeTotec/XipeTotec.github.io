@@ -1,67 +1,8 @@
-"""Draws the people of Spare One? into img/spareone-people.png. Run from the repository root; needs numpy and Pillow.
-Each line of SPEC: id, body, hat, hair, beard, things carried, width, height. Keep its order the same as ORDER in spareone.html."""
-import re,json
-import numpy as np
+import re,json,numpy as np
 from PIL import Image,ImageDraw
-W,H=120,236;BY=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16
-B=np.tile(BY,(H//4+1,W//4+1))[:H,:W]
-hexr=lambda s:[tuple(int(c[i:i+2],16) for i in(0,2,4)) for c in s.split()]
-RAMP=dict(skin=hexr('2a2426 4e4342 7c6c64 a8978a cfc0ae'),coat=hexr('0a0a0d 15161b 23252c 353943 505662'),brown=hexr('0c0908 1b1512 2e241d 47382c 66523f'),black=hexr('060608 0d0d11 17181e 252730 3c404c'),cloth=hexr('23282b 3d474b 5f6d70 87969a b4c0c0'),wood=hexr('17110c 2e2217 4a3823 6b5334 8c7048'),steel=hexr('15171a 2b2f34 4a5057 747c84 adb5ba'),fur=hexr('1a1714 37312a 5a5145 83786a b0a591'),bone=hexr('3a342c 685e50 988b76 c4b699 e8dcbd'),red=hexr('1c0605 3c0d0a 651711 962318 c43a28'))
-class Fig:
-    def __init__(s):s.L=[];s.px=[]
-    def mask(s,poly):
-        im=Image.new('1',(W,H));ImageDraw.Draw(im).polygon(poly,fill=1);return np.array(im)
-    def part(s,poly,ramp,folds=(),bias=0,flat=0,n=0,ell=False):
-        if ell:
-            im=Image.new('1',(W,H));ImageDraw.Draw(im).ellipse(poly,fill=1);m=np.array(im)
-        else:m=s.mask(poly)
-        ys,xs=np.nonzero(m);sh=np.zeros((H,W))
-        for y in np.unique(ys):
-            r=xs[ys==y];a,b=r.min(),r.max();t=(np.arange(a,b+1)-a)/max(1,b-a);sh[y,a:b+1]=1-np.abs(t-.24)*1.15
-        yy=(np.arange(H)[:,None]-ys.min())/max(1,ys.max()-ys.min());sh-=yy*.28
-        for (x0,y0,x1,y1,w,d) in folds:
-            Y,X=np.mgrid[:H,:W];L=np.hypot(x1-x0,y1-y0)+1e-6;u=((X-x0)*(x1-x0)+(Y-y0)*(y1-y0))/L**2;dist=((X-x0)*(y1-y0)-(Y-y0)*(x1-x0))/L
-            k=(u>0)&(u<1);sh-=np.where(k&(dist>=0)&(dist<w),d*(1-dist/w),0);sh+=np.where(k&(dist<0)&(dist>-1.6),d*.55,0)
-        if n:sh+=np.random.default_rng(n).normal(0,.16,(H,W))
-        s.L.append((m,sh*(1-flat)+.5*flat+bias,ramp))
-    def dot(s,pts,c):s.px.append((len(s.L),[tuple(p) for p in pts],c))
-    def line(s,a,b,c,w=1):
-        im=Image.new('1',(W,H));ImageDraw.Draw(im).line([a,b],fill=1,width=w);y,x=np.nonzero(np.array(im));s.dot(list(zip(x,y)),c)
-def limb(x0,y0,x1,y1,a,b):return [(x0-a,y0),(x0+a,y0),(x1+b,y1),(x1-b,y1)]
-D=(12,10,12)
-def arm(x0,y0,x1,y1,a,b):
-    k=1 if x0<60 else -1
-    return [(x0-k*a,y0+9),(x0-k*a*.5,y0+2),(x0+k*a*.6,y0-3),(x0+k*(a+4),y0-3),(x0+k*a,y0+16),(x1+k*b,y1),(x1-k*b,y1)]
-def head(f,x=60,y=22,ramp='skin',eye=(210,214,200),cig=True,mouth=1,brow=2):
-    # long skull, hollow cheeks, eyes set back in the dark
-    f.part([(x-5,y+30),(x+5,y+30),(x+6,y+42),(x-6,y+42)],ramp,bias=-.35)
-    f.part([(x-9,y+4),(x-5,y),(x+5,y),(x+9,y+4),(x+10,y+16),(x+7,y+26),(x+3,y+34),(x-3,y+34),(x-7,y+26),(x-10,y+16)],ramp)
-    r=RAMP[ramp]
-    f.dot([(x+i,y+13+j) for i in range(-8,-1) for j in range(0,6)]+[(x+i,y+13+j) for i in range(2,9) for j in range(0,6)],r[0]);f.dot([(x+i,y+12) for i in range(-8,9)],r[1])
-    f.dot([(x-7,y+18),(x-6,y+19),(x-5,y+19),(x-4,y+19),(x+4,y+19),(x+5,y+19),(x+6,y+19)],r[1])
-    if eye:f.dot([(x-4,y+15),(x-3,y+15),(x+4,y+15),(x+5,y+15)],eye);f.dot([(x-3,y+16),(x+5,y+16)],D)
-    f.dot([(x,y+14+k) for k in range(8)],r[4]);f.dot([(x+1,y+16+k) for k in range(6)]+[(x+2,y+20),(x+2,y+21),(x-1,y+22),(x,y+22),(x+1,y+22)],r[1])
-    f.dot([(x-7+k//3,y+21+k) for k in range(8)]+[(x-6+k//3,y+22+k) for k in range(6)]+[(x+7-k//3,y+20+k) for k in range(10)]+[(x+6-k//3,y+21+k) for k in range(9)]+[(x+5-k//3,y+23+k) for k in range(6)],r[1])
-    if mouth:f.dot([(x+i,y+27) for i in range(-3,5)],r[0]);f.dot([(x+i,y+29) for i in range(-2,3)],r[1])
-    if cig:
-        for k in range(9):f.dot([(x+4+k,y+27+k//5)],(226,220,204) if k>1 else (176,120,50));
-        f.dot([(x+13,y+28),(x+13,y+29)],(255,120,40));f.dot([(x+14,y+28)],(255,210,110))
-def render(f,mode='gaunt'):
-    im=np.zeros((H,W,4),np.uint8);L=list(f.L);tot=np.zeros((H,W),bool)
-    for m,_,_ in L:tot|=m
-    def drawpx(i):
-        for k,pts,c in f.px:
-            if k==i:
-                for x,y in pts:
-                    if 0<=x<W and 0<=y<H and tot[y,x] or (0<=x<W and 0<=y<H and max(c)>200):im[y,x]=(*c,255)
-    drawpx(0)
-    for i,(m,sh,rn) in enumerate(L):
-        o=np.zeros_like(m);
-        for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):o|=np.roll(m,(dy,dx),(0,1))
-        im[o&~m]=(5,5,7,255);r=np.array(RAMP[rn]);q=np.clip((sh*4.3+(B-.5)*.95),0,4).round().astype(int);im[m]=np.concatenate([r[q[m]],np.full((m.sum(),1),255)],1);drawpx(i+1)
-    if getattr(f,'veil',None):
-        vm=f.mask(f.veil);Y,X=np.mgrid[:H,:W];n=vm&(((X+Y)%3==0)|((X-Y)%4==0));im[n]=(8,8,10,255)
-    return Image.fromarray(im)
+import gaunt as g
+from gaunt import Fig,limb,RAMP,W,H,BY
+import copy
 RED=(150,26,18);GOLD=(168,124,44);PALE=(150,146,128)
 SPEC='''nurse|apron|nursecap|bun|-|pail,blood
 widow|gown|brim|-|-|veil,purse
@@ -143,7 +84,7 @@ def build(sp,smoke,step):
     T={'coat':[(43,64),(77,64),(86,74),(80,112),(86,170),(34,170),(40,112),(34,74)],'long':[(43,64),(77,64),(86,74),(80,112),(89,198),(31,198),(40,112),(34,74)],'fur':[(40,62),(80,62),(91,76),(88,120),(92,186),(28,186),(32,120),(29,76)],
        'short':[(43,64),(77,64),(86,74),(80,110),(80,148),(40,148),(40,110),(34,74)],'puffer':[(40,62),(80,62),(91,74),(89,112),(86,146),(34,146),(31,112),(29,74)],'bare':[(41,66),(79,66),(88,76),(80,112),(78,150),(42,150),(40,112),(32,76)],
        'apron':[(43,64),(77,64),(85,74),(79,110),(85,184),(35,184),(41,110),(35,74)],'tails':[(44,64),(76,64),(85,73),(76,110),(84,186),(66,176),(62,136),(58,136),(54,176),(36,186),(44,110),(35,73)],
-       'gown':[(44,64),(76,64),(83,76),(75,112),(95+sw,224),(25+sw,224),(45,112),(37,76)],'robe':[(42,62),(78,62),(87,76),(86,120),(94+sw,224),(26+sw,224),(34,120),(33,76)],'cape':[(44,62),(76,62),(94,84),(102,176),(80,184),(60,178),(40,184),(18,176),(26,84)]}[body]
+       'gown':[(44,64),(76,64),(83,76),(75,112),(95+sw,224),(25+sw,224),(45,112),(37,76)],'robe':[(42,62),(78,62),(87,76),(86,120),(94+sw,224),(26+sw,224),(34,120),(33,76)],'smock':[(41,62),(79,62),(89,74),(86,116),(92,182),(28,182),(34,116),(31,74)],'gore':[(42,63),(78,63),(88,74),(83,112),(88,180),(32,180),(37,112),(32,74)],'cape':[(44,62),(76,62),(94,84),(102,176),(80,184),(60,178),(40,184),(18,176),(26,84)]}[body]
     pt(T,'coat',folds=[(52,112,44,T[4][1]-3,7,.5),(62,70,62,T[4][1]-3,6,.5),(75,112,80,T[4][1]-3,6,.4)],n=seed if body=='fur' else 0)
     if body=='puffer':
         for y in range(76,146,12):ac([(X(x),y) for x in range(36,86,2)],(34,38,46))
@@ -159,7 +100,7 @@ def build(sp,smoke,step):
         q={'long':[(48,30),(52,20),(68,20),(73,32),(76,78),(68,74),(52,76),(45,80)],'bob':[(48,30),(52,20),(68,20),(72,30),(74,54),(46,54)],'pony':[(48,34),(52,20),(68,20),(72,34),(70,40),(50,40)],'bun':[(49,38),(52,21),(68,21),(71,38)],'perm':[(44,30),(48,16),(60,12),(73,16),(77,30),(76,50),(44,50)],'wild':[(43,34),(46,20),(50,24),(52,12),(58,18),(63,9),(67,18),(74,14),(73,24),(79,30),(73,44),(47,44)]}[hair];raw(q,'fur',bias=-.2,n=seed)
         if hair=='pony':raw([(48,26),(40,30),(36,48),(40,64),(44,48),(50,36)],'fur',bias=-.2)
         if hair=='bun':E(f,(54,9,66,22),'fur',bias=-.2)
-    head(f,60,hy,cig=smoke,eye=(214,216,204) if not P('specs') else None)
+    g.head(f,60,hy,cig=smoke,eye=(214,216,204) if not P('specs') else None)
     if hair in('slick','short','buzz','bob','long','pony','bun'):
         t={'slick':(19,30),'buzz':(21,28),'short':(17,31)}.get(hair,(18,33));raw([(50,t[1]+4),(50,t[0]+4),(55,t[0]),(66,t[0]),(71,t[0]+5),(71,t[1]+4),(68,t[1]),(53,t[1])],'black',bias=.05)
     if beard=='b' or beard=='B':
@@ -257,7 +198,7 @@ def build(sp,smoke,step):
     if P('badge'):ac([(72+i,88+j) for i in range(4) for j in range(4)],GOLD)
     return f
 def ember(f,smoke,seed):
-    im=np.array(render(f)).astype(float);A=im[...,3]>0;T=np.tile(BY,(H//4+1,W//4+1))[:H,:W];Y,X=np.mgrid[:H,:W];l=(im[...,:3]*[.3,.59,.11]).sum(-1)/255
+    im=np.array(g.render(f)).astype(float);A=im[...,3]>0;T=np.tile(BY,(H//4+1,W//4+1))[:H,:W];Y,X=np.mgrid[:H,:W];l=(im[...,:3]*[.3,.59,.11]).sum(-1)/255
     o=np.zeros((H,W,4),np.uint8);o[A]=(10,10,13,255);o[A&(l*.62>T*.5+.1)]=(23,24,30,255);o[A&(l*.62>T*.5+.34)]=(38,40,47,255)
     for i,(m,sh,rn) in enumerate(f.L):
         if rn=='red':
@@ -287,10 +228,3 @@ def height(o,h):
     if n>0:o=np.concatenate([np.zeros((n,W,4),np.uint8),np.delete(o,np.linspace(92,206,n).astype(int),0)])
     if n<0:o=np.insert(o,np.linspace(92,206,-n).astype(int),o[np.linspace(92,206,-n).astype(int)],0)[-n:]
     return o
-if __name__=='__main__':
-    page=open('spareone.html').read();ppl=json.loads(page[page.index('const PEOPLE=')+13:page.index(';\n',page.index('"philos"'))])
-    sm={p[0]:'Smoking' in p[2] for p in ppl};sp=SPEC.split('\n');C=12;n=len(sp)*3;at=Image.new('RGBA',(C*W,-(-n//C)*H))
-    for i,x in enumerate(sp):
-        a=x.split('|');h=float(a[7]) if len(a)>7 else 1;s=sm.get(a[0],False)
-        for j,st in enumerate((1,-1,0)):k=i*3+j;at.paste(Image.fromarray(height(ember(build(x,s,st),s,i),h)),((k%C)*W,k//C*H))
-    at.quantize(64,method=2,dither=0).save('img/spareone-people.png',optimize=True)
