@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .app{max-width:460px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;flex-direction:column;gap:9px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{margin:0;font:700 22px/1 Oswald,Impact,sans-serif;letter-spacing:3px;flex:1}
-.top a,.top button{color:#a8a18c;font-size:11px;text-decoration:none;border:1px solid #3a382f;padding:5px 7px}.top a:hover,.top button:hover{color:#fff}
+.top a,.top button{color:#a8a18c;font-size:10px;text-decoration:none;border:1px solid #3a382f;padding:5px 6px}.top a:hover,.top button:hover{color:#fff}
 .panel{background:#23221c;border:1px solid #3a382f;border-top-color:#57534a;padding:10px}
 .count{display:flex;align-items:center;gap:10px}
 .count canvas{width:40px;height:40px;image-rendering:pixelated;flex-shrink:0}
@@ -79,6 +79,11 @@ h1{margin:0;font:700 22px/1 Oswald,Impact,sans-serif;letter-spacing:3px;flex:1}
 .cell{background:#23221c;border:1px solid #3a382f;padding:6px;font-size:10px;color:#6b6757;line-height:1.35}
 .cell b{display:block;font-size:11px}.cell.got{color:#a8a18c;border-color:#8a5f12}.cell.got b{color:#e8b13a}
 .dly{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:6px 0;border-bottom:1px solid #3a382f}.dly.done{color:#9cc25a}
+.dock{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));background:#16150f;padding:6px 12px 4px;border-top:1px solid #3a382f;z-index:5}
+.dock .drag{display:block;width:100%;max-width:436px;margin:0 auto;min-height:60px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dock .hint{text-align:center;font-size:9px;color:#6b6757;letter-spacing:1px;margin-top:3px}.dock[hidden]{display:none}
+body.smoke .app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+.bars{gap:3px}.bl{font-size:9px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#16150f;border-top:1px solid #3a382f;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);max-width:100vw}
 nav.tabs button{min-height:52px;font-size:10px;letter-spacing:1px;color:#a8a18c;border-top:3px solid transparent;overflow:hidden}
 nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
@@ -88,7 +93,7 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
 </head>
 <body>
 <div class="app">
-  <div class="top"><h1>DRAGGER</h1><button id="mus" type="button" aria-pressed="false" aria-label="Music"></button><button id="snd" aria-pressed="false">SOUND OFF</button><a href="/">HOME</a></div>
+  <div class="top"><h1>DRAGGER</h1><button id="mus" type="button" aria-pressed="false" aria-label="Music"></button><button id="snd" aria-pressed="false">SOUND OFF</button><button id="bz" aria-pressed="true">BUZZ</button><a href="/">HOME</a></div>
   <div class="panel count">
     <canvas id="ashIc" width="8" height="8" aria-hidden="true"></canvas>
     <div style="flex:1;min-width:0"><div class="big" id="ash">0</div><div class="mut" id="ashFull">ASH</div></div>
@@ -99,7 +104,6 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
     <div style="display:flex;flex-direction:column;gap:9px">
       <div class="ev" id="ev" hidden role="alert"><div id="evT"></div><div class="evo" id="evO"></div></div>
       <div class="room" id="room"><canvas id="scene" width="240" height="132" role="img" aria-label="Your flat at night. It fills with mates, smoking rigs, machines and smoke as you grow, and moves up to an office and a penthouse."></canvas><div class="rl" id="rl"></div><button class="trayhit" id="trayHit" aria-label="Empty the ashtray"></button><button class="gold" id="gold" hidden aria-label="Golden drag, tap it">&#10022;</button></div>
-      <button class="drag" id="drag">TAKE A DRAG</button>
       <div class="bars">
         <div class="bl"><span id="cmbL">COMBO</span><span id="cmbB" style="color:#e8b13a">x1.0 BONUS</span></div>
         <div class="bar"><i id="cmbBar"></i></div>
@@ -123,6 +127,7 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
     <div class="hd">SMOKES</div>
     <div class="list" id="smokes"></div>
     <div class="hd">AUTOMATION</div>
+    <div class="modes" style="margin:0 0 5px"><button id="best" style="flex:2">BUY BEST VALUE</button><button id="autoB" aria-pressed="false" hidden>AUTO-BUY OFF</button></div>
     <div class="modes" style="margin:0 0 5px" id="modes"><button data-m="1" aria-pressed="true">x1</button><button data-m="10" aria-pressed="false">x10</button><button data-m="max" aria-pressed="false">MAX</button></div>
     <div class="list" id="gens"></div>
     <div class="hd">BUILDINGS</div>
@@ -141,6 +146,8 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
     <div class="grid" id="lits"></div>
     <div class="hd">ACHIEVEMENTS <span id="achN"></span></div>
     <div class="grid" id="achs"></div>
+    <div class="hd">YOUR MATES</div>
+    <div class="list" id="mates"></div>
     <div class="hd">STATS</div>
     <div class="panel"><p class="note" id="stats" style="margin:0"></p></div>
   </section>
@@ -150,10 +157,20 @@ nav.tabs button[aria-selected=true]{color:#e8b13a;border-top-color:#e8b13a}
       <div class="hd" style="margin:0">QUIT FOR A BIT</div>
       <p class="note">Put the packet down. You lose your ash, drag upgrades and machines. You keep butts, recycling, smokes, lighters and achievements, and every point of Willpower gives +10% to everything, for good.</p>
       <p class="note">Willpower now: <b id="wpNow" style="color:#9cc25a">0</b> (x<span id="wpMult">1.0</span>)<br>Willpower on quitting: <b id="wpGain" style="color:#e8b13a">0</b><br><span id="wpNext"></span></p>
+      <p class="note" id="chNow" style="margin:0 0 6px"></p>
+      <div class="note" style="margin:0 0 4px">NEXT RUN</div>
+      <div class="list" id="chal" style="margin-bottom:8px"></div>
       <button class="quit" id="quit" style="width:100%">QUIT FOR A BIT</button>
+    </div>
+    <div class="panel" style="margin-top:9px">
+      <div class="hd" style="margin:0">MOVE CITIES</div>
+      <p class="note">A bigger reset. You lose Willpower, butts, recycling and smokes. You keep lighters, achievements and your named mates, gain Grit (+50% to everything each, for good), and each new city adds its own perk.</p>
+      <p class="note" id="cityInfo"></p>
+      <button class="quit" id="move" style="width:100%;background:#c8742c;border-bottom-color:#7a3a1a">MOVE CITIES</button>
     </div>
   </section>
 </div>
+<div class="dock" id="dock"><button class="drag" id="drag">TAKE A DRAG</button><div class="hint">TAP FOR COMBOS AND RINGS · HOLD TO KEEP DRAGGING</div></div>
 <nav class="tabs" role="tablist"><button role="tab" data-t="smoke" aria-selected="true">SMOKE</button><button role="tab" data-t="shop" aria-selected="false">SHOP</button><button role="tab" data-t="butts" aria-selected="false">BUTTS</button><button role="tab" data-t="stats" aria-selected="false">STATS</button><button role="tab" data-t="quit" aria-selected="false">QUIT</button></nav>
 <div class="toast" id="toast" hidden></div>
 
@@ -202,6 +219,7 @@ const SMOKES=[
  {id:'clove',  n:'Clove kreteks',d:'Golden drags come twice as often',                    at:1e9, cost:5e8,drag:1,  auto:1,   combo:1,  win:1,  lung:1.2, gold:2,disc:1}
 ];
 const TREE=[
+ {id:'clerk',n:'Ministry clerk',d:'Buys the best-value machine for you every 2 seconds. Switch it on in the shop',cost:()=>400,max:1},
  {id:'recycler',n:'Filter recycler', d:'Automation +10%',               cost:l=>25*Math.pow(1.8,l)},
  {id:'kiln',    n:'Butt-brick kiln', d:'Ashtray holds 50% more',          cost:l=>15*Math.pow(1.7,l),max:20},
  {id:'reclaim', n:'Tobacco reclaim', d:'Drags +10%',                     cost:l=>20*Math.pow(1.8,l)},
@@ -228,12 +246,18 @@ const BLD=[
   tree:[['Concrete floor','40 more per shed',10,1e5],['Sorting bench','+20% butts when you empty',25,5e6],['Recycling depot','recycling upgrades 25% cheaper',40,5e8]]},
  {id:'milk',n:'Milk bar',d:'Sells smokes on the corner: machines 1% cheaper per bar',base:8000,r:1.6,max:20,at:4000,
   tree:[['Late opening','2% cheaper per bar',5,3e5],['Loyalty cards','+25% butts when you empty',12,8e6],['Lotto counter','golden drags 20% more often',20,3e8]]}];
+const MATES=[['Gazza','rolls them tight: drags +2% a level'],['Shazza','never stops: automation +1% a level'],['Trev','brings his own: mates smoke +5% a level'],['Bev','strong tea: lungs clear +2% a level'],
+ ['Dazza','lucky: golden drags +2% a level'],['Kylie','saves butts: +3% butts a level'],['Wazza','patient: combo cools 2% slower a level'],['Bazza','blows rings: ring gap wider each level'],
+ ['Deb','knows a bloke: machines 0.5% cheaper a level'],['Moz','old hand: everything +0.5% a level']];
+const CHAL=[{id:'nomach',n:'No machines',d:'You can\'t buy machines or buildings. Willpower x3',x:3},{id:'noup',n:'No drag upgrades',d:'The drag upgrades stay locked. Willpower x2',x:2},{id:'cigar',n:'Cigars only',d:'You smoke cigars the whole run. Willpower x1.5',x:1.5}];
+const CITIES=[['BLOCK 7','',null],['PORT ASH','Butts x2','rgba(60,110,140,.07)'],['TARVILLE','Automation x2','rgba(120,80,30,.08)'],['SMOGOGRAD','Golden drags twice as often','rgba(120,40,40,.08)'],['EMBER BAY','Drags x3','rgba(200,110,40,.07)']];
+const CITY_WP=1000;
 const BADWX={RAIN:1,STORM:1,SNOW:1};let wx='CLEAR';
 const BUFFN={frenzy:['FRENZY','auto x7'],dfrenzy:['DRAG FRENZY','drags x15'],fresh:['FRESH AIR','drags x2'],smoko:['SMOKO','drags x3'],mates:['MATES OVER','auto x1.5'],hide:['HIDING','auto x0.5',1],dry:['LIGHTER DRY','drags x0.3',1],air:['AIRING OUT','auto x0.7',1]};
 
 function fresh(p){p=p||{};return{v:2,ash:0,run:0,drags:0,up:{lungs:0,zippo:0,brand:0,tea:0,lozenge:0,ring:0},g:GENS.map(()=>0),gu:{},b:{},bu:{},combo:0,lastTap:0,maxed:0,lung:0,cough:0,tray:0,buffs:{},t:Date.now(),
-  life:p.life||0,wp:p.wp||0,quits:p.quits||0,butts:p.butts||0,bt:Object.assign({recycler:0,kiln:0,reclaim:0,compost:0,mill:0,rollers:0},p.bt),lit:Object.assign({},p.lit),ach:Object.assign({},p.ach),
-  smk:Object.assign({filter:1},p.smk),cur:p.cur||'filter',st:Object.assign({drags:0,golds:0,rings:0,events:0,dailies:0,empties:0,coughs:0,best:0},p.st),daily:p.daily||null,sound:!!p.sound};}
+  life:p.life||0,wp:p.wp||0,quits:p.quits||0,butts:p.butts||0,bt:Object.assign({recycler:0,kiln:0,reclaim:0,compost:0,mill:0,rollers:0,clerk:0},p.bt),lit:Object.assign({},p.lit),ach:Object.assign({},p.ach),
+  smk:Object.assign({filter:1},p.smk),cur:p.cur||'filter',st:Object.assign({drags:0,golds:0,rings:0,events:0,dailies:0,empties:0,coughs:0,best:0},p.st),daily:p.daily||null,sound:!!p.sound,buzz:p.buzz!==false,auto:!!p.auto,mx:(p.mx||[]).slice(),city:p.city||0,grit:p.grit||0,chd:Object.assign({},p.chd),ch:null};}
 let S=fresh(), mode='1';
 let note=()=>{}, sfx=()=>{};
 
@@ -244,35 +268,40 @@ const achN=()=>Object.keys(S.ach).length;
 const on=b=>(S.buffs[b]||0)>Date.now();
 const buff=(b,s)=>{S.buffs[b]=Date.now()+s*1000;};
 const wpMult=()=>1+0.1*S.wp;
-const allMult=()=>wpMult()*(1+0.01*achN())*(has('dunhill')?1.05:1);
-function autoMult(){let m=allMult()*(1+0.1*S.bt.recycler)*(has('clipper')?1.05:1)*sm().auto;if(on('frenzy'))m*=7;if(on('mates'))m*=1.5;if(on('hide'))m*=0.5;if(on('air'))m*=0.7;return m;}
+const mlv=k=>S.g[0]>k?Math.min(20,Math.floor(Math.sqrt((S.mx[k]||0)/30))):0;
+const city=k=>S.city>=k;
+const allMult=()=>wpMult()*(1+0.01*achN())*(has('dunhill')?1.05:1)*(1+0.005*mlv(9))*(1+0.5*S.grit);
+function autoMult(){let m=allMult()*(1+0.1*S.bt.recycler)*(has('clipper')?1.05:1)*sm().auto*(1+0.01*mlv(1))*(city(2)?2:1);if(on('frenzy'))m*=7;if(on('mates'))m*=1.5;if(on('hide'))m*=0.5;if(on('air'))m*=0.7;return m;}
 function genMult(i){let m=1;MILE.forEach(x=>{if(S.g[i]>=x)m*=2});return m;}
 const gl=i=>S.gu[GENS[i].id]||0, bn=id=>S.b[id]||0, bl=id=>S.bu[id]||0;
 const hutCap=()=>bn('hut')*(bl('hut')>=1?15:10), hutMul=()=>bl('hut')>=2?4:3;
 function treeMult(i){const l=gl(i);let m=(l>=1?2:1)*(l>=2?3:1);if(i>0&&gl(i-1)>=3)m*=1+0.01*S.g[i-1];return m;}
-function genEach(i){return GENS[i].ps*genMult(i)*treeMult(i);}
+function genEach(i){return GENS[i].ps*genMult(i)*treeMult(i)*(i===0?1+0.05*mlv(2):1);}
 function genRaw(i){if(i===0){const sh=Math.min(S.g[0],hutCap()),out=S.g[0]-sh;return genEach(0)*(sh*hutMul()+out*(BADWX[wx]?0.6:1));}return S.g[i]*genEach(i);}
 function ps(){const a=autoMult()*(gl(9)>=3?1+0.0005*S.g[9]:1);let t=0;for(let i=0;i<GENS.length;i++)t+=genRaw(i);return t*a;}
 const trayCap=()=>Math.round(50*(1+0.5*S.bt.kiln)+bn('shed')*(bl('shed')>=1?40:20));
 const trayFull=()=>S.tray>=trayCap();
-function dragMult(){let m=Math.pow(2,S.up.brand)*(1+0.1*S.bt.reclaim)*(has('bic')?1.05:1)*sm().drag*allMult();if(on('smoko'))m*=3;if(on('dry'))m*=0.3;if(on('fresh'))m*=2;if(on('dfrenzy'))m*=15;if(trayFull())m*=0.8;return m;}
+function dragMult(){let m=Math.pow(2,S.up.brand)*(1+0.1*S.bt.reclaim)*(has('bic')?1.05:1)*sm().drag*allMult()*(1+0.02*mlv(0))*(city(4)?3:1);if(on('smoko'))m*=3;if(on('dry'))m*=0.3;if(on('fresh'))m*=2;if(on('dfrenzy'))m*=15;if(trayFull())m*=0.8;return m;}
 const comboMax=()=>Math.max(5,Math.round((10+5*S.up.zippo)*sm().combo));
-const comboWin=()=>(900+120*S.up.zippo)*sm().win*(has('brass')?1.15:1);
+const comboWin=()=>(900+120*S.up.zippo)*sm().win*(has('brass')?1.15:1)*(1+0.02*mlv(6));
 const comboMult=()=>1+Math.min(S.combo,comboMax())/comboMax();
 const share=()=>Math.min(0.15,0.002*S.up.lungs);
 function perDrag(c){return ((1+S.up.lungs)*dragMult()+ps()*share())*(c==null?comboMult():c);}
-const disc=()=>(1-0.02*S.bt.mill)*sm().disc*(1-Math.min(0.4,bn('milk')*(bl('milk')>=1?0.02:0.01)));
+const disc=()=>(1-0.02*S.bt.mill)*sm().disc*(1-0.005*mlv(8))*(1-Math.min(0.4,bn('milk')*(bl('milk')>=1?0.02:0.01)));
 function cost(i,n){const b=GENS[i].base*Math.pow(R,S.g[i])*disc();return b*(Math.pow(R,n)-1)/(R-1);}
 function maxN(i){const b=GENS[i].base*Math.pow(R,S.g[i])*disc();return Math.max(0,Math.floor(Math.log(S.ash*(R-1)/b+1)/Math.log(R)));}
 function earn(x){S.ash+=x;S.run+=x;S.life+=x;}
 function visible(i){return i===0||S.g[i-1]>0||S.run>=GENS[i].base*0.5;}
-function willGain(){return Math.floor(Math.cbrt(S.run/1e6));}
+function willGain(){const c=CHAL.find(x=>x.id===S.ch);return Math.floor(Math.cbrt(S.run/1e6)*(c?c.x:1));}
+const cityWp=()=>CITY_WP*Math.pow(10,S.city);
+const gritGain=()=>Math.floor(Math.sqrt(S.wp/cityWp()));
+function moveCity(){const g=gritGain();if(g<1||S.city>=CITIES.length-1)return 0;const keep=S;S=fresh({life:keep.life,lit:keep.lit,ach:keep.ach,st:keep.st,daily:keep.daily,sound:keep.sound,buzz:keep.buzz,mx:keep.mx,chd:keep.chd,quits:keep.quits});S.city=keep.city+1;S.grit=keep.grit+g;save();checkAch();return g;}
 const RING_P=1400;
 function ringPos(now){const ph=(now%RING_P)/RING_P;return ph<0.5?ph*2:2-ph*2;}
-const ringW=()=>0.06+0.01*S.up.ring+(has('torch')?0.015:0);
+const ringW=()=>0.06+0.01*S.up.ring+(has('torch')?0.015:0)+0.003*mlv(7);
 const inRing=now=>Math.abs(ringPos(now)-0.5)<=ringW();
 const lungGain=()=>1.2*sm().lung*(1-0.08*S.up.lozenge);
-const lungDecay=()=>5*(1+0.25*S.up.tea)*(has('flint')?1.15:1)*(bl('hut')>=3?1.2:1);
+const lungDecay=()=>5*(1+0.25*S.up.tea)*(has('flint')?1.15:1)*(bl('hut')>=3?1.2:1)*(1+0.02*mlv(3));
 const capH=()=>8+S.bt.compost+(has('ministry')?1:0);
 const owned=()=>S.g.reduce((a,b)=>a+b,0);
 
@@ -303,9 +332,10 @@ A('smk','Try every smoke',()=>SMOKES.every(x=>S.smk[x.id]));A('cough','Cough you
 function checkAch(){let n=0;ACH.forEach(a=>{if(!S.ach[a.id]&&a.f()){S.ach[a.id]=1;n++;note('Achievement: '+a.n+' (+1%)');}});return n;}
 
 // ---------- actions ----------
-function drag(now){
+function drag(now,held){
   now=now||Date.now();
   if(S.cough>now)return{v:0,cough:true,still:true};
+  if(held){S.drags++;S.st.drags++;bump('drag');const v=perDrag(1);earn(v);if(!trayFull())S.tray=Math.min(trayCap(),S.tray+(S.cur==='cigar'?2:1));S.lung+=lungGain();let cough=false;if(S.lung>=100){S.lung=60;S.cough=now+4000;S.st.coughs++;cough=true;}return{v,held:true,cough};}
   if(now-S.lastTap<comboWin())S.combo=Math.min(S.combo+1,comboMax());else S.combo=1;
   if(S.combo>=comboMax()){if(!S.maxed){S.maxed=1;bump('combomax');}}else S.maxed=0;
   S.lastTap=now;S.drags++;S.st.drags++;bump('drag');
@@ -317,20 +347,25 @@ function drag(now){
   if(S.lung>=100){S.lung=60;S.cough=now+4000;S.st.coughs++;cough=true;}
   return{v,ring,cough};
 }
-function buyGen(i,n){if(n==='max')n=maxN(i);n=+n;if(!n||!visible(i))return 0;const c=cost(i,n);if(c>S.ash*(1+1e-9))return 0;S.ash=Math.max(0,S.ash-c);S.g[i]+=n;bump('buy',n);return n;}
-function buyUp(id){const u=UPS.find(x=>x.id===id),l=S.up[id];if(u.max&&l>=u.max)return false;const c=u.cost(l);if(c>S.ash)return false;S.ash-=c;S.up[id]++;return true;}
+function buyGen(i,n){if(S.ch==='nomach')return 0;if(n==='max')n=maxN(i);n=+n;if(!n||!visible(i))return 0;const c=cost(i,n);if(c>S.ash*(1+1e-9))return 0;S.ash=Math.max(0,S.ash-c);S.g[i]+=n;bump('buy',n);return n;}
+function buyUp(id){if(S.ch==='noup'&&['lungs','zippo','brand'].includes(id))return false;const u=UPS.find(x=>x.id===id),l=S.up[id];if(u.max&&l>=u.max)return false;const c=u.cost(l);if(c>S.ash)return false;S.ash-=c;S.up[id]++;return true;}
 function buyTree(id){const u=TREE.find(x=>x.id===id),l=S.bt[id];if(u.max&&l>=u.max)return false;const c=treeCost(u,l);if(c>S.butts)return false;S.butts-=c;S.bt[id]++;return true;}
 const treeCost=(u,l)=>Math.ceil(u.cost(l)*(bl('shed')>=3?0.75:1));
 function gtCost(i){return GENS[i].base*GCOST[gl(i)];}
 function buyGT(i){const l=gl(i);if(l>=3||S.g[i]<GREQ[l])return false;const c=gtCost(i);if(c>S.ash)return false;S.ash-=c;S.gu[GENS[i].id]=l+1;return true;}
 const bCost=x=>x.base*Math.pow(x.r,bn(x.id))*(1-0.02*S.bt.mill);
 const bVis=x=>S.run>=x.at||bn(x.id)>0;
-function buyB(id){const x=BLD.find(b=>b.id===id);if(!bVis(x)||bn(id)>=x.max)return false;const c=bCost(x);if(c>S.ash)return false;S.ash-=c;S.b[id]=bn(id)+1;bump('buy');return true;}
+function buyB(id){if(S.ch==='nomach')return false;const x=BLD.find(b=>b.id===id);if(!bVis(x)||bn(id)>=x.max)return false;const c=bCost(x);if(c>S.ash)return false;S.ash-=c;S.b[id]=bn(id)+1;bump('buy');return true;}
 function buyBT(id){const x=BLD.find(b=>b.id===id),l=bl(id),t=x.tree[l];if(!t||bn(id)<t[2]||S.ash<t[3])return false;S.ash-=t[3];S.bu[id]=l+1;return true;}
 function smokeOk(x){return S.life>=x.at;}
-function buySmoke(id){const x=SMOKES.find(s=>s.id===id);if(!S.smk[id]){if(!smokeOk(x)||S.ash<x.cost)return false;S.ash-=x.cost;S.smk[id]=1;}S.cur=id;return true;}
-function emptyTray(){if(S.tray<1)return 0;const b=Math.floor(S.tray*(1+0.2*S.bt.rollers)*(has('pistol')?1.15:1)*(bl('milk')>=2?1.25:1)*(bl('shed')>=2?1.2:1));S.butts+=b;S.tray=0;buff('fresh',20);S.st.empties++;bump('empty');return b;}
+function buySmoke(id){if(S.ch==='cigar'&&id!=='cigar')return false;const x=SMOKES.find(s=>s.id===id);if(!S.smk[id]){if(!smokeOk(x)||S.ash<x.cost)return false;S.ash-=x.cost;S.smk[id]=1;}S.cur=id;return true;}
+function emptyTray(){if(S.tray<1)return 0;const b=Math.floor(S.tray*(1+0.2*S.bt.rollers)*(has('pistol')?1.15:1)*(bl('milk')>=2?1.25:1)*(bl('shed')>=2?1.2:1)*(1+0.03*mlv(5))*(city(1)?2:1));S.butts+=b;S.tray=0;buff('fresh',20);S.st.empties++;bump('empty');return b;}
+function bestGen(){let best=-1,bv=0;GENS.forEach((g,i)=>{if(!visible(i)||cost(i,1)>S.ash)return;const v=genEach(i)/cost(i,1);if(v>bv){bv=v;best=i}});return best;}
+function buyBest(){let n=0;for(let k=0;k<50;k++){const i=bestGen();if(i<0||cost(i,1)>S.ash||!buyGen(i,1))break;n++;}return n;}
+let autoT=0;
 function tick(dt){
+  for(let k=0;k<Math.min(S.g[0],10);k++)S.mx[k]=(S.mx[k]||0)+dt;
+  if(S.bt.clerk&&S.auto){autoT+=dt;if(autoT>=2){autoT=0;buyBest();}}
   const p=ps();earn(p*dt);if(p>S.st.best)S.st.best=p;
   S.lung=Math.max(0,S.lung-lungDecay()*dt);
   if(Date.now()-S.lastTap>comboWin())S.combo=Math.max(0,S.combo-dt*6);
@@ -338,7 +373,7 @@ function tick(dt){
 }
 // golden drags and visitors
 let gold=null,nextGold=Date.now()+rnd(40,90)*1000,ev=null,nextEv=Date.now()+rnd(80,160)*1000;
-const goldRate=()=>sm().gold*(has('matchbook')?1.15:1)*(bl('milk')>=3?1.2:1);
+const goldRate=()=>sm().gold*(has('matchbook')?1.15:1)*(bl('milk')>=3?1.2:1)*(1+0.02*mlv(4))*(city(3)?2:1);
 function spawnGold(){gold={x:rnd(0.12,0.85),y:rnd(0.18,0.62),until:Date.now()+12000};return gold;}
 function catchGold(){if(!gold)return null;gold=null;S.st.golds++;bump('gold');
   if(Math.random()<0.2){const l=giveLighter();if(l)return{t:'A lighter! '+l.n+': '+l.d};}
@@ -360,19 +395,19 @@ function autoSpawn(){const now=Date.now();
   if(gold&&now>gold.until)gold=null;if(ev&&now>ev.until)ev=null;
   if(!gold&&now>nextGold&&S.st.drags>=30){spawnGold();nextGold=now+rnd(60,150)*1000/goldRate();}
   if(!ev&&now>nextEv&&S.run>=200){spawnEvent();nextEv=now+rnd(100,220)*1000;}}
-function quit(){const g=willGain();if(g<1)return 0;S.wp+=g;S.quits++;S=fresh(S);save();checkAch();return g;}
+function quit(ch){const g=willGain();if(g<1)return 0;if(S.ch)S.chd[S.ch]=Math.max(S.chd[S.ch]||0,g);S.wp+=g;S.quits++;S=fresh(S);if(ch&&CHAL.find(x=>x.id===ch)){S.ch=ch;if(ch==='cigar')S.cur='cigar';}save();checkAch();return g;}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.g){
     S=fresh(d);['ash','run','drags','lung','tray','maxed'].forEach(k=>{if(typeof d[k]==='number')S[k]=d[k]});
-    S.g=GENS.map((_,i)=>d.g[i]||0);S.gu=Object.assign({},d.gu);S.b=Object.assign({},d.b);S.bu=Object.assign({},d.bu);Object.assign(S.up,d.up);S.buffs=Object.assign({},d.buffs);S.cough=0;S.combo=0;
+    S.g=GENS.map((_,i)=>d.g[i]||0);S.gu=Object.assign({},d.gu);S.b=Object.assign({},d.b);S.bu=Object.assign({},d.bu);Object.assign(S.up,d.up);S.buffs=Object.assign({},d.buffs);S.cough=0;S.combo=0;S.ch=d.ch||null;
     if(!d.v)S.st.drags=d.drags||0;
     const away=Math.min(capH()*3600,Math.max(0,(Date.now()-(d.t||Date.now()))/1000));
     const got=ps()*away;if(got>0){earn(got);if(!trayFull())S.tray=Math.min(trayCap(),S.tray+Math.min(3,owned()*0.01)*away);return{away,got,capped:away>=capH()*3600};}}}catch(e){}
   return null;
 }
 
-window.Dragger={get S(){return S},set S(v){S=v},BLD,buyGT,buyB,buyBT,gtCost,bCost,hutCap,setWx:w=>{wx=w},GENS,UPS,SMOKES,TREE,LIGHTERS,ACH,EVENTS,DAILY,drag,buyGen,buyUp,buyTree,buySmoke,emptyTray,tick,quit,ps,perDrag,cost,maxN,fmt,save,load,willGain,fresh,
+window.Dragger={get S(){return S},set S(v){S=v},buyBest,bestGen,moveCity,gritGain,mlv,CHAL,CITIES,MATES,BLD,buyGT,buyB,buyBT,gtCost,bCost,hutCap,setWx:w=>{wx=w},GENS,UPS,SMOKES,TREE,LIGHTERS,ACH,EVENTS,DAILY,drag,buyGen,buyUp,buyTree,buySmoke,emptyTray,tick,quit,ps,perDrag,cost,maxN,fmt,save,load,willGain,fresh,
   spawnGold,catchGold,spawnEvent,resolveEvent,get ev(){return ev},get gold(){return gold},checkAch,ensureDaily,bump,ringPos,inRing,ringW,trayCap,capH,visible};
 
 if(typeof document==='undefined')return;
@@ -502,7 +537,8 @@ function draw(){
   if(haze>0){sc.fillStyle='rgba(150,144,122,'+haze.toFixed(2)+')';sc.fillRect(0,0,120,Math.round(20+haze*50));}
   if(flash){sc.fillStyle='rgba(230,235,255,.08)';sc.fillRect(0,0,120,66);}
   if(coughing){sc.fillStyle='rgba(217,71,61,.08)';sc.fillRect(0,0,120,66);}
-  $('rl').textContent=T.n+' · '+se[0]+' · '+wx;
+  if(CITIES[S.city][2]){sc.fillStyle=CITIES[S.city][2];sc.fillRect(0,0,120,66);}
+  $('rl').textContent=(S.city?CITIES[S.city][0]+' · ':'')+T.n+' · '+se[0]+' · '+wx+(S.ch?' · '+CHAL.find(x=>x.id===S.ch).n.toUpperCase():'');
 }
 
 // ---------- UI ----------
@@ -513,29 +549,45 @@ function float(text,cls,x,y,size){
   setTimeout(()=>f.remove(),reduce?520:720);
   const fl=room.querySelectorAll('.fl');if(fl.length>14)fl[0].remove();
 }
-$('drag').addEventListener('click',()=>{
-  const r=drag(),rr=room.getBoundingClientRect();
+const buzz=p=>{if(S.buzz&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+function bzBtn(){$('bz').textContent=S.buzz?'BUZZ ON':'BUZZ OFF';$('bz').setAttribute('aria-pressed',S.buzz);}
+$('bz').addEventListener('click',()=>{S.buzz=!S.buzz;bzBtn();buzz(15);save();});
+let holdT=null,holdI=null,held=false;
+function stopHold(){clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;}
+$('drag').addEventListener('pointerdown',e=>{if(e.button)return;held=false;stopHold();holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>doDrag(true),250);doDrag(true);},350);});
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('drag').addEventListener(t,stopHold));
+$('drag').addEventListener('contextmenu',e=>e.preventDefault());
+$('drag').addEventListener('click',()=>{if(held){held=false;return;}doDrag(false);});
+function doDrag(h){
+  const r=drag(Date.now(),h),rr=room.getBoundingClientRect();
   if(r.still){float('*cough*','c',rr.width*0.35,rr.height*0.3,14);render();return;}
   glow=1;sfx(r.ring?'ring':'puff');
   if(r.ring)puffs.push({x:50,y:22,v:0.35,a:0.8,w:4,s:0,ring:1});
   for(let i=0;i<2;i++)puffs.push({x:49+Math.random()*3,y:24,v:0.25+Math.random()*0.2,a:0.5,w:3+Math.floor(Math.random()*2),s:Math.random()*99});
   float('+'+fmt(r.v)+(r.ring?' RING':''),r.ring?'r':'',rr.width*(0.38+Math.random()*0.2),rr.height*(0.25+Math.random()*0.15),r.ring?18:16);
-  if(r.cough){sfx('cough');note('Coughing fit! Drags stop for 4 seconds. Tea and lozenges help.');}
+  if(r.cough){sfx('cough');buzz(250);note('Coughing fit! Drags stop for 4 seconds. Tea and lozenges help.');}else buzz(r.ring?[20,40,20]:8);
   render();
-});
+}
 $('gold').addEventListener('click',()=>{const r=catchGold();if(r){sfx('chime');note(r.t);}render(true);});
 function doEmpty(){const b=emptyTray();if(b){poof=30;sfx('puff');note('Emptied the ashtray: +'+b+' butts. Fresh air: drags x2 for 20s');}render(true);}
 $('empty').addEventListener('click',doEmpty);$('trayHit').addEventListener('click',doEmpty);
 $('evO').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b&&resolveEvent(+b.dataset.o))render(true);});
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['smoke','shop','butts','stats','quit'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);window.scrollTo(0,0);render(true);
+  ['smoke','shop','butts','stats','quit'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);$('dock').hidden=b.dataset.t!=='smoke';document.body.classList.toggle('smoke',b.dataset.t==='smoke');stopHold();window.scrollTo(0,0);render(true);
 }));
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
   $('modes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render(true);});
+let nextCh=null;
+$('chal').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;nextCh=b.dataset.c||null;render(true);});
+$('best').addEventListener('click',()=>{if(buyBest())render(true);});
+$('autoB').addEventListener('click',()=>{S.auto=!S.auto;render(true);});
+$('move').addEventListener('click',()=>{const g=gritGain();if(g<1||S.city>=CITIES.length-1)return;const c=CITIES[S.city+1];
+  if(!confirm('Move to '+c[0]+'? You lose Willpower, butts, recycling and smokes, and gain '+g+' Grit (+'+(g*50)+'% for good). New perk: '+c[1]+'.'))return;
+  moveCity();note('You moved to '+c[0]+'. +'+g+' Grit.');render(true);});
 $('quit').addEventListener('click',()=>{const g=willGain();if(g<1)return;
-  if(!confirm('Quit for a bit? You lose ash, drag upgrades and machines, and gain '+g+' Willpower (+'+(g*10)+'% for good).'))return;
-  quit();note('You put the packet down. +'+g+' Willpower.');render(true);});
+  if(!confirm('Quit for a bit? You lose ash, drag upgrades and machines, and gain '+g+' Willpower (+'+(g*10)+'% for good).'+(nextCh?' Next run: '+CHAL.find(x=>x.id===nextCh).n+'.':'')))return;
+  quit(nextCh);nextCh=null;note('You put the packet down. +'+g+' Willpower.');render(true);});
 const dots=l=>'<i>'+'●'.repeat(l)+'○'.repeat(3-l)+'</i>';
 const tnBtn=(attr,l,nm,d,own,req,c)=>{const ok=own>=req&&S.ash>=c;return '<button class="tn'+(ok?' ok':'')+'" '+attr+(ok?'':' disabled')+'>'+dots(l)+'<span>'+nm+': '+d+(own<req?' (needs '+req+')':'')+'</span><b>'+fmt(c)+'</b></button>';};
 const tnDone=names=>'<div class="tn done">'+dots(3)+'<span>'+names.join(', ')+'</span></div>';
@@ -564,7 +616,9 @@ function butts(){
   $('btN').textContent=full(S.butts);
   $('tree').innerHTML=TREE.map(u=>{const l=S.bt[u.id];if(u.max&&l>=u.max)return btn('','',false,u.n+' · MAX',u.d,'','');const c=treeCost(u,l);return btn('','data-b="'+u.id+'"',S.butts>=c,u.n+' · LV '+l,u.d,fmt(c),'BUTTS');}).join('');
 }
-function stats(){
+function mates(){$('mates').innerHTML=MATES.map((m,k)=>{const have=S.g[0]>k,lv=Math.min(20,Math.floor(Math.sqrt((S.mx[k]||0)/30))),nx=lv>=20?1:((S.mx[k]||0)-30*lv*lv)/(30*((lv+1)*(lv+1)-lv*lv));
+  return '<div class="item'+(have?' on':' lock')+'"><span class="nm"><b>'+m[0]+' · LV '+lv+(have?'':' · not around')+'</b><span>'+m[1]+(have?'':'. Shows up when you have '+(k+1)+' mate'+(k?'s':''))+'</span><span class="bar g" style="display:block;margin-top:3px"><i style="width:'+Math.round(Math.min(1,nx)*100)+'%"></i></span></span></div>';}).join('');}
+function stats(){mates();
   ensureDaily();const D=S.daily;
   $('daily').innerHTML=D.ids.map((id,j)=>{const x=DAILY[id];return '<div class="dly'+(D.done[j]?' done':'')+'"><span>'+(D.done[j]?'✓ ':'')+x.n+'</span><span>'+Math.min(D.p[j],x.goal)+'/'+x.goal+'</span></div>';}).join('')+'<p class="note" style="margin:6px 0 0">Each one gives butts. Finish all three for a new lighter. New challenges each day.</p>';
   $('litN').textContent=Object.keys(S.lit).length+'/'+LIGHTERS.length;
@@ -601,11 +655,16 @@ function render(force){
   if(ev!==evShown){evShown=ev;$('ev').hidden=!ev;if(ev){$('evT').textContent=ev.e.t;$('evO').innerHTML=ev.e.o.map((o,j)=>'<button data-o="'+j+'">'+o[0]+'</button>').join('');}}
   if(force||now-lastSlow>400){lastSlow=now;
     if(!$('t-shop').hidden)shop();if(!$('t-butts').hidden)butts();if(!$('t-stats').hidden)stats();
-    if(!$('t-quit').hidden){const g=willGain();$('wpNow').textContent=S.wp;$('wpMult').textContent=wpMult().toFixed(1);$('wpGain').textContent=g;
+    if(!$('t-shop').hidden){const ab=$('autoB');ab.hidden=!S.bt.clerk;ab.textContent=S.auto?'AUTO-BUY ON':'AUTO-BUY OFF';ab.setAttribute('aria-pressed',S.auto);$('best').disabled=S.ch==='nomach';}
+    if(!$('t-quit').hidden){const cc=CHAL.find(x=>x.id===S.ch);$('chNow').textContent=cc?'THIS RUN: '+cc.n.toUpperCase()+'. '+cc.d+'.':'This run has no rules.';
+      $('chal').innerHTML=[{id:'',n:'Normal run',d:'No rules, normal Willpower'}].concat(CHAL).map(x=>'<button class="item'+((nextCh||'')===x.id?' on':' ok')+'" data-c="'+x.id+'"><span class="nm"><b>'+((nextCh||'')===x.id?'✓ ':'')+x.n+'</b><span>'+x.d+(S.chd[x.id]?' · best +'+S.chd[x.id]:'')+'</span></span></button>').join('');
+      const gg=gritGain(),nc=CITIES[S.city+1];$('cityInfo').innerHTML='You live in <b>'+CITIES[S.city][0]+'</b>. Grit: <b style="color:#c8742c">'+S.grit+'</b>'+(nc?'<br>Next city: '+nc[0]+' ('+nc[1]+'). '+(gg<1?'You need '+fmt(cityWp())+' Willpower to move.':'Moving now gives +'+gg+' Grit.'):'<br>This is the last city.');
+      $('move').disabled=gg<1||!nc;
+      const g=willGain();$('wpNow').textContent=S.wp;$('wpMult').textContent=wpMult().toFixed(1);$('wpGain').textContent=g;
       $('wpNext').textContent=g<1?'You need 1M ash this run to quit for anything.':'Next point at '+fmt(Math.pow(g+1,3)*1e6)+' ash this run.';$('quit').disabled=g<1;}}
 }
 
-const back=load();ensureDaily();sndBtn();
+const back=load();ensureDaily();sndBtn();bzBtn();document.body.classList.add('smoke');
 if(back&&back.got>=1)setTimeout(()=>note('While you were out for '+fmtT(back.away)+(back.capped?' (the most you can earn offline)':'')+': +'+fmt(back.got)+' ash. The ashtray filled up too.'),300);
 let last=performance.now(),acc=0,saveT=0,fT=0,aT=0;
 function loop(t){
