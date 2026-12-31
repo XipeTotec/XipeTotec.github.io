@@ -21,10 +21,10 @@ G=dict(
  bone=[([(33,67),(67,33)],8,0),([(33,67),(17,63)],6.4,0),([(33,67),(37,83)],6.4,0),([(67,33),(83,37)],6.4,0),([(67,33),(63,17)],6.4,0),([(40,46),(54,60)],4.4,0)],
  skull=[([(28,48),(38,37),(62,37),(72,48),(70,63),(61,69),(61,83),(39,83),(39,69),(30,63)],6.2,1),('fill',[(36,51),(47,54),(41,62)]),('fill',[(64,51),(53,54),(59,62)]),([(50,71),(50,83)],3.8,0),([(35,26),(29,14)],5,0),([(50,25),(50,9)],5.4,0),([(65,26),(71,14)],5,0)])
 # rock (dark, light), pigment (deep, bright)
-C=dict(tooth=((52,45,34),(140,122,92),(92,62,18),(214,172,92)),tongue=((40,20,20),(112,58,54),(74,6,10),(190,38,36)),worm=((28,34,26),(84,98,72),(40,66,22),(126,164,74)),
- eye=((22,32,38),(74,98,108),(16,62,76),(98,178,186)),bone=((36,35,42),(108,106,118),(112,106,98),(216,208,188)),skull=((26,23,22),(88,78,72),(104,38,10),(212,112,42)))
+C=dict(tooth=((44,37,26),(118,100,70),(126,84,22),(255,214,122)),tongue=((38,14,15),(104,42,40),(112,8,14),(255,74,62)),worm=((22,30,20),(66,84,54),(52,92,26),(172,226,96)),
+ eye=((16,28,36),(54,84,98),(18,88,106),(126,226,236)),bone=((33,32,40),(84,82,98),(148,142,128),(255,250,232)),skull=((27,21,19),(78,64,56),(142,48,8),(255,150,54)))
 def line(d,p,w,cl):
-    p=[(x*M/100,y*M/100) for x,y in p];w=w*M/100
+    p=[(x*M/100,y*M/100) for x,y in p];w=w*1.22*M/100
     if cl:p=p+[p[0],p[1]]
     for a,b in zip(p,p[1:]):d.line([a,b],fill=255,width=int(w))
     for x,y in(p if cl else p[1:-1]):d.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),fill=255)
@@ -42,7 +42,7 @@ def stone(n,i):
         else:line(d,*m)
     # the cut wanders a little, as a hand would
     cut=small(im);wx=cloud(90+i,(9,3.4),(22,2.2));wy=cloud(120+i,(9,3.4),(22,2.2));Y,X=np.mgrid[:N,:N];cut=cut[np.clip(Y+wy,0,N-1).astype(int),np.clip(X+wx,0,N-1).astype(int)]
-    rough=cloud(10+i,(5,8),(12,4),(30,1.9),(96,1.3))
+    rough=cloud(10+i,(5,6),(12,2.8),(30,1.2),(96,.8))
     # cracks
     cr=Image.new('L',(M,M));d=ImageDraw.Draw(cr)
     for _ in range(2):
@@ -53,12 +53,12 @@ def stone(n,i):
     h=np.minimum(blur(body,5.5)*2-1,.93).clip(0)*30+rough-blur(cut,1.3)*17-blur(crack,.8)*6
     gy,gx=np.gradient(h);nz=1/np.sqrt(gx*gx+gy*gy+1);lam=(-gx*-.55+-gy*-.68)*-1
     lam=((gx*.55+gy*.68)*nz+.52*nz);spec=np.clip(lam-.86,0,1)*1.5
-    lo,hi,p0,p1=[np.array(c,'f4') for c in C[n]];t=np.clip(lam*.78+rough*.012+.02,0,1)[...,None];rgb=lo*.35+(hi-lo*.35)*t+spec[...,None]*110
+    lo,hi,p0,p1=[np.array(c,'f4') for c in C[n]];t=np.clip(lam*.78+rough*.012+.02,0,1)[...,None];rgb=lo*.4+(hi*.86-lo*.4)*t+spec[...,None]*110
     shade=np.clip(cut-np.roll(blur(cut,1.6),(5,4),(0,1)),0,1);lip=np.clip(np.roll(blur(cut,1.2),(3,2),(0,1))-cut,0,1)
     # pigment lies thickest at the bottom of the cut and has worn from its edges
-    core=np.clip(blur(cut,1.1)*1.5-.42,0,1)*np.clip(.92+cloud(60+i,(26,.7),(70,.9)),.25,1);tone=np.clip(.62+lam*.5+cloud(70+i,(12,.5)),0,1)[...,None];pig=p0+(p1-p0)*tone
-    rgb=rgb*(1-core[...,None])+pig*core[...,None];rgb*=(1-.72*shade)[...,None];rgb+=(hi*.34)*lip[...,None]
-    glow=blur(cut,8)*(1-core);rgb+=p1*(glow*.09)[...,None];edge=np.clip(blur(body,3)*1.7-.6,0,1);rgb*=(.45+.55*edge)[...,None]
+    core=np.clip(blur(cut,1.1)*1.5-.42,0,1)*np.clip(.92+cloud(60+i,(26,.4),(70,.5)),.5,1);tone=np.clip(.62+lam*.5+cloud(70+i,(12,.5)),0,1)[...,None];pig=p0+(p1-p0)*tone
+    rgb=rgb*(1-core[...,None])+pig*core[...,None];rgb*=(1-.6*shade)[...,None];rgb+=(hi*.34)*lip[...,None]
+    glow=blur(cut,8)*(1-core);rgb+=p1*(glow*.16)[...,None];edge=np.clip(blur(body,3)*1.7-.6,0,1);rgb*=(.45+.55*edge)[...,None]
     stain=np.clip(cloud(200+i,(5,1.5),(17,.9))-.32,0,1)*(1-core);rgb=rgb*(1-stain[...,None]*.8)+np.array((58,8,8))*stain[...,None]*.8
     return Image.fromarray(np.dstack([np.clip(rgb,0,255),body*255]).astype('u1'))
 if __name__=='__main__':
