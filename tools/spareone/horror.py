@@ -240,7 +240,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
         for sd in(-1,1):ln((60+sd*5,32),(60+sd*9,12 if 'claws' in M else 34),(150,60,54),2);eye(f,60+sd*9,11 if 'claws' in M else 37,5 if 'claws' in M else 6,ac,(20,16,14) if 'claws' in M else (150,30,20))
         if 'claws' in M:ac([(54+i,49+(i%3)) for i in range(13)],(230,120,100))
     if 'beam' in M:
-        for k in range(38):ac([(78+k,34+j) for j in range(int(-2-k*.22),int(3+k*.22)) if (j+k)%2],(198,180,120))
+        f.beam=(78,34)
     if 'roots' in M:
         for a,b_ in(((46,80),(40,110)),((40,110),(46,140)),((74,90),(80,130)),((56,160),(52,190))):ln(a,b_,(120,92,56),2)
         tentacle(f,64,36,16,-14,14,2,'gore',0,3)
@@ -280,7 +280,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
         tentacle(f,57,37,-14,-8,12,2,'gore',1,3);tentacle(f,66,38,12,-10,12,2,'gore',2,3)
     if 'cheeks' in M:circ(f,[(51,49,7),(70,49,7)],'gore',bias=.05)
     if 'jar' in M:
-        im=Image.new('1',(W,H));ImageDraw.Draw(im).rounded_rectangle((42,12,78,64),6,fill=1);m=np.array(im);e=m&~(np.roll(m,3,0)&np.roll(m,-3,0)&np.roll(m,3,1)&np.roll(m,-3,1));yy,xx=np.nonzero(e);ac(list(zip(xx/K,yy/K)),(120,160,140));yy,xx=np.nonzero(m);ac([(x,y) for x,y in zip(xx/K,yy/K) if (x+y)%3==0 and y>20],(46,84,58));f.part([(44,6),(76,6),(76,13),(44,13)],'steel');ac([(46,y) for y in range(18,44)],(200,230,210))
+        f.jar=(42,12,78,64);f.part([(44,6),(76,6),(76,13),(44,13)],'steel')
     if 'slip' in M:f.part([(56,34),(72,32),(77,48),(74,64),(66,70),(60,62)],'skin',bias=.2);ac([(62+i,42+j) for i in range(4) for j in range(2)]+[(70+i,41+j) for i in range(4) for j in range(2)]+[(65+i,57) for i in range(7)],INK);ac([(52+k*.2,34+k) for k in range(24)],GORE);eye(f,54,38,3,ac)
     if 'stack0' in M or 'peek' in M or 'stack' in M:
         for k,y in enumerate((112,) if 'stack' not in M else (100,150)):

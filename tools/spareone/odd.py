@@ -1,6 +1,6 @@
 """What comes at you: the great face, the hand from behind, the gallery ducks and the hook, painted with the light of portrait.py.
 Run: python3 odd.py (writes img/spare-odd.webp and prints the ODD table for spareone.html)."""
-import relight as r
+import relight as r,sculpt
 from relight import C,OUT
 from parts import circ,RAMP
 from PIL import Image
@@ -54,7 +54,7 @@ if __name__=='__main__':
     C.dirt=.55;G=dict(face=(600,970),hand=(512,448),duck=(320,272),hook=(240,558));x=0;T={};o=Image.new('RGBA',(1408,970))
     im={}
     for n,f in dict(face=face,hand=hand,duck=duck,hook=hook).items():
-        c,w,h=f();im[n]=c.crop(w,h).resize(G[n],Image.LANCZOS)
+        C.prop=int(n=='hook');c,w,h=f();im[n]=c.crop(w,h).resize(G[n],Image.LANCZOS)
     for n,p in dict(face=(0,0),hand=(604,0),duck=(604,452),hook=(1120,0)).items():o.paste(im[n],p);T[n]=(*p,*G[n])
     o.save(OUT+'spare-odd.webp',quality=82,method=6,alpha_quality=92);v=Image.new('RGBA',o.size,(52,56,64,255));v.alpha_composite(o);v.save('/tmp/odd.png')
     print('ODD={'+','.join(f"{n}:{list(t)}".replace(' ','') for n,t in T.items())+'}',os.path.getsize(OUT+'spare-odd.webp')//1024,'KB')
