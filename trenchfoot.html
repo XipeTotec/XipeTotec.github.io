@@ -19,10 +19,10 @@
 html,html body{margin:0;background:#08090b;color:#c9c4b6}
 body{font:13px/1.35 "Chakra Petch",system-ui,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{max-width:480px;margin:0 auto;padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:5px}
+.app{max-width:480px;margin:0 auto;padding:4px 4px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:4px}
 .top{display:flex;align-items:center;gap:6px}
 h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2cc;flex:1;text-shadow:0 0 12px rgba(255,46,136,.35)}
-.top a,.top button{color:#9a958a;font-size:11px;text-decoration:none;border:1px solid #2a2e35;background:linear-gradient(#16181d,#0e1013);padding:6px 8px;min-height:34px;border-radius:4px}
+.top a,.top button{color:#9a958a;font-size:11px;text-decoration:none;border:1px solid #2a2e35;background:linear-gradient(#16181d,#0e1013);padding:4px 8px;min-height:30px;border-radius:4px}
 .stage{position:relative;border:1px solid #23262c;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.6)}
 #cv{width:100%;height:auto;display:block;background:#05060a}
 .ov1{position:absolute;left:8px;right:8px;top:6px;display:flex;justify-content:space-between;font-size:12px;color:#e9e2cc;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none;letter-spacing:.5px}
@@ -56,7 +56,7 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 .tags{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
 .tags span{border:1px solid #2a2e35;border-radius:10px;padding:1px 7px;background:#0f1114}
 .tags .cy{color:#5fe3d0;border-color:#1f5a53}.tags .pk{color:#ff7ab0;border-color:#5a2140}.tags .am{color:#ffc46a;border-color:#5a4220}
-.handwrap{position:relative;height:162px;margin-top:2px}
+.handwrap{position:relative;height:148px;margin-top:0}
 .hand{position:absolute;inset:0}
 .card{position:absolute;bottom:6px;left:50%;width:86px;height:124px;margin-left:-43px;padding:0;border:0;border-radius:9px;background:linear-gradient(145deg,var(--r1),var(--r2) 48%,var(--r1) 75%,var(--r2));box-shadow:0 8px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.4);transform-origin:50% 150%;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .2s;touch-action:none;display:block;text-align:left;cursor:grab;--r1:#a19c90;--r2:#55524b}
 .card{--k1:#c9c4b6;--k2:#6b665c}.card.ru{--k1:#9ad8ff;--k2:#2a6aa0}.card.rr{--k1:#ffe39a;--k2:#a06a10}
@@ -91,16 +91,16 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 .stage.drop::after{content:"DROP TO PLAY";position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,90,160,.6);border-radius:6px;color:#ff9ac4;font-weight:700;letter-spacing:2px;background:rgba(255,46,136,.06);pointer-events:none}
 .stage.drop.hot::after{background:rgba(255,46,136,.2);border-color:#ff5aa0;color:#fff}
 @media (prefers-reduced-motion:reduce){.card,.card.fly{transition:none}}
-.handhint{text-align:center;font-size:11px;color:#8d887c;min-height:15px}
+.handhint{text-align:center;font-size:11px;color:#8d887c;min-height:14px;margin-top:-4px}
 .piles{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:#8d887c;flex-wrap:wrap}
-.piles .dk{border:1px solid #343840;background:#14161a;border-radius:4px;padding:4px 10px;min-height:32px;font-size:11px;letter-spacing:1px;color:#e9e2cc}
+.piles .dk{border:1px solid #343840;background:#14161a;border-radius:4px;padding:2px 10px;min-height:26px;font-size:11px;letter-spacing:1px;color:#e9e2cc}
 .acts{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px}
 .acts .dr{color:#8ff3e5;border-color:#1f5a53}
 .bar i{transition:background .35s,box-shadow .35s}
 .g b.pop,.pips b.pop{animation:pop .35s ease-out}@keyframes pop{40%{transform:scale(1.35);color:#fff}}
 .card.new{animation:deal .38s cubic-bezier(.2,.8,.2,1) both}@keyframes deal{from{opacity:0;translate:-170px 70px;rotate:-14deg}to{opacity:1;translate:0 0;rotate:0deg}}
 @media (prefers-reduced-motion:reduce){.card.new,.g b.pop,.pips b.pop{animation:none}}
-.acts button{min-height:52px;font-weight:700;font-size:15px;letter-spacing:1px;border:1px solid #343840;background:linear-gradient(#1a1d22,#0f1114);border-radius:5px}
+.acts button{min-height:46px;font-weight:700;font-size:15px;letter-spacing:1px;border:1px solid #343840;background:linear-gradient(#1a1d22,#0f1114);border-radius:5px}
 .acts .go{background:linear-gradient(#ff5aa0,#d81e72);color:#120208;border-color:#ff8ac0;box-shadow:0 0 14px rgba(255,46,136,.35)}
 .acts button:disabled{opacity:.42;box-shadow:none}
 .log{font-size:12px;color:#a8a294;min-height:62px}
@@ -643,14 +643,17 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({best:meta.best,runs
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){meta.best=d.best||0;meta.runs=d.runs||0;meta.medals=d.medals||0;if(d.S&&!d.S.over){S=migrate(d.S);if(!S.kit)S.kit='standard';return true;}}}catch(e){}return false;}
 function kitsOpen(){return Object.keys(KITS).filter(k=>meta.medals>=KITS[k].m);}
 
-window.Trenchfoot={set onFx(f){EMIT=f;},forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
+window.Trenchfoot={set onFx(f){EMIT=f;},setW:w=>setW(w),forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
   get S(){return S;},get meta(){return meta;},CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
 
 /* ---------------- view ---------------- */
 const $=id=>document.getElementById(id);
 if(!$('cv'))return;
 const cv=$('cv'),g=cv.getContext&&cv.getContext('2d');
-const W=720,H=300,BASE=238,SX=104,PX=19;
+let W=720,PX=19;const H=300,BASE=238,SX=104;
+/* Fit the scene to the screen: on a tall phone the canvas gets narrower in drawing units, so it shows taller on screen and the trench is drawn closer together. */
+function fit(){if(!cv||!cv.getBoundingClientRect)return;const st=cv.parentNode,cw=st.clientWidth||0,ih=window.innerHeight||0;if(!cw||!ih)return;const acts=document.querySelector('.acts');const rest=acts?acts.getBoundingClientRect().bottom+(window.scrollY||0)-st.getBoundingClientRect().height:0;let tH=ih-rest-8;tH=Math.max(cw*300/720,Math.min(tH,cw*1.05));let w=Math.round(300*cw/tH);w=Math.max(430,Math.min(720,w));if(Math.abs(w-W)>4)setW(w);}
+function setW(w){W=w;cv.width=W;PX=(W-SX-40)/30;}
 let shown=0,bob=0,lastT=0,tick=0,flash=0,motion=true,picking=false;const FX=[],DISP={},SEEN=new WeakSet(),PREV={};
 const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
 window.Trenchfoot.onFx=(type,data)=>{FX.push(Object.assign({type,t0:now()},data));if(FX.length>40)FX.shift();if(type==='hurt')flash=1;};
@@ -1016,7 +1019,7 @@ $('helpB').onclick=()=>{help=true;render();};
 $('deckB').onclick=()=>{if(!busy()){deckView(true);render();}};
 shown=S.dist;render();
 if(motion&&typeof requestAnimationFrame==='function')requestAnimationFrame(loop);
-window.addEventListener('resize',()=>renderHand());
+window.addEventListener('resize',()=>{fit();renderHand();});fit();setTimeout(fit,300);
 })();
 </script>
 </body>
