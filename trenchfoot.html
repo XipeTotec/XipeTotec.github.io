@@ -210,6 +210,8 @@ h1{font:24px/1 "Special Elite",monospace;letter-spacing:4px}
 .ttl{font:600 11px "Barlow Condensed",sans-serif;letter-spacing:1.4px}
 .card{will-change:transform}
 @media (prefers-reduced-motion:reduce){button,.acts .go{animation:none!important;transition:none!important}.stage.hit::before{animation:none}}
+.card.ex .in{outline:1px dashed rgba(90,60,20,.45);outline-offset:-4px}
+.card.ex .ty::after{content:" · ONE USE";color:#7a1e12}
 </style>
 </head>
 <body>
@@ -242,7 +244,7 @@ h1{font:24px/1 "Special Elite",monospace;letter-spacing:4px}
 const KEY='trenchfoot-v1';
 const CARDS={
  shot:{n:'Rifle shot',c:1,ty:'atk',v:5,u:8,t:'# damage to the nearest thing within 16 m.'},
- nade:{n:'Grenade',c:2,ty:'atk',v:8,u:11,t:'# damage to the nearest, 3 to things 6 m behind it.'},
+ nade:{n:'Grenade',c:2,ty:'atk',v:8,u:11,t:'# damage to the nearest, 3 to things 6 m behind it. Used up.',ex:1},
  bayo:{n:'Bayonet',c:1,ty:'atk',v:7,u:10,t:'# damage within 3 m. <em>Combo:</em> +3 on a pinned target.'},
  supp:{n:'Suppressing fire',c:2,ty:'atk',v:3,u:5,t:'# damage to all within 12 m. <em>Pins</em> them for a turn.'},
  rust:{n:'Rust round',c:1,ty:'atk',v:3,u:5,t:'# damage and <em>Rust</em>: it takes +2 from every hit for 3 turns.'},
@@ -257,7 +259,7 @@ const CARDS={
  jam:{n:'Jam the wireless',c:1,ty:'tech',v:1,u:2,t:'<em>Shock</em> every drone and walker for # turn.'},
  over:{n:'Overpressure',c:0,ty:'tech',v:2,u:3,t:'Charge +#, Feet −1. <em>Combo:</em> your next tech card is free.'},
  emp:{n:'Tesla coil',c:2,ty:'tech',v:6,u:9,t:'# damage to every drone and walker in sight, and <em>Shock</em> them.'},
- flare:{n:'Flare',c:1,ty:'tech',v:3,u:4,t:'See all for # steps. <em>Marks</em> all in sight: next hit deals double.'},
+ flare:{n:'Flare',c:1,ty:'tech',v:3,u:4,t:'See all for # steps. <em>Marks</em> all in sight: next hit deals double. Used up.',ex:1},
  mask:{n:'Mask swap',c:1,ty:'tech',v:30,u:50,t:'Filter +#%.'},
  tea:{n:'Trench tea',c:0,ty:'feet',v:1,u:2,t:'Morale +#, draw 1. Used up.',ex:1},
  scope:{n:'Scope',c:1,ty:'atk',v:1,u:2,t:'<em>Mark</em> the farthest thing in sight and draw #.'},
@@ -274,19 +276,23 @@ const CARDS={
  mortar:{n:'Mortar',c:2,ty:'atk',v:10,u:14,t:'# damage to the farthest thing in sight.'},
  silver:{n:'Silver rounds',c:1,ty:'atk',v:6,u:9,t:'# damage to the nearest. Triple against monsters and the undead.'},
  helmet:{n:'Brodie helmet',c:1,ty:'def',v:6,u:9,t:'Block # damage this turn. Morale +1.'},
- smoke:{n:'Smoke screen',c:1,ty:'def',v:5,u:8,t:'Block #. Snipers and gunners lose their aim.'},
+ smoke:{n:'Smoke screen',c:1,ty:'def',v:5,u:8,t:'Block #. Snipers and gunners lose their aim. Used up.',ex:1},
  shore:{n:'Shore up',c:1,ty:'def',v:7,u:10,t:'Block #, filter +10%.'},
  hack:{n:'False semaphore',c:1,ty:'tech',v:2,u:3,t:'<em>Shock</em> the nearest thing for # turns.'},
  recon:{n:'Periscope',c:0,ty:'tech',v:1,u:2,t:'Draw #. <em>Mark</em> the nearest thing.'},
  battery:{n:'Steam cell',c:0,ty:'tech',v:2,u:3,t:'Charge +#. Used up.',ex:1},
- morph:{n:'Morphine',c:1,ty:'feet',v:8,u:11,t:'HP +#, morale −1.'},
+ morph:{n:'Morphine',c:1,ty:'feet',v:8,u:11,t:'HP +#, morale −1. Used up.',ex:1},
  medic:{n:'Stretcher bearer',c:2,ty:'feet',v:3,u:5,t:'Heal every soldier #, HP +3.'},
- grease:{n:'Whale oil',c:1,ty:'feet',v:2,u:3,t:'Feet +#, shake off 1 Wet Feet.'},
- wet:{n:'Wet feet',c:-1,ty:'wet',t:'While held, each step costs a Foot. Tap twice to shake off for 1 charge.'}
+ grease:{n:'Whale oil',c:1,ty:'feet',v:2,u:3,t:'Feet +#, shake off 1 Wet Feet. Used up.',ex:1},
+ rum:{n:'Rum ration',c:0,ty:'feet',v:2,u:3,t:'Morale +#, charge +1. Used up.',ex:1},
+ beef:{n:'Bully beef',c:0,ty:'feet',v:4,u:6,t:'HP +#, Feet +1. Used up.',ex:1},
+ bottle:{n:'Fire bottle',c:1,ty:'atk',v:7,u:10,t:'# damage to the nearest, and <em>Rust</em> it. Used up.',ex:1},
+ coffee:{n:'Field coffee',c:0,ty:'tech',v:2,u:3,t:'Draw #. Used up.',ex:1},
+ wet:{n:'Wet feet',c:-1,ty:'wet',t:'While held, each step costs a Foot. Play it for 1 charge to wring it out for good.'}
 };
-const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
+const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',rum:'c',beef:'c',coffee:'c',bottle:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
 const RNAME={c:'Common',u:'Uncommon',r:'Rare'};
-function rewardPick(n,rareBoost){const out=[];let guard=0;while(out.length<n&&guard++<200){const r=R()*100,want=r<(rareBoost?45:8)?'r':r<(rareBoost?85:40)?'u':'c';const pool=Object.keys(RAR).filter(k=>RAR[k]===want&&!out.includes(k));if(pool.length)out.push(pick(pool));}return out;}
+function rewardPick(n,rareBoost){const out=[];let guard=0;while(out.length<n&&guard++<200){const r=R()*100,want=r<(rareBoost?45:8)?'r':r<(rareBoost?85:40)?'u':'c';const pool=Object.keys(RAR).filter(k=>RAR[k]===want&&!out.includes(k));if(pool.length)out.push(pick(pool));}if(n>=3&&!out.some(k=>CARDS[k].ex)){const cp=Object.keys(RAR).filter(k=>CARDS[k].ex&&!out.includes(k));if(cp.length)out[n-1]=pick(cp);}return out;}
 const IMPLANTS={
  lens:{n:'Night lenses',t:'See 24 m at night.'},lung:{n:'Lung filter',t:'Gas drains your filter half as fast.'},
  knees:{n:'Steel knees',t:'Bad feet cost no extra charge.'},cell:{n:'Cap cell',t:'Charge +1 every turn.'},
@@ -339,11 +345,12 @@ const SQUAD=[
 ];
 const GAUNT={id:'gaunt',n:'Gaunt',r:'sniper',cards:['shot','rust'],tr:'Marksman: Rifle shots reach 24 m.'};
 const KITS={
- standard:{n:'Standard issue',m:0,add:[],t:'The usual kit.'},
- sapper:{n:'Sapper kit',m:4,add:['duck','cut'],t:'Adds Duckboard rig and Wire cutters.'},
- medic:{n:'Medic kit',m:10,add:['dress','powder','letter'],t:'Adds Field dressing, Foot powder and a Letter home.'},
- signals:{n:'Signals kit',m:18,add:['emp','flare'],t:'Adds EMP spike and Flare.'},
- veteran:{n:'Veteran',m:30,add:['ration'],relic:1,t:'Start with a random relic and a Ration tin.'}
+ rifles:{n:'Rifle section',m:0,sq:['brick','hask'],add:['supp','bayo','sandbag'],t:'Brick and Corporal Hask. Adds Suppressing fire, Bayonet and Sandbag wall.'},
+ medics:{n:'Field ambulance',m:0,sq:['ansel','moth'],add:['dress','powder','tea'],t:'Sister Ansel and Moth. Adds Field dressing, Foot powder and Trench tea.'},
+ sappers:{n:'Sappers',m:4,sq:['splice','hask'],add:['cut','nade','trap'],t:'Splice and Corporal Hask. Adds Wire cutters, Grenade and Tripwire.'},
+ snipers:{n:'Gaunt\'s pair',m:6,sq:['gaunt','moth'],add:['rust','scope'],t:'Gaunt the marksman and Moth. Adds Rust round and Scope.'},
+ signals:{n:'Signals',m:10,sq:['static','splice'],add:['jam','flare','over'],t:'Static and Splice. Adds Jam the wireless, Flare and Overpressure.'},
+ scouts:{n:'Scouts',m:18,sq:['moth','static'],add:['scope','duck','recon'],t:'Moth and Static. Adds Scope, Duckboard rig and Periscope.'},
 };
 const JOBS={
  carry:{t:'Carry a wounded runner to the aid post: 6 steps, each costs 1 more charge.',need:6,pay:30},
@@ -390,16 +397,14 @@ let S=null,meta={best:0,runs:0,medals:0},EMIT=()=>{};
 
 function newGame(seed,kit){
   if(seed!=null)R=rng(seed);
-  kit=KITS[kit]&&meta.medals>=KITS[kit].m?kit:'standard';
-  const pack=['shot','shot','cover','cover','boots','mask','powder'].concat(KITS[kit].add).map(k=>({k,o:'me'}));
-  const roster=SQUAD.concat(meta.medals>=6?[GAUNT]:[]);
-  const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:4,max:4}));
-  roster.forEach(s=>s.cards.forEach(k=>pack.push({k,o:s.id})));
-  S={dist:0,moves:0,turn:0,hp:35,maxHp:35,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
+  kit=KITS[kit]&&meta.medals>=KITS[kit].m?kit:'rifles';const T0=KITS[kit];
+  const pack=['shot','shot','shot','cover','cover','cover','boots','powder','mask','dress'].map(k=>({k,o:'me'})).concat(T0.add.map((k,i)=>({k,o:T0.sq[i%T0.sq.length]})));
+  const roster=SQUAD.concat([GAUNT]).filter(x=>T0.sq.includes(x.id));
+  const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:7,max:7})).concat(['Dunn','Okafor','Reyes','Kowal'].map((n,i)=>({id:'pvt'+i,n:'Private '+n,r:'rifleman',hp:6,max:6})));
+  S={dist:0,moves:0,turn:0,hp:40,maxHp:40,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
      threats:[],block:0,dry:0,flare:0,gasLeft:0,water:0,seg:-1,held:false,jam:0,supp:0,filterHit:false,
      implants:[],job:null,offer:null,node:null,boss:false,nextNode:NODE,nextBoss:BOSS,log:['You climb down into the trench. It never ends.'],over:false,tid:0};
   migrate(S);
-  if(KITS[kit].relic){S.relics.push(pick(Object.keys(RELICS)));}
   S.kit=kit;segWater();startTurn(true);return S;
 }
 function migrate(s){
@@ -438,7 +443,7 @@ function startTurn(first){
   S.charge=Math.max(0,c);S.block=0;S.filterHit=false;
   draw(first?5:Math.max(1,S.drawN-(S.morale<=3?1:0)));
 }
-function addWet(n){for(let i=0;i<n&&wetCount()<6;i++){if(rel('socks')&&++S.wetSkip%3===0)continue;S.spent.push({k:'wet',o:'me'});}}
+function addWet(n){for(let i=0;i<n&&wetCount()<4;i++){if(rel('socks')&&++S.wetSkip%3===0)continue;S.spent.push({k:'wet',o:'me'});}}
 function hurtFeet(d){const b=Math.min(S.block,d);S.block-=b;d-=b;S.hp-=d;if(d>0)EMIT('hurt',{d});else if(b)EMIT('block',{});return d;}
 function alive(){return S.squad.filter(s=>s.hp>0);}
 function loseSoldier(s){
@@ -466,8 +471,8 @@ function spawn(k,pos){
 }
 function val(c){const d=CARDS[c.k];return c.u?d.u:d.v;}
 function cost(c){const d=CARDS[c.k];if(c.k==='wet')return 1;let x=c.u&&d.cu!==undefined?d.cu:d.c;if(S&&S.primed&&d.ty==='tech'&&c.k!=='over')x=0;return x;}
-const HEAL=new Set(['dress','last','ration','letter','tea','morph','medic']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
-function cardText(c){const d=CARDS[c.k];return d.t.replace(/#/g,val(c));}
+const HEAL=new Set(['dress','last','ration','letter','tea','morph','medic','rum','beef']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
+function cardText(c){const d=CARDS[c.k];return d.t.replace(/#/g,val(c)).replace(' Used up.','');}
 function busy(){return S.over||S.node||S.offer||S.event!=null||S.fork||S.spoils||S.deck;}
 function playable(i){const c=S.hand[i];if(!c||busy())return false;return cost(c)<=S.charge;}
 function play(i){
@@ -475,7 +480,7 @@ function play(i){
   const c=S.hand[i],d=CARDS[c.k],v=val(c);S.charge-=cost(c);S.hand.splice(i,1);let t;
   if(d.ty==='tech'&&c.k!=='over')S.primed=false;
   switch(c.k){
-   case'wet':S.spent.push(c);log('You wring out your socks.');save();return true;
+   case'wet':log('You wring out your socks. That Wet Feet is gone.');save();return true;
    case'shot':t=targets(mate('gaunt')?24:16)[0];if(t)hit(t,v+(rel('pouch')?2:0));else log('Nothing in range.');break;
    case'nade':t=targets(16)[0];if(t){const p=t.pos,r=mate('splice')?9:6;hit(t,v);S.threats.filter(x=>x.hp>0&&x.pos>p&&x.pos<=p+r).forEach(x=>hit(x,3));}else log('The grenade lands in empty mud.');break;
    case'bayo':t=targets(3)[0];if(t)hit(t,v+(t.pin?3:0));else log('Nothing close enough.');break;
@@ -504,6 +509,10 @@ function play(i){
    case'hack':t=targets(99)[0];if(t)t.stun=Math.max(t.stun,v);break;
    case'recon':draw(v);t=targets(99)[0];if(t)t.mark=1;break;
    case'battery':S.charge+=v;break;
+   case'rum':morale(v);S.charge+=1;break;
+   case'beef':S.hp=Math.min(S.maxHp,S.hp+v);S.feet=Math.min(S.maxFeet,S.feet+1);break;
+   case'bottle':t=targets(99)[0];if(t){t.rust=Math.max(t.rust,3);hit(t,v);}else log('Nothing in sight.');break;
+   case'coffee':draw(v);break;
    case'morph':S.hp=Math.min(S.maxHp,S.hp+v);morale(-1);break;
    case'medic':alive().forEach(x=>x.hp=Math.min(x.max,x.hp+v));S.hp=Math.min(S.maxHp,S.hp+3);break;
    case'grease':{S.feet=Math.min(S.maxFeet,S.feet+v);const i=S.hand.findIndex(x=>x.k==='wet');if(i>=0)S.spent.push(S.hand.splice(i,1)[0]);break;}
@@ -959,6 +968,10 @@ function art(cn,k,up){
    case'morph':x.fillStyle='rgba(220,230,240,.85)';x.fillRect(-36,-6,50,12);x.fillStyle=col;x.fillRect(-30,-4,26,8);x.fillStyle=metal;x.fillRect(14,-2,30,4);x.fillRect(-44,-10,8,20);break;
    case'medic':x.fillStyle='#d8cfb8';x.fillRect(-50,-6,100,14);x.fillStyle='#5a4630';x.fillRect(-56,-2,10,4);x.fillRect(46,-2,10,4);x.fillStyle='#c02030';x.fillRect(-5,-4,10,10);x.fillRect(-10,-1,20,4);break;
    case'grease':x.beginPath();x.moveTo(-16,-14);x.lineTo(16,-14);x.lineTo(20,24);x.lineTo(-20,24);x.closePath();F(metal);x.fillStyle='#0b0c0e';x.fillRect(-6,-24,12,10);x.fillStyle=col;x.beginPath();x.moveTo(0,-2);x.quadraticCurveTo(10,12,0,16);x.quadraticCurveTo(-10,12,0,-2);x.fill();break;
+   case'rum':x.fillStyle=lin(x,0,-26,0,24,['#6a3a1a','#2a1408']);rr(x,-12,-14,24,38,5);x.fill();x.fillRect(-5,-28,10,14);x.fillStyle='#d8c8a0';x.fillRect(-10,0,20,12);x.fillStyle=col;x.fillRect(-6,4,12,4);break;
+   case'beef':x.beginPath();x.ellipse(0,10,28,10,0,0,7);F(metal);x.fillRect(-28,-10,56,20);x.beginPath();x.ellipse(0,-10,28,10,0,0,7);F('#b0a088');x.fillStyle=col;x.fillRect(-20,-2,40,8);break;
+   case'bottle':x.fillStyle='rgba(120,160,120,.7)';rr(x,-10,-8,20,32,6);x.fill();x.fillRect(-4,-20,8,12);x.fillStyle='#d8c8a0';x.fillRect(-2,-30,4,10);for(let i=0;i<4;i++){x.globalAlpha=.8-i*.15;x.fillStyle=i%2?col:'#ffe0a0';x.beginPath();x.ellipse(0,-34-i*5,5+i,6+i,0,0,7);x.fill();}x.globalAlpha=1;break;
+   case'coffee':x.fillStyle=metal;rr(x,-16,-12,28,32,4);x.fill();x.strokeStyle=metal;x.lineWidth=4;x.beginPath();x.arc(14,4,8,-1.4,1.4);x.stroke();x.strokeStyle=col;x.lineWidth=1.5;for(let i=0;i<3;i++){x.beginPath();x.moveTo(-8+i*7,-16);x.quadraticCurveTo(-4+i*7,-24,-8+i*7,-30);x.stroke();}break;
    case'wet':x.beginPath();x.moveTo(0,-28);x.quadraticCurveTo(22,4,0,22);x.quadraticCurveTo(-22,4,0,-28);F(lin(x,0,-28,0,22,['#c8a882','#5a3e28']));x.strokeStyle='rgba(154,122,90,.6)';x.lineWidth=1.5;for(let i=0;i<3;i++){x.beginPath();x.ellipse(0,27,14+i*10,3+i,0,0,7);x.stroke();}break;
   }
   x.restore();
@@ -976,8 +989,8 @@ function renderHand(){
   const h=$('hand');h.innerHTML='';const n=S.hand.length;if(sel>=n)sel=-1;
   S.hand.forEach((c,i)=>{const d=CARDS[c.k],b=document.createElement('button');b.type='button';
     const ok=playable(i),own=c.o==='me'?'Yours':((S.squad.find(s=>s.id===c.o)||{}).n||''),cs=cost(c);
-    b.className='card '+d.ty+' c-'+catOf(c.k)+(c.u?' up':'')+(RAR[c.k]==='r'?' rr':RAR[c.k]==='u'?' ru':'')+(ok?'':' off')+(i===sel?' sel':'');if(!SEEN.has(c)){SEEN.add(c);if(motion){b.classList.add('new');b.style.animationDelay=(i*0.05)+'s';b.addEventListener('animationend',()=>b.classList.remove('new'),{once:true});}}b.style.zIndex=10+i;place(b,i,n,i===sel);
-    b.setAttribute('aria-label',d.n+(c.u?' plus':'')+(c.k==='wet'?', shake off for 1 charge':', costs '+cs)+'. '+cardText(c).replace(/<[^>]+>/g,'')+' From '+own+'.'+(ok?'':' Not playable now.'));
+    b.className='card '+d.ty+' c-'+catOf(c.k)+(d.ex?' ex':'')+(c.u?' up':'')+(RAR[c.k]==='r'?' rr':RAR[c.k]==='u'?' ru':'')+(ok?'':' off')+(i===sel?' sel':'');if(!SEEN.has(c)){SEEN.add(c);if(motion){b.classList.add('new');b.style.animationDelay=(i*0.05)+'s';b.addEventListener('animationend',()=>b.classList.remove('new'),{once:true});}}b.style.zIndex=10+i;place(b,i,n,i===sel);
+    b.setAttribute('aria-label',d.n+(c.u?' plus':'')+(c.k==='wet'?', shake off for 1 charge':', costs '+cs)+'. '+cardText(c).replace(/<[^>]+>/g,'')+(d.ex?' One use.':'')+' From '+own+'.'+(ok?'':' Not playable now.'));
     const cat=catOf(c.k),tyn={atk:'Attack',def:'Defence',skill:'Skill',heal:'Healing',feet:'Feet care',wet:'Curse'}[cat];b.innerHTML='<span class="in"><span class="art"><canvas width="252" height="160" aria-hidden="true"></canvas></span><span class="rib">'+d.n+'</span><span class="ty">'+tyn+' · '+own+'</span><span class="tx'+(cardText(c).replace(/<[^>]+>/g,'').length>58?' long':'')+'"><span>'+cardText(c)+'</span></span><span class="rar"></span></span><span class="gem'+(cs<d.c?' free':'')+'">'+(c.k==='wet'?1:cs)+'</span>';
     art(b.querySelector('canvas'),c.k,c.u);
     b.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={i,b,x0:e.clientX,y0:e.clientY,p:slot(i,n),moved:false,id:e.pointerId};});
@@ -1040,7 +1053,7 @@ function render(){
 function sheet(){
   const ov=$('ov'),sh=$('sheet');
   const btns=(pairs)=>pairs.map(([id,lab,sub,dis])=>'<button class="btn" id="'+id+'" type="button"'+(dis?' disabled':'')+'>'+lab+(sub?'<br><small>'+sub+'</small>':'')+'</button>').join('');
-  if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR KIT</h2><p>Medals from your runs unlock kits'+(meta.medals>=6?'.':' and, at 6 medals, Gaunt the sniper.')+' You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
+  if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR TROUPE</h2><p>Your troupe walks with you and adds its cards to a small starting deck. Medals unlock more troupes. You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
     ks.forEach(k=>{const b=$('k_'+k);if(b)b.onclick=()=>{picking=false;newGame(null,k);shown=0;render();};});return;}
   if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p>You made it '+S.dist.toLocaleString()+' m and earned '+(S.earned||0)+' medals. Best '+meta.best.toLocaleString()+' m. You have '+meta.medals+' medals.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{startPick();};return;}
   if(S.fork){ov.hidden=false;const fo=forkOpts(),RIC={sap:'M4 30 L14 6 L20 18 L26 4 L34 30',bay:'M4 26h30M8 26v-8h22v8M12 18v-6h14v6',tunnel:'M4 32V18a15 15 0 0 1 30 0v14M12 32V20a7 7 0 0 1 14 0v12',crater:'M3 26q16-16 32 0M8 26q11-8 22 0M19 10v6M13 12l2 4M25 12l-2 4',kennel:'M4 32V16L19 6l15 10v16M13 32v-9h12v9',nomans:'M3 28h32M8 28l3-10M27 28l-4-12M15 14l2-6 2 6M6 12h3M29 10h3',chapel:'M19 4v28M12 12h14M8 32V20l11-8 11 8v12',depot:'M4 14h30v18H4zM4 14l5-8h20l5 8M15 22h8',rail:'M3 30h32M3 22h32M8 18v16M16 18v16M24 18v16M32 18v16M10 12h18v6H10z',redoubt:'M4 32V14h30v18M4 14l4-6h22l4 6M12 22h14M19 22l14-6'};
