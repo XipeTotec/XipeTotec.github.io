@@ -1,5 +1,6 @@
 """Close-ups for the talk window: the same bodies as horror.py, lit in the round. Run: python3 portrait.py [id ...]
-Writes img/face/<id>.webp, 1032 by 1008, see-through behind. Everyone takes about ten minutes."""
+Writes img/face/<id>.webp, 1032 by 1008, see-through behind. Everyone takes about ten minutes.
+With SPARE_FULL=1 SPARE_K=5 it paints whole bodies for the street instead, to img/spare/<id>.webp."""
 import os,sys
 os.environ.setdefault('SPARE_K','12')
 import numpy as np
@@ -8,13 +9,13 @@ from PIL import Image,ImageDraw as PD
 from scipy.ndimage import distance_transform_edt as edt,gaussian_filter as gf,binary_dilation
 import gaunt as g,ember as em,horror as h
 from gaunt import K,W,H,RAMP
-T=118*K                                      # only the top of them is worked on
+T=(236 if os.environ.get('SPARE_FULL') else 118)*K                                      # only the top of them is worked on
 BOX=(17,1,103,85)                            # what is kept, in units
 WET={'gore','sick','violet','eye'};METAL={'steel','gold'};FLESH={'skin','face','pink'};HARD={'bone','tooth','chalk','bonec','pale','wood','hide','felt'}
 Y,X=np.mgrid[:T,:W]/K
 def noise(seed,sx,sy):
     n=gf(np.random.default_rng(seed).normal(0,1,(T,W)),(sy*K,sx*K));return n/(n.std()+1e-9)
-N={k:noise(*a) for k,a in dict(pore=(1,.16,.16),skin=(2,.7,.5),blot=(3,3.4,3),wr=(4,2.6,.22),fibre=(5,.12,1.4),grain=(6,.12,.12),lump=(7,1.1,1.1)).items()}
+N={k:noise(*a) for k,a in dict(fold=(8,1.7,15),fold2=(9,3.2,5),pore=(1,.16,.16),skin=(2,.7,.5),blot=(3,3.4,3),wr=(4,2.6,.22),fibre=(5,.12,1.4),grain=(6,.12,.12),lump=(7,1.1,1.1)).items()}
 WEAVE=np.sin((X+Y)*5.2)*np.sin((X-Y)*5.2)
 # ---------- a better face, and eyes and mouths that are not made of squares
 def eye(f,x,y,r,ac,iris=(196,40,30),look=(0,0)):f.hi.append(('eye',x,y,r,iris,look))
@@ -64,15 +65,38 @@ def head(f,x=60,y=22,ramp='skin',eye=(210,214,200),cig=True,mouth=1,brow=2):
             if R.random()<.82:P([(q-.56,26.7),(q+.56,26.7),(q+.44,26.7+L),(q-.4,26.75+L)],'tooth',bias=-.05)
         P([(-2.4,30.4),(2.4,30.4),(1.4,31.2),(-1.4,31.2)],bias=-.35)
     if cig:f.lay(('cig',*V(3.4,27.6),V(3.4,27.6)[0]+11.4,V(3.4,27.6)[1]+2.4))
-FACE={'seed':0}
+TINT=np.array([(1,1,1),(.86,.9,.82),(1.06,.94,.88),(.92,.94,1.02),(.74,.7,.66),(1.05,1,.84),(.84,.92,.74)])
+FACE={'seed':0,'tint':TINT[0]}
 g.head=head;h.eye=eye;h.mouth=mouth
+FULL=bool(os.environ.get('SPARE_FULL'))
 class Slim(list):
     # a body can be a hundred layers, so each is kept small
     def append(s,l):super().append((l[0],l[1].astype('f2'),l[2]))
 class Fig(g.Fig):
     def __init__(s):super().__init__();s.L=Slim();s.hi=[];s.mid=[]
+    def part(s,p,ramp,ell=False,bias=0,**k):
+        # a hand was only ever a ball. Up close it wants fingers
+        if FULL and ell and ramp in FLESH and len(p)==4 and 7<p[2]-p[0]<15 and 7<p[3]-p[1]<17 and p[1]>54:
+            x,y,w,hh=(p[0]+p[2])/2,p[1],(p[2]-p[0])/2,p[3]-p[1];o=1 if x<60 else -1;q=lambda pts,b:super(Fig,s).part([(x+a*w*o,y+c*hh) for a,c in pts],ramp,bias=bias+b,**k)
+            q([(-.5,-.12),(.5,-.12),(.66,.2),(.62,.56),(-.6,.56),(-.68,.2)],0)
+            for i,(a,L) in enumerate(((-.5,1.05),(-.17,1.2),(.16,1.16),(.48,1.0))):q([(a-.17,.42),(a+.17,.42),(a+.17,.78),(a+.1,L),(a-.08,L),(a-.18,.8)],.04-.05*i);q([(a-.08,L-.13),(a+.09,L-.13),(a+.08,L),(a-.07,L)],.3)
+            q([(.5,.02),(.84,.16),(.98,.5),(.9,.78),(.72,.74),(.7,.5),(.48,.36)],.1);return
+        super().part(p,ramp,ell=ell,bias=bias,**k)
     def lay(s,op):s.mid.append((len(s.L),op))
 for m in(g,em,h):m.Fig=Fig
+_circ=h.circ
+def circ(f,cs,ramp,*a,**k):
+    if FULL and len(cs)==1 and ramp in FLESH and 3.5<cs[0][2]<8 and abs(cs[0][0]-60)>27 and isinstance(f,Fig):
+        x,y,r=cs[0];n=len(f.L);f.part((x-r,60,x+r,60+r*2.2),ramp,ell=True)
+        # made below the waist, then set where it belongs, and turned up if it is an arm that is held up
+        t=int((60-(y-r))*K)
+        for i in range(n,len(f.L)):
+            m,sh,rn=f.L[i]
+            if y<54:p=int((60+r*1.1)*K);m=np.roll(m[::-1],2*p-H+1,0);sh=np.roll(sh[::-1],2*p-H+1,0);
+            f.L[i]=(np.roll(m,-t,0),np.roll(sh,-t,0),rn)
+        return
+    return _circ(f,cs,ramp,*a,**k)
+h.circ=circ;h.build.__globals__['circ']=circ
 h.build.__globals__.update(Fig=Fig,eye=eye,mouth=mouth)
 _add=h.addhead
 def addhead(f,x,y,cut=0):
@@ -135,6 +159,7 @@ def light(f,smoke):
             elif rn in METAL:z=z+t('blot')*.05
             elif rn in HARD:z=z+t('grain')*.03+t('fibre')*.05+t('blot')*.12
             else:z=z+WEAVE[S]*.045+t('grain')*.03+t('blot')*.22+t('fibre')*.03
+            if FULL and rn in('black','coat','brown','cloth','clothr','clothy','felt','rag'):z=z+(t('fold')*.62+t('fold2')*.3)*np.clip((Y[S]-36)/26,0,1)*np.clip(d/3,0,1)
             z=gf(z,K*.11);gy,gx=np.gradient(z*K);nz=1/np.sqrt(gx*gx+gy*gy+1);nx,ny=-gx*nz,-gy*nz
             lam=nx*KEY[0]+ny*KEY[1]+nz*KEY[2];rim=np.clip(nx*RIM[0]+ny*RIM[1]+nz*RIM[2],0,1)**2.2;hv=np.clip(nx*-.3+ny*-.36+nz*.88,0,1)
             v=np.clip(lam,0,1)*.66+np.clip(sh[S],-.6,1.1)*.4-.1;v=v+t('blot')*(.035 if rn in FLESH else .02);c=tone(rn,v)
@@ -157,10 +182,19 @@ def light(f,smoke):
         paint([(p,c) for c,p in by.items()],True)
     for o in f.hi:sphere(im,al,*o[1:])
     return im,al
+def body(a):
+    """the whole of them, for the street: step, step, stand. 400 by 787 a frame"""
+    i,(id,sp,sm,M)=a;d='../../img/spare/'+id+'.webp';o3=Image.new('RGBA',(1200,787))
+    for n in range(3):
+        c=np.random.default_rng(i*7+5);FACE.update(seed=i*31,tint=TINT[c.integers(7)]);q=(sp.split('|')+['1','1'])[:8]
+        if h.WHAT[id]!='-':q[2]='-'
+        f=h.build('|'.join(q),sm,1-2*n if n<2 else 0,M);f.M=M;im,al=light(f,sm);im=im+(im-gf(im,(K*.5,K*.5,0)))*.7;w=np.clip((Y-60)/170,0,1);im*=(1.12-.62*w)[...,None];g_=(np.clip((Y-188)/40,0,1)*np.clip(N['blot']*.5+.5+N['skin']*.2,0,1)*.55)[...,None];im=im*(1-g_)+np.array((58,48,38))*(.6+.2*N['skin'])[...,None]*g_;im=255*(np.clip(im,0,255)/255)**.8
+        o=np.zeros((H,W,4),np.uint8);o[:T,:,:3]=np.clip(im,0,255);o[:T,:,3]=al*255;o=h.cut(o,f,i);o3.paste(Image.fromarray(o).resize((400,787),Image.LANCZOS),(n*400,0))
+    o3.save(d,quality=74,method=6,alpha_quality=80);return id,os.path.getsize(d)
 def face(a):
     i,(id,sp,sm,M)=a;q=(sp.split('|')+['1','1'])[:8]
     if h.WHAT[id]!='-':q[2]='-'
-    c=np.random.default_rng(i*7+5);FACE.update(seed=i*31,tint=np.array([(1,1,1),(.86,.9,.82),(1.06,.94,.88),(.92,.94,1.02),(.74,.7,.66),(1.05,1,.84),(.84,.92,.74)][c.integers(7)]))
+    c=np.random.default_rng(i*7+5);FACE.update(seed=i*31,tint=TINT[c.integers(7)])
     f=h.build('|'.join(q),sm,0,M);f.M=M;im,al=light(f,sm)
     im*=(1-.5*np.clip((Y-46)/44,0,1))[...,None]*(1-.22*np.clip((X-66)/40,0,1))[...,None]
     im=im+(im-gf(im,(K*.5,K*.5,0)))*.7;im=255*(np.clip(im,0,255)/255)**.86
@@ -170,5 +204,5 @@ if __name__=='__main__':
     os.makedirs('../../img/face',exist_ok=True);L=[x for x in enumerate(h.load()) if not sys.argv[1:] or x[1][0] in sys.argv[1:]]
     with Pool(int(os.environ.get('JOBS',1)),maxtasksperchild=6) as p:
         t=0
-        for id,n in p.imap_unordered(face,L):t+=n;print(id,n//1024,flush=True)
+        for id,n in p.imap_unordered(body if FULL else face,L):t+=n;print(id,n//1024,flush=True)
     print(len(L),'faces',t//1024,'KB')
