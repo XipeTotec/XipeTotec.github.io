@@ -62,7 +62,7 @@ def curve(P,closed=True,n=10):
     return np.concatenate(o+([] if closed else [P[-1:]]))
 # ---------- the paintbox: dirty teal, olive, rust, grey, bone
 hx=lambda t:[tuple(int(v[i:i+2],16) for i in(0,2,4)) for v in t.split()]
-for n,c in dict(teal='1a2628 2c4144 41595b 5a7472 7c928c',olive='23251a 3c3f2a 575a3c 757750 979770',rust='2a1812 47291e 68402e 8a5a42 a98066',ash='26282a 414445 5f6262 7e807d a3a398',bone='3a352c 6a6250 988e74 bdb294 dcd3b6',flesh='33271f 5c4838 87705a ad957a cbb799',tar='121214 1b1c1f 292b2f 3a3d42 50545a',mine='22261d 414836 646d54 8a9374 b0b796',blood='1e0d0b 3a1712 5a251c 78392c 96604e',brass='2c2010 54401e 80642e a98a46 c9ae70').items():RAMP['i_'+n]=hx(c)
+for n,c in dict(teal='1a2628 2c4144 41595b 5a7472 7c928c',olive='23251a 3c3f2a 575a3c 757750 979770',rust='2a1812 47291e 68402e 8a5a42 a98066',ash='26282a 414445 5f6262 7e807d a3a398',bone='3a352c 6a6250 988e74 bdb294 dcd3b6',flesh='33271f 5c4838 87705a ad957a cbb799',pit='060607 09090a 0c0c0e 0f0f11 131316',tar='121214 1b1c1f 292b2f 3a3d42 50545a',mine='22261d 414836 646d54 8a9374 b0b796',blood='1e0d0b 3a1712 5a251c 78392c 96604e',brass='2c2010 54401e 80642e a98a46 c9ae70').items():RAMP['i_'+n]=hx(c)
 [q.FLESH.update({'i_flesh','i_mine'}) for q in(s,p)];s.HARD.update({'i_bone'});s.METAL=s.METAL
 class Fig(p.Fig):
     # drawn large and loose, then set down to a man's true measure: g is which map is in use, and how it scales
@@ -172,7 +172,11 @@ def strike():
     s_([(86,112),(72,102),(58,98),(48,102),(46,109),(54,112),(68,116),(80,126)],F,.08);s_([(66,152),(56,138),(46,124),(46,114),(53,110),(62,116),(72,130),(80,146)],F,.12)
     for P,w in(([(70,101.6),(68,108),(67,115)],1.),([(82,109),(79,117)],1.),([(58,136),(66,132),(71,129)],1.1),([(88,120),(96,118),(103,122)],1.),([(88,136),(96,135),(104,138)],1.),([(72,150),(80,156),(82,164)],1.3)):l(P,w)
     s_([(47,102),(52,99.6),(56,102),(53,107.6),(47.6,107)],'i_bone',-.1);s_([(46.6,116),(51.6,112.6),(55.4,117),(51,123),(47,121)],'i_bone',-.1);f.bl([(39,88),(45,86),(49,92),(44,96.6),(39.6,94)]);return f
+R0=dict(R)
 def draw(f,sm=True,pose=None):
+    if pose is not None:
+        g=np.random.default_rng(pose*7+1)
+        for k in R:R[k]=np.roll(R0[k],(int(g.integers(T)),int(g.integers(W))),(0,1))
     s.STATE.update(ward=1.,wear=1.,prop=0);im,al=s.light(f,sm);return np.dstack([np.clip(im,0,255),al*255]).astype('u1')
 if __name__=='__main__':
     O='../../img/ink/';os.makedirs(O,exist_ok=True);h=int(236*K)
