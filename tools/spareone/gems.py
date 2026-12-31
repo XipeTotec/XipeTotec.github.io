@@ -1,0 +1,31 @@
+"""The six pieces on the board, as fat cartoons on jelly. Run: python3 gems.py (writes img/spare-gems.png, 6 across, 192 pixels each)."""
+from playwright.sync_api import sync_playwright
+K='#1a0c0c'
+def tile(a,b,c,body):return f'''<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100"><defs><radialGradient id="g{a[1:]}" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="{a}"/><stop offset=".6" stop-color="{b}"/><stop offset="1" stop-color="{c}"/></radialGradient></defs>
+<path d="M22 5h56q17 0 17 17v52q0 21-19 21-6 0-8-4-3 6-10 4H24Q5 95 5 76V22Q5 5 22 5z" fill="url(#g{a[1:]})" stroke="{K}" stroke-width="4"/><path d="M16 24q1-10 12-11h22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/><g stroke="{K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">{body}</g></svg>'''
+def eyes(x,y,r,d,look=(1,1),lid=0):
+    o=''
+    for i,s in((-1,1),(1,.82)):
+        q=r*s;X=x+i*d;o+=f'<circle cx="{X}" cy="{y}" r="{q}" fill="#fffbe8" stroke-width="3"/><circle cx="{X+look[0]}" cy="{y+look[1]}" r="{q*.42}" fill="{K}" stroke="none"/>'
+        if lid:o+=f'<path d="M{X-q} {y-q*.2}Q{X} {y-q*1.5} {X+q} {y-q*.2}z" fill="{lid}" stroke-width="3"/>'
+    return o
+drip=lambda x,y,h,c='#c3122a':f'<path d="M{x-3} {y}q0 {h*.6} -1 {h*.75}a4 4 0 0 0 8 0q-1-{h*.15}-1-{h*.75}z" fill="{c}" stroke-width="2.4"/>'
+G=[
+# tooth, pulled, with its gum still on
+tile('#ffe27a','#f0a81e','#a85c08',f'''<path d="M27 55q-2 28 9 33 8 1 9-14 1-8 5-8t5 8q1 15 9 14 11-5 9-33z" fill="#f3dfae"/><path d="M24 50q-9-26 8-34 9-3 18 3 9-6 18-3 17 8 8 34-4 14-26 14T24 50z" fill="#fffdf0"/><path d="M23 52q4-7 10-1 5-7 11 0 6-6 12 0 6-7 11 0 6-6 10 1 1 13-7 15-3 8-8 1-6 6-12 0-7 8-12 0-5 5-9-1-7-3-6-15z" fill="#e2374a"/><path d="M29 57q3-3 7-1M50 57q3-3 7-1" stroke="#ff93a0" stroke-width="3" fill="none"/>{drip(37,66,15)}{drip(62,66,10)}{eyes(50,35,8,11,(1,2))}<path d="M45 46q5 4 10-1" fill="none" stroke-width="3"/><path d="M34 17l5 8-4 5" fill="none" stroke-width="2.6" stroke="#b79a5c"/>'''),
+# tongue, out by the root
+tile('#ff8f8f','#d8203c','#6e0820',f'''<path d="M28 13h44q6 20 4 46-2 29-26 29T24 59q-2-26 4-46z" fill="#ff6f86"/><path d="M50 28q-3 24 1 44" fill="none" stroke="#b01a3c"/><path d="M22 11q3-5 8 0 5-6 10 0 5-6 10 0 5-6 10 0 5-6 10 0 6-5 8 0 2 13-6 14-5 5-9 0-7 6-13 0-6 6-12 0-6 5-11 0-7-2-5-14z" fill="#8a1026"/><g fill="#ffb3c0" stroke="none"><circle cx="35" cy="40" r="3"/><circle cx="33" cy="54" r="3"/><circle cx="41" cy="48" r="2.4"/><circle cx="65" cy="41" r="3"/><circle cx="67" cy="55" r="3"/><circle cx="59" cy="49" r="2.4"/><circle cx="37" cy="66" r="2.6"/><circle cx="63" cy="67" r="2.6"/></g><path d="M60 80l12-8M62 72l6 9M66 69l6 8" stroke="#3a0612" stroke-width="2.6"/>{drip(30,24,14)}{drip(68,24,20)}<path d="M34 80q3 10-1 13-5-3-1-13z" fill="#bfeaff" stroke-width="2.4"/>'''),
+# worm, pleased with itself
+tile('#c8f56a','#5ca81c','#1f4a08',f'''<path d="M20 82q-6-16 9-19 14-2 21 6 9 7 17-1 6-9-5-14-15-4-22-15-4-16 14-22 22-4 27 14" fill="none" stroke-width="25"/><path d="M20 82q-6-16 9-19 14-2 21 6 9 7 17-1 6-9-5-14-15-4-22-15-4-16 14-22 22-4 27 14" fill="none" stroke="#f08cc0" stroke-width="17"/><path d="M26 60l4 12M42 58l-3 12M56 77l1-13M76 60l-13-1M59 48l-8 9M38 41l12-5M46 22l5 11" stroke="#b8487e" stroke-width="3.4"/><circle cx="71" cy="31" r="17" fill="#f7a3cf"/>{eyes(71,25,7.5,8,(0,-1))}<path d="M60 36q11 14 22 0z" fill="#5a0a20" stroke-width="3"/><path d="M64 37l2 5 3-4M75 38l3 4 2-5" fill="#fff" stroke-width="2"/>{drip(74,42,9,'#d8f0a0')}'''),
+# eyeball, on its string
+tile('#8ff0f5','#1a9fc0','#074a66',f'''<path d="M60 66q20 4 14 14-8 8-17 3-10-4-16 5" fill="none" stroke-width="11"/><path d="M60 66q20 4 14 14-8 8-17 3-10-4-16 5" fill="none" stroke="#e2374a" stroke-width="5"/><circle cx="48" cy="43" r="31" fill="#fffbea"/><g fill="none" stroke="#e2374a" stroke-width="2.8"><path d="M20 34l9 3 3-5M19 50l8-1 4 5M31 68l3-7 6-1M66 66l-3-6M76 50l-8-2-3 4M72 26l-7 4"/></g><circle cx="45" cy="42" r="16" fill="#ffd02a" stroke-width="3.4"/><circle cx="45" cy="42" r="16" fill="none" stroke="#e07a10" stroke-width="3" stroke-dasharray="3 4"/><ellipse cx="45" cy="42" rx="5" ry="11" fill="{K}" stroke="none"/><circle cx="38" cy="34" r="5" fill="#fff" stroke="none"/>'''),
+# bone, snapped
+tile('#b9b4ff','#6a55d0','#2a1a70',f'''<path d="M44 52L30 64q-3-6-11-3-8 6-2 14-2 1-1 5 3 9 12 7 9-3 7-13l15-13z" fill="#fff6dc"/><path d="M56 48l14-13q6 4 12-1 6-7-1-13 1-7-6-9-10-2-12 7-1 5 1 8L50 39z" fill="#fff6dc"/><path d="M42 50l7-1-1-5 6 1-3-8M46 62l3-5 5 2 0-6 4-1" fill="none" stroke-width="3"/><path d="M41 49l8 0 0 7-3 7z" fill="#e2374a" stroke-width="2.6"/><path d="M58 50l-8-1 0-7 2-6z" fill="#e2374a" stroke-width="2.6"/><g fill="#e2374a" stroke-width="2.4"><circle cx="37" cy="36" r="4"/><circle cx="65" cy="62" r="5"/><circle cx="30" cy="45" r="2.6"/></g><path d="M23 68q3-2 5 1M73 19q3-2 5 2" fill="none" stroke="#d8c08a" stroke-width="3"/>'''),
+# a skull on fire
+tile('#ffb04a','#e0560c','#701c04',f'''<path d="M50 5q4 11 14 14 1-7-2-10 19 10 20 32 6-3 5-9 9 22-4 38-10 20-33 20T17 70Q4 54 13 34q1 6 6 8Q17 24 32 14q0 6 3 8Q46 17 50 5z" fill="#ffd23a"/><path d="M50 24q5 7 14 9 8 6 9 18l-46 2q0-14 9-19 9-2 14-10z" fill="#ff7a1a" stroke="none"/><path d="M26 56q0-22 24-22t24 22q0 10-7 14v9q-1 7-8 7H41q-7 0-8-7v-9q-7-4-7-14z" fill="#fff6dc"/><ellipse cx="40" cy="57" rx="8" ry="9" fill="{K}" stroke="none"/><ellipse cx="61" cy="57" rx="7" ry="8" fill="{K}" stroke="none"/><circle cx="41" cy="58" r="3.4" fill="#ff5a1a" stroke="none"/><circle cx="60" cy="58" r="3" fill="#ff5a1a" stroke="none"/><path d="M50 65l-3 6h6z" fill="{K}" stroke-width="2"/><path d="M36 77h28M43 74v10M50 74v11M57 74v10" stroke-width="3"/>''')]
+if __name__=='__main__':
+    h='<body style="margin:0;display:flex;background:none">'+''.join(G)
+    with sync_playwright() as p:
+        b=p.chromium.launch();q=b.new_page(viewport={'width':1152,'height':192});q.set_content(h);q.screenshot(path='../../img/spare-gems.png',omit_background=True);b.close()
+    from PIL import Image
+    i=Image.open('../../img/spare-gems.png').quantize(255,method=Image.Quantize.FASTOCTREE);i.save('../../img/spare-gems.png',optimize=True)
