@@ -18,7 +18,7 @@ class C(parts.C):
     def crop(s,w,hh):
         f=s.f;by={}
         for x,y,c,n in f.acc:by.setdefault((n,tuple(c)),[]).append((x,y))
-        f.px=[(n,q,c) for (n,c),q in by.items()];f.acc=[];sculpt.STATE.update(ward=1.,wear=1.,prop=s.prop);im,al=sculpt.light(f,False);g=(im@(.3,.59,.11))[...,None];im=(g+(im-g)*(1-.22*s.dirt))*(1-.24*s.dirt)
+        f.px=[(n,q,c) for (n,c),q in by.items()];f.acc=[];sculpt.STATE.update(ward=1.,wear=1.,prop=s.prop);im,al=sculpt.light(f,False);im=im*(1-.12*s.dirt)
         return Image.fromarray(np.dstack([np.clip(im,0,255),al*255]).astype('u1')).crop((0,0,int(w*s.k*K),int(hh*s.k*K)))
 parts.C=things.C=C
 parts.new=lambda:_new()

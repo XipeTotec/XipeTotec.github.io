@@ -5,6 +5,16 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as gf,map_coordinates as mc,distance_transform_edt as edt,zoom
 from scipy.spatial import cKDTree
+import cv2
+from sculpt import step,INK
+def flat(c,n=9,k=2):
+    q=np.clip(c,0,255).astype('u1')
+    for _ in range(k):q=cv2.medianBlur(q,n)
+    return q.astype(float)
+def bands(v,at,w=.05):
+    o=0
+    for a in at:o=o+step(v,a,w)
+    return o
 ROOT=os.path.abspath('../..');OUT=ROOT+'/img/place/'
 FOG=[(50,58,66),(46,60,58),(92,78,68),(38,62,54),(74,50,74),(22,18,16),(76,62,62)]
 def noise(seed,shape,sx,sy):
@@ -66,18 +76,20 @@ def save(c,al,name,q=70):
     Image.fromarray(np.dstack([np.clip(c,0,255),np.clip(al,0,1)*255]).astype('u1')).save(OUT+name+'.webp',quality=q,method=5,alpha_quality=100 if 'far' in name else 80);print(name,os.path.getsize(OUT+name+'.webp')//1024,'KB',flush=True)
 MOON=[(124,36,24),(168,165,146),(200,112,60),(184,192,154),(216,168,72),None,(122,36,32)]
 def sky(im,pl):
-    c,al,rough,lam=weather(im,pl,700+pl*50,True,2.);h,w=al.shape;y=np.arange(h)[:,None]/h
+    w,h=im.width*2,im.height*2;a=np.asarray(im.resize((w,h),Image.BICUBIC)).astype(float);c=flat(a[...,:3],7);al=gf((a[...,3]>127).astype(float),.8);y=np.arange(h)[:,None]/h
+    L=c@(.3,.59,.11);lit=(c[...,0]-c[...,2]>60)&(c[...,0]>150);c=np.where(lit[...,None],c,c*1.25+12)
+    sil=np.clip(1.6-np.abs(edt(al>.5)-1),0,1)*(al>.5)
     X,Y=np.meshgrid(np.arange(w),np.arange(h));mx,my,mr=292*4,84*4,30*4;d=np.hypot(X-mx,Y-my)
     if MOON[pl]:
         src=np.asarray(im.resize((w,h),Image.BICUBIC)).astype(float)[...,:3];hit=(d<mr)*np.clip(1-np.abs(src-np.array(MOON[pl])).max(-1)/34,0,1);hit=np.maximum(hit,(d<mr)*np.clip(1-np.abs(src-np.array([(106,28,20),(138,136,120),(160,74,44),(44,82,54),(122,90,32),0,(90,26,24)][pl])).max(-1)/20,0,1));hit=gf(hit,1.2)
-        cr=fbm(900+pl,(h,w),34,1,6);r=np.random.default_rng(pl);pit=np.zeros((h,w))
-        for _ in range(26):
-            a,b=r.uniform(0,6.3),np.sqrt(r.random())*mr*.92;q=r.uniform(3,17);e=np.hypot(X-mx-np.cos(a)*b,Y-my-np.sin(a)*b)/q;pit+=np.where(e<1,-(1-e*e)*q*.35,np.exp(-(e-1)*4)*q*.12)
-        l2,_,_,_=light(cr*1.5+pit,(-.55,-.5,.66));limb=np.sqrt(np.clip(1-(d/mr)**2,0,1));m=np.array(MOON[pl])*1.25*(np.clip(.25+l2*.95,.1,1.5)*(.35+.75*limb))[...,None]
+        r=np.random.default_rng(pl);m0=np.array(MOON[pl])*1.18;m=np.zeros((h,w,3))+m0;m=m*(1-.34*step(np.hypot(X-mx+mr*.34,Y-my+mr*.3),mr*1.02,2.))[...,None]
+        for _ in range(15):
+            a_,b_=r.uniform(0,6.3),np.sqrt(r.random())*mr*.8;q=r.choice((4,6,9,13,17));cx,cy=mx+np.cos(a_)*b_,my+np.sin(a_)*b_;e=np.hypot(X-cx,Y-cy);t=step(q-e,0,1.5)[...,None];m=m*(1-t)+m0*.68*t;t=(step(q-e,0,1.5)*step(np.hypot(X-cx+q*.3,Y-cy+q*.35)-q*.95,0,1.5))[...,None];m=m*(1-t)+m0*1.16*t;t=np.clip(1.2-np.abs(e-q),0,1)[...,None]*.7;m=m*(1-t)+m0*.3*t
+        t=np.clip(2.6-np.abs(d-mr+1.5),0,1)[...,None];m=m*(1-t)+np.array(INK)*t
         c=c*(1-hit[...,None])+m*hit[...,None]
-        ha=np.exp(-np.clip(d-mr*.96,0,None)/(mr*.9))*.42*(d>mr*.9);k=np.clip(ha+np.random.default_rng(1).random((h,w))*.012*(ha>.004),0,1)*(1-al);c=np.where((al<.5)[...,None],np.array(MOON[pl])*1.2,c);al=np.maximum(al,k)
+        ha=np.exp(-np.clip(d-mr*.96,0,None)/(mr*.9))*.42*(d>mr*.9);k=np.clip(ha+np.random.default_rng(1).random((h,w))*.012*(ha>.004),0,1)*(1-al);k=.17*step(mr*1.75-d,0,2.)*(al<.5)+.14*step(mr*1.32-d,0,2.)*(al<.5);c=np.where((al<.5)[...,None],np.array(MOON[pl])*1.2,c);al=np.maximum(al,k)
     # the further down, the more air there is in the way
-    f=np.clip((y-.35)/.65,0,1)**1.3*.86*(np.hypot((X-mx)/mr,(Y-my)/mr)>1.02)+0*X;c=c*(1-f[...,None])+np.array(FOG[pl])*f[...,None];save(c,al,'far%d'%pl,66)
+    f=np.clip((y-.35)/.65,0,1)**1.3*.86*(np.hypot((X-mx)/mr,(Y-my)/mr)>1.02)+0*X;f=np.floor(f*6+.5)/6;sil=sil*(d>mr*1.05);c=c*(1-.8*sil[...,None])+np.array(INK)*.8*sil[...,None];c=c*(1-f[...,None])+np.array(FOG[pl])*f[...,None];save(c,al,'far%d'%pl,66)
 # ---------- floors: five metres by five, seen from above, the far edge at the top
 N=1024;M=N/5
 Y,X=np.mgrid[:N,:N]/M
@@ -106,17 +118,23 @@ def floor(pl):
         for x in(1.75,3.25):q=np.abs(X-x)*M;ra=np.clip((9-q)/2,0,1);z=z*(1-ra)+(34-(q/9)**2*6)*ra;c=c*(1-ra[...,None])+np.where((q<4.5)[...,None],(168,160,150),(92,56,34))*ra[...,None]
     c=c*(1+.12*np.clip(A,-1.6,1.6))[...,None];z=z*(1-.85*wet)
     # the light is ahead of you, so everything throws its shadow at your feet
-    zz=np.pad(z,2,mode='wrap');lam,n,gx,gy=[q[2:-2,2:-2] for q in light(zz,(-.3,-.72,.55))];t=np.clip(.28+lam*1.12,.08,1.8);c=c*t[...,None]
-    c*=(1-.5*wet)[...,None];sp=np.clip(-gy*.75*n+n*.52,0,1)**9;c+=(sp*(.16+wet*.9)*150)[...,None]*np.array(FOG[pl])/max(FOG[pl])*1.05
-    if blood.any():b=np.clip(blood,0,1)[...,None];c=c*(1-b*.85)+np.array((92,8,8))*b*.85*(.5+.6*t)[...,None]+(sp**2*b[...,0]*160)[...,None]
-    dirt=np.clip(noise(90+pl,S,30,30)*.5+A*.4,0,1);c*=(1-.35*dirt)[...,None]
+    joint=np.clip((.42-j)*3,0,1) if pl!=5 else np.clip((.3-j)*3,0,1)*(1-sl)
+    if pl==1:joint=np.clip((.42-np.clip(e*M/9,0,1))*3,0,1)*np.clip(gf(st.astype(float),2,mode='wrap')*4,0,1)
+    c=flat(np.pad(c,((12,12),(12,12),(0,0)),mode='wrap'),11)[12:-12,12:-12]
+    zz=gf(np.pad(z,24,mode='wrap'),2.4 if pl==5 else 7.)*(1.5 if pl==5 else 3.4);lam,n,gx,gy=[q[24:-24,24:-24] for q in light(zz,(-.3,-.72,.55))];b=bands(gf(lam,1.2,mode='wrap'),(.40,.66),.04);c=c*(.66+.3*b)[...,None]
+    w=step(gf(wet,3,mode='wrap'),.42,.05);w2=step(gf(wet,3,mode='wrap'),.62,.05);F=np.array(FOG[pl],float);c=c*(1-.42*w)[...,None]+F*(.16*w)[...,None];ri=step(np.sin((Y*1.3+X*.35)*9+noise(95,S,40,20)*1.5),.86,.08)*w2;c+=F*(.42*ri)[...,None]
+    if blood.any():q=step(gf(blood,2.4,mode='wrap'),.34,.05)[...,None];q2=step(gf(blood,2.4,mode='wrap'),.8,.05)[...,None];c=c*(1-q)+np.array((104,12,12))*(1-.3*q2)*q*(.8+.2*b[...,None]/2);h_=step(np.sin((Y+X*.6)*17+noise(96,S,30,30)),.93,.05)[...,None]*q2;c+=h_*46
+    d_=step(noise(90+pl,S,26,26)*.6+noise(91+pl,S,9,9)*.35,.75,.06);c*=(1-.2*d_)[...,None]
+    if pl in(0,6):joint=np.maximum(joint,step(ck,.5,.2))
+    if pl==5:ra_=np.maximum(np.clip(1-np.abs(np.abs(X-1.75)*M-9)/1.6,0,1),np.clip(1-np.abs(np.abs(X-3.25)*M-9)/1.6,0,1));joint=np.maximum(joint,ra_);joint=np.maximum(joint,np.clip(1-np.abs(v-26)/1.8,0,1)*(np.abs(X-2.5)<1.45))
+    c=c*(1-.88*joint)[...,None]+np.array(INK)*(.88*joint)[...,None]
     if pl in(0,1,6):
         r=np.random.default_rng(12)
         for _ in range(22 if pl==0 else 9):
-            x,y,a=r.random()*N,r.random()*N,r.random()*3.1;p=(X*M-x)*np.cos(a)+(Y*M-y)*np.sin(a);q=-(X*M-x)*np.sin(a)+(Y*M-y)*np.cos(a);sh=(np.abs(p-1)<13)&(np.abs(q-3)<4);c[sh]*=.5;k=(np.abs(p)<12)&(np.abs(q)<3);c[k]=np.where((p[k]<-4)[:,None],(150,98,40),(172,164,148))*(.6+.4*np.clip(1-np.abs(q[k]+1)/4,0,1))[:,None]
+            x,y,a=r.random()*N,r.random()*N,r.random()*3.1;p=(X*M-x)*np.cos(a)+(Y*M-y)*np.sin(a);q=-(X*M-x)*np.sin(a)+(Y*M-y)*np.cos(a);sh=(np.abs(p-1)<13)&(np.abs(q-3)<4);c[sh]*=.5;k=(np.abs(p)<12)&(np.abs(q)<3);c[k]=np.where((p[k]<-4)[:,None],(150,98,40),(172,164,148))*np.where(q[k]>.8,.62,1.)[:,None]
     im=Image.fromarray(np.clip(c,0,255).astype('u1'));im.save(OUT+'floor%d.webp'%pl,quality=72,method=5);print('floor%d'%pl,os.path.getsize(OUT+'floor%d.webp'%pl)//1024,'KB',flush=True)
 def cloud():
-    S=(384,1024);a=fbm(500,S,90,.42,7);b=fbm(520,S,30,.4,5);v=np.clip((a*.75+b*.25-.05)*.55,0,1);l,_,_,_=light(gf(a,2)*16,(-.3,.7,.6));y=np.arange(384)[:,None]/384;c=np.repeat((120+110*np.clip(l,0,1))[...,None],3,2);save(c,v*np.clip(y*5,0,1)*np.clip((1-y)*2.6,0,1)*.9,'cloud',60)
+    S=(384,1024);a=fbm(500,S,90,.42,7);b=fbm(520,S,30,.4,5);v=np.clip((a*.75+b*.25-.05)*.55,0,1);y=np.arange(384)[:,None]/384;v=gf(v,2.5,mode=('nearest','wrap'))*np.clip(y*4,0,1)*np.clip((1-y)*3,0,1);o=step(v,.14,.03);t=step(v,.4,.03);u=step(gf(np.roll(v,-9,0),2)-v,.05,.03)*o;c=np.zeros(S+(3,))+np.array((132,132,138.));c=c+(t*34)[...,None]+(u*50)[...,None];save(c,o*(.34+.3*t),'cloud',60)
 def poster():
     """the title picture's street, with nobody in it yet"""
     w,h=1380,672;hz=430;y=np.arange(h)[:,None]/hz;c=np.array((14,15,20))*(1-np.clip(y,0,1))[...,None]+np.array((66,60,62))*np.clip(y,0,1)[...,None];c=np.repeat(c,w,1)

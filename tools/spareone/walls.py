@@ -4,7 +4,8 @@ import os,sys
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 import cv2
-from sculpt import shade
+from sculpt import shade,step,INK
+from scipy.ndimage import distance_transform_edt as edt
 OUT='../../img/place/';F32=np.float32
 lin=lambda c:((np.asarray(c,F32)/255)**2.2).astype(F32)
 FOG=[(50,58,66),(46,60,58),(92,78,68),(38,62,54),(74,50,74),(22,18,16),(76,62,62)]
@@ -23,16 +24,17 @@ FONTS={k:subprocess.run(['fc-match','-f','%{file}',v],capture_output=True,text=T
 class Yard:
     def __init__(s,wm,hm,S,seed):
         s.S=S;s.w,s.h=int(wm*S),int(hm*S);s.wm,s.hm=wm,hm;q=(s.h,s.w);s.seed=seed
-        s.Z=np.zeros(q,F32);s.A=np.zeros(q,F32);s.C=np.zeros(q+(3,),F32);s.E=np.zeros(q+(3,),F32);s.G=np.full(q,.0,F32);s.R=np.random.default_rng(seed)
+        s.Z=np.zeros(q,F32);s.A=np.zeros(q,F32);s.C=np.zeros(q+(3,),F32);s.E=np.zeros(q+(3,),F32);s.G=np.full(q,.0,F32);s.I=np.zeros(q,F32);s.O=np.zeros(q,np.int32);s.n=0;s.R=np.random.default_rng(seed)
         n=lambda i,a,b:noise(seed*100+i,*q,a*S,b*S);s.N=dict(blot=n(1,.5,.5),big=n(2,3,2),mid=n(3,.09,.09),fine=noise(seed*100+4,*q,.7,.7),gh=n(5,.7,.018),gv=n(6,.018,.7),streak=n(7,.035,1.1),streak2=n(8,.12,1.7))
-    def put(s,m,ox,oy,z,c,gl=0,tex=.12,over=True,e=None,mode='set'):
+    def put(s,m,ox,oy,z,c,gl=0,tex=.12,over=True,e=None,mode='set',ink=1):
         """m: coverage 0..1 at pixel (ox,oy); z: height in metres, number or array"""
+        s.n+=1
         for sh in(0,-s.w,s.w):
             x0,y0=max(0,ox+sh),max(0,oy);x1,y1=min(s.w,ox+sh+m.shape[1]),min(s.h,oy+m.shape[0])
             if x1<=x0 or y1<=y0:continue
             a=np.s_[y0:y1,x0:x1];b=np.s_[y0-oy:y1-oy,x0-ox-sh:x1-ox-sh];M=m[b];z_=z[b] if isinstance(z,np.ndarray) else np.float32(z)
             if not over:M=M*(z_>s.Z[a])
-            k=M[...,None];cc=c[b] if isinstance(c,np.ndarray) and c.ndim==3 else lin(c);v=(1+tex*(s.N['blot'][a]*.6+s.N['mid'][a]*.6+s.N['fine'][a]*.4)).clip(.3,1.8)[...,None]
+            k=M[...,None];cc=c[b] if isinstance(c,np.ndarray) and c.ndim==3 else lin(c);v=1.;s.I[a]=np.where(M>.5,ink,s.I[a]);s.O[a]=np.where(M>.5,s.n,s.O[a])
             s.C[a]=s.C[a]*(1-k)+cc*v*k;s.E[a]*=1-k;s.Z[a]=np.where(M>.5,z_,s.Z[a]);s.A[a]=np.maximum(s.A[a],M);s.G[a]=s.G[a]*(1-M)+gl*M
             if e is not None:s.E[a]+=(e[b] if isinstance(e,np.ndarray) else lin(e))*k
     def px(s,x,y):return int(round(x*s.S)),int(round((s.hm-y)*s.S))
@@ -41,7 +43,7 @@ class Yard:
         bv=k.pop('bevel',.02)*s.S
         if bv>.7 and min(m.shape)>4:
             i=np.minimum(np.arange(m.shape[1]),np.arange(m.shape[1])[::-1])[None]+.5;j=np.minimum(np.arange(m.shape[0]),np.arange(m.shape[0])[::-1])[:,None]+.5;z=z-(1-np.clip(np.minimum(i,j)/bv,0,1))**2*bv/s.S
-        if gr:g=s.N['gh' if gr=='h' else 'gv'];Y=np.arange(b,e)%s.h;X=(np.arange(a,d)+int(x0*977))%s.w;g=g[np.ix_(Y,X)].clip(-2,1.6);z=z+g*.006;c=lin(c)*(1+.24*g)[...,None]
+        if gr:g=s.N['gh' if gr=='h' else 'gv'];Y=np.arange(b,e)%s.h;X=(np.arange(a,d)+int(x0*977))%s.w;g=g[np.ix_(Y,X)].clip(-2,1.6);z=z+g*.006;c=lin(c)*np.where(g<-.95,.62,np.where(g>1.25,1.25,1.))[...,None]
         s.put(m,a,b,z,c,**k)
     def poly(s,p,z,c,rnd=0,flat=1.,**k):
         q=np.array([s.px(*a) for a in p]);g=3;ox,oy=q.min(0)-g;w,h=q.max(0)-q.min(0)+2*g+1;im=np.zeros((h,w),np.uint8);cv2.fillPoly(im,[(q-(ox,oy)).astype(np.int32)],255,lineType=cv2.LINE_AA);m=im.astype(F32)/255;Z=np.full(m.shape,z,F32)
@@ -59,12 +61,12 @@ class Yard:
         s.put(m,x0,y0,z+np.maximum(H,0),c,**k)
     def text(s,t,x,y,hh,z,c,font='sans',w=None,**k):
         f=FN(font,int(hh*s.S*1.34));b=f.getbbox(t);im=Image.new('L',(b[2]-b[0]+8,b[3]-b[1]+8));ImageDraw.Draw(im).text((4-b[0],4-b[1]),t,font=f,fill=255);q=im.height/im.width;W=min(w or 99,im.width*hh/(im.height-8))
-        im=im.resize((max(2,int(W*s.S)),max(2,int(hh*s.S))),Image.LANCZOS);m=np.asarray(im).astype(F32)/255;a,b=s.px(x-W/2,y+hh/2);wear=np.clip(s.N['mid'][b:b+m.shape[0],np.arange(a,a+m.shape[1])%s.w]*.35+1.05,0,1);s.put(m*wear,a,b,z,c,tex=.1,**k)
+        im=im.resize((max(2,int(W*s.S)),max(2,int(hh*s.S))),Image.LANCZOS);m=np.asarray(im).astype(F32)/255;a,b=s.px(x-W/2,y+hh/2);wear=1.;k.setdefault('ink',0);s.put(m*wear,a,b,z,c,tex=.1,**k)
     def disc(s,x,y,r,z,c,dome=0,**k):
         a,b=s.px(x-r,y+r);n=int(2*r*s.S)+2;Y,X=np.mgrid[:n,:n]+.5;d=np.hypot(X/s.S-r,Y/s.S-r);s.put(np.clip((r-d)*s.S+.5,0,1).astype(F32),a,b,(z+np.sqrt(np.clip(1-(d/r)**2,0,1))*r*dome).astype(F32),c,**k)
     def brick(s,x0,y0,x1,y1,z,c,bw=.33,bh=.11,seed=0,mort=(78,72,66),var=.2):
         a,b=s.px(x0,y1);d,e=s.px(x1,y0);Y,X=np.mgrid[b:e,a:d].astype(F32);yy=(s.hm-Y/s.S)/bh;j=np.floor(yy);xx=X/s.S/bw+(j%2)*.5;i=np.floor(xx);fx,fy=xx-i,yy-j;q=np.minimum(np.minimum(fx,1-fx)*bw,np.minimum(fy,1-fy)*bh)*s.S;r=np.random.default_rng(seed+5).random((97,89)).astype(F32);R=r[(i.astype(int))%97,(j.astype(int))%89];n=s.N['mid'][b:e,np.arange(a,d)%s.w];k=np.clip((q-.45+n*.22)/.9,0,1)
-        cc=lin(c)*(1-var+2*var*R)[...,None];cc=np.where((R>.93)[...,None],cc*.55,cc);cc=lin(mort)*(1-k[...,None])+cc*k[...,None];s.put(np.ones(q.shape,F32),a,b,z-(1-k)*.014+R*.004,cc.astype(F32),tex=.14)
+        sh=np.clip((s.N['blot'][b:e,np.arange(a,d)%s.w]+.6*s.N['mid'][b:e,np.arange(a,d)%s.w]-.35)*3,0,1);cc=lin(c)*np.where((R>.88)&(sh>.5),.72,np.where((R<.1)&(sh>.5),1.3,1.))[...,None];k=np.clip((q-.15)/.9,0,1);cc=cc*(1-.62*(1-k)*(.12+.88*sh))[...,None];s.put(np.ones(q.shape,F32),a,b,z,cc.astype(F32),ink=0)
     # ---------- pieces
     def window(s,x,y0,y1,w,st,fr=(96,92,84),stone=(120,114,104),z=0):
         r=s.R;s.box(x-w/2-.12,y1,x+w/2+.12,y1+.2,z+.05,stone);s.box(x-w/2,y0,x+w/2,y1,z-.24,(14,17,22),gl=1)
@@ -86,7 +88,7 @@ class Yard:
                 y=y0+.18+i*(y1-y0-.3)/3.4;t=r.uniform(-.05,.05);s.poly([(x-w/2-.08,y-t),(x+w/2+.08,y+t),(x+w/2+.08,y+t+.2),(x-w/2-.08,y-t+.2)],z+.05+.01*(i%2),(104,78,54),rnd=.03,flat=.5,tex=.25)
                 for q in(-1,1):s.disc(x+q*(w/2+.02),y+.1+q*t,.018,z+.09,(30,28,28))
     def shut(s,x0,y0,x1,y1,z,c):
-        a,b=s.px(x0,y1);d,e=s.px(x1,y0);y=(np.arange(e-b)/s.S/.1)%1;p=np.sqrt(np.clip(1-(y*2-1)**2,0,1))*.035;s.put(np.ones((e-b,d-a),F32),a,b,(z+np.repeat(p[:,None],d-a,1)).astype(F32),c,gl=.25,tex=.16)
+        a,b=s.px(x0,y1);d,e=s.px(x1,y0);y=(np.arange(e-b)/s.S/.1)%1;p=np.sqrt(np.clip(1-(y*2-1)**2,0,1))*.035;s.put(np.ones((e-b,d-a),F32),a,b,(z+np.repeat(p[:,None],d-a,1)*0).astype(F32),(lin(c)*np.repeat(np.where(y<.22,.3,np.where(y<.45,1.25,1.))[:,None],d-a,1)[...,None]).astype(F32),gl=.25)
     def rust(s,x0,y0,x1,y1,k=1):
         a,b=s.px(x0,y1);d,e=s.px(x1,y0);a_=np.s_[max(0,b):e,max(0,a):min(s.w,d)];n=np.clip(s.N['blot'][a_]*.6+s.N['streak'][a_]*.6-.5,0,1)*k;s.C[a_]=s.C[a_]*(1-n[...,None])+lin((96,50,26))*n[...,None];s.G[a_]*=1-n
     def paper(s,x,y,w,h,z,t=0):
@@ -94,23 +96,26 @@ class Yard:
         for i in range(int(h/.1)-1):s.box(x-w*.34,y+h/2-.1-i*.1,x+w*s.R.uniform(.1,.36),y+h/2-.075-i*.1,z+.001,(60,50,44))
     # ---------- the light
     def light(s,name,pl,key=(.62,.72,.92),kd=(-.52,-.62,.6),amb=.5,ex=1.,wet=0,cav=1.,q=76):
+        """flat bands, hard shadow and ink, the same as the people"""
         S=s.S;N=s.N;A=s.A;Z=s.Z*S;kd=np.array(kd,float);kd/=np.linalg.norm(kd)
-        n=(N['fine']*.10+N['mid']*.22)*(1-s.G*.95);gy,gx=np.gradient(gf(Z,.55)+n);inv=1/np.sqrt(gx*gx+gy*gy+1);nx,ny,nz=-gx*inv,-gy*inv,inv
-        ao,sd=shade(gf(Z,.5),A,float(S)*.11,*kd,10,6,float(S)*.62);ao=gf(ao,.7);sd=gf(sd,1);ao=np.clip(ao,0,1)**1.35
-        f=lin(FOG[pl])*9;l=np.clip(nx*kd[0]+ny*kd[1]+nz*kd[2],0,1);C=s.C
-        y=np.arange(s.h,dtype=F32)[:,None]/s.h
-        st=np.clip(N['streak']*.6+N['streak2']*.55-.45,0,1)*(1-.6*s.G);C=C*(1-.55*st)[...,None];g=np.clip((1-ao)*.8+.28*np.clip(N['blot'],0,1.5)+np.clip((y-.8)/.2,0,1)*.45,0,1)*cav;C=C*(1-.55*g)[...,None]+lin((26,23,20))*(.5*g)[...,None]
-        C=C*(1+.16*N['big'].clip(-1.5,1.5))[...,None]
-        o=C*((l*sd)[...,None]*np.array(key,F32)*2.5+(ao*(.62-.38*ny))[...,None]*(f*.6+.10)*amb*1.7)
-        h=np.array((kd[0],kd[1],kd[2]+1));h/=np.linalg.norm(h);sp=np.clip(nx*h[0]+ny*h[1]+nz*h[2],0,1);o+=((sp**60*s.G*.35+sp**14*wet*.05)*sd)[...,None]*np.array(key,F32)
+        gy,gx=np.gradient(gf(Z,S*.03));inv=1/np.sqrt(gx*gx+gy*gy+1);nx,ny,nz=-gx*inv,-gy*inv,inv
+        ao,sd=shade(gf(Z,.5),A,float(S)*.11,*kd,10,6,float(S)*.62);l=nx*kd[0]+ny*kd[1]+nz*kd[2];f=lin(FOG[pl])*9;C=s.C
+        lit=step(np.minimum(l,gf(sd,1)*1.1),.46,.05);hi=step(l,.86,.04)*lit;deep=step(gf(ao,1.2),.42,.08);y=np.arange(s.h,dtype=F32)[:,None]/s.h
+        st=step(N['streak']*.6+N['streak2']*.6-.2*s.G,.95,.12);C=C*(1-.3*st)[...,None];C=C*(1-.22*step(N['big']+(y-.75)*3,.9,.05))[...,None]
+        key=np.array(key,F32);t=(f*.5+.10)*amb*1.5*(.5+.5*deep[...,None]);o=C*(t*(1-lit[...,None])+(key*1.75+f*.25)*lit[...,None]+hi[...,None]*key*.7)
+        g_=step(nx*-.25+ny*-.3+nz*.92,.992,.006)*(s.G>.5)*lit;o+=g_[...,None]*key*.10
         e=s.E;b=0
         if e.max()>0:
-            for r,k in((.05,.5),(.22,.42),(.8,.34)):b=b+gf(cv2.copyMakeBorder(e,0,0,120,120,cv2.BORDER_WRAP),r*S)[:,120:-120]*k
-            o=o+e*np.array((1.15,.95,.72),F32)*1.05+b*.24+C*b*3.*(ao*.5+.5)[...,None]
-        o=np.clip(o*ex,0,None);o=o*(2.51*o+.03)/(o*(2.43*o+.59)+.14);im=255*np.clip(o,0,1)**(1/2.2);g=im@np.array((.3,.59,.11),F32);w=np.clip(e.max(-1)*3,0,1)[...,None];sa=.66+.26*w;im=(g[...,None]+(im-g[...,None])*sa)*(.86+.1*w)
+            for r,k in((.05,.5),(.22,.42),(.8,.34)):b=b+gf(cv2.copyMakeBorder(np.ascontiguousarray(e),0,0,120,120,cv2.BORDER_WRAP),r*S)[:,120:-120]*k
+            o=o+e*np.array((1.15,.95,.72),F32)*1.1+b*.12;bl=b.max(-1);o=o+C*b/(bl[...,None]+1e-5)*(.5*step(bl,.05,.012)+.8*step(bl,.16,.03))[...,None]
+        o=np.clip(o*ex*1.12,0,1);im=255*np.clip(o,0,1)**(1/2.2);g=im@np.array((.3,.59,.11),F32);w=np.clip(e.max(-1)*3,0,1)[...,None];sa=.88+.12*w;im=(g[...,None]+(im-g[...,None])*sa)*(.86+.1*w)
+        ed=np.zeros(A.shape,bool);lc=np.clip(s.C,0,None)**.45
+        for ax in(0,1):
+            n=np.roll(s.O,-1,ax);d=(n!=s.O)&((np.roll(A,-1,ax)>.5)|(A>.5))&(np.maximum(s.I,np.roll(s.I,-1,ax))>0);ed|=d&((np.abs(np.roll(s.Z,-1,ax)-s.Z)>.028)|(np.abs(np.roll(lc,-1,ax)-lc).sum(-1)>.2)|((A>.5)!=(np.roll(A,-1,ax)>.5)))
+        lw=1.25 if s.wm==72 else 1.1;k=np.clip(lw-edt(~ed)+.7,0,1).astype(F32)[...,None]*.93;im=im*(1-k)+np.array(INK,F32)*k;A=np.maximum(A,k[...,0]*(gf(A,1)>.05))
         al=A.copy()
         if e.max()>0 and A.min()<.5:gl=np.clip(b.max(-1)*2.2,0,.8);gc=255*np.clip(b/(b.max(-1,keepdims=True)+1e-6),0,1)**(1/2.2);im=np.where((A<.5)[...,None],gc,im);al=np.maximum(A,gl)
-        W,H=(4320,540) if s.wm==72 else (2688,624);pm=np.dstack([im*al[...,None],al*255]).astype(F32);pm=cv2.resize(pm,(W,H),interpolation=cv2.INTER_AREA);a=pm[...,3:]/255;im=np.where(a>.004,pm[...,:3]/np.maximum(a,.004),im.mean((0,1)));im=im+(im-gf(im,.9))*.45
+        W,H=(4320,540) if s.wm==72 else (2688,624);pm=np.dstack([im*al[...,None],al*255]).astype(F32);pm=cv2.resize(pm,(W,H),interpolation=cv2.INTER_AREA);a=pm[...,3:]/255;im=np.where(a>.004,pm[...,:3]/np.maximum(a,.004),im.mean((0,1)));im=im+(im-gf(im,.9))*.2
         Image.fromarray(np.dstack([np.clip(im,0,255),pm[...,3]]).astype('u1')).save(OUT+name+'.webp',quality=q,method=5,alpha_quality=92);print(name,os.path.getsize(OUT+name+'.webp')//1024,'KB',flush=True)
 BR=[(112,62,46),(94,88,84),(124,72,50),(88,60,56),(104,86,66),(82,80,86),(120,58,44),(98,74,60)]
 def shop(s,x,w,name,lit,col,tc):

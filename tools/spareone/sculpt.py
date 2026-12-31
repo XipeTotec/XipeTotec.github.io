@@ -1,4 +1,4 @@
-"""The light the finished art is painted with. Every flat part is swollen into a rounded form, set on what lies under it,
+"""The light the finished art is painted with: cel shaded, in flat bands with an ink line. Every flat part is swollen into a rounded form, set on what lies under it,
 and the whole figure is then lit at once: a warm key with soft shadow, a cool sky with occlusion, a rim, and skin that lets light through.
 portrait.py, relight.py and odd.py all use light() from here."""
 import numpy as np
@@ -52,6 +52,26 @@ def shade(Z,A,k,kx,ky,kz,nd,ns,rad):
                 r*=1.09;r+=.4
             sh[y,x]=1-m
     return ao,sh
+INK=(13,11,14)
+step=lambda v,a,w:np.clip((v-a)/w+.5,0,1)
+def cel(C,nx,ny,nz,sd,ao,al,SK,SP,GL,k,smoke=False,key=(1.,.93,.8),sh=(.33,.36,.56)):
+    """three flat tones and a hard glint"""
+    s=max(.8,k*.16);nx,ny,nz=[gf(q,s) for q in(nx,ny,nz)];l=nx*KEY[0]+ny*KEY[1]+nz*KEY[2];d=np.minimum(l,gf(sd,k*.12)*1.2-.1);w=.05
+    lit=step(d,.57,w);hi=step(l*lit,.9,w);deep=step(gf(ao,k*.3),.34,.08)
+    c=(C@np.array((.3,.59,.11)))[...,None];C=np.clip(C,0,None);C=C*(1+.38*SK[...,None]);C=C*(1+.9*np.clip(1-c/.07,0,1)*(1-SK[...,None]));c=(C@np.array((.3,.59,.11)))[...,None];C=np.clip(c+(C-c)*1.04,0,None);key,sh=np.array(key),np.array(sh);sk=SK[...,None];sh=sh*(1-sk)+np.array((.46,.30,.42))*sk
+    t=sh*(.55+.45*deep[...,None])*(1-lit[...,None])+key*(1+.32*hi[...,None])*lit[...,None];o=C*t*1.5
+    r=nx*RIM[0]+ny*RIM[1]+nz*RIM[2];o=o+(step(r,.70,.06)*step(ao,.45,.1))[...,None]*(C*np.array((.6,.9,1.5))*1.1+np.array((.02,.03,.05)))
+    hx,hy,hz=KEY[0],KEY[1],KEY[2]+1;nh=(nx*hx+ny*hy+nz*hz)/np.sqrt(hx*hx+hy*hy+hz*hz);g=step(nh,.992-.012*np.clip(SP,0,1),.004)*step(SP,.2,.05)*lit;o=o+g[...,None]*np.array((.8,.78,.72))*np.clip(SP*1.6,0,1)[...,None]
+    if smoke:q=np.hypot(X-74,Y-54);w_=step(((74-X)*nx+(54-Y)*ny+9*nz)/(q+9)*np.clip(1-q/30,0,1),.42,.05)*(1-lit*.4);o=o+C*w_[...,None]*np.array((1.5,.55,.16))
+    return o
+def lines(OW,Z,al,C,k):
+    """ink: heavy round the outside, lighter where one thing lies over another, and only where they differ"""
+    a=al>.5;d=edt(a);out=np.clip(k*.62-d+.5,0,1)*a if a.any() else 0*al;e=np.zeros(al.shape)
+    lc=np.clip(C,0,None)**.45
+    for ax in(0,1):
+        n=np.roll(OW,-1,ax);m=(OW!=n)&a&np.roll(a,-1,ax);dz=np.abs(np.roll(Z,-1,ax)-Z)/k;dc=np.abs(np.roll(lc,-1,ax)-lc).sum(-1);e[m&((dz>.55)|(dc>.16))]=1
+    if e.any():q=edt(e<.5);e=np.clip(k*.27-q+.6,0,1)*a
+    return np.maximum(out,e)
 lin=lambda c:(np.asarray(c,float)/255)**2.2
 KEY=np.array((-.5,-.55,.67));KEY/=np.linalg.norm(KEY);RIM=np.array((.86,-.34,-.1));RIM/=np.linalg.norm(RIM)
 T=p.T;X,Y,N=p.X,p.Y,p.N
@@ -74,12 +94,13 @@ def ext(Z,A,s):
     """what lies beneath, carried past its own edge"""
     w=gf(A,s);w2=gf(A,s*4);a=gf(Z*A,s)/(w+1e-6);b=gf(Z*A,s*4)/(w2+1e-6);t=np.clip(w*4,0,1);return np.where(w2>1e-5,a*t+b*(1-t),0)
 def light(f,smoke):
-    sh_=(T,W);C=np.zeros((T,W,3));al=np.zeros(sh_);Z=np.zeros(sh_);NX=np.zeros(sh_);NY=np.zeros(sh_);SP=np.zeros(sh_);GL=np.full(sh_,.6);SK=np.zeros(sh_);PL=np.zeros((T,W,3));PR=np.zeros(sh_)
+    sh_=(T,W);C=np.zeros((T,W,3));al=np.zeros(sh_);Z=np.zeros(sh_);NX=np.zeros(sh_);NY=np.zeros(sh_);SP=np.zeros(sh_);GL=np.full(sh_,.6);SK=np.zeros(sh_);PL=np.zeros((T,W,3));PR=np.zeros(sh_);OW=np.zeros(sh_,np.int32);HO=np.zeros(sh_)
     dots={}
     for i,q,c in f.px:dots.setdefault(i,[]).append((q,c))
+    own=[0]
     def mix(S,a,c,sp,gl,sk):
         for M_,v in((SP,sp),(GL,gl),(SK,sk)):M_[S]=M_[S]*(1-a)+v*a
-        C[S]=C[S]*(1-a[...,None])+c*a[...,None];PR[S]*=1-a;PL[S]*=(1-a)[...,None]
+        C[S]=C[S]*(1-a[...,None])+c*a[...,None];OW[S]=np.where(a>.5,own[0],OW[S]);PR[S]*=1-a;PL[S]*=(1-a)[...,None]
     def paint(items,over):
         m=np.zeros(sh_,bool);co=np.zeros((T,W,3),np.float32)
         for q,c in items:
@@ -95,7 +116,8 @@ def light(f,smoke):
         fm=gf(m.astype(float),K*.38);q=np.clip(fm*2.5-.72,0,1);A=al[S]
         if not over:q=q*A
         lu=c.mean(-1);li=np.clip(lu*9-.25,0,1);H=np.sqrt(np.clip(fm*1.6-.3,0,1));up=gf(H*(li*1.1-(1-li)*.35),max(1,.07*K))*K;gy,gx=np.gradient(up);k=np.clip(fm*2,0,1);j=1-q*li;big=q*li*(er.any());Z[S]=Z[S]*(1-big)+ext(Z[S],(A>.5).astype(float),1.6*K)*big;NX[S]=NX[S]*j-gx*k;NY[S]=NY[S]*j-gy*k;Z[S]+=up*li*.9
-        wet=((c[...,0]>.09)&(c[...,1]<.05)&(c[...,2]<.05)).astype(float);mix(S,q*.95,c*(1+.16*N['blot'][S])[...,None].clip(.4,1.6),.1+.4*wet,.5-.34*wet,0*wet);al[S]=np.maximum(A,q)
+        wet=((c[...,0]>.09)&(c[...,1]<.05)&(c[...,2]<.05)).astype(float);o_=OW[S].copy();mix(S,q*.95,c,.1+.4*wet,.5-.34*wet,0*wet);al[S]=np.maximum(A,q)
+        if not er.any():OW[S]=np.where(A>.5,o_,OW[S])
     def mids(i):
         for k,o in f.mid:
             if k==i:pre(o)
@@ -105,7 +127,7 @@ def light(f,smoke):
         else:Z[:]=np.where(a>.5,Z+K,Z)
     mids(0)
     for i,(m,sh,rn) in enumerate(f.L):
-        m=m[:T]
+        m=m[:T];own[0]=i+1
         if m.any():
             ys,xs=np.nonzero(m);g=5*K;y0,y1,x0,x1=max(0,ys.min()-g),min(T,ys.max()+g),max(0,xs.min()-g),min(W,xs.max()+g);S=np.s_[y0:y1,x0:x1];M=m[S].astype(float);b=float(np.median((sh[:T][S]-.62)[m[S]]))
             flesh=rn in FLESH;d=edt(M);R=d.max()/K;cut=ys.max()>=T-2
@@ -119,12 +141,13 @@ def light(f,smoke):
                 Zs=ext(Z[S],(A>.5).astype(float),.35*K)
                 if b<-.2:w=gf(M,max(1,min(.55*R,1.1)*K));dl=-w*min(1.5,-b*1.7)*min(R,2.8)*K*1.05;aw=np.clip(w*1.2,0,1)
                 else:w=gf(h,max(.8,min(.3*R,.45)*K));dl=w*(1.9 if b>.02 and R>1.7 else .85 if R>1.4 else .7);aw=np.clip(gf(M,.4*K)*1.5,0,1)
-                Zn=Zs+dl;gy,gx=np.gradient(gf(Zn+(N['pore'][S]*.035+N['skin'][S]*.05+WRK[S]*.13+N['lump'][S]*.05)*K,.7));z2=np.where((A>.5)&(aw>.02),Zn,Z[S]);e=np.clip(gf((aw>.02).astype(float),K*.3)*2-1,0,1)*over
+                Zn=Zs+dl;gy,gx=np.gradient(gf(Zn,.05*K));z2=np.where((A>.5)&(aw>.02),Zn,Z[S]);e=np.clip(gf((aw>.02).astype(float),K*.3)*2-1,0,1)*over
                 NX[S]=NX[S]*(1-e)-gx*e;NY[S]=NY[S]*(1-e)-gy*e;Z[S]=z2
                 q=(np.clip(gf(M,max(1.,min(.5*R,.95)*K))*(1.25 if R>1 else 1.8),0,1)*over*min(.8,-b*1.3) if b<-.2 else np.clip(gf(M,.6*K)*1.2,0,1)*over*.3);c=albedo(rn,b*.35);
                 if b<-.3:c=c*(.66,.52,.52)
                 elif b>.12:c=c*(1.1,.86,.8)
-                C[S]=C[S]*(1-q[...,None])+c*(1+.12*t('blot'))[...,None]*q[...,None];al[S]=np.maximum(A,a)
+                q=np.clip((gf(q,.1*K)-.3)*K*.9,0,1)*.5*over
+                C[S]=C[S]*(1-q[...,None])+c*q[...,None];al[S]=np.maximum(A,a)
             else:
                 Zs=ext(Z[S],(A>.5).astype(float),1.6*K) if cov>.02 else 0*h
                 if cov>.72 and R>1.1:th=(1.1+.22*R)*K;h=th*(1-np.exp(-h/th*1.5))
@@ -141,18 +164,18 @@ def light(f,smoke):
                 elif rn in HIDE:dt=t('lump')*.06+t('blot')*.12+t('grain')*.02
                 elif rn in METAL:dt=t('blot')*.05
                 else:dt=t('blot')*.05+t('grain')*.012
-                Zn=Zs+h+dt*K;gy,gx=np.gradient(gf(Zn,.6));e=a;NX[S]=NX[S]*(1-e)-gx*e;NY[S]=NY[S]*(1-e)-gy*e;Z[S]=np.where(mm,Zn+.2*K,Z[S])
-                c=albedo(rn,b)*np.clip(1+.13*t('blot')+.07*t('lump')+(.05*t('grain') if rn in WOOL else 0),.3,2)[...,None]
+                dt=dt*0+(gf(FO[S]*1.35*lo+CR[S]*.22,.35*K)*v*min(1,R/6)*STATE['wear'] if rn in WOOL and rn not in METAL and R>2 else 0);Zn=Zs+h+dt*K;gy,gx=np.gradient(gf(Zn,.6));e=a;NX[S]=NX[S]*(1-e)-gx*e;NY[S]=NY[S]*(1-e)-gy*e;Z[S]=np.where(mm,Zn+.2*K,Z[S])
+                c=np.broadcast_to(albedo(rn,b),h.shape+(3,)).copy()
                 if pr:
                     g=(GRV if y1-y0>x1-x0 else GRH)[S]
-                    if rn in HIDE:c=c*np.array((.62,.66,.74))*(1+.3*np.clip(g,-1.6,1.2))[...,None];Q=gf(Zn+np.clip(g,-1.5,1)*.1*K,.6)
+                    if rn in HIDE:c=c*np.array((.62,.66,.74))*np.where(g<-1.05,.55,np.where(g>1.2,1.3,1.))[...,None];Q=gf(Zn,.6)
                     else:
-                        w=np.clip(RUS[S]*.8-.35,0,1)*(.95 if rn in METAL else .7);c=c*(.62,.6,.58)*(1-w[...,None])+lin((104,58,32))*(1+.35*t('grain')+.3*t('skin')).clip(.3,2)[...,None]*w[...,None];Q=gf(Zn+(w*.2*t('grain')+np.minimum(RUS[S]+1.4,0)*.25)*K,.6)
+                        w=np.clip((gf(RUS[S],.25*K)-.62)*K*.8,0,1)*(.95 if rn in METAL else .7);c=c*(.62,.6,.58)*(1-w[...,None])+lin((112,58,30))*w[...,None];Q=gf(Zn,.6)
                     gy,gx=np.gradient(Q);NX[S]=NX[S]*(1-a)-gx*a;NY[S]=NY[S]*(1-a)-gy*a
-                if flesh:z=np.clip(BLO[S],-1.6,1.6);v=VEN[S]*.16;c=c*np.stack([1+.03*z-v,1-.085*z-v*.8,1-.07*z-v*.3],-1)
+                if 0:z=np.clip(BLO[S],-1.6,1.6);v=VEN[S]*.16;c=c*np.stack([1+.03*z-v,1-.085*z-v*.8,1-.07*z-v*.3],-1)
                 if rn in WOOL and rn not in METAL and R>2:
                     # worn pale where it rubs, dark where it does not
-                    k=np.clip(FO[S],-1,1)*.16;c=c*(1+k)[...,None]
+                    pass
                 sp,gl=(.034,.46) if flesh else (.6,.16) if rn in WET else (.9,.3) if rn in METAL else (.12,.3) if rn in HARD else (.07,.45) if rn in HIDE else (.035,.7)
                 mix(S,a,c,sp,gl,1. if flesh else .5 if rn in WET else 0);al[S]=np.maximum(A,a)
         if i+1 in dots:paint(dots[i+1],False)
@@ -167,20 +190,10 @@ def light(f,smoke):
     sg=gf(al,1);sd=gf(sd*al,K*.18)/(gf(al,K*.18)+1e-6);ao=gf(ao*al,K*.12)/(gf(al,K*.12)+1e-6);ao=np.clip(ao,0,1)**1.5
     l=nx*KEY[0]+ny*KEY[1]+nz*KEY[2];wr=np.clip((l+.3)/1.3,0,1)**1.3;df=np.clip(l,0,1)*(1-SK)+wr*SK
     key=(df*sd)[...,None]*np.array((1.,.86,.68))*2.7
-    # skin: the light goes in and comes out redder and further on
-    if SK.any():
-        w=SK*al;bl=lambda c,s:gf(key[...,c]*w,s*K)/(gf(w,s*K)+1e-5);sss=np.stack([bl(0,.75),bl(1,.32),bl(2,.18)],-1);key=key*(1-SK[...,None]*.8)+sss*SK[...,None]*.8
-    sky=(np.clip(.55-.45*ny,0,1)*ao)[...,None]*np.array((.36,.44,.6))+(np.clip(.3+.5*ny,0,1)*ao)[...,None]*np.array((.2,.13,.09))
-    rl=np.clip(nx*RIM[0]+ny*RIM[1]+nz*RIM[2],0,1);rim=(rl**1.4*(.35+.65*ao))[...,None]*np.array((.5,.72,1.))*1.5
-    out=C*(key+sky*.8+rim)*(.35+.65*ao)[...,None]
-    hx,hy,hz=KEY[0],KEY[1],KEY[2]+1;hl=np.sqrt(hx*hx+hy*hy+hz*hz);nh=np.clip((nx*hx+ny*hy+nz*hz)/hl,0,1);a2=np.clip(GL,.08,1)**4;ggx=a2/(3.14*(nh*nh*(a2-1)+1)**2);fr=(1-nz)**4
-    out=out+(SP*np.minimum(ggx,14)*sd*np.clip(l+.1,0,1)*.55)[...,None]*np.array((1,.92,.8))+(SP*fr*ao*1.2+SP*rl**3*.5)[...,None]*np.array((.5,.7,1.))
-    if smoke:
-        q=np.hypot(X-74,Y-54);w=np.clip((74-X)*nx+(54-Y)*ny+9*nz,0,None)/(q+9)*np.clip(1-q/36,0,1)**1.6*ao;out=out+C*w[...,None]*np.array((3.2,1.05,.28))
-    # years of it: soot in the creases, and on whatever hangs lowest
-    g=np.clip((1-ao)*.9+.35*np.clip(N['blot']*.6+N['lump']*.4-.2,0,1),0,1)*STATE['wear']*(1-.45*SK)*(1-PR);l_=out.mean(-1,keepdims=True);out=out*(1-.62*g[...,None])+l_*np.array((.17,.13,.1))*g[...,None]
-    l_=(out*(.3,.55,.15)).sum(-1,keepdims=True);out=l_+(out-l_)*(.86+.12*SK[...,None]);out=np.clip(out*(.86-.14*SK[...,None]),0,None);out=out*(2.51*out+.03)/(out*(2.43*out+.59)+.14);im=255*np.clip(out,0,1)**(1/2.2)
-    im=im*(1-PR[...,None])+np.clip(PL*1.12*(.62+.38*ao[...,None]),0,255)
+    out=cel(C,nx,ny,nz,sd,ao,al,SK,SP,GL,float(K),smoke)
+    out=np.clip(out,0,1);im=255*out**(1/2.2)
+    ink=lines(OW,Z,al,C,float(K));k=(ink*.96*(1-.0*PR))[...,None];im=im*(1-k)+np.array(INK)*k
+    im=im*(1-PR[...,None])+np.clip(PL*1.1,0,255)
     if getattr(f,'veil',None):
         v=f.mask(f.veil)[:T];n=np.clip(1-np.minimum(np.abs(((X+Y)*1.05)%1.9-.95),np.abs(((X-Y)*1.05)%1.9-.95))*5.5,0,1)*.6*v;b=.3*v*al;im*=(1-b)[...,None];im[:]=im*(1-n[...,None])+np.array((13,12,15.))*n[...,None];np.maximum(al,n,out=al)
     if getattr(f,'jar',None):
@@ -191,6 +204,19 @@ def light(f,smoke):
     if getattr(f,'beam',None):
         x0,y0=f.beam;u=np.clip((X-x0)/38,0,1);q=np.exp(-((Y-y0)/(2+(X-x0).clip(0)*.2))**2*1.4)*(X>x0)*(1-u)**1.2*.75;im=im*(1-q[...,None])+np.array((250,226,160))*q[...,None];al=np.maximum(al,q)
     return im,al
+def ball(im,al,x,y,r,iris,look):
+    """an eye in five flat colours"""
+    aa=lambda q:np.clip(q*K+.5,0,1)[...,None];d=np.hypot(X-x,Y-y);m=np.clip((r-d)*K+.5,0,1);c=np.zeros((T,W,3))+np.array((236,228,206.));c=c*(1-aa(np.hypot(X-x+r*.42,Y-y+r*.42)-r*1.12)*np.array((.42,.40,.24)))
+    if r>4:v=(np.clip(d/r-.6,0,1)>0)*(np.abs(np.sin(np.arctan2(Y-y,X-x)*5+N['lump']*.8))<.07);c=np.where(v[...,None],np.array((168,40,36.)),c)
+    k=r*(.58 if r>3 else .62);lx,ly=x+look[0]*(1 if r>3 else 1),y+look[1];e=np.hypot(X-lx,Y-ly);ir=np.array(iris,float)
+    for q,cc in((k,ir*.35),(k*.84,ir*.8),(k*.46,np.array((8,6,9.)))):t=aa(q-e);c=c*(1-t)+cc*t
+    t=aa(k*.8-e)*aa(e-k*.46)*aa((Y-ly)-k*.1);c=c*(1-t)+np.clip(ir*1.25+18,0,255)*t
+    t=aa(r*.19-np.hypot(X-x+r*.3,Y-y+r*.34));c=c*(1-t)+255*t;t=aa(r*.09-np.hypot(X-x-r*.28,Y-y-r*.3));c=c*(1-t)+255*t
+    t=aa(d-r+max(.28,r*.09));c=c*(1-t)+np.array(INK)*t;im[:]=im*(1-m[...,None])+c*m[...,None];np.maximum(al,m,out=al)
+def stub(im,al,x0,y0,x1,y1):
+    L=np.hypot(x1-x0,y1-y0);u=((X-x0)*(x1-x0)+(Y-y0)*(y1-y0))/L;v=((Y-y0)*(x1-x0)-(X-x0)*(y1-y0))/L;b=lambda h,o=0:np.clip((h-np.abs(v))*K+.5,0,1)*np.clip((u+o)*K+.5,0,1)*np.clip((L+o-u)*K+.5,0,1)
+    m=b(1.25,.3);n=b(.92)[...,None];c=np.where((u<3.4)[...,None],(222,150,62.),(244,238,222.));c=np.where((v>.25)[...,None],c*np.array((.72,.7,.8)),c);c=np.where((u>L-1.8)[...,None],np.where((v>.2)[...,None],(206,54,20.),(255,140,44.)),c);c=np.array(INK)*(1-n)+c*n;im[:]=im*(1-m[...,None])+c*m[...,None];np.maximum(al,m,out=al)
+p.sphere=ball;p.cig=stub
 def dress(i):
     c=np.random.default_rng(i*13+3);STATE['ward']=WARD[c.integers(len(WARD))]
 

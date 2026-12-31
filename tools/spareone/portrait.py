@@ -123,7 +123,7 @@ def body(a):
     for n in range(3):
         c=np.random.default_rng(i*7+5);FACE.update(seed=i*31,tint=TINT[c.integers(7)]);q=(sp.split('|')+['1','1'])[:8]
         if h.WHAT[id]!='-':q[2]='-'
-        f=h.build('|'.join(q),sm,1-2*n if n<2 else 0,M);f.M=M;sculpt.dress(i);im,al=sculpt.light(f,sm);im=im+(im-gf(im,(K*.35,K*.35,0)))*.35;w=np.clip((Y-60)/170,0,1);im*=(1.04-.34*w)[...,None];g_=(np.clip((Y-192)/40,0,1)*np.clip(N['blot']*.5+.5+N['skin']*.2,0,1)*.6)[...,None];im=im*(1-g_)+np.array((50,42,34))*(.7+.2*N['skin'])[...,None]*g_
+        f=h.build('|'.join(q),sm,1-2*n if n<2 else 0,M);f.M=M;sculpt.dress(i);im,al=sculpt.light(f,sm);im*=(1.02-.2*np.clip((Y-60)/170,0,1))[...,None]
         o=np.zeros((H,W,4),np.uint8);o[:T,:,:3]=np.clip(im,0,255);o[:T,:,3]=al*255;o=sculpt.pose(h.cut(o,f,i),i);o3.paste(Image.fromarray(o).resize((400,787),Image.LANCZOS),(n*400,0))
     o3.save(d,quality=74,method=6,alpha_quality=80);return id,os.path.getsize(d)
 def face(a):
@@ -131,7 +131,7 @@ def face(a):
     if h.WHAT[id]!='-':q[2]='-'
     c=np.random.default_rng(i*7+5);FACE.update(seed=i*31,tint=TINT[c.integers(7)])
     f=h.build('|'.join(q),sm,0,M);f.M=M;sculpt.dress(i);im,al=sculpt.light(f,sm)
-    im*=(1-.4*np.clip((Y-46)/44,0,1))[...,None]*(1-.15*np.clip((X-66)/40,0,1))[...,None];im=im+(im-gf(im,(K*.3,K*.3,0)))*.35
+    im*=(1-.2*np.clip((Y-50)/44,0,1))[...,None]
     o=np.zeros((H,W,4),np.uint8);o[:T,:,:3]=np.clip(im,0,255);o[:T,:,3]=al*255;o=sculpt.pose(h.cut(o,f,i),i)
     x0,y0,x1,y1=[v*K for v in BOX];p=Image.fromarray(o[y0:y1,x0:x1]);d='../../img/face/';p.save(d+id+'.webp',quality=76,method=6,alpha_quality=80);return id,os.path.getsize(d+id+'.webp')
 if __name__=='__main__':
