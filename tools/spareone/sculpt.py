@@ -190,10 +190,11 @@ def light(f,smoke):
     sg=gf(al,1);sd=gf(sd*al,K*.18)/(gf(al,K*.18)+1e-6);ao=gf(ao*al,K*.12)/(gf(al,K*.12)+1e-6);ao=np.clip(ao,0,1)**1.5
     l=nx*KEY[0]+ny*KEY[1]+nz*KEY[2];wr=np.clip((l+.3)/1.3,0,1)**1.3;df=np.clip(l,0,1)*(1-SK)+wr*SK
     key=(df*sd)[...,None]*np.array((1.,.86,.68))*2.7
+    if STATE.get('ink'):cel.ow=OW
     out=cel(C,nx,ny,nz,sd,ao,al,SK,SP,GL,float(K),smoke)
     out=np.clip(out,0,1);im=255*out**(1/2.2)
-    ink=lines(OW,Z,al,C,float(K));k=(ink*.96*(1-.0*PR))[...,None];im=im*(1-k)+np.array(INK)*k
-    im=im*(1-PR[...,None])+np.clip(PL*1.1,0,255)
+    ink=lines(OW,Z,al,C,float(K));k=(ink*.96*(1-(.9*PR if STATE.get('ink') else 0)))[...,None];im=im*(1-k)+np.array(INK)*k
+    im=im*(1-PR[...,None])+np.clip(PL*(1.1 if not STATE.get('ink') else np.array((1.0,.93,.78))),0,255)
     if getattr(f,'veil',None):
         v=f.mask(f.veil)[:T];n=np.clip(1-np.minimum(np.abs(((X+Y)*1.05)%1.9-.95),np.abs(((X-Y)*1.05)%1.9-.95))*5.5,0,1)*.6*v;b=.3*v*al;im*=(1-b)[...,None];im[:]=im*(1-n[...,None])+np.array((13,12,15.))*n[...,None];np.maximum(al,n,out=al)
     if getattr(f,'jar',None):

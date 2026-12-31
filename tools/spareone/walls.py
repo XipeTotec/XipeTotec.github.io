@@ -95,8 +95,34 @@ class Yard:
         c=[(168,158,132),(150,140,118),(140,120,96),(132,52,44)][s.R.integers(4)];s.poly([(x-w/2-t,y-h/2),(x+w/2-t,y-h/2+t),(x+w/2+t,y+h/2),(x-w/2+t,y+h/2-t)],z,c,tex=.2)
         for i in range(int(h/.1)-1):s.box(x-w*.34,y+h/2-.1-i*.1,x+w*s.R.uniform(.1,.36),y+h/2-.075-i*.1,z+.001,(60,50,44))
     # ---------- the light
+    def light_ink(s,name,pl,accent=(1.,.62,.2),kd=(.5,-.62,.55),q=82):
+        """solid blacks where the light does not reach, hatching where it gives out, a brush line that is never one width"""
+        S=s.S;N=s.N;A=s.A;h,w=s.h,s.w;kd=np.array(kd);kd/=np.linalg.norm(kd);n=lambda i,a,b=None:noise(s.seed*100+i,h,w,a*S,(b or a)*S);sat=lambda v,W:np.clip(v/W+.5,0,1)
+        wx,wy=n(51,.16),n(52,.16);X,Y=np.meshgrid(np.arange(w,dtype=F32),np.arange(h,dtype=F32));amp=.011*S;mx,my=X+wx*amp,Y+wy*amp;re=lambda a:cv2.remap(a.astype(F32),mx,my,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)
+        Z=re(s.Z)*S;O=re(s.O).astype(int);A=re(A);I=re(s.I);C=np.dstack([re(s.C[...,i]) for i in range(3)]);E=np.dstack([re(s.E[...,i]) for i in range(3)])
+        gy,gx=np.gradient(gf(Z,S*.03));inv=1/np.sqrt(gx*gx+gy*gy+1);l=-gx*inv*kd[0]-gy*inv*kd[1]+inv*kd[2]
+        ao,sd=shade(gf(Z,.5),A,float(S)*.12,*kd,10,6,float(S)*.7);d=np.minimum(l,gf(sd,S*.012)*1.1);wide=n(53,.45)
+        big=n(54,1.6,1.1);yy=s.hm-Y/S;top=s.hm if s.wm==72 else 99;fall=np.clip(1-(top-yy)/1.5,0,1)+np.clip(1-yy/(.9 if s.wm==72 else 2.2),0,1)*.75
+        cov=np.clip((.42-d)/.3,0,1);oc=gf(ao,S*.03);cov=np.maximum(cov,np.clip((.66-oc)/.28,0,1));cov=np.maximum(cov,np.clip(big*.22+fall*1.0-.12,0,.95)*(fall>0));cov=np.maximum(cov,np.clip(big*.4-.55,0,.45));blk=np.maximum(sat(.14-d,.04),sat(.38-oc+wide*.02,.05));blk=np.maximum(blk,sat(big*.12+fall-.86,.05))
+        per=.085*S;dry=n(55,.02,.09)*.14;wv=n(56,.7)*.35
+        def hat(c,a):t=np.abs(((X*np.cos(a)+Y*np.sin(a))/per+wv)%1-.5)*2;return sat(c*.9+dry-t,.24)
+        ink=np.maximum(hat(cov,-.95),hat((cov-.6)*2,.5))*(cov>.06);ink=np.maximum(ink,blk)
+        lum=(C@np.array((.3,.59,.11),F32))[...,None];C=np.clip(lum+(C-lum)*.62,0,None);sh=sat(.5-d,.04)[...,None];moon=np.array((.62,.86,.92),F32);o=C*(moon*(1-sh)*1.05+np.array((.24,.36,.42),F32)*sh)
+        # what the weather has done: stains that run, spatter, scratches, plaster gone
+        st=sat(N['streak']*.6+N['streak2']*.7-1.05,.1);o=o*(1-.42*st)[...,None];sp=sat(n(57,.022)+N['blot']*.6-2.2,.15);o=o*(1-.62*sp)[...,None];ru=sat(N['streak']*.7+n(58,.8,.6)*.7-1.5,.1)[...,None];o=o*(1-ru*.6)+lin((88,54,36))*ru*.42;sc=sat(n(59,.012,.35)+N['big']*.4-2.1,.2);o=o+(sc*.035)[...,None]
+        e=E.max(-1);em=np.clip(E/(e[...,None]+1e-5),0,1);lit=sat(e-.06,.03)[...,None];hot=sat(e-.34,.05)[...,None];ac=np.array(accent,F32);o=o*(1-lit)+ac*(.30+.52*hot)*(.55+.45*(E@np.array((.3,.59,.11),F32)>.02)[...,None])*lit;ink=ink*(1-lit[...,0]*.85)
+        if e.max()>0:b=gf(cv2.copyMakeBorder(np.ascontiguousarray(e*1.),0,0,150,150,cv2.BORDER_WRAP),.55*S)[:,150:-150];p1=sat(b-.035,.012);p2=sat(b-.11,.02);o=o+(C*ac*(1.1*p1+1.7*p2)[...,None])*(1-lit);ink=ink*(1-.45*p2)
+        ed=np.zeros(A.shape,bool);lc=np.clip(s.C,0,None)**.45;lc=np.dstack([re(lc[...,i]) for i in range(3)]);m=A>.5;zz=Z/S
+        for ax in(0,1):
+            nn=np.roll(O,-1,ax);ma=np.roll(m,-1,ax);ed|=(nn!=O)&(m|ma)&(np.maximum(I,np.roll(I,-1,ax))>0)&((np.abs(np.roll(zz,-1,ax)-zz)>.028)|(np.abs(np.roll(lc,-1,ax)-lc).sum(-1)>.2)|(m!=ma))
+        deepedge=np.zeros(A.shape,bool)
+        for ax in(0,1):deepedge|=(np.abs(np.roll(zz,-1,ax)-zz)>.12)&m
+        u=np.clip(.85+wide*.4,.2,1.8);ln=sat(.0115*S*u-edt(~ed)+.4,1.1);l2=sat(.026*S*u-edt(~deepedge)+.2,1.1) if deepedge.any() else 0;ink=np.maximum(np.maximum(ink,ln),l2)
+        A=np.maximum(gf(A,.6),ln*(gf(A,1)>.05));o=np.clip(o*1.42,0,1);im=255*o**(1/2.2);k=(ink*.97)[...,None];im=im*(1-k)+np.array((12,12,14),F32)*k;im=im*(1+n(60,.018)*.03)[...,None]
+        W_,H_=(4320,540) if s.wm==72 else (2688,624);pm=np.dstack([im*A[...,None],A*255]).astype(F32);pm=cv2.resize(pm,(W_,H_),interpolation=cv2.INTER_AREA);a=pm[...,3:]/255;im=np.where(a>.004,pm[...,:3]/np.maximum(a,.004),12.)
+        os.makedirs('../../img/ink',exist_ok=True);Image.fromarray(np.dstack([np.clip(im,0,255),pm[...,3]]).astype('u1')).save('../../img/ink/'+name+'.webp',quality=q,method=5,alpha_quality=92);print(name,os.path.getsize('../../img/ink/'+name+'.webp')//1024,'KB',flush=True)
     def light(s,name,pl,key=(.62,.72,.92),kd=(-.52,-.62,.6),amb=.5,ex=1.,wet=0,cav=1.,q=76):
-        """flat bands, hard shadow and ink, the same as the people"""
+        if os.environ.get('INKED'):return s.light_ink(name,pl)
         S=s.S;N=s.N;A=s.A;Z=s.Z*S;kd=np.array(kd,float);kd/=np.linalg.norm(kd)
         gy,gx=np.gradient(gf(Z,S*.03));inv=1/np.sqrt(gx*gx+gy*gy+1);nx,ny,nz=-gx*inv,-gy*inv,inv
         ao,sd=shade(gf(Z,.5),A,float(S)*.11,*kd,10,6,float(S)*.62);l=nx*kd[0]+ny*kd[1]+nz*kd[2];f=lin(FOG[pl])*9;C=s.C
@@ -146,7 +172,7 @@ def shop(s,x,w,name,lit,col,tc):
     for y in(1.95,1.4,.95):
         if r.random()<.8:s.paper(x+6.16,y,.3,.4,.24,r.uniform(-.02,.03))
 def bill(s,x,w,k):
-    s.box(x+.5,.35,x+w-.5,3.42,.1,(70,60,52),bevel=.04);a,b,c,d=x+.64,.48,x+w-.64,3.3;A,B=s.px(a,d);D,E=s.px(c,b);hh,ww=E-B,D-A;Y,X=np.mgrid[:hh,:ww].astype(F32);t=np.arctan2(Y-hh*.42,X-ww/2);q=np.clip(np.sin(t*11)*6+.5,0,1);C=lin((150,22,18))*(1-q[...,None])+lin((112,14,14))*q[...,None];C=C*(1-.4*np.clip(s.N['blot'][B:E,A:D],0,1))[...,None];s.put(np.ones((hh,ww),F32),A,B,.13,C.astype(F32),tex=.12)
+    s.box(x+.5,.35,x+w-.5,3.42,.1,(70,60,52),bevel=.04);a,b,c,d=x+.64,.48,x+w-.64,3.3;A,B=s.px(a,d);D,E=s.px(c,b);hh,ww=E-B,D-A;Y,X=np.mgrid[:hh,:ww].astype(F32);t=np.arctan2(Y-hh*.42,X-ww/2);q=np.clip(np.sin(t*11)*6+.5,0,1);C=(lin((104,46,36))*(1-q[...,None])+lin((74,32,28))*q[...,None] if os.environ.get('INKED') else lin((150,22,18))*(1-q[...,None])+lin((112,14,14))*q[...,None]);C=C*(1-.4*np.clip(s.N['blot'][B:E,A:D],0,1))[...,None];s.put(np.ones((hh,ww),F32),A,B,.13,C.astype(F32),tex=.12)
     m=x+w/2;cr=(214,200,168)
     if k:
         n=30;s.poly([(m+1.45*np.cos(t),2.15+.62*np.sin(t)*abs(np.sin(t))**.35) for t in np.linspace(0,6.283,n)],.132,cr);s.disc(m,2.15,.5,.133,(24,16,16));s.disc(m,2.15,.36,.134,(150,22,18));s.disc(m,2.15,.17,.135,(18,12,12));s.disc(m-.14,2.3,.06,.136,cr);s.text('WE SEE YOU',m,.95,.52,.133,cr,w=w-2.2)
@@ -157,14 +183,17 @@ def bill(s,x,w,k):
     for q in(.9,w-.9):s.tube([(x+q,3.42,.03),(x+q,3.75,.03),(x+q,3.8,.03)],.4,(30,30,32));s.disc(x+q,3.6,.11,.4,(255,220,150),dome=.6,e=(240,170,80))
     for i in range(5):y=s.R.uniform(.6,3);s.poly([(c,y),(c-s.R.uniform(.1,.4),y+.1),(c,y+.35)],.16,(120,108,90),tex=.2)
 def left0():
-    s=Yard(72,9,90,1);names=[('NO BREAD',0,(70,64,46),(206,176,96)),('LAUNDRY',0,(48,72,72),(176,200,190)),('CANTEEN',1,(78,64,34),(230,190,104)),None,("CANDY STO'",1,(86,44,66),(240,170,190)),('PAWN',1,(44,58,44),(222,180,92)),None,('TOBACCO',1,(74,40,30),(232,196,130))];sts='dark broken dark broken board dark dim board dark dark dim lit dark board broken'.split();nb=0
+    s=Yard(72,9,90,1)
+    if os.environ.get('INKED'):BR[:]=[(96,72,60),(78,88,88),(104,74,58),(70,76,74),(92,88,70),(66,80,82),(98,68,56),(84,82,74)]
+    names=[('NO BREAD',0,(70,64,46),(206,176,96)),('LAUNDRY',0,(48,72,72),(176,200,190)),('CANTEEN',1,(78,64,34),(230,190,104)),None,("CANDY STO'",1,(86,44,66),(240,170,190)),('PAWN',1,(44,58,44),(222,180,92)),None,('TOBACCO',1,(74,40,30),(232,196,130))];sts='dark broken' .split() if 0 else 'dark broken dark broken board dark dim board dark dark dim lit dark board broken'.split();nb=0
     for i in range(8):
         x=i*9;s.brick(x,0,x+9,9,0,BR[i],seed=i);c=(116,110,100)
         for q in(0,8.6):s.brick(x+q,0,x+q+.4,8.5,.13,tuple(v*.92 for v in BR[i]),seed=i+20)
         s.box(x,0,x+9,.3,.18,(84,82,78),bevel=.03);s.box(x,3.5,x+9,3.72,.16,c,bevel=.03);s.box(x,8.42,x+9,8.6,.2,c);s.box(x,8.6,x+9,8.84,.42,c,bevel=.05);[s.box(x+.1+j*.36,8.42,x+.26+j*.36,8.6,.36,c) for j in range(25)];s.box(x,8.84,x+9,9,.36,tuple(v*.8 for v in c))
         for y0,y1 in((4.1,5.7),(6.45,8.0)):
             for j in range(4):s.window(x+1.45+j*2.03,y0,y1,1.04,sts[(s.R.integers(len(sts)))],fr=[(110,104,94),(70,78,74),(96,70,54)][i%3],stone=c)
-        if names[i]:n,l,co,tc=names[i];shop(s,x,9,n,l,co,tc)
+        if names[i] and os.environ.get('INKED'):n,l,co,tc=names[i];l=int(i==7);co=[(64,72,58),(50,74,76),(84,66,46),0,(78,58,54),(54,66,54),0,(82,52,40)][i];tc=(186,176,146);shop(s,x,9,n,l,co,tc)
+        elif names[i]:n,l,co,tc=names[i];shop(s,x,9,n,l,co,tc)
         else:bill(s,x,9,nb==0);nb+=1
         s.tube([(x+8.96,8.7,.07),(x+8.96,.1,.07)],.2,(54,58,60),gl=.3);[s.box(x+8.84,y,x+9.08,y+.07,.3,(48,50,52)) for y in(1.6,3.9,6.2)]
         for j in range(3):q=x+s.R.uniform(.6,8.4);s.tube([(q,9,.01),(q+s.R.uniform(-1.4,1.4),8.9,.012)],.4,(18,18,20))
