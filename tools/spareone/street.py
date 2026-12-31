@@ -48,6 +48,135 @@ def sky():
                     elif r.random()<.7:kk[y0:y1,x0:x1][q[y0:y1,x0:x1]]=.85
             cc=cc*(1-kk[...,None])+INK*kk[...,None];c=np.where(b[...,None],cc,c);al=np.maximum(al,b);x+=bw+int(r.integers(-14,10))
     save(c,cv2.GaussianBlur(al.astype(F),(0,0),.7),'far0')
+ACC=[(232,154,62),(150,196,92),(232,154,62),(112,204,116),(214,62,42),(232,154,62),(208,54,38)]
+def ground(pl):
+    """the six other roads, five metres of each, meeting itself at every side"""
+    from scipy.spatial import cKDTree
+    N=1024;M=N/5;Y,X=np.mgrid[:N,:N].astype(F);sd=700+pl*40;n=lambda i,a,b=None:nz(sd+i,N,N,a,b);wx,wy=n(1,8)*2.2,n(2,8)*2.2;R=np.random.default_rng(sd);b=n(5,46);k=np.zeros((N,N));tone=np.ones((N,N))
+    def cells(num,jit=.42):
+        g=int(num**.5);P=np.stack(np.meshgrid(np.arange(g),np.arange(g)),-1).reshape(-1,2)+.5+R.uniform(-jit,jit,(g*g,2));P=P*N/g;Q=np.concatenate([P+(a*N,c*N) for a in(-1,0,1) for c in(-1,0,1)]);T=cKDTree(Q);d,i=T.query(np.stack([(X+wx).ravel(),(Y+wy).ravel()],1),k=2);A,B=Q[i[:,0]],Q[i[:,1]];e=((d[:,1]**2-d[:,0]**2)/(2*np.linalg.norm(A-B,axis=1)+1e-6)).reshape(N,N);v=(np.stack([X.ravel(),Y.ravel()],1)-A).reshape(N,N,2);return e,(i[:,0]%len(P)).reshape(N,N),v
+    lw=np.clip(2.8+n(11,40)*1.5,.8,8)
+    if pl==1:
+        e,i,v=cells(64);r=R.random(200)[i];cx=R.random(200)[i];st=r<.5;c=np.where(st[...,None],np.array((104,114,106.))*(.84+.3*cx)[...,None],np.array((66,62,48.)));o=edt(st);k=np.where(st,np.maximum(sat(lw-np.minimum(e,o),1.4),hatch(np.clip(1-np.minimum(e,o)/34,0,1)*np.clip((v[...,1]-v[...,0])/40,0,.95),9,.8,sd)),0);out=edt(~st);k=np.maximum(k,(~st)*sat(5.5+n(12,14)*2-out,1.4));k=np.maximum(k,(~st)*hatch(np.clip(b*.5+n(13,16)*.25,0,.85),9,.8,sd+3));
+        for _ in range(260):
+            x,y=R.random(2)*N
+            if st[int(y),int(x)]:continue
+            for q in(-1,0,1):
+                L=R.uniform(9,20);t=np.linspace(0,1,12);X_=(x+q*3+q*7*t*t).astype(int)%N;Y_=(y-L*t).astype(int)%N;k[Y_,X_]=1;k[Y_,(X_+1)%N]=1
+    if pl==2:
+        e,i,v=cells(49);r=R.random(200)[i];c=np.array((176,160,130.))*(.86+.2*r)[...,None];e2,i2,_=cells(400);lp=np.clip(3.6+n(12,40)*1.6,1,9);k=np.maximum(sat(lp-e,1.4),sat(1.5+n(14,30)*.9-e2,1.2)*(n(15,60)>.1));k=np.maximum(k,hatch(np.clip(1-e/30,0,1)*np.clip((v[...,1]-v[...,0]*.5)/60,0,.9),9,.8,sd));w=sat(b-1.1,.08);c=c*(1-w[...,None])+np.array((210,202,178.))*w[...,None]
+    if pl==3:
+        e,i,v=cells(324,.34);r=R.random(400)[i];c=np.array((74,96,86.))*(.72+.5*r)[...,None];k=np.maximum(sat(np.clip(4.4+n(12,40),2,8)-e,1.4),hatch(np.clip(1-e/15,0,1)*np.clip((v[...,1]-v[...,0]*.6)/22,0,1.),8,.8,sd));g=np.hypot(v[...,0]-7,v[...,1]+7)<4.6;c=np.where((g&(r>.8))[...,None],c*1.42,c);w=sat(b+n(13,12)*.3-1.05,.08);c=c*(1-w[...,None])+np.array((52,84,50.))*w[...,None]
+    if pl==4:
+        pw=N/18;j=np.floor((Y+wy*.5)/pw).astype(int)%18;f=((Y+wy*.5)%pw);e=np.minimum(f,pw-f);r=R.random(18)[j];of=R.random(18)[j]*N;L=N/2;xx=(X+of)%L;ej=np.minimum(xx,L-xx);r2=R.random((18,3))[j,(np.floor((X+of)/L).astype(int))%2];c=np.array((112,86,64.))*(.74+.44*r2)[...,None];gr=np.abs(np.sin((Y+n(13,120,7)*13)/pw*13+r*9));k=np.maximum(sat(lw-e,1.4),sat(1.6-ej,1.));k=np.maximum(k,sat(.13-gr+n(14,60,3)*.05,.12)*.8);k=np.maximum(k,hatch(np.clip(1-(pw-f)/20,0,.9),9,.15,sd))
+        for a in range(18):
+            for x0 in(0,L):
+                for q in(9,-9):
+                    x=(x0-R.random()*0-of[int(a*pw+pw/2)%N,0]+q)%N;d=np.hypot((X-x+N/2)%N-N/2,Y-(a+.5)*pw);k=np.maximum(k,sat(3-d,1.))
+    if pl==5:
+        e,i,v=cells(900,.4);r=R.random(1000)[i];c=np.array((84,76,66.))*(.55+.7*r)[...,None];k=np.maximum(sat(3.4+n(12,30)*.8-e,1.3),hatch(np.clip((v[...,1]-v[...,0]*.6)/15,0,1.),7,.8,sd));m=X/M
+        q=(Y%(N/5))-N/10;sl=(np.abs(q+wy*.6)<25)&(np.abs(m-2.5+wx*.004)<1.45);o=edt(~sl);ii=edt(sl);k=np.where(sl,0,np.maximum(k,sat(7-o,1.5)*(1)));k=np.maximum(k,hatch(np.clip(1-(q-25)/26,0,1)*(q>25)*(np.abs(m-2.5)<1.5)*.95,7,.8,sd+5));wd=np.abs(np.sin(q*.34+n(13,110,6)*.8));c=np.where(sl[...,None],np.array((116,84,56.))*np.where(wd>.94,.6,1.)[...,None],c);k=np.where(sl,np.maximum(sat(3.4-ii,1.3),sat(wd-.965,.03)*.8),k)
+        for rx in(1.75,3.25):
+            d=(m-rx)*M;ra=np.abs(d)<9;k=np.where(ra,0,np.maximum(k,sat(13.5-np.abs(d),1.4)));k=np.maximum(k,hatch(np.clip(1-(-d-9)/18,0,1)*(d<-9)*.9,7,.8,sd+6));c=np.where(ra[...,None],np.where((np.abs(d+1)<3)[...,None],np.array((196,184,156.)),np.array((104,100,92.))),c);k=np.where(ra&(d>5),.85,k)
+    if pl==6:
+        t=N/8;fx,fy=(X+wx*.3)%t,(Y+wy*.3)%t;e=np.minimum(np.minimum(fx,t-fx),np.minimum(fy,t-fy));j=np.floor(X/t).astype(int)%8*8+np.floor(Y/t).astype(int)%8;r=R.random(64)[j];c=np.array((158,158,142.))*(.82+.24*r)[...,None];k=np.maximum(sat(np.clip(2.6+n(12,30),1.2,6)-e,1.3),hatch(np.clip(1-np.minimum(fx,t-fy)/24,0,1)*(r>.55)*.8,8,.8,sd));z=np.abs(n(13,34)+n(14,9)*.3);k=np.maximum(k,sat(.035-z,.03)*(n(15,70)>.4));w=sat(b-.75,.08);c=c*(1-.34*w)[...,None]
+        q=n(16,52)+n(17,13,20)*.28;bl=sat(q-1.0,.03);ed=np.abs(edt(bl>.5)-2);c=c*(1-bl[...,None])+np.array((112,26,20.))*bl[...,None];hi=sat(np.sin(Y*.16+n(18,26)*2)-.82,.1)*sat(q-1.5,.05);c=c*(1-hi[...,None]*.7)+np.array((196,74,56.))*hi[...,None]*.7;k=k*(1-bl*.8);k=np.maximum(k,sat(3.2-ed,1.3)*bl);sp=sat(n(19,3.4)+q*.7-3.0,.12);c=c*(1-sp[...,None])+np.array((112,26,20.))*sp[...,None]
+        d=np.hypot(X-N*.5,Y-N*.3);k=np.where(d<44,0,k);c=np.where((d<44)[...,None],np.array((92,98,96.)),c);k=np.maximum(k,sat(4-np.abs(d-44),1.4));k=np.maximum(k,(d<36)*sat(np.abs(np.sin(X*.24))-.72,.1))
+    if pl in(1,3):
+        q=n(21,64)+n(22,14)*.12;w=sat(q-1.35,.03);c=c*(1-w[...,None])+np.array((34,50,50.))*w[...,None];k=k*(1-w);k=np.maximum(k,sat(3-np.abs(edt(w>.5)-2),1.4)*w);rp=sat(np.sin(Y*.11+n(23,30)*2.4)-.8,.1)*sat(q-1.6,.03);c=c*(1-rp[...,None]*.6)+np.array((150,166,146.))*rp[...,None]*.6
+    for _ in range(9 if pl!=3 else 3):
+        x,y,a=*(R.random(2)*(N-60)+30),R.random()*3.14;P=(X-x)*np.cos(a)+(Y-y)*np.sin(a);Q=-(X-x)*np.sin(a)+(Y-y)*np.cos(a);o=(np.abs(P)<8)&(np.abs(Q)<3.4);t_=(np.abs(P)<6.6)&(np.abs(Q)<2);k[o]=1;k[t_]=0;c[t_]=np.where((P[t_]<-2)[:,None],(150,104,56),(196,188,164))
+    if pl!=5:k=np.maximum(k,sat(n(24,2.)+n(25,60)*.4-2.8,.15))
+    c=c*(1-.97*k[...,None])+INK*.97*k[...,None];c*=(1+n(30,.8)*.035)[...,None];c*=(1,1.05,.70,.98,.98,1.1,.74)[pl];Image.fromarray(np.clip(c,0,255).astype('u1')).save(O+f'floor{pl}.webp',quality=80,method=6);print(f'floor{pl}',os.path.getsize(O+f'floor{pl}.webp')//1024,'KB')
+def far(pl):
+    """what lies at the end of each road, all in black shapes, with one thing lit"""
+    w,h=2080,600;c=np.zeros((h,w,3))+INK;al=np.zeros((h,w));Y,X=np.mgrid[:h,:w].astype(F);wx,wy=nz(41,h,w,8)*1.3,nz(42,h,w,8)*1.3;R=np.random.default_rng(900+pl);acc=np.array(ACC[pl],float);D=lambda:Image.new('L',(w,h));ar=lambda im:cv2.remap(np.asarray(im).astype(F)/255,X+wx,Y+wy,cv2.INTER_LINEAR)
+    def lay(m,col,hs=.5,lw=3.,sd=1):
+        nonlocal c,al
+        b=m>.5;e=edt(b);s=np.clip(nz(910+sd+pl*9,h,w,60,40)*.4+hs,0,.95)*b;kk=np.maximum(hatch(s,8,.8,60+sd),b*sat(lw*np.clip(1+nz(920+sd,h,w,20)*.4,.3,2)-e,1.4));cc=np.zeros((h,w,3))+np.array(col,float);cc=cc*(1-kk[...,None])+INK*kk[...,None];c=np.where(m[...,None]>.5,cc,c);al=np.maximum(al,m)
+    def disc(mx,my,mr,col,eye=False):
+        nonlocal c,al
+        d=np.hypot(X+wx*.35-mx,Y+wy*.35-my);s=np.hypot(X-mx-mr*.5,Y-my+mr*.32);mc=np.zeros((h,w,3))+np.array(col,float);mc*=(1-.4*sat(s-mr*1.02,3))[...,None];k=hatch(np.clip((s-mr*.86)/(mr*.58),0,.8),9,.8)
+        for a,b,q in((-.35,-.27,.2),(-.08,.3,.13),(.32,-.13,.11),(-.54,.21,.1),(.11,-.57,.12),(-.19,.03,.07),(.46,.35,.08)):
+            if eye:break
+            e=np.hypot(X+wx-mx-a*mr,Y+wy-my-b*mr);q*=mr;mc=np.where((e<q)[...,None],mc*.78,mc);k=np.maximum(k,sat(2.2-np.abs(e-q),1.4));k=np.maximum(k,hatch(np.clip(1-e/q,0,.7)*(X-mx-a*mr<0),7,.8))
+        if eye:
+            e=np.hypot(X+wx-mx,Y+wy-my);mc=np.where((e<mr*.42)[...,None],np.array(ACC[3],float),mc);k=np.where(e<mr*.42,0,k);k=np.maximum(k,sat(3.4-np.abs(e-mr*.42),1.4));k=np.maximum(k,sat(mr*.17-e,1.4))
+        k=np.maximum(k,sat(4.5-np.abs(d-mr),1.6));mc=mc*(1-k[...,None])+INK*k[...,None];mm=sat(mr+4-d,2);c=np.where(mm[...,None]>.4,mc,c);al=np.maximum(al,mm)
+    def city(col,lo,hi,lit,sd,gap=0):
+        x=-20;im=D();g=ImageDraw.Draw(im);W_=[]
+        while x<w:
+            bw=int(R.integers(54,130));H=int(R.integers(lo,hi)*(1.2 if abs(x-1168)>330 else .8));y=h-H;g.rectangle((x,y,x+bw,h),fill=255);t=R.integers(5)
+            if t==0:g.rectangle((x+bw*.25,y-24,x+bw*.75,y),fill=255)
+            if t==1 or(pl==6 and t==2):g.polygon([(x+bw*.36,y+2),(x+bw*.64,y+2),(x+bw*.6,y-120),(x+bw*.4,y-120)],fill=255);W_.append((x+bw*.5,y-128,2))
+            if t==3:g.line((x+bw*.3,y,x+bw*.3,y-54),fill=255,width=5);g.line((x+bw*.18,y-40,x+bw*.42,y-40),fill=255,width=4)
+            for yy in range(y+16,h-8,19):
+                for xx in range(x+10,x+bw-12,15):
+                    if R.random()<lit:W_.append((xx,yy,1))
+                    elif R.random()<.6:W_.append((xx,yy,0))
+            x+=bw+int(R.integers(-14,10+gap))
+        m=ar(im);lay(m,col,.45,2.8,sd);a,b=D(),D();p,q=ImageDraw.Draw(a),ImageDraw.Draw(b);[(p if t else q).rectangle((x-3,y-1,x+3,y+9),fill=255) if t<2 else p.ellipse((x-7,y-7,x+7,y+7),fill=255) for x,y,t in W_];a,b=ar(a)[...,None],ar(b)[...,None]*.85*m[...,None];c[:]=c*(1-b)+INK*b;c[:]=c*(1-a)+acc*a;al[:]=np.maximum(al,a[...,0])
+    def hill(col,y0,am,sx,sd,hs=.5):
+        y=h-y0-nz(930+sd+pl,1,w,sx)[0]*am;m=sat(Y-y[None],2.);lay(m,col,hs,3.4,sd);return y
+    def shapes(f,col,sd,hs=.55,lw=3.):im=D();f(ImageDraw.Draw(im));lay(ar(im),col,hs,lw,sd)
+    if pl==1:
+        disc(1168,300,92,(176,196,150));city((44,58,58),120,220,0,1);y=hill((40,54,46),120,26,140,2)
+        def f(g):
+            for _ in range(46):
+                x=int(R.integers(0,w));b=y[x]+8;z=R.uniform(26,58);t=R.integers(3)
+                if t:g.rectangle((x-z*.09,b-z,x+z*.09,b),fill=255);g.rectangle((x-z*.36,b-z*.74,x+z*.36,b-z*.56),fill=255)
+                else:g.rectangle((x-z*.28,b-z*.6,x+z*.28,b),fill=255);g.ellipse((x-z*.28,b-z*.86,x+z*.28,b-z*.3),fill=255)
+            x=1540;b=y[x]+10;g.rectangle((x-60,b-110,x+70,b),fill=255);g.polygon([(x-74,b-108),(x+84,b-108),(x+6,b-160)],fill=255);g.rectangle((x-96,b-170,x-50,b),fill=255);g.polygon([(x-104,b-168),(x-42,b-168),(x-73,b-290)],fill=255);g.rectangle((x-75,b-326,x-70,b-286),fill=255);g.rectangle((x-86,b-312,x-60,b-306),fill=255)
+        shapes(f,(28,38,34),3,.7);k=((np.abs(X+wx+0-1467)<9)&(np.abs(Y+wy-(y[1540]-116))<20))[...,None];c=np.where(k,acc,c)
+    if pl==2:
+        disc(1168,392,176,(222,146,66));city((92,80,66),50,120,0,1,60)
+        def f(g):
+            for x0,W_,H in((180,360,210),(640,240,130),(1640,420,240),(2010,200,150)):g.polygon([(x0-W_*.62,h),(x0-W_*.46,h-H*.55),(x0-W_*.40,h-H),(x0-W_*.1,h-H*1.02),(x0+W_*.02,h-H*.92),(x0+W_*.38,h-H*.95),(x0+W_*.48,h-H*.45),(x0+W_*.66,h)],fill=255)
+        shapes(f,(88,70,54),2,.42)
+        def f(g):
+            for i in range(9):
+                x=860+i*22;H=150+70*np.sin(i/8*3.14);P=[(x+90*(np.cos(t)-1),h-34-H*np.sin(t)) for t in np.linspace(0,2.1,24)];g.line(P,fill=255,width=8)
+            for i in range(9):x=120+i*250;g.line((x,h,x,h-104),fill=255,width=6);g.line((x-22,h-92,x+22,h-92),fill=255,width=5)
+        shapes(f,(44,36,30),3,.6,2.);hill((112,96,74),34,6,160,4,.25)
+    if pl==3:
+        disc(1168,300,104,(186,198,166),True);city((40,60,54),90,190,.02,1);b=(Y+wy*.6>h-88);lay(b.astype(F),(36,62,56),.35,3,2);rp=sat(np.sin((Y-h)*.33+nz(940,h,w,50,5)*1.3)-.72,.1)*b*np.clip(1.15-np.abs(X-1168)/330,0,1);c=c*(1-rp[...,None]*.8)+np.array((168,196,156.))*rp[...,None]*.8
+        def f(g):
+            for x,z,a in((300,1.2,-.12),(720,.8,.16),(1580,1.35,.1),(1900,.8,-.2)):
+                q=lambda u,v:(x+(u*np.cos(a)-v*np.sin(a))*z,h-70+(u*np.sin(a)+v*np.cos(a))*z);g.polygon([q(-110,-46),(q(-76,14)),(q(70,14)),(q(124,-62)),(q(60,-34)),(q(-60,-32))],fill=255);g.line([q(-20,-30),q(-20,-190)],fill=255,width=int(8*z));g.line([q(-74,-150),q(36,-146)],fill=255,width=int(6*z));g.polygon([q(-68,-146),q(30,-143),q(22,-84),q(4,-100),q(-14,-72),q(-34,-98),q(-56,-66)],fill=255)
+            for x,H,k in((520,230,1),(960,150,-1),(1390,190,1),(1760,270,-1)):P=[(x+k*(np.sin(t*3.6)*20*t+t**3*56),h-60-H*(t-.1*t**4)) for t in np.linspace(0,1,26)];[g.ellipse((a-15*(1-i/26)**.8-1.5,b_-15*(1-i/26)**.8-1.5,a+15*(1-i/26)**.8+1.5,b_+15*(1-i/26)**.8+1.5),fill=255) for i,(a,b_) in enumerate(P)]
+        shapes(f,(24,38,34),3,.6)
+    if pl==4:
+        disc(1168,250,70,(176,178,158));city((50,54,60),120,230,.0,1)
+        def f(g):
+            for q in(150,142,60):g.ellipse((560-q,h-200-q,560+q,h-200+q),outline=255,width=5)
+            for t in np.linspace(0,6.283,16,endpoint=False):g.line((560,h-200,560+150*np.cos(t),h-200+150*np.sin(t)),fill=255,width=4);x,y=560+150*np.cos(t),h-200+150*np.sin(t);g.polygon([(x-14,y+4),(x+14,y+4),(x+10,y+22),(x-10,y+22)],fill=255)
+            g.line((560,h-200,480,h),fill=255,width=11);g.line((560,h-200,640,h),fill=255,width=11)
+            for x,W_,H in((190,250,170),(900,200,130),(1330,300,210),(1660,220,150),(1930,280,190)):P=[(x-W_/2,h-H*.42)]+[(x-W_/2*(1-t)**1.35*1.08,h-H*(.42+.58*t)) for t in np.linspace(0,1,14)]+[(x+W_/2*(t)**1.35*1.08,h-H*(1-.58*t)) for t in np.linspace(0,1,14)];g.polygon([(x-W_*.46,h)]+P+[(x+W_*.46,h)],fill=255);g.line((x,h-H,x,h-H-34),fill=255,width=4);g.polygon([(x,h-H-34),(x+26,h-H-26),(x,h-H-16)],fill=255)
+        shapes(f,(74,42,38),2,.5);im=D();g=ImageDraw.Draw(im)
+        for t in np.linspace(0,6.283,16,endpoint=False):x,y=560+150*np.cos(t),h-200+150*np.sin(t);g.ellipse((x-6,y-6,x+6,y+6),fill=255)
+        for x0 in range(-40,w,210):
+            for t in np.linspace(0,1,13):x,y=x0+210*t,h-150+34*4*t*(1-t);g.ellipse((x-4,y-4,x+4,y+4),fill=255)
+        a=ar(im)[...,None];c=c*(1-a)+acc*a;al=np.maximum(al,a[...,0]);hill((44,38,36),26,5,140,4,.5)
+    if pl==5:
+        # the end of the tunnel, and somebody's lantern in it
+        mx,my=1104,470;d=np.hypot((X+wx-mx)/1.0,(Y+wy-my)*1.0);q=d+nz(950,h,w,26)*7
+        for rr,v in((330,34),(236,26),(150,18)):m=sat(rr-q,2.);cc=np.zeros((h,w,3))+np.array((v*1.5+16,v*1.25+12,v+8.));kk=np.maximum(hatch(np.clip(1-(rr-q)/70,0,.95),9,.8,int(rr)),sat(5-np.abs(rr-q),1.5));cc=cc*(1-kk[...,None])+INK*kk[...,None];c=np.where(m[...,None]>.5,cc,c);al=np.maximum(al,m)
+        for rr,v in((78,.35),(44,.65),(20,1.)):m=sat(rr-np.hypot(X+wx-mx,Y+wy-my-34)-nz(951,h,w,12)*2,2.)[...,None];c=c*(1-m)+(acc*v+np.array((40,28,16.))*(1-v))*m
+        def f(g):
+            for s_ in(1.,.68,.44):
+                a=300*s_;g.rectangle((mx-a*.86,my-a*.62,mx-a*.76,h),fill=255);g.rectangle((mx+a*.76,my-a*.62,mx+a*.86,h),fill=255);g.rectangle((mx-a*.96,my-a*.74,mx+a*.96,my-a*.6),fill=255)
+        shapes(f,(72,52,36),4,.45,2.6)
+    if pl==6:
+        disc(1168,286,84,(170,166,148));city((66,62,60),150,300,.0,1);city((38,38,38),90,210,.02,2)
+        def f(g):
+            for x,H in((420,360),(500,320),(1520,390),(1610,340),(1890,330)):
+                g.polygon([(x-30,h),(x+30,h),(x+20,h-H),(x-20,h-H)],fill=255);g.rectangle((x-25,h-H-10,x+25,h-H+4),fill=255);r=16;yy=h-H-20;xx=x
+                for i in range(11):g.ellipse((xx-r,yy-r,xx+r,yy+r),fill=255);xx+=r*.9;yy-=r*(.5 if i<5 else .15);r+=4.6
+        shapes(f,(84,80,76),3,.42);im=D();g=ImageDraw.Draw(im);[g.rectangle((x-21,h-H+22,x+21,h-H+40),fill=255) for x,H in((420,360),(500,320),(1520,390),(1610,340),(1890,330))];a=ar(im)[...,None];c=c*(1-a)+acc*a
+    save(c,cv2.GaussianBlur(al.astype(F),(0,0),.7),f'far{pl}')
+def pools():
+    a=np.asarray(Image.open(O+'pool.webp').convert('RGBA')).astype(F)
+    for n,c in(('pool-green',ACC[3]),('pool-red',ACC[4])):save(np.zeros(a.shape[:2]+(3,))+np.array(c,float),a[...,3]/255,n)
 def cloud():
     h,w=384,1024;a=nz(500,h,w,70,26)+nz(501,h,w,20,9)*.42;y=np.arange(h)[:,None]/h;v=a*np.clip(y*5,0,1)*np.clip((1-y)*3,0,1);b=v>.55;e=edt(b);c=np.zeros((h,w,3))+np.array((66,82,84.));sh=np.clip((v-np.roll(v,-16,0))*1.6+.2,0,1)*b;k=np.maximum(hatch(np.clip(1-sh*1.5,0,.8)*b,9,.8,70),b*sat(np.clip(2.6+nz(72,h,w,20)*1.2,.6,6)-e,1.3));c=c*(1-k[...,None])+INK*k[...,None];save(c,b*.62,'cloud',80)
 def light():
@@ -156,7 +285,8 @@ def stencil():
         if q.isalpha():cm[ord(q.lower())]=n
     f=FontBuilder(U,isTTF=True);f.setupGlyphOrder(list(G));f.setupCharacterMap(cm);f.setupGlyf(G);f.setupHorizontalMetrics({k:(v[0],G[k].xMin if hasattr(G[k],'xMin') else 0) for k,v in A.items()});f.setupHorizontalHeader(ascent=1000,descent=-160);f.setupNameTable(dict(familyName='Spare Stencil',styleName='Regular',licenseDescription='SIL Open Font License 1.1. Derived from Anton by Vernon Adams.'));f.setupOS2(sTypoAscender=1000,sTypoDescender=-160,usWinAscent=1100,usWinDescent=200);f.setupPost();f.font.flavor='woff';f.save(O+'stencil.woff');print('stencil',os.path.getsize(O+'stencil.woff')//1024,'KB')
 if __name__=='__main__':
-    for n in(sys.argv[1:] or 'road sky cloud light page stencil flare plates stones body title'.split()):
+    for n in(sys.argv[1:] or [f'{a}{i}' for i in range(1,7) for a in('ground','far')]+ 'road sky cloud light page stencil flare plates stones body title'.split()+['pools']):
         if n=='plates':
             plate('plate',360,360,(46,56,54),5);plate('key',240,120,(62,70,62),4.4,False,20);plate('hot',240,120,(196,122,44),4.6,False,40);plate('paper',360,240,(206,194,160),4.2,False,60,True);plate('tag',180,84,(30,38,38),3.6,False,80)
+        elif n[-1].isdigit():globals()[n[:-1]](int(n[-1]))
         else:globals()[n]()

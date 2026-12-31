@@ -95,19 +95,20 @@ class Yard:
         c=[(168,158,132),(150,140,118),(140,120,96),(132,52,44)][s.R.integers(4)];s.poly([(x-w/2-t,y-h/2),(x+w/2-t,y-h/2+t),(x+w/2+t,y+h/2),(x-w/2+t,y+h/2-t)],z,c,tex=.2)
         for i in range(int(h/.1)-1):s.box(x-w*.34,y+h/2-.1-i*.1,x+w*s.R.uniform(.1,.36),y+h/2-.075-i*.1,z+.001,(60,50,44))
     # ---------- the light
-    def light_ink(s,name,pl,accent=(1.,.62,.2),kd=(.5,-.62,.55),q=82):
+    def light_ink(s,name,pl,accent=None,kd=(.5,-.62,.55),q=82):
         """solid blacks where the light does not reach, hatching where it gives out, a brush line that is never one width"""
+        accent=accent or ((1.,.62,.2),(.56,.86,.34),(1.,.62,.2),(.40,.88,.46),(.95,.20,.12),(1.,.60,.20),(.95,.18,.11))[pl];TINT=((.62,.86,.92),(.66,.88,.82),(1.0,.90,.72),(.60,.92,.84),(.80,.84,.90),(.96,.82,.64),(.84,.92,.90))[pl];EXP=(1.42,1.5,1.12,1.7,1.35,1.75,.95)[pl]
         S=s.S;N=s.N;A=s.A;h,w=s.h,s.w;kd=np.array(kd);kd/=np.linalg.norm(kd);n=lambda i,a,b=None:noise(s.seed*100+i,h,w,a*S,(b or a)*S);sat=lambda v,W:np.clip(v/W+.5,0,1)
         wx,wy=n(51,.16),n(52,.16);X,Y=np.meshgrid(np.arange(w,dtype=F32),np.arange(h,dtype=F32));amp=.011*S;mx,my=X+wx*amp,Y+wy*amp;re=lambda a:cv2.remap(a.astype(F32),mx,my,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)
         Z=re(s.Z)*S;O=re(s.O).astype(int);A=re(A);I=re(s.I);C=np.dstack([re(s.C[...,i]) for i in range(3)]);E=np.dstack([re(s.E[...,i]) for i in range(3)])
         gy,gx=np.gradient(gf(Z,S*.03));inv=1/np.sqrt(gx*gx+gy*gy+1);l=-gx*inv*kd[0]-gy*inv*kd[1]+inv*kd[2]
         ao,sd=shade(gf(Z,.5),A,float(S)*.12,*kd,10,6,float(S)*.7);d=np.minimum(l,gf(sd,S*.012)*1.1);wide=n(53,.45)
-        big=n(54,1.6,1.1);yy=s.hm-Y/S;top=s.hm if s.wm==72 else 99;fall=np.clip(1-(top-yy)/1.5,0,1)+np.clip(1-yy/(.9 if s.wm==72 else 2.2),0,1)*.75
+        big=n(54,1.6,1.1);yy=s.hm-Y/S;top=s.hm if s.wm==72 and pl in(0,5,6) else 99;fall=np.clip(1-(top-yy)/1.5,0,1)+np.clip(1-yy/(.9 if s.wm==72 else 2.2),0,1)*.75
         cov=np.clip((.42-d)/.3,0,1);oc=gf(ao,S*.03);cov=np.maximum(cov,np.clip((.66-oc)/.28,0,1));cov=np.maximum(cov,np.clip(big*.22+fall*1.0-.12,0,.95)*(fall>0));cov=np.maximum(cov,np.clip(big*.4-.55,0,.45));blk=np.maximum(sat(.14-d,.04),sat(.38-oc+wide*.02,.05));blk=np.maximum(blk,sat(big*.12+fall-.86,.05))
         per=.085*S;dry=n(55,.02,.09)*.14;wv=n(56,.7)*.35
         def hat(c,a):t=np.abs(((X*np.cos(a)+Y*np.sin(a))/per+wv)%1-.5)*2;return sat(c*.9+dry-t,.24)
         ink=np.maximum(hat(cov,-.95),hat((cov-.6)*2,.5))*(cov>.06);ink=np.maximum(ink,blk)
-        lum=(C@np.array((.3,.59,.11),F32))[...,None];C=np.clip(lum+(C-lum)*.62,0,None);sh=sat(.5-d,.04)[...,None];moon=np.array((.62,.86,.92),F32);o=C*(moon*(1-sh)*1.05+np.array((.24,.36,.42),F32)*sh)
+        lum=(C@np.array((.3,.59,.11),F32))[...,None];C=np.clip(lum+(C-lum)*.62,0,None);sh=sat(.5-d,.04)[...,None];moon=np.array(TINT,F32);o=C*(moon*(1-sh)*1.05+(np.array((.24,.36,.42),F32)*.55+moon*.45*.42)*sh)
         # what the weather has done: stains that run, spatter, scratches, plaster gone
         st=sat(N['streak']*.6+N['streak2']*.7-1.05,.1);o=o*(1-.42*st)[...,None];sp=sat(n(57,.022)+N['blot']*.6-2.2,.15);o=o*(1-.62*sp)[...,None];ru=sat(N['streak']*.7+n(58,.8,.6)*.7-1.5,.1)[...,None];o=o*(1-ru*.6)+lin((88,54,36))*ru*.42;sc=sat(n(59,.012,.35)+N['big']*.4-2.1,.2);o=o+(sc*.035)[...,None]
         e=E.max(-1);em=np.clip(E/(e[...,None]+1e-5),0,1);lit=sat(e-.06,.03)[...,None];hot=sat(e-.34,.05)[...,None];ac=np.array(accent,F32);o=o*(1-lit)+ac*(.30+.52*hot)*(.55+.45*(E@np.array((.3,.59,.11),F32)>.02)[...,None])*lit;ink=ink*(1-lit[...,0]*.85)
@@ -118,7 +119,7 @@ class Yard:
         deepedge=np.zeros(A.shape,bool)
         for ax in(0,1):deepedge|=(np.abs(np.roll(zz,-1,ax)-zz)>.12)&m
         u=np.clip(.85+wide*.4,.2,1.8);ln=sat(.0115*S*u-edt(~ed)+.4,1.1);l2=sat(.026*S*u-edt(~deepedge)+.2,1.1) if deepedge.any() else 0;ink=np.maximum(np.maximum(ink,ln),l2)
-        A=np.maximum(gf(A,.6),ln*(gf(A,1)>.05));o=np.clip(o*1.42,0,1);im=255*o**(1/2.2);k=(ink*.97)[...,None];im=im*(1-k)+np.array((12,12,14),F32)*k;im=im*(1+n(60,.018)*.03)[...,None]
+        A=np.maximum(gf(A,.6),ln*(gf(A,1)>.05));o=np.clip(o*EXP,0,1);im=255*o**(1/2.2);k=(ink*.97)[...,None];im=im*(1-k)+np.array((12,12,14),F32)*k;im=im*(1+n(60,.018)*.03)[...,None]
         W_,H_=(4320,540) if s.wm==72 else (2688,624);pm=np.dstack([im*A[...,None],A*255]).astype(F32);pm=cv2.resize(pm,(W_,H_),interpolation=cv2.INTER_AREA);a=pm[...,3:]/255;im=np.where(a>.004,pm[...,:3]/np.maximum(a,.004),12.)
         os.makedirs('../../img/ink',exist_ok=True);Image.fromarray(np.dstack([np.clip(im,0,255),pm[...,3]]).astype('u1')).save('../../img/ink/'+name+'.webp',quality=q,method=5,alpha_quality=92);print(name,os.path.getsize('../../img/ink/'+name+'.webp')//1024,'KB',flush=True)
     def light(s,name,pl,key=(.62,.72,.92),kd=(-.52,-.62,.6),amb=.5,ex=1.,wet=0,cav=1.,q=76):
@@ -308,7 +309,7 @@ def bulbs(s,y,sag,step,z=.7,r=.05):
         for j,p in enumerate(P[:-1]):c=[(255,206,110),(255,120,90),(255,214,130),(150,220,190)][(i+j)%4];s.disc(p[0],p[1]-.08,r,z,c,dome=1,e=c)
         s.tube([(i*step,0,.06),(i*step,y+.1,.05)],z-.1,(70,50,46))
 def carnival(side):
-    s=Yard(72,9,90,41) if side==0 else Yard(112,26,48,42);r=s.R;R_,W_,Y_,V_=(118,30,28),(160,146,122),(150,112,46),(66,48,78)
+    s=Yard(72,9,90,41) if side==0 else Yard(112,26,48,42);r=s.R;R_,W_,Y_,V_=(118,30,28),(160,146,122),(150,112,46),((44,66,68) if os.environ.get('INKED') else (66,48,78))
     if side==0:
         for i,(x,w,h,k) in enumerate(((5,6.2,5.6,0),(12.6,5,4.8,1),(25,7.4,6.6,0),(34.6,5,4.7,2),(42,6.4,5.8,0),(52.6,7.6,6.8,2),(61.6,5.4,5,1),(68.6,5.2,5.2,0))):tent(s,x,w,h,-.6,*[(R_,W_),(V_,Y_),(Y_,R_)][k])
         for x,t,q in((17.2,'FREAKS',0),(20.4,'WIN IT',1),(30,'LAST ONE',2),(47.6,'TEETH',3),(57.6,'WIN IT',1)):
