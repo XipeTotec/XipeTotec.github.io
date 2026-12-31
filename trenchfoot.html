@@ -184,6 +184,32 @@ body.sheetopen .handwrap,body.sheetopen .handhint{visibility:hidden}
 .acts{grid-template-columns:1fr 1fr 1fr 1.6fr}
 .acts button{font-size:14px}
 .acts .sh{color:#ffd890;border-color:#5a4220}
+/* AAA feel pass */
+*{-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none;background:#060709}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+button{touch-action:manipulation;transition:transform .12s cubic-bezier(.2,.8,.2,1),filter .15s,opacity .25s,box-shadow .2s}
+button:not(:disabled):active{transform:scale(.96);filter:brightness(1.15)}
+h1{font:24px/1 "Special Elite",monospace;letter-spacing:4px}
+.top a,.top button{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:1.2px;border-color:#24272d;background:rgba(255,255,255,.03);border-radius:6px}
+.stage{border:0;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 14px 40px rgba(0,0,0,.7)}
+.stage::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.55);border-radius:inherit}
+.stage.hit::before{animation:hitv .45s ease-out}@keyframes hitv{0%{box-shadow:inset 0 0 90px rgba(220,30,20,.75)}100%{box-shadow:inset 0 0 60px rgba(0,0,0,.55)}}
+.hud,.ov2,.pips{z-index:3}
+.ov2{font:500 12px "Barlow Condensed",sans-serif;letter-spacing:.6px;color:#d8d2c2;bottom:6px}
+.handhint{font:500 12px "Barlow Condensed",sans-serif;letter-spacing:.5px;color:#9a958a;transition:opacity .2s}
+.piles{font:500 13px "Barlow Condensed",sans-serif;letter-spacing:.4px;color:#8d887c}
+.piles .dk{font:600 12px "Barlow Condensed",sans-serif;border-radius:6px;background:rgba(255,255,255,.04);border-color:#2a2e35}
+.acts{gap:6px}
+.acts button{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:1.2px;border-radius:8px;border-color:#2a2e35;background:linear-gradient(#1c1f24,#111316);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 8px rgba(0,0,0,.45)}
+.acts .go{background:linear-gradient(#ff5aa0,#d81e72);border-color:#ff8ac0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 16px rgba(255,46,136,.35)}
+.acts .go:not(:disabled){animation:ready 2.4s ease-in-out infinite}@keyframes ready{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 22px rgba(255,46,136,.6)}}
+.acts button:disabled{opacity:.35;filter:saturate(.4)}
+.log{font:500 13px/1.35 "Barlow Condensed",sans-serif;height:76px;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent)}
+.panel{border-radius:8px;border-color:#1a1d21;background:#0b0d10}
+.ttl{font:600 11px "Barlow Condensed",sans-serif;letter-spacing:1.4px}
+.card{will-change:transform}
+@media (prefers-reduced-motion:reduce){button,.acts .go{animation:none!important;transition:none!important}.stage.hit::before{animation:none}}
 </style>
 </head>
 <body>
@@ -687,7 +713,7 @@ function fit(){if(!cv||!cv.getBoundingClientRect)return;const st=cv.parentNode,c
 function setW(w){W=w;cv.width=W;PX=(W-SX-40)/30;}
 let shown=0,bob=0,lastT=0,tick=0,flash=0,motion=true,picking=false;const FX=[],DISP={},SEEN=new WeakSet(),PREV={};
 const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
-window.Trenchfoot.onFx=(type,data)=>{FX.push(Object.assign({type,t0:now()},data));if(FX.length>40)FX.shift();if(type==='hurt')flash=1;};
+window.Trenchfoot.onFx=(type,data)=>{FX.push(Object.assign({type,t0:now()},data));if(FX.length>40)FX.shift();if(type==='hurt'){flash=1;const st=$('stage');if(st&&motion){st.classList.remove('hit');void st.offsetWidth;st.classList.add('hit');}}};
 try{motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 const CITY=(()=>{const r=rng(77),out=[];for(const layer of [0,1]){let x=0;while(x<1440){const w=(layer?26:18)+Math.floor(r()*(layer?40:30)),h=(layer?40:60)+Math.floor(r()*(layer?50:90));
   out.push({layer,x,w,h,ant:r()<.3,holo:r()<.12?(r()<.5?'#ff2e88':'#3fd0bd'):null,win:Array.from({length:layer?5:9},()=>[Math.floor(r()*(w-4)),Math.floor(r()*(h-8)),r()<.5?'#ff4f9a':'#5fe3d0',r()])});x+=w+3+Math.floor(r()*8);}}return out;})();
@@ -961,13 +987,14 @@ function renderHand(){
 function tap(i,b){if(sel===i){tryPlay(i,b);return;}const prev=sel;sel=i;const cs=$('hand').children,n=S.hand.length;
   for(let j=0;j<cs.length;j++){const el=cs[j];if(j===prev){el.classList.remove('sel');place(el,j,n,false);}if(j===i){el.classList.add('sel');place(el,j,n,true);}}hint();}
 function hint(msg){const c=S.hand[sel];$('hint').textContent=msg||(c?(playable(sel)?'Tap again or drag up to '+(c.k==='wet'?'shake it off':'play '+CARDS[c.k].n):'Not enough charge'):(S.hand.length?'Drag a card up to play it, or tap twice. Your hand stays between steps.':'No cards in hand'));}
+function tween(id,to,fmt){const e=$(id);const from=e._v===undefined?to:e._v;e._v=to;if(from===to||!motion||typeof requestAnimationFrame!=='function'){e.textContent=fmt(to);return;}const t0=now(),run=()=>{const k=Math.min(1,(now()-t0)/380),q=1-Math.pow(1-k,3);e.textContent=fmt(Math.round(from+(to-from)*q));if(k<1&&e._v===to)requestAnimationFrame(run);};run();}
 function bars(id,v,max){const e=$(id);if(id!=='chBar'){const pc=Math.max(0,Math.min(100,v/max*100));e.innerHTML='<i class="on" style="width:'+pc+'%"></i>';e.classList.toggle('low',pc<=30);return;}let h='';for(let i=0;i<max;i++)h+='<i'+(i<v?' class="on"':'')+'></i>';e.innerHTML=h;}
 function render(){
-  $('hp').textContent=Math.max(0,S.hp)+'/'+S.maxHp;bars('hpBar',Math.ceil(Math.max(0,S.hp)/S.maxHp*10),10);
-  $('feet').textContent=S.feet+'/'+S.maxFeet;bars('feetBar',Math.ceil(S.feet/S.maxFeet*8),8);
+  tween('hp',Math.max(0,S.hp),v=>v+'/'+S.maxHp);bars('hpBar',Math.max(0,S.hp),S.maxHp);
+  tween('feet',S.feet,v=>v+'/'+S.maxFeet);bars('feetBar',S.feet,S.maxFeet);
   $('charge').textContent=S.charge;bars('chBar',S.charge,Math.max(4,S.charge));
-  $('filter').textContent=S.filter+'%';bars('fiBar',Math.ceil(S.filter/20),5);
-  $('morale').textContent=S.morale;bars('moBar',Math.ceil(S.morale/2),5);
+  tween('filter',S.filter,v=>v+'%');bars('fiBar',S.filter,100);
+  tween('morale',S.morale,v=>''+v);bars('moBar',S.morale,10);
   $('dist').textContent=S.dist.toLocaleString()+' m';$('sc2').textContent=S.scrip+' scrip';$('best').textContent='Best '+Math.max(meta.best,S.dist).toLocaleString()+' m';
   $('phase').textContent=(night()?'Night':'Day')+(S.flare>0?' · flare':'');$('weather').textContent=WEATHER[S.weather];
   $('water').textContent=['Dry boards','Sump water','Ankle deep','Knee deep'][S.water];$('route').textContent=zone().n+(S.route?' · ':'')+(S.route?ROUTES[S.route.k].n+' · '+S.route.left+' steps':'');
