@@ -1,7 +1,8 @@
 import numpy as np
 from PIL import Image,ImageDraw as _ID
 # Everything is laid out on a 120 by 236 grid and drawn K times as fine.
-K=2;W,H=120*K,236*K
+import os
+K=int(os.environ.get("SPARE_K",2));W,H=120*K,236*K
 def smooth(p):
     # round the corners of organic shapes a little; boxes keep theirs
     p=[tuple(map(float,q)) for q in p]
