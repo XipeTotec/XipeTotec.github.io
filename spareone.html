@@ -52,7 +52,13 @@ button:disabled{opacity:.4;cursor:default}
 #act #drag{background:#c4281c;color:#fff;font-size:23px}
 #cup.on{background:#dc9c2c;color:#1b1613}
 .ov{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:10px;pointer-events:none;z-index:3}
-#ask{padding:0}
+#ask{padding:0;flex-direction:column;align-items:center;justify-content:flex-end}#ask .pan{flex:0 1 auto;min-height:0}
+/* whoever you are talking to, close to. The picture fills whatever the panel leaves */
+#fc{flex:1 1 0;min-height:0;align-self:stretch;position:relative;overflow:hidden;opacity:0;transition:opacity .25s}#ask.near #fc{opacity:1;min-height:min(170px,22vh);background:radial-gradient(ellipse at 50% 42%,rgba(8,8,11,.12),rgba(6,6,8,.82) 78%)}#fc>div{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}#fc img{position:absolute;height:150%;width:auto;max-width:none;left:50%;top:-13%;translate:-50% 0}#ask.near.bad #fc::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(120,8,4,0) 45%,rgba(120,8,4,.5) 110%)}#fc.say img{animation:nod .5s ease-in-out}
+@keyframes breathe{50%{transform:scale(1.012,1.02)}}@keyframes nod{20%{transform:translateY(1.6%) rotate(.5deg)}45%{transform:translateY(-.5%) rotate(-.4deg)}70%{transform:translateY(1%) rotate(.3deg)}}
+#ask.near .opts button{min-height:46px;padding-top:8px;padding-bottom:8px}#ask.near .hd{min-height:0}
+#fa{width:46px;height:46px;background:#262a30 50% 26%/250% auto no-repeat;border:1px solid #55493e;flex:none}#ask .hd:has(#fa:not([hidden])){gap:9px}#fa:not([hidden])+h2{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fa[hidden]{display:none}#fa.hit{animation:hit .34s}@keyframes hit{20%{transform:translate(-4px,2px) rotate(-5deg);filter:brightness(1.8) saturate(1.6)}60%{transform:translate(4px,-1px) rotate(4deg)}}#fa+h2{flex:1}
+.talking .hud,.talking #pt{visibility:hidden}
 .pan{pointer-events:auto;width:100%;max-width:560px;background:#14110f;border-top:5px solid #a8281c;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);max-height:100%;overflow:auto}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .pan h2{margin:0;font:700 21px/1.15 Oswald,Impact,sans-serif}
@@ -123,8 +129,8 @@ button:not(:disabled):active{filter:brightness(1.35)}#drag:not(:disabled):active
 #sky{left:226px;bottom:18px}
 @media(max-width:380px){#act small{font-size:12px}#act button{font-size:15px}}
 @media(orientation:landscape) and (max-height:520px){#app{min-height:0;max-width:none;flex-direction:row}#view{flex:1}#ctl{width:min(320px,42vw);display:flex;flex-direction:column;justify-content:flex-end;padding:8px calc(10px + env(safe-area-inset-right,0px)) 10px 10px}#act{grid-template-columns:1fr 1fr 1fr}#act #drag{grid-column:1/4}#act button{min-height:50px}#pocket{grid-template-columns:repeat(3,1fr)}#pocket button{height:40px}
- #ask{justify-content:flex-end}#ask .pan{width:min(560px,66vw);max-width:none;height:100%;border-top:0;border-left:5px solid #a8281c}.bd{width:min(330px,60vh)}#gm:not([hidden]):has(#bds){display:grid;grid-template-columns:min(52%,calc(100vh - 62px)) 1fr;gap:2px 12px;align-content:start}#gm:has(#bds)>*{grid-column:2}#gm:has(#bds) #bds{grid-column:1;grid-row:1/9;display:block;align-self:start}#gm:has(#bds) .bd{width:100%;margin:0}#gm:has(#bds) .rule{margin:0;font-size:13px}#kn{grid-template-columns:1fr 1fr}#lv #db{display:none}#ask .pan{padding-top:8px}#start #go,#start #ct{position:sticky;bottom:0;z-index:1}#start #ct:not([hidden])+#go{position:static}#say{max-width:52vw;left:10px;right:auto;margin:0}#start .pan{max-width:640px}}
-@media(prefers-reduced-motion:reduce){#ask:not([hidden]) .pan{animation:none}}
+ #ask{flex-direction:row;align-items:stretch;justify-content:flex-end}#ask.near #fc{min-height:0}#fc img{height:112%;top:-4%}#ask .pan{width:min(560px,66vw);flex:none;max-width:none;height:100%;border-top:0;border-left:5px solid #a8281c}.bd{width:min(330px,60vh)}#gm:not([hidden]):has(#bds){display:grid;grid-template-columns:min(52%,calc(100vh - 62px)) 1fr;gap:2px 12px;align-content:start}#gm:has(#bds)>*{grid-column:2}#gm:has(#bds) #bds{grid-column:1;grid-row:1/9;display:block;align-self:start}#gm:has(#bds) .bd{width:100%;margin:0}#gm:has(#bds) .rule{margin:0;font-size:13px}#kn{grid-template-columns:1fr 1fr}#lv #db{display:none}#ask .pan{padding-top:8px}#start #go,#start #ct{position:sticky;bottom:0;z-index:1}#start #ct:not([hidden])+#go{position:static}#say{max-width:52vw;left:10px;right:auto;margin:0}#start .pan{max-width:640px}}
+@media(prefers-reduced-motion:reduce){#ask:not([hidden]) .pan,#fc>div,#fc.say img,#fa.hit{animation:none}}
 .opts .fk{grid-template-columns:24px minmax(0,1fr)!important}.fk .pv{grid-column:1/3;display:flex;justify-content:space-around;height:74px;overflow:hidden}.fk .pv i{display:block;width:66px;height:130px;background-image:url(/img/spareone-people.png?v=5);image-rendering:pixelated}
 .pair{grid-template-columns:1.35fr .7fr .9fr!important}.pair .go{font-size:16px!important}
 .mp{display:block;width:100%;max-width:340px;margin:0 auto}.mp text{font:600 14px "IBM Plex Mono",monospace}.mp>path{fill:none}
@@ -150,7 +156,7 @@ button:not(:disabled):active{filter:brightness(1.35)}#drag:not(:disabled):active
     <div id="pocket" aria-label="Your pocket"></div>
     <div id="act"><button id="drag" type="button">DRAG</button><button id="mat" type="button">MATCH<small></small></button><button id="lig" type="button">LIGHTER<small></small></button><button id="cup" type="button">CUP<small>hold</small></button></div>
   </div>
-  <div class="ov" id="ask" role="dialog" aria-labelledby="aN" hidden><div class="pan"><div class="hd"><h2 id="aN"></h2><button id="aX" type="button">Walk on</button></div><div id="aT"></div><p id="aH" aria-live="polite"></p><div id="gm" hidden></div><p id="aR" hidden></p><div class="opts" id="aO"></div><button class="go" id="more" type="button" hidden>Continue</button><button class="go alt" id="pb" type="button" hidden></button></div></div>
+  <div class="ov" id="ask" role="dialog" aria-labelledby="aN" hidden><div id="fc" aria-hidden="true"><div><img alt=""></div></div><div class="pan"><div class="hd"><i id="fa" hidden></i><h2 id="aN"></h2><button id="aX" type="button">Walk on</button></div><div id="aT"></div><p id="aH" aria-live="polite"></p><div id="gm" hidden></div><p id="aR" hidden></p><div class="opts" id="aO"></div><button class="go" id="more" type="button" hidden>Continue</button><button class="go alt" id="pb" type="button" hidden></button></div></div>
   <div class="ov" id="start"><div class="pan"><h1>Spare One?</h1><div id="intro"></div><button class="go" id="ct" type="button" hidden></button><button class="go" id="go" type="button">Start walking</button><button class="go alt" id="sh" type="button" hidden>Copy today's result</button><button class="go alt" id="bh" type="button">Bone house</button><div class="pair"><button class="go alt" id="dy" type="button">Today's street</button><button class="go alt" id="mpb" type="button">Map</button><button class="go alt" id="lg" type="button">Ledger</button></div><a class="home" href="/">Home</a></div></div>
 </div>
 <script>
@@ -933,7 +939,7 @@ const Game=(()=>{
 const{fresh,copy,set,near,runs,worth,fall,trap,puts,canPut,moves,swap,turn,pick,place,clear,fill,shake,flags,N}=Bd;let D=null,tok=0,then=null;
 const later=(f,t)=>{const k=++tok;setTimeout(()=>{if(k===tok)f()},t)},mine=p=>!D.o.free&&!D.o.lesson&&gr(p);
 /* one panel for everything that is not plain talk */
-function room(t,line,list,rule){tok++;S.mode='ask';S.cup=false;$('say').hidden=true;$('aN').textContent=t;$('aH').hidden=!line;$('aH').textContent=line||'';$('aT').hidden=$('aX').hidden=$('pb').hidden=true;$('gm').hidden=!rule;$('gm').innerHTML=rule?'<p class="rule"></p>':'';if(rule)$('gm').firstChild.textContent=rule;btns(list||[],true);if(!list)$('aO').hidden=true;$('ask').hidden=false;$('ask').firstElementChild.scrollTop=0}
+function room(t,line,list,rule){tok++;S.mode='ask';S.cup=false;$('say').hidden=true;$('aN').textContent=t;$('aH').hidden=!line;$('aH').textContent=line||'';$('aT').hidden=$('aX').hidden=$('pb').hidden=true;$('gm').hidden=!rule;$('gm').innerHTML=rule?'<p class="rule"></p>':'';if(rule)$('gm').firstChild.textContent=rule;btns(list||[],true);if(!list)$('aO').hidden=true;$('ask').hidden=false;$('ask').querySelector('.pan').scrollTop=0}
 function card(line,got,bad,f){S.mode='ask';$('ask').hidden=false;$('aX').hidden=true;$('gm').hidden=true;$('aH').hidden=false;$('aT').hidden=true;then=f||null;ending(line,got,bad)}
 const more=()=>{if(then){const f=then;then=null;f();return true}};
 const knows=o=>own('tongue')||o.free||o.known,ruleText=o=>o.lesson?'Swap two that touch to line up three. Teeth bite them. Tongues are theirs.':o.id==='late'?'No tricks of his own. He has whatever you have, and a heart more for every part of you that\'s gone.':o.three?'There are three of them, so they plant five tongues, not three.':knows(o)?o.r.map(r=>RULE[r][0]).join(' '):'You have no tongue to ask the rule with. Watch the board.';
@@ -947,7 +953,7 @@ const GN=['tooth','tongue','worm','eye','bone','skull'],GI=t=>`<i class="gem" st
 const any1=(b,t)=>b.g.includes(t);
 function bout(o){const n=Math.max(2,(o.lesson?2:o.free?6:o.boss&&o.id==='late'?8+lost().length:o.boss?[9,12,13,15][S.land]:[6,9,11,12][S.land]+(o.elite?2:0))-(o.tries||0)*2);if(o.free||o.lesson)S.teeth=Math.max(3,S.teeth);
  D={o,L:[9+bone('rib')+3*bone('heart')+(pure()&&!o.free&&!o.lesson?2:0)+(took(6)&&!o.free?2:0),n],jar:o.boss?4:o.elite?2:0,sh:[0,0],uses:{},fu:{},total:0,n:0,ri:0,caught:0,put:0,mv:0,goes:0,ph:'put',sel:-1};D.top=D.L.slice();if(!o.free&&!o.lesson)for(const g of S.got)if(POW[g.p][2]){D.uses[g.p]=g.u;if(o.id==='late')D.fu[g.p]=1}
- for(const i of['aH','aO','aX','aT','aR','more','pb'])$(i).hidden=true;$('ask').firstElementChild.scrollTop=0;$('gm').hidden=false;$('gm').innerHTML='<p class="rule"></p><div id="lv"></div><div id="bds"></div><p id="bm" role="status"></p><div id="kn"></div><div id="pw"></div>';
+ for(const i of['aH','aO','aX','aT','aR','more','pb'])$(i).hidden=true;$('ask').querySelector('.pan').scrollTop=0;$('gm').hidden=false;$('gm').innerHTML='<p class="rule"></p><div id="lv"></div><div id="bds"></div><p id="bm" role="status"></p><div id="kn"></div><div id="pw"></div>';
  D.ch={2:0,3:0,4:0,5:0};if(bone('quick'))for(const t in D.ch)D.ch[t]=3;D.fc=0;
  // from the second stretch on, some of them have a mark as well. The keepers always do
  {let h=0;for(const c of o.id)h=(h*31+c.charCodeAt(0))>>>0;D.fk=o.lesson||o.free?0:o.boss||o.elite||(S.land&&h%2)?2+(h>>>3)%4:0}
@@ -1044,7 +1050,7 @@ function tap(c){if(D.busy||D.end!==undefined)return;const b=D.b,Rr=D.R,g=b.g;
 /* something has gone or changed without a swap: let it all settle, and it is still your move */
 function drop_(){D.busy=true;draw();later(()=>lines(0,()=>ready('Still your move.')),240)}
 /* v hearts off the other side, less what they have up to guard with */
-function hurt(p,v){const o=1-p,k=Math.min(D.sh[o],v);D.sh[o]-=k;v-=k;D.L[o]=Math.max(0,D.L[o]-v);return v}
+function hurt(p,v){const o=1-p,k=Math.min(D.sh[o],v);D.sh[o]-=k;v-=k;D.L[o]=Math.max(0,D.L[o]-v);if(o&&v){const f=$('fa');f.classList.remove('hit');void f.offsetWidth;f.classList.add('hit')}return v}
 /* is it finished? Whoever just moved is looked at first */
 function over_(p){for(const s of[p,1-p])if(D.L[1-s]<=0){if(!s&&D.o.again&&!D.did){D.did=1;D.L[1]=6;D.top[1]=6;D.chg=1;tell('She gets up again, chewing. She said she would.');return false}end(s);return true}return false}
 /* two change places */
@@ -1317,7 +1323,14 @@ function item(e,z){const s=F/z,x=px(e.x,z),y=py(z),a=(w)=>Math.max(1,w*s);G.glob
     if(tw){G.fillStyle='#fff';const c=Math.max(1,.02*s|0);G.fillRect(x+a(.1),y-a(.22),c,c*5);G.fillRect(x+a(.1)-c*2,y-a(.22)+c*2,c*5,c)}}
   G.globalAlpha=1}
 const SH=1.86/202; // metres per sprite pixel
-function ped(e,z){const s=F/z,k=s*SH,f=e.im+(e.stop||!S.pedMove?2:((e.thief?9:3.6)*S.t+(e.thief?0:e.z*3)|0)%2),x=px(e.x,z),y=py(z),w=PW*k,h=PH*k,X0=x-60*k,Y0=y-224*k,fade=cl((38-z)/10,0,1)*(S.wx&&S.wx.k==='fog'?lerp(1,cl((13-z)/5,0,1),S.wx.o):1);if(fade<=0)return;
+/* ---------- faces ---------- close-ups for the talk window, from tools/spareone/portrait.py. Fetched as they come up the street */
+const FACES=new Map();let near_=null,nearKey='',nearSaid='';
+function faceOf(id){let m=FACES.get(id);if(!m){m=new Image();m.src='/img/face/'+id+'.webp?v=1';FACES.set(id,m);if(FACES.size>12)FACES.delete(FACES.keys().next().value)}return m}
+/* show the one you are with: large while you talk, small beside their name while you fight */
+function facing(){const e=S.mode==='ask'&&!$('ask').hidden&&S.ask,ok=e&&e.k==='ped'&&e.id&&e.ev===undefined,m=ok&&faceOf(e.id),up=ok&&on(m),fight=!$('gm').hidden&&!!$('bds'),key=up?e.id+(fight?'|f':'|t')+(e.mood<0?'|b':''):'';
+  if(key!==nearKey){nearKey=key;const a=$('ask'),big=up&&!fight;near_=big?e:null;a.classList.toggle('near',!!big);a.classList.toggle('bad',!!big&&e.mood<0);$('view').classList.toggle('talking',!!big);if(big)$('fc').querySelector('img').src=m.src;$('fa').hidden=!(up&&fight);if(up&&fight)$('fa').style.backgroundImage='url('+m.src+')';nearSaid=''}
+  if(near_){const t=$('aH').textContent;if(t!==nearSaid){nearSaid=t;const f=$('fc');f.classList.remove('say');if(t&&t!=='...'){void f.offsetWidth;f.classList.add('say')}}}}
+function ped(e,z){if(z<13&&e.id&&S.mode!=='start')faceOf(e.id);if(e===near_)return;const s=F/z,k=s*SH,f=e.im+(e.stop||!S.pedMove?2:((e.thief?9:3.6)*S.t+(e.thief?0:e.z*3)|0)%2),x=px(e.x,z),y=py(z),w=PW*k,h=PH*k,X0=x-60*k,Y0=y-224*k,fade=cl((38-z)/10,0,1)*(S.wx&&S.wx.k==='fog'?lerp(1,cl((13-z)/5,0,1),S.wx.o):1);if(fade<=0)return;
   G.globalAlpha=fade;G.fillStyle='rgba(6,6,9,.4)';G.fillRect(x-30*k,y-3*k,60*k,6*k);{const o=big(f/3|0);G.imageSmoothingEnabled=!o||w*RS<PW*2;if(o)G.drawImage(o,f%3*240,0,240,472,X0,Y0,w,h);else if(SHEET.naturalWidth)G.drawImage(SHEET,f%24*PW,(f/24|0)*PH,PW,PH,X0,Y0,w,h);G.imageSmoothingEnabled=false}
   if(e.sm){const a=X0+73*k,b=Y0+52*k,g=.7+.3*Math.sin(S.t*3+e.z);glow(a,b,Math.max(22*k,9),'255,120,50',.4*g);G.fillStyle='rgba(255,'+(130+60*g|0)+',70,1)';const c=Math.max(2,1.8*k);G.fillRect(a-c/2,b-c/2,c,c);
     for(let i=0;i<4;i++){const p=(S.t*.5+i/4+e.z)%1,q=(5+p*15)*k*1.3;G.globalAlpha=.4*(1-p)*fade;G.fillStyle='#9aa2a8';G.fillRect(a+Math.sin(p*7+i)*6*k,b-(8+p*60)*k,q,q)}}
@@ -1414,6 +1427,7 @@ function guide(can,m,n){let t='',go='',bad=false;if(can){const cop=S.ents.some(e
     else{const e=S.ents.find(e=>e.k==='ped'&&e.id!=='cop'&&!e.asked&&e.z-S.D<8);if(e)t=e.ev!==undefined?'Something here. Tap to look.':e.err?'That\'s who it\'s for. Tap them.':e.wears?'That\'s '+low(PART[e.wears][0])+' they\'re wearing.':'Tap them to talk, or to play.';else{const g=(S.land+1)*GATE-S.D;if(g<36)t='Someone is standing in the road.'}}}
   if($('hint').textContent!==t)$('hint').textContent=t;$('hint').className=bad?'bad':'';for(const i of ['pocket','drag','mat','lig','cup','walk'])$(i).classList.toggle('next',i===go)}
 function hud(){
+  facing();
   const m=S.mouth,n=Math.min(100,Math.round(S.nerves));$('nvt').textContent=n>84?'About to lose it':n>60?'Twitchy':n>30?'Fine. Fine.':'Calm';$('nvb').firstChild.style.width=n+'%';$('nvb').className=n>70?'hot':'';
   $('dm').textContent=Math.floor(S.D)+' m';$('blk').textContent=S.pl?PLACE[S.pl].n:BLOCKS[(S.block-1)%BLOCKS.length];const pk=S.own.length+'|'+S.own.join()+'|'+S.got.length;if(pk!==ptKey){ptKey=pk;$('pt').innerHTML=Object.keys(PART).map(k=>`<span class="${own(k)?'':'no'}">${IC[k]}</span>`).join('')+(S.got.length?'<b>+'+S.got.length+'</b>':'');$('pt').setAttribute('aria-label','What is left of you: '+S.own.length+' of 6 parts your own, '+S.got.length+' borrowed')}$('pt').hidden=S.mode==='start'||S.mode==='over';$('cn').textContent=[S.coins?S.coins+(S.coins>1?' coins':' coin'):'',S.teeth?S.teeth+(S.teeth>1?' teeth':' tooth'):''].filter(Boolean).join(', ');
   $('pct').textContent=m?(m.lit?Math.ceil(m.len)+'%':'Unlit'):'None';
