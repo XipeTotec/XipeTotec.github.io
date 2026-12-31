@@ -1,5 +1,5 @@
-"""Weathers the seven places. The game draws plain walls and skies by itself; this takes those, gives them stone, rust, dirt and light, and paints a floor for each.
-Run: python3 places.py (needs playwright; writes img/place/{left,right,far,floor}N.webp and img/place/cloud.webp)."""
+"""The skies and floors of the seven places (walls.py builds what stands beside the road). The game draws plain skies by itself; this gives them stone, dirt and light.
+Run: python3 places.py (needs playwright; writes img/place/{far,floor}N.webp and img/place/cloud.webp)."""
 import os,sys,io,base64,threading,functools,http.server
 import numpy as np
 from PIL import Image
@@ -129,7 +129,5 @@ def poster():
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True);pick=[int(x) for x in sys.argv[1:]] or range(7);o=dump();cloud()
     for pl in pick:
-        for n,s in(('LEFT',100),('RIGHT',400)):
-            c,al,_,_=weather(o[n,pl],pl,s+pl*50);save(c,al,n.lower()+str(pl))
         sky(o['FAR',pl],pl);floor(pl)
     if 0 in pick:poster()
