@@ -1,7 +1,7 @@
 import re,json,sys,numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw as PD
 import gaunt as g,ember as em
-from gaunt import Fig,limb,RAMP,W,H,BY
+from gaunt import Fig,limb,RAMP,W,H,BY,K,ImageDraw,block
 hx6=g.hexr
 RAMP['gore']=hx6('1a0507 4a1014 8c282a c65450 f0aaa0');RAMP['sick']=hx6('0a140a 1c3a1a 3e7434 7ab850 ccf492');RAMP['eye']=hx6('4a4238 948c7a cfc8b4 efe9d8 ffffff');RAMP['tooth']=hx6('3a2c1c 7c6c4c b8aa80 e0d6b0 fffae0');RAMP['violet']=hx6('0e0812 2a1838 52306a 8a5ca8 d0a8e8')
 RAMP['face']=hx6('2e1f20 5e4542 97736a c9a294 efd3c4')
@@ -43,18 +43,21 @@ def circ(f,cs,ramp,**k):
     for x,y,r in cs:d.ellipse((x-r,y-r,x+r,y+r),fill=1)
     pm(f,np.array(im),ramp,**k)
 def tentacle(f,x,y,dx,dy,n,r,ramp,ph=0,amp=5,suck=None,curl=0):
-    cs=[]
+    cs=[];n*=3
     for k in range(n):
         t=k/n;cs.append((x+dx*t+np.sin(t*7+ph)*amp*t+curl*t*t*12,y+dy*t-abs(curl)*t**3*9,max(.8,r*(1-t*.8))))
     circ(f,cs,ramp)
     if suck:
-        for k in range(2,n-3,3):f.acc.append((int(cs[k][0]),int(cs[k][1]),suck))
+        for k in range(6,n-9,9):f.acc.append((int(cs[k][0]),int(cs[k][1]),suck))
     return cs[-1]
 def eye(f,x,y,r,ac,iris=(196,40,30),look=(0,0)):
-    circ(f,[(x,y,r)],'eye');k=max(1,r*.55);ac([(x+look[0]+i,y+look[1]+j) for i in range(-int(k),int(k)+1) for j in range(-int(k),int(k)+1) if i*i+j*j<=k*k+.5],iris);p=max(0,int(k*.5));ac([(x+look[0]+i,y+look[1]+j) for i in range(-p,p+1) for j in range(-p,p+1)],INK);ac([(x-r*.3,y-r*.4)],(255,255,255))
+    circ(f,[(x,y,r)],'eye');h=1/K;n=int(r*K)+1;G=[(i*h,j*h) for i in range(-n,n+1) for j in range(-n,n+1)];k=max(.9,r*.58);lx,ly=x+look[0],y+look[1]
+    if r>3:
+        for a in(.5,2.2,3.7,5.1):ac([(x+np.cos(a+q*.1)*r*q,y+np.sin(a+q*.1)*r*q) for q in np.linspace(.66,.95,5)],(196,96,86))
+    d=tuple(int(v*.5) for v in iris);ac([(lx+a,ly+b) for a,b in G if a*a+b*b<=k*k],d);ac([(lx+a,ly+b) for a,b in G if a*a+b*b<=(k*.8)**2],iris);p=k*.48;ac([(lx+a,ly+b) for a,b in G if a*a+b*b<=p*p+.01],INK);q=max(.3,r*.16);ac([(lx-k*.45+a,ly-k*.5+b) for a,b in G if a*a+b*b<=q*q],(255,255,255))
 def mouth(f,x,y,w,h,ac,tongue=True):
     im=Image.new('1',(W,H));ImageDraw.Draw(im).ellipse((x-w,y-h,x+w,y+h),fill=1);pm(f,np.array(im),'gore',bias=.15)
-    im=Image.new('1',(W,H));ImageDraw.Draw(im).ellipse((x-w+2,y-h+2,x+w-2,y+h-2),fill=1);yy,xx=np.nonzero(np.array(im));ac(list(zip(xx,yy)),(24,4,6))
+    im=Image.new('1',(W,H));ImageDraw.Draw(im).ellipse((x-w+2,y-h+2,x+w-2,y+h-2),fill=1);yy,xx=np.nonzero(np.array(im));ac(list(zip(xx/K,yy/K)),(24,4,6))
     for i in range(int(-w+3),int(w-2),4):
         e=h*np.sqrt(max(0,1-(i/w)**2));L=min(5,int(e*.8))
         for k in range(L):
@@ -203,7 +206,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
                 circ(f,[(x,y,1.7 if j%5 else 2.6)],'gold',bias=.15) if j%2==0 else None;x+=R.normal(0,2.2);y+=3.4
         circ(f,[(X(84),118,6),(X(86),128,5)],'gold',bias=.2);ac([(56,40),(57,40),(58,42),(58,43),(66,48),(67,49)],(250,220,120))
     if 'cart' in M:
-        f.L=[(m&(np.mgrid[:H,:W][0]<176),a,b) for m,a,b in f.L];f.part([(26,142),(94,142),(86,204),(34,204)],'steel',bias=.1);f.part([(23,138),(97,138),(97,146),(23,146)],'steel',bias=.35);ac([(30+i*12,150+j*3) for i in range(6) for j in range(17)],(40,44,48));circ(f,[(40,212,11),(80,212,11)],'black',bias=.3);circ(f,[(40,212,5),(80,212,5)],'steel',bias=.3);addhead(f,82,112,1)
+        f.L=[(m&(np.mgrid[:H,:W][0]/K<176),a,b) for m,a,b in f.L];f.part([(26,142),(94,142),(86,204),(34,204)],'steel',bias=.1);f.part([(23,138),(97,138),(97,146),(23,146)],'steel',bias=.35);ac([(30+i*12,150+j*3) for i in range(6) for j in range(17)],(40,44,48));circ(f,[(40,212,11),(80,212,11)],'black',bias=.3);circ(f,[(40,212,5),(80,212,5)],'steel',bias=.3);addhead(f,82,112,1)
     if 'hookup' in M:
         for k in range(24):ac([(60,k*1.0-2),(61,k*1.0-2)],(150,160,166))
         ln((60,20),(72,30),(190,200,206),3);ln((72,30),(74,64),(190,200,206),3);ln((74,64),(66,74),(190,200,206),3);circ(f,[(66,75,3)],'gore',bias=.3)
@@ -266,7 +269,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
         f.part([(hx-4,hy-6),(hx+4,hy-6),(hx+6,hy-40),(hx-2,hy-42)],'face');[ln((hx-2+k*2.4,hy-42),(hx-5+k*4,hy-54+abs(k-1.5)*2),RAMP['skin'][3],2) for k in range(4)];circ(f,[(hx,hy-3,4)],'gore')
     if 'neck' in M or 'long2' in M:f.shift=28 if 'neck' in M else 0
     if 'doorlit' in M or 'door' in M:
-        f.part([(47,82),(73,82),(73,136),(47,136)],'wood',bias=.05);im=Image.new('1',(W,H));ImageDraw.Draw(im).rectangle((52,87,69,132),fill=1);yy,xx=np.nonzero(np.array(im));ac(list(zip(xx,yy)),(222,150,60));ac([(58+i,100+j) for i in range(5) for j in range(32) if j>6 or abs(i-2)<2],INK);f.part([(69,86),(82,80),(82,140),(69,133)],'wood',bias=-.1);ac([(79,110),(80,110),(79,111)],(232,184,60))
+        f.part([(47,82),(73,82),(73,136),(47,136)],'wood',bias=.05);im=Image.new('1',(W,H));ImageDraw.Draw(im).rectangle((52,87,69,132),fill=1);yy,xx=np.nonzero(np.array(im));ac(list(zip(xx/K,yy/K)),(222,150,60));ac([(58+i,100+j) for i in range(5) for j in range(32) if j>6 or abs(i-2)<2],INK);f.part([(69,86),(82,80),(82,140),(69,133)],'wood',bias=-.1);ac([(79,110),(80,110),(79,111)],(232,184,60))
     if 'bloom' in M:
         for x,y,r in((44,28,8),(54,14,9),(68,12,9),(78,26,8),(60,24,8),(48,42,6),(74,42,6)):circ(f,[(x+r*.6*np.cos(a),y+r*.6*np.sin(a),r*.5) for a in np.linspace(0,5.2,6)],'gore' if x%4 else 'violet',bias=.1);eye(f,x,y,max(2,r*.32),ac,(60,120,40))
         [tentacle(f,x,176,d,48,16,2.4,'sick',x,4) for x,d in((44,-14),(60,4),(76,16))]
@@ -277,7 +280,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
         tentacle(f,57,37,-14,-8,12,2,'gore',1,3);tentacle(f,66,38,12,-10,12,2,'gore',2,3)
     if 'cheeks' in M:circ(f,[(51,49,7),(70,49,7)],'gore',bias=.05)
     if 'jar' in M:
-        im=Image.new('1',(W,H));ImageDraw.Draw(im).rounded_rectangle((42,12,78,64),6,fill=1);m=np.array(im);e=m&~(np.roll(m,2,0)&np.roll(m,-2,0)&np.roll(m,2,1)&np.roll(m,-2,1));yy,xx=np.nonzero(e);ac(list(zip(xx,yy)),(120,160,140));yy,xx=np.nonzero(m);ac([(x,y) for x,y in zip(xx,yy) if (x+y)%3==0 and y>20],(46,84,58));f.part([(44,6),(76,6),(76,13),(44,13)],'steel');ac([(46,y) for y in range(18,44)],(200,230,210))
+        im=Image.new('1',(W,H));ImageDraw.Draw(im).rounded_rectangle((42,12,78,64),6,fill=1);m=np.array(im);e=m&~(np.roll(m,3,0)&np.roll(m,-3,0)&np.roll(m,3,1)&np.roll(m,-3,1));yy,xx=np.nonzero(e);ac(list(zip(xx/K,yy/K)),(120,160,140));yy,xx=np.nonzero(m);ac([(x,y) for x,y in zip(xx/K,yy/K) if (x+y)%3==0 and y>20],(46,84,58));f.part([(44,6),(76,6),(76,13),(44,13)],'steel');ac([(46,y) for y in range(18,44)],(200,230,210))
     if 'slip' in M:f.part([(56,34),(72,32),(77,48),(74,64),(66,70),(60,62)],'skin',bias=.2);ac([(62+i,42+j) for i in range(4) for j in range(2)]+[(70+i,41+j) for i in range(4) for j in range(2)]+[(65+i,57) for i in range(7)],INK);ac([(52+k*.2,34+k) for k in range(24)],GORE);eye(f,54,38,3,ac)
     if 'stack0' in M or 'peek' in M or 'stack' in M:
         for k,y in enumerate((112,) if 'stack' not in M else (100,150)):
@@ -337,7 +340,7 @@ def after(f,M,X,s,ac,ln,hx,hy,smoke):
     if 'rope2' in M:ac([(x,118+int(2*np.sin(x*.4))) for x in range(38,84)],(150,120,76))
 exec(b,{**em.__dict__,**globals()},globals())
 def cut(o,f,s):
-    Y,X=np.mgrid[:H,:W]
+    Y,X=np.mgrid[:H,:W]/K
     for x,y,r in getattr(f,'holes',[]):
         d=np.hypot(X-x,Y-y);A=o[...,3]>0;o[(d<r+1.6)&A]=(150,40,40,255);o[d<r]=0
     M=f.M
@@ -345,19 +348,19 @@ def cut(o,f,s):
         k=1 if 'half1' in M else -1;edge=61+2*np.sin(Y*.35);keep=(X<edge) if k==1 else (X>edge);A=o[...,3]>0;o[~keep]=0;n=np.abs(X-edge)<4;q=keep&n&A;o[q]=(134,34,36,255);o[q&(np.abs(X-edge)<1.6)]=(214,96,88,255);o[q&(Y%9<3)&(Y>76)&(Y<130)]=(230,220,186,255)
     if getattr(f,'nohead',0):pass
     if getattr(f,'shift',0):
-        n=15;nk=o[54:58].copy();o=np.concatenate([o[n:56],np.repeat(o[56:57],n,0),o[56:]])
+        n=15*K;o=np.concatenate([o[n:56*K],np.repeat(o[56*K:57*K],15,0),o[56*K:]])
     if 'long2' in M:pass
     if getattr(f,'stretch',0):
-        n=34;t=o[n:150].copy();lg=o[150:];o=np.concatenate([o[:150][0:0],np.concatenate([o[:150],lg])])
-        top=np.delete(o[:140],np.linspace(66,138,n).astype(int),0);leg=o[140:];ins=np.linspace(6,60,n).astype(int);leg=np.insert(leg,ins,leg[ins],0);o=np.concatenate([top,leg])
+        n=34*K;top=np.delete(o[:140*K],np.linspace(66*K,138*K,n).astype(int),0);leg=o[140*K:];ins=np.linspace(6*K,60*K,n).astype(int);leg=np.insert(leg,ins,leg[ins],0);o=np.concatenate([top,leg])
         for y in(118,150,182):
             for x in(48,49,50,51,68,69,70,71):
-                if o[y,x,3]:o[y-1:y+2,x-1:x+2][o[y-1:y+2,x-1:x+2,3]>0]=(120,134,140,255)
+                b=o[(y-1)*K:(y+2)*K,(x-1)*K:(x+2)*K]
+                if o[y*K,x*K,3]:b[b[...,3]>0]=(120,134,140,255)
     return o[-H:] if len(o)>=H else np.concatenate([np.zeros((H-len(o),W,4),np.uint8),o])
 def shade(f,smoke,seed):
     o=em.ember(f,smoke,seed);T=np.tile(BY,(H//4+1,W//4+1))[:H,:W];acc=np.zeros((H,W),bool)
     for x,y,c in f.acc:
-        if 0<=int(x)<W and 0<=int(y)<H:acc[int(y),int(x)]=1
+        for a,b in block(x,y):acc[b,a]=1
     n=len(f.L);A=np.zeros((H,W),bool)
     for m,_,_ in f.L:A|=m
     for i,(m,sh,rn) in enumerate(f.L):
@@ -366,7 +369,7 @@ def shade(f,smoke,seed):
             for m2,_,_ in f.L[i+1:]:top&=~m2
             top&=~acc;r=np.array(RAMP[rn]);q=np.clip(sh*4.1+(T-.5)*.9-.25,0,4).round().astype(int);o[top]=np.concatenate([(r[q[top]]*.88).astype(np.uint8),np.full((top.sum(),1),255,np.uint8)],1)
             e=np.zeros_like(m)
-            for dx,dy in((1,0),(-1,0),(0,1),(0,-1)):e|=np.roll(m,(dy,dx),(0,1))
+            for dx,dy in((1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,1),(1,-1),(-1,-1)):e|=np.roll(m,(dy,dx),(0,1))
             e&=~m&~acc
             for m2,_,r2 in f.L[i+1:]:e&=~m2
             o[e]=(6,5,7,255)
@@ -378,13 +381,12 @@ def frame(id,sp,sm,M,step,i):
     f=build('|'.join(a),sm,step,M);f.M=M;h=float(sp.split('|')[7]) if len(sp.split('|'))>7 else 1
     return em.height(shade(f,sm,i),h)
 if __name__=='__main__':
-    L=load();C=24;n=len(L)*3;at=Image.new('RGBA',(C*W,-(-n//C)*H));fr=[]
+    # one picture a stranger (three frames, full size) in img/spare, and a half-size sheet of everyone for lists
+    import os;L=load();C=24;n=len(L)*3;w,h=W//K,H//K;at=Image.new('RGBA',(C*w,-(-n//C)*h));D='../../img/spare/';os.makedirs(D,exist_ok=True);tot=0
     for i,(id,sp,sm,M) in enumerate(L):
-        for j,st in enumerate((1,-1,0)):
-            o=frame(id,sp,sm,M,st,i);k=i*3+j;at.paste(Image.fromarray(o),((k%C)*W,k//C*H))
-        fr.append(o)
+        st=Image.new('RGBA',(3*W,H))
+        for j,q in enumerate((1,-1,0)):
+            o=Image.fromarray(frame(id,sp,sm,M,q,i));st.paste(o,(j*W,0));k=i*3+j;t=np.array(o.resize((w,h),Image.BOX));t[...,3]=np.where(t[...,3]>110,255,0);at.paste(Image.fromarray(t),((k%C)*w,k//C*h))
+        st.quantize(96,method=2,dither=0).save(D+id+'.png',optimize=True);tot+=os.path.getsize(D+id+'.png')
     at.quantize(128,method=2,dither=0).save('../../img/spareone-people.png',optimize=True);json.dump([l[0] for l in L],open('ids.json','w'))
-    N=13;sh=Image.new('RGB',(N*W,-(-len(L)//N)*(H+14)),(46,54,61));d=ImageDraw.Draw(sh)
-    for i,l in enumerate(L):
-        im=Image.fromarray(fr[i]);sh.paste(im,((i%N)*W,(i//N)*(H+14)),im);d.text(((i%N)*W+4,(i//N)*(H+14)+H),l[0],fill=(200,200,190))
-    sh.save('all.png');import os;print(len(L),at.size,os.path.getsize('../../img/spareone-people.png'))
+    print(len(L),'strangers',tot//1024,'KB')

@@ -1,7 +1,7 @@
 import re,json,numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image
 import gaunt as g
-from gaunt import Fig,limb,RAMP,W,H,BY
+from gaunt import Fig,limb,RAMP,W,H,BY,K,ImageDraw,block
 import copy
 RED=(150,26,18);GOLD=(168,124,44);PALE=(150,146,128)
 SPEC='''nurse|apron|nursecap|bun|-|pail,blood
@@ -62,10 +62,10 @@ def build(sp,smoke,step):
     f=Fig();f.acc=[];X=lambda x:60+(x-60)*w
     def pt(poly,r='black',**k):f.part([(X(x),y) for x,y in poly],r,**k)
     def raw(poly,r='black',**k):f.part(poly,r,**k)
-    def ac(pts,c):f.acc+= [(int(x),int(y),c) for x,y in pts]
+    def ac(pts,c):f.acc+= [(x,y,c) for x,y in pts]
     seed=sum(map(ord,id));R=np.random.default_rng(seed);gown=body in('gown','robe');s=step
     def ln(p,q,c,w=1):
-        im=Image.new('1',(W,H));ImageDraw.Draw(im).line([p,q],fill=1,width=w);y,x=np.nonzero(np.array(im));ac(list(zip(x,y)),c)
+        im=Image.new('1',(W,H));ImageDraw.Draw(im).line([p,q],fill=1,width=w);y,x=np.nonzero(np.array(im));ac(list(zip(x/K,y/K)),c)
     if P('backpack'):raw([(80,72),(98,76),(100,118),(80,122)],'coat')
     # legs
     if not gown:
@@ -198,8 +198,9 @@ def build(sp,smoke,step):
     if P('badge'):ac([(72+i,88+j) for i in range(4) for j in range(4)],GOLD)
     return f
 def ember(f,smoke,seed):
-    im=np.array(g.render(f)).astype(float);A=im[...,3]>0;T=np.tile(BY,(H//4+1,W//4+1))[:H,:W];Y,X=np.mgrid[:H,:W];l=(im[...,:3]*[.3,.59,.11]).sum(-1)/255
-    o=np.zeros((H,W,4),np.uint8);o[A]=(10,10,13,255);o[A&(l*.62>T*.5+.1)]=(23,24,30,255);o[A&(l*.62>T*.5+.34)]=(38,40,47,255)
+    im=np.array(g.render(f)).astype(float);A=im[...,3]>0;T=np.tile(BY,(H//4+1,W//4+1))[:H,:W];yi,xi=np.mgrid[:H,:W];Y,X=yi/K,xi/K;l=(im[...,:3]*[.3,.59,.11]).sum(-1)/255
+    o=np.zeros((H,W,4),np.uint8);o[A]=(9,9,12,255)
+    for th,c in((.04,(16,17,21)),(.14,(24,25,31)),(.26,(33,35,42)),(.4,(45,48,56)),(.55,(62,67,76))):o[A&(l*.66>T*.3+th)]=(*c,255)
     for i,(m,sh,rn) in enumerate(f.L):
         if rn=='red':
             top=m.copy()
@@ -208,8 +209,8 @@ def ember(f,smoke,seed):
     # faint edges where one part crosses another
     own=np.full((H,W),-1)
     for i,(m,_,_) in enumerate(f.L):own[m]=i
-    ed=A&(own!=np.roll(own,-1,1))&np.roll(A,-1,1)&np.roll(A,-2,1);o[ed]=(44,49,57,255)
-    R=A&~np.roll(A,-2,1);R4=A&~np.roll(A,-4,1);o[R4&(T>.5)]=(70,82,92,255);o[R]=(146,166,172,255);o[A&~np.roll(A,2,0)&(Y<150)]=(146,166,172,255)
+    ed=A&(own!=np.roll(own,-1,1))&np.roll(A,-1,1)&np.roll(A,-3,1);o[ed]=(44,49,57,255)
+    R=A&~np.roll(A,-3,1);R4=A&~np.roll(A,-9,1);R6=A&~np.roll(A,-5,1);o[R4&(T>.62)]=(56,66,75,255);o[R6&(T>.3)]=(84,98,108,255);o[R]=(146,166,172,255);o[A&~np.roll(A,3,0)&(Y<150)]=(146,166,172,255)
     d=np.hypot(X-72,(Y-52)*1.05);k=np.clip(1-d/30,0,1)*(.35+l*1.5)
     if smoke:
         for th,c in((.22,(66,24,14)),(.4,(130,48,22)),(.6,(204,92,40)),(.85,(250,170,96))):o[A&(k>th-.09+T*.18)]=(*c,255)
@@ -219,12 +220,12 @@ def ember(f,smoke,seed):
         for th,c in((.2,(30,34,40)),(.42,(58,66,72)),(.68,(98,110,112))):o[A&(k>th-.09+T*.18)]=(*c,255)
         e=(l>.8)&(np.abs(Y-39)<2)&(np.abs(X-60)<8)&A;o[e]=(200,212,206,255)
     if getattr(f,'veil',None):
-        vm=f.mask(f.veil);n=vm&(((X+Y)%3==0)|((X-Y)%4==0));o[n]=(8,8,10,255)
+        vm=f.mask(f.veil);n=vm&(((xi+yi)%5==0)|((xi-yi)%6==0));o[n]=(8,8,10,255)
     for x,y,c in f.acc:
-        if 0<=x<W and 0<=y<H:o[y,x]=(*c,255)
+        for a,b in block(x,y):o[b,a]=(*c,255)
     return o
 def height(o,h):
-    n=round((1-h)*200);
-    if n>0:o=np.concatenate([np.zeros((n,W,4),np.uint8),np.delete(o,np.linspace(92,206,n).astype(int),0)])
-    if n<0:o=np.insert(o,np.linspace(92,206,-n).astype(int),o[np.linspace(92,206,-n).astype(int)],0)[-n:]
+    n=round((1-h)*200*K);at=lambda n:np.linspace(92*K,206*K,n).astype(int)
+    if n>0:o=np.concatenate([np.zeros((n,W,4),np.uint8),np.delete(o,at(n),0)])
+    if n<0:o=np.insert(o,at(-n),o[at(-n)],0)[-n:]
     return o
