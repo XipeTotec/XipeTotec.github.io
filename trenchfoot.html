@@ -11,13 +11,13 @@
 <link rel="icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Spectral:wght@500;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow+Condensed:wght@500;600;700&family=Spectral:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
 <style>
 /* Trenchfoot: walker deck builder. Game logic lives on window.Trenchfoot (plain functions, seeded RNG) so it can be tested without a browser.
    Save key trenchfoot-v1 (older runs are migrated on load). The trench is drawn in code on a 720x300 canvas. */
 *,*::before,*::after{box-sizing:border-box}
 html,html body{margin:0;background:#08090b;color:#c9c4b6}
-body{font:13px/1.35 "Chakra Petch",system-ui,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+body{font:500 14px/1.35 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.2px;min-height:100vh;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:480px;margin:0 auto;padding:4px 4px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:4px}
 .top{display:flex;align-items:center;gap:6px}
@@ -65,13 +65,13 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 .card .art{position:absolute;left:4px;right:4px;top:4px;height:51px;border-radius:28px 28px 3px 3px/11px 11px 3px 3px;overflow:hidden;background:#2a2016;box-shadow:0 0 0 1.5px #3a2a16,0 0 0 3px rgba(255,240,210,.5)}
 .card .art canvas{display:block;width:100%;height:100%}
 .card .art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 12px rgba(0,0,0,.75);border-radius:inherit}
-.card .rib{position:absolute;left:-3px;right:-3px;top:50px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 8px;background:linear-gradient(var(--e1),var(--e2));clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);color:#fbf1d8;font:7.8px/1 "Special Elite",monospace;text-transform:uppercase;letter-spacing:.2px;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
-.card .ty{position:absolute;top:67px;left:0;right:0;text-align:center;font:700 5.8px/1 Spectral,Georgia,serif;letter-spacing:1.2px;color:#6e5a3c;text-transform:uppercase}
-.card .tx{position:absolute;left:6px;right:6px;top:75px;bottom:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;border-radius:3px;background:rgba(255,251,238,.38);box-shadow:inset 0 0 0 1px rgba(110,85,45,.3);font:500 7.1px/1.16 Spectral,Georgia,serif;color:#1e160d;text-wrap:balance;hyphens:none}
+.card .rib{position:absolute;left:-3px;right:-3px;top:50px;height:15px;display:flex;align-items:center;justify-content:center;padding:0 8px;background:linear-gradient(var(--e1),var(--e2));clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);color:#fbf1d8;font:700 9.5px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.6px;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.card .ty{position:absolute;top:67px;left:0;right:0;text-align:center;font:600 6.6px/1 "Barlow Condensed",sans-serif;letter-spacing:.9px;letter-spacing:1.2px;color:#6e5a3c;text-transform:uppercase}
+.card .tx{position:absolute;left:6px;right:6px;top:75px;bottom:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;border-radius:3px;background:rgba(255,251,238,.38);box-shadow:inset 0 0 0 1px rgba(110,85,45,.3);font:500 7.3px/1.17 Spectral,Georgia,serif;color:#1e160d;font-feature-settings:"lnum";-webkit-font-smoothing:antialiased;text-wrap:balance;hyphens:none}
 .card .tx.long{font-size:6.5px;line-height:1.1;padding:1px 2px}
 .card .tx{overflow:hidden}
 .card .tx em{font-style:italic;font-weight:700;color:#8e2418}
-.card .gem{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#ff8a70,#b02a1c 45%,#4e0c06);color:#fff4de;font:700 12px/22px "Courier Prime",monospace;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.6);box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,180,.25),0 0 0 2px #2a1810}
+.card .gem{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#ff8a70,#b02a1c 45%,#4e0c06);color:#fff4de;font:700 13px/22px "Barlow Condensed",monospace;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.6);box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,180,.25),0 0 0 2px #2a1810}
 .card .gem.free{background:radial-gradient(circle at 35% 30%,#b8ffb0,#2e8a3c 45%,#0c3a14)}
 .card .rar{position:absolute;bottom:3px;left:50%;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:linear-gradient(135deg,var(--k1),var(--k2));box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .card.c-atk{--r1:#e0705e;--r2:#6e1a12;--e1:#c23a2c;--e2:#7a1c14;--pt:rgba(200,60,40,.16)}
@@ -154,6 +154,36 @@ body.sheetopen .handwrap,body.sheetopen .handhint{visibility:hidden}
 .route .rk{display:flex;gap:6px;margin-top:3px}
 .route .rk i{font:700 10px/1 Spectral,serif;font-style:normal;padding:2px 6px;border-radius:9px;letter-spacing:.5px}
 .route .rk .bad{background:rgba(150,40,30,.14);color:#8e2418}.route .rk .good{background:rgba(40,110,60,.15);color:#1f5a2a}
+/* refined HUD: one soft band, continuous gauges */
+.hud{left:0;right:0;top:0;padding:6px 8px 14px;gap:10px;background:linear-gradient(rgba(4,4,6,.82),rgba(4,4,6,.45) 65%,transparent)}
+.g{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;column-gap:6px}
+.g .ic{width:18px;height:18px}
+.g>b{font:700 14px/1 "Barlow Condensed",sans-serif;text-shadow:0 1px 2px #000}
+.hud .bar{display:block;position:relative;height:4px;margin-top:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;gap:0}
+.hud .bar i.on{position:absolute;left:0;top:0;bottom:0;flex:none;border-radius:3px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.hud .bar.low i.on{animation:lowp 1.2s ease-in-out infinite}@keyframes lowp{50%{opacity:.45}}
+.pips{border-radius:14px}
+/* kit popover */
+.tags button{font:600 12px "Barlow Condensed",sans-serif;border:1px solid #2a2e35;border-radius:10px;padding:2px 9px;background:#0f1114;color:inherit;cursor:pointer;min-height:26px}
+.tags button.cy{color:#5fe3d0;border-color:#1f5a53}.tags button.am{color:#ffc46a;border-color:#5a4220}
+.tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translate(-50%,12px);opacity:0;max-width:min(92vw,420px);z-index:900;padding:10px 14px;border-radius:6px;background:linear-gradient(#efe3c3,#d6c495);color:#24190d;font:500 14px/1.35 Spectral,Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.tip b{display:block;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;color:#6b4a22}
+.tip.on{opacity:1;transform:translate(-50%,0)}
+/* smoother phone pop-ups: no blur, GPU slide */
+.ov{backdrop-filter:none!important;animation:ovIn .22s ease-out}@keyframes ovIn{from{background-color:rgba(3,3,4,0)}}
+.ov:not([hidden]) .sheet{animation:sheetUp .32s cubic-bezier(.16,1,.3,1);will-change:transform}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet{scroll-behavior:smooth}
+/* card polish */
+.card{transition:transform .22s cubic-bezier(.2,.9,.25,1.15),box-shadow .2s,filter .2s}
+.card.new{animation:deal .42s cubic-bezier(.16,1,.3,1) both}
+.card .in::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);background-size:250% 100%;background-position:120% 0;opacity:0;transition:opacity .2s}
+.card.sel .in::after,.card.drag .in::after{opacity:1;animation:sheen 1.1s ease-out}@keyframes sheen{to{background-position:-60% 0}}
+.card .rib{letter-spacing:.6px}
+.card .tx{padding:2px 4px}
+.acts{grid-template-columns:1fr 1fr 1fr 1.6fr}
+.acts button{font-size:14px}
+.acts .sh{color:#ffd890;border-color:#5a4220}
 </style>
 </head>
 <body>
@@ -174,7 +204,7 @@ body.sheetopen .handwrap,body.sheetopen .handhint{visibility:hidden}
   <div class="handwrap"><div class="pips" title="Charge"><span class="sr">Charge</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6Z" fill="#5fe3d0" stroke="#e6fffb" stroke-width=".8"/></svg><b id="charge">3</b><div class="bar" id="chBar"></div></div><div class="hand" id="hand"></div></div>
   <div class="handhint" id="hint"></div>
   <div class="piles"><span id="pk">Pack 0</span><span id="sp">Spent 0</span><span id="wt">Wet Feet 0</span><span id="sc">Scrip 0</span><button id="deckB" type="button" class="dk">DECK</button></div>
-  <div class="acts"><button id="holdB" type="button">HOLD</button><button id="drawB" class="dr" type="button">DRAW · 1</button><button id="stepB" class="go" type="button">STEP FORWARD →</button></div>
+  <div class="acts"><button id="holdB" type="button">HOLD</button><button id="drawB" class="dr" type="button">DRAW · 1</button><button id="shufB" class="sh" type="button" title="Shuffle your hand away and draw 5 for 1 charge">NEW HAND · 1</button><button id="stepB" class="go" type="button">STEP →</button></div>
   <div class="panel log" id="log" aria-live="polite"></div>
   <div class="panel"><div class="ttl"><span>YOUR SECTION</span><span id="alive"></span></div><div class="squad" id="squad"></div></div>
   <div class="panel"><div class="ttl"><span>KIT</span><span id="medals"></span></div><div class="tags" id="kit"></div></div>
@@ -468,6 +498,7 @@ function play(i){
 }
 function blocker(){return S.threats.find(t=>TH[t.k].block&&t.pos<=STEP);}
 function stepCost(){let c=0;if(S.feet<=3&&!has('knees'))c++;if(S.job&&S.job.k==='carry')c++;return c;}
+function reshuffle(){if(busy()||S.charge<1||(!S.pack.length&&!S.spent.length&&!S.hand.length))return false;S.charge--;S.hand=S.hand.filter(c=>{if(c.k==='wet')return true;S.spent.push(c);return false;});draw(5);log('You shuffle your hand away and draw fresh.');save();return true;}
 function drawExtra(){if(busy()||S.charge<1||S.hand.length>=S.maxHand||(!S.pack.length&&!S.spent.length))return false;S.charge--;draw(1);log('You dig through your kit for another card.');save();return true;}
 function canStep(){return !busy()&&!blocker()&&S.charge>=stepCost();}
 function step(){
@@ -643,7 +674,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({best:meta.best,runs
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){meta.best=d.best||0;meta.runs=d.runs||0;meta.medals=d.medals||0;if(d.S&&!d.S.over){S=migrate(d.S);if(!S.kit)S.kit='standard';return true;}}}catch(e){}return false;}
 function kitsOpen(){return Object.keys(KITS).filter(k=>meta.medals>=KITS[k].m);}
 
-window.Trenchfoot={set onFx(f){EMIT=f;},setW:w=>setW(w),forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
+window.Trenchfoot={set onFx(f){EMIT=f;},reshuffle,setW:w=>setW(w),forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
   get S(){return S;},get meta(){return meta;},CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
 
 /* ---------------- view ---------------- */
@@ -930,7 +961,7 @@ function renderHand(){
 function tap(i,b){if(sel===i){tryPlay(i,b);return;}const prev=sel;sel=i;const cs=$('hand').children,n=S.hand.length;
   for(let j=0;j<cs.length;j++){const el=cs[j];if(j===prev){el.classList.remove('sel');place(el,j,n,false);}if(j===i){el.classList.add('sel');place(el,j,n,true);}}hint();}
 function hint(msg){const c=S.hand[sel];$('hint').textContent=msg||(c?(playable(sel)?'Tap again or drag up to '+(c.k==='wet'?'shake it off':'play '+CARDS[c.k].n):'Not enough charge'):(S.hand.length?'Drag a card up to play it, or tap twice. Your hand stays between steps.':'No cards in hand'));}
-function bars(id,v,max){const e=$(id);let h='';for(let i=0;i<max;i++)h+='<i'+(i<v?' class="on"':'')+'></i>';e.innerHTML=h;}
+function bars(id,v,max){const e=$(id);if(id!=='chBar'){const pc=Math.max(0,Math.min(100,v/max*100));e.innerHTML='<i class="on" style="width:'+pc+'%"></i>';e.classList.toggle('low',pc<=30);return;}let h='';for(let i=0;i<max;i++)h+='<i'+(i<v?' class="on"':'')+'></i>';e.innerHTML=h;}
 function render(){
   $('hp').textContent=Math.max(0,S.hp)+'/'+S.maxHp;bars('hpBar',Math.ceil(Math.max(0,S.hp)/S.maxHp*10),10);
   $('feet').textContent=S.feet+'/'+S.maxFeet;bars('feetBar',Math.ceil(S.feet/S.maxFeet*8),8);
@@ -957,15 +988,15 @@ function render(){
   renderHand();
   $('pk').textContent='Pack '+S.pack.length;$('sp').textContent='Spent '+S.spent.length;$('wt').textContent='Wet Feet '+wetCount();$('sc').textContent='Scrip '+S.scrip;
   const bl=blocker(),sc=stepCost();
-  $('stepB').disabled=!canStep();$('stepB').textContent=bl?'BLOCKED: '+bl.n.toUpperCase():(sc?'STEP (−'+sc+' CHARGE) →':'STEP FORWARD →');
-  $('drawB').disabled=!!busy()||S.charge<1||S.hand.length>=S.maxHand;
+  $('stepB').disabled=!canStep();$('stepB').textContent=bl?'BLOCKED':(sc?'STEP −'+sc+' ⚡':'STEP →');
+  $('drawB').disabled=!!busy()||S.charge<1||S.hand.length>=S.maxHand;$('shufB').disabled=!!busy()||S.charge<1;
   for(const[id,v]of [['hp',S.hp],['feet',S.feet],['charge',S.charge],['filter',S.filter],['morale',S.morale]]){if(PREV[id]!==undefined&&PREV[id]!==v){const e=$(id);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}PREV[id]=v;}
   $('holdB').disabled=!!busy();$('holdB').textContent=S.water>0?'HOLD':'HOLD · REST';
   $('log').innerHTML=S.log.map(m=>'<div>'+m+'</div>').join('');
   const roster=SQUAD.concat([GAUNT]);const q=$('squad');q.innerHTML='';
   S.squad.forEach(s=>{const r=roster.find(x=>x.id===s.id)||{tr:''};const d=document.createElement('div');d.className='sq'+(s.hp<=0?' dead':'');d.innerHTML='<b>'+s.n+'</b> <i>'+(s.hp>0?s.hp+'/'+s.max:'lost')+'</i><span>'+s.r+' · '+r.tr+'</span>';q.appendChild(d);});
   $('alive').textContent=alive().length+' of '+S.squad.length+' walking';
-  $('kit').innerHTML=S.implants.map(k=>'<span class="cy" title="'+IMPLANTS[k].t+'">'+IMPLANTS[k].n+'</span>').concat(S.relics.map(k=>'<span class="am" title="'+RELICS[k].t+'">'+RELICS[k].n+'</span>')).join('')||'<span>No implants or relics yet</span>';
+  $('kit').innerHTML=S.implants.map(k=>'<button type="button" class="cy" data-kt="i:'+k+'">'+IMPLANTS[k].n+'</button>').concat(S.relics.map(k=>'<button type="button" class="am" data-kt="r:'+k+'">'+RELICS[k].n+'</button>')).join('')||'<span>No implants or relics yet</span>';
   $('medals').textContent=meta.medals+' medals';
   scene(tick);sheet();
 }
@@ -1014,6 +1045,8 @@ if(!load())newGame();
 $('stepB').onclick=()=>{const f=S.feet;if(step()){sel=-1;if(!motion)shown=S.dist;if(S.feet<f)flash=1;render();}};
 $('holdB').onclick=()=>{const f=S.feet;if(hold()){sel=-1;if(S.feet<f)flash=1;render();}};
 $('drawB').onclick=()=>{if(drawExtra()){render();}};
+$('shufB').onclick=()=>{if(reshuffle()){render();}};
+{let tt;$('kit').addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const[ty,k]=b.dataset.kt.split(':'),d=ty==='i'?IMPLANTS[k]:RELICS[k];if(!d)return;let t=$('tip');if(!t){t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','status');document.body.appendChild(t);}t.innerHTML='<b>'+d.n+'</b>'+d.t;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200);});}
 $('newB').onclick=()=>{if(S.over||confirm('Start a new run? This walk ends.')){if(!S.over&&S.dist>meta.best)meta.best=S.dist;startPick();}};
 $('helpB').onclick=()=>{help=true;render();};
 $('deckB').onclick=()=>{if(!busy()){deckView(true);render();}};
