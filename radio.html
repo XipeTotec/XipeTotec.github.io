@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>State Radio</title>
-<meta name="description" content="State Radio: nine dark synthwave chiptune tracks from the smoking games, played on an old wireless set.">
+<meta name="description" content="State Radio: fourteen dark synthwave chiptune tracks from the smoking games, played on an old wireless set.">
 <meta name="theme-color" content="#1b1613">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -66,7 +66,7 @@ li button:hover{background:#2a201a}
   "use strict";
   // Add a track: put the MP3 in /music and a line here. Fields: file, title, note, seconds.
   var LONG=[["block-41","Block 41","Slow and heavy, 72 bpm",293],["the-ministry-of-ash","The Ministry of Ash","Iron march, 100 bpm",288],["curfew","Curfew","Sirens and running, 118 bpm",277],["snow-on-the-reactor","Snow on the Reactor","Cold and quiet, 76 bpm",328]];
-  var SHORT=[["take-a-drag","Take a Drag","Dragger",297],["five-year-plan","Five Year Plan","Tar Works",302],["twenty-in-the-pack","Twenty in the Pack","Pack Attack",302],["under-the-counter","Under the Counter","Candy Sto'",300],["last-tram-stop","Last Tram Stop","Spare One?",299]];
+  var SHORT=[["take-a-drag","Take a Drag","Dragger",297],["five-year-plan","Five Year Plan","Tar Works",302],["twenty-in-the-pack","Twenty in the Pack","Pack Attack",302],["under-the-counter","Under the Counter","Candy Sto'",300],["last-tram-stop","Last Tram Stop","Spare One?",299],["boot-hill","Boot Hill","Spare One?",160],["the-carnival","The Carnival","Spare One?",167],["the-mine","The Mine","Spare One?",144],["the-works","The Works","Spare One?",163],["who-stands-in-the-road","Who Stands in the Road","Spare One?",130]];
   var T=LONG.concat(SHORT),$=function(i){return document.getElementById(i)},au=$("au"),cur=0,drag=false,NS="http://www.w3.org/2000/svg";
   try{var s=+localStorage.getItem("xp-radio");if(T[s])cur=s}catch(e){}
   function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}

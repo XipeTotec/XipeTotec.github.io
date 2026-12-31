@@ -30,6 +30,17 @@
     if(!on)return;
     if(++fails<T.length)next();else{fails=0;au.removeAttribute("src");off("Music could not load. Tap to try again")}
   });
+  // A page can change its tracks as it goes: window.xpMusic(["file-one","file-two"]). Fades out, then starts the new one.
+  var fade=0;
+  window.xpMusic=function(l){
+    if(l[0]===T[at]&&l.length===T.length)return;
+    T=l;at=0;clearInterval(fade);
+    if(!on||au.paused){au.removeAttribute("src");au.volume=.5;if(on)play();return}
+    fade=setInterval(function(){
+      if(au.volume>.05)au.volume=Math.max(0,au.volume-.05);
+      else{clearInterval(fade);au.volume=.5;if(on){au.src="/music/"+T[0]+".mp3";play()}else au.removeAttribute("src")}
+    },70);
+  };
   btn.addEventListener("click",function(){
     on=!on;try{localStorage.setItem(KEY,on?"on":"off")}catch(e){}
     if(on)play();else{wait=false;au.pause();draw()}
