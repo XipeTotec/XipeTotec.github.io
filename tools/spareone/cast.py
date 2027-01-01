@@ -212,9 +212,12 @@ def drunk(st):
     f.hair('wild','i_rust');return f
 PEOPLE=dict(nurse=nurse,widow=widow,clerk=clerk,gran=gran,grave=grave,busker=busker,cop=cop,hitman=hitman,monk=monk,drunk=drunk)
 SM={'widow','clerk','grave','cop','hitman'}
-if __name__=='__main__':
-    a=sys.argv[1:];dr='-d' in a;a=[v for v in a if v!='-d'];O='../../img/ink/'
+FACE={}   # where to crop the portrait of anybody whose face is not at the top: (y,x)
+def bake(a):
+    a=a[1:];dr='-d' in a;a=[v for v in a if v!='-d'];O='../../img/ink/'
     for n in a or list(PEOPLE):
         F=PEOPLE[n]
         if dr:Image.fromarray(show(n,0)).save(f'/tmp/c_{n}.png');print(n,flush=True);continue
-        fr=[show(n,st) for st in(1,-1,0)];o=Image.new('RGBA',(1200,787));[o.paste(Image.fromarray(q).resize((400,787),Image.LANCZOS),(i*400,0)) for i,q in enumerate(fr)];o.save(O+n+'.webp',quality=84,method=6,alpha_quality=90);q=fr[-1];y0=max(1,int(np.nonzero(q[...,3].max(1)>40)[0][0]/K)-5);Image.fromarray(q[y0*K:(y0+84)*K,17*K:103*K]).resize((860,840),Image.LANCZOS).save(O+n+'-face.webp',quality=86,method=6,alpha_quality=90);print(n,flush=True)
+        fr=[show(n,st) for st in(1,-1,0)];o=Image.new('RGBA',(1200,787));[o.paste(Image.fromarray(q).resize((400,787),Image.LANCZOS),(i*400,0)) for i,q in enumerate(fr)];o.save(O+n+'.webp',quality=84,method=6,alpha_quality=90);q=fr[-1];y0=max(1,int(np.nonzero(q[...,3].max(1)>40)[0][0]/K)-5);y0,x0=FACE.get(n,(y0,17));Image.fromarray(q[y0*K:(y0+84)*K,x0*K:(x0+86)*K]).resize((860,840),Image.LANCZOS).save(O+n+'-face.webp',quality=86,method=6,alpha_quality=90);print(n,flush=True)
+
+if __name__=='__main__':bake(sys.argv)

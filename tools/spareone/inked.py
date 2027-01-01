@@ -62,8 +62,8 @@ def curve(P,closed=True,n=10):
     return np.concatenate(o+([] if closed else [P[-1:]]))
 # ---------- the paintbox: dirty teal, olive, rust, grey, bone
 hx=lambda t:[tuple(int(v[i:i+2],16) for i in(0,2,4)) for v in t.split()]
-for n,c in dict(teal='1a2628 2c4144 41595b 5a7472 7c928c',olive='23251a 3c3f2a 575a3c 757750 979770',rust='2a1812 47291e 68402e 8a5a42 a98066',ash='26282a 414445 5f6262 7e807d a3a398',bone='3a352c 6a6250 988e74 bdb294 dcd3b6',flesh='33271f 5c4838 87705a ad957a cbb799',pit='060607 09090a 0c0c0e 0f0f11 131316',tar='121214 1b1c1f 292b2f 3a3d42 50545a',mine='22261d 414836 646d54 8a9374 b0b796',blood='1e0d0b 3a1712 5a251c 78392c 96604e',brass='2c2010 54401e 80642e a98a46 c9ae70').items():RAMP['i_'+n]=hx(c)
-[q.FLESH.update({'i_flesh','i_mine'}) for q in(s,p)];s.HARD.update({'i_bone'});s.METAL=s.METAL
+for n,c in dict(teal='1a2628 2c4144 41595b 5a7472 7c928c',olive='23251a 3c3f2a 575a3c 757750 979770',rust='2a1812 47291e 68402e 8a5a42 a98066',ash='26282a 414445 5f6262 7e807d a3a398',bone='3a352c 6a6250 988e74 bdb294 dcd3b6',flesh='33271f 5c4838 87705a ad957a cbb799',pit='060607 09090a 0c0c0e 0f0f11 131316',queer='24401a 4c7a28 86bc42 b8e06a e4fbb0',floss='43282a 74464a a47270 caa096 e6ccbe',fur='221a14 40332a 635142 87725e ab9880',tar='121214 1b1c1f 292b2f 3a3d42 50545a',mine='22261d 414836 646d54 8a9374 b0b796',blood='1e0d0b 3a1712 5a251c 78392c 96604e',brass='2c2010 54401e 80642e a98a46 c9ae70').items():RAMP['i_'+n]=hx(c)
+[q.FLESH.update({'i_flesh','i_mine','i_queer','i_floss'}) for q in(s,p)];s.HARD.update({'i_bone'});s.METAL=s.METAL
 class Fig(p.Fig):
     # drawn large and loose, then set down to a man's true measure: g is which map is in use, and how it scales
     def __init__(f):super().__init__();f.acc=[];f.pen=[];f.black=[];f.g=BODY
