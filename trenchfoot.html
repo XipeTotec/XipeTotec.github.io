@@ -243,6 +243,19 @@ h1{font:400 30px/1 Bangers,"Special Elite",monospace;letter-spacing:3px;-webkit-
 .sheet .btn.pm canvas.por{position:absolute;left:8px;top:8px;width:58px;height:58px;border-radius:3px}
 .sq{position:relative}
 .stl{display:flex;gap:4px;width:100%;margin-bottom:3px}.stl .st{flex:1;font:600 11px "Barlow Condensed",sans-serif;letter-spacing:1px;padding:3px 0;border:1px solid #3a3020;background:rgba(255,200,120,.05);color:#d8c4a0;border-radius:5px}.stl .st b{color:#ffd27a}#kit .gr{border-color:#4a6a3a;color:#b8e0a0}
+.strip{display:flex;align-items:stretch;gap:5px;height:42px}
+.strip .inc{flex:none;width:64px;border:1px solid #2a2e35;border-radius:7px;background:#0d0f12;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 9px "Barlow Condensed",sans-serif;letter-spacing:1px;color:#8d887c;line-height:1}
+.strip .inc b{font:700 18px "Barlow Condensed",sans-serif;color:#e9e2cc;margin:1px 0}.strip .inc.bad{border-color:#7a2a22;background:#1a0c0a}.strip .inc.bad b{color:#ff6a50}.strip .inc.ok b{color:#9ec8ff}
+.strip .chips{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}.strip .chips::-webkit-scrollbar{display:none}
+.strip .ch{flex:none;position:relative;min-width:62px;max-width:96px;border:1px solid #262a31;border-radius:7px;background:#0d0f12;color:#c9c4b6;padding:3px 6px 5px;text-align:left;font:500 10.5px/1.15 "Barlow Condensed",sans-serif;overflow:hidden;cursor:pointer}
+.strip .ch span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip .ch em{font-style:normal;color:#6f6a60}
+.strip .ch b{display:block;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.5px;white-space:nowrap}
+.strip .ch i{position:absolute;left:0;bottom:0;height:2px;background:#e0902c}
+.strip .ch.on{border-color:#ffe7a0;box-shadow:inset 0 0 0 1px #ffe7a0}.strip .ch.exp{border-color:#7a2a22}.strip .ch.unk{color:#555a60;display:flex;align-items:center}
+.strip .nn{display:none}
+.tags{min-height:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tags:empty{display:none}.tags span{white-space:nowrap}
+.squad{grid-template-columns:repeat(3,minmax(0,1fr))}
+.log{height:54px}
 .sq canvas.sqp{float:left;width:30px;height:30px;margin:0 6px 0 0;border-radius:2px}
 .sheet .btn.pm{display:block;text-align:left;position:relative}
 .sheet .btn.pm i{font-style:normal;font-size:11px;color:#7a5a30;text-transform:uppercase;letter-spacing:1px}
@@ -267,7 +280,7 @@ h1{font:400 30px/1 Bangers,"Special Elite",monospace;letter-spacing:3px;-webkit-
     </div>
     <div class="ov2"><span><b id="dist">0 m</b> · <span id="best">Best 0 m</span></span><span id="phase">Day</span><span id="weather">Clear</span><span id="water">Dry</span><span id="route"></span><span id="sc2"></span></div>
   </div>
-  <div class="panel ahead" aria-live="polite"><div class="ttl"><span>AHEAD · WHAT THEY'LL DO NEXT</span><span id="nextNode"></span></div><div id="ahead"></div></div>
+  <div class="strip" aria-live="polite"><div class="inc" id="inc"></div><div class="chips" id="ahead"></div><span id="nextNode" class="nn"></span></div>
   <div class="tags" id="tags"></div>
   <div class="handwrap"><div class="pips" title="Charge"><span class="sr">Charge</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6Z" fill="#5fe3d0" stroke="#e6fffb" stroke-width=".8"/></svg><b id="charge">3</b><div class="bar" id="chBar"></div></div><div class="hand" id="hand"></div></div>
   <div class="handhint" id="hint"></div>
@@ -649,7 +662,7 @@ function newGame(seed,kit){
   const roster=ROSTER().filter(x=>party.includes(x.id));
   const pack=['shot','shot','cover','boots','powder','mask'].map(k=>({k,o:'me'}));roster.forEach(m=>m.cards.forEach(k=>pack.push({k,o:m.id})));
   const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:7,max:7})).concat(['Dunn','Okafor','Reyes'].map((n,i)=>({id:'pvt'+i,n:'Private '+n,r:'rifleman',hp:6,max:6})));
-  S={dist:0,moves:0,turn:0,hp:45,maxHp:45,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
+  S={dist:0,moves:0,turn:0,hp:38,maxHp:38,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
      threats:[],block:0,dry:0,flare:0,gasLeft:0,water:0,seg:-1,held:false,jam:0,supp:0,filterHit:false,
      implants:[],job:null,offer:null,node:null,boss:false,nextNode:NODE,nextBoss:BOSS,log:['You climb down into the trench. It never ends.'],over:false,tid:0};
   migrate(S);roster.forEach(m=>{const k=STATOF[m.id];if(k)S.st[k]++;});S.zo=[0].concat(shuffle(ZONES.map((_,i)=>i).slice(1)));
@@ -706,6 +719,7 @@ function PB(b){const a=b.arch||'man',tr=b.tr||[];if(tr.includes('charge'))return
 function genPlan(t){const b=TH[t.k],mv=curMove(t),st=stopAt(b),np=Math.max(st,t.pos-b.spd-(mv==='lunge'&&t.pos-b.spd<=b.rng+3?3:0));const n=np>t.rng?Math.ceil((t.pos-Math.max(st,t.rng))/Math.max(1,b.spd)):0;return{mv,n,dm:t.dmg+(t.rally||0)};}
 function curMove(t){const pb=PB(TH[t.k]);return pb[(t.pc||0)%pb.length];}
 function stopAt(b){return Math.max(b.hold||0,b.rng>=3?b.rng-1:0);}
+function incoming(){let tot=0;for(const t of S.threats){if(!t.max||t.hp<=0||t.stun>0||t.pin||t.pos>vis())continue;const b=TH[t.k];if(b.gen){const g=genPlan(t);if(g.n)continue;const m={atk:g.dm,lunge:g.dm,heavy:g.dm*2,fire:g.dm+2}[g.mv];if(m)tot+=Math.max(0,m-(b.mon&&rel('garlic')?1:0));}else{const si=shortIntent(t);if(si&&!/CLOSING|RUNNING|CREEPING|CRAWLING|ADVANCING|AIMING|CHARGING|RELOAD/.test(si[0])){const mm=/(\d+)/.exec(si[0]);if(mm)tot+=+mm[1];}}}return tot;}
 function focusAt(x){let best=null,bd=26;for(const t of S.threats){if(!t.max||t.hp<=0||t.pos>vis())continue;const tx=SX+18+t.pos*PX,dd=Math.abs(tx-x);if(dd<bd){bd=dd;best=t;}}S.focus=best&&S.focus!==best.id?best.id:null;return best;}
 function hit(t,d){if(d>0&&R()<stat('hands')*.05){d*=2;log('Critical hit!');}
   if(t.k==='mirage'&&R()<.35){log('The mirage shimmers. Your shot passes through.');EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d:0,dead:false});return;}
@@ -728,7 +742,7 @@ function giveRelic(){const left=Object.keys(RELICS).filter(k=>!rel(k));if(!left.
 function spawn(k,pos){
   const b=TH[k],tr=tier(),m=1+0.25*tr;
   const t={id:++S.tid,k,n:b.n,pos,hp:b.hp?Math.round(b.hp*m):0,max:b.hp?Math.round(b.hp*m):0,dmg:b.dmg?b.dmg+Math.floor(tr/2):0,rng:b.rng||0,spd:b.spd||0,scrip:Math.round((b.scrip||0)*m),stun:0,rust:0,mark:0,pin:0,ph:0};
-  if(b.zf!=null){const dz=Math.floor(S.dist/ZL);if(dz>1){t.hp=t.max=Math.round(t.max*(1+.05*(dz-1)));t.scrip=Math.round(t.scrip*(1+.05*(dz-1)));}}
+  if(b.zf!=null){const dz=Math.floor(S.dist/ZL);if(dz>1){t.hp=t.max=Math.round(t.max*(1+.12*(dz-1)));t.dmg+=Math.floor((dz-1)/2);t.scrip=Math.round(t.scrip*(1+.07*(dz-1)));}}
   if(b.gen&&S.dist>300&&R()<0.08){t.elite=1;t.n='Elite '+t.n;t.hp=t.max=Math.round(t.max*1.6);t.dmg+=1;t.scrip*=2;}
   S.threats.push(t);return t;
 }
@@ -855,7 +869,7 @@ function spawnRandom(){
 function intent(t){
   if(t.stun>0)return 'Shocked: does nothing';
   if(t.pin)return 'Pinned: does nothing';
-  if(t.k==='drone'){const np=Math.max(1,t.pos-2);return np<=t.rng?'Strikes you for '+t.dmg:'Closes to '+np+' m';}
+  if(t.k==='drone'){const np=Math.max(1,t.pos-2);return np<=t.rng?(t.ph%2?'Strafes you for '+t.dmg:'Lines up a run. Exposed: takes 1.5x damage'):'Closes to '+np+' m';}
   if(t.k==='raider'){const np=Math.max(0,t.pos-1);return np<=t.rng?'Slashes a soldier for '+t.dmg+' and bleeds you':'Advances to '+np+' m';}
   if(t.k==='boss'&&t.v2){if(t.pos-1>t.rng)return 'Grinds closer';return ['Shells: '+t.dmg+' to you, 2 to a mate','Vents gas for 2 turns','Reloads and strips your block'][t.ph%3];}
   if(t.k==='boss'){if(t.pos-1>t.rng)return 'Lumbers closer';return [(t.charged?'Cannon: '+t.dmg*2:'Cannon: '+t.dmg)+' to you','Stomp: 2 Wet Feet and 2 to you','Charging: next cannon deals double'][t.ph%3];}
@@ -892,6 +906,7 @@ function endTurn(){
     if(t.stun>0){t.stun--;continue;}
     if(t.pin){t.pin=0;continue;}
     if(b.squad&&alive().length){const s=pick(alive());const bl=Math.min(S.block,t.dmg);S.block-=bl;const d=t.dmg-bl;s.hp-=d;if(d)EMIT('hurt',{d,mate:1});if(d){log(t.n+' hits '+s.n+' for '+d+'. You are bleeding.');S.bleed=Math.max(S.bleed,2);}if(s.hp<=0)loseSoldier(s);}
+    else if(t.k==='drone'){t.ph++;if(t.ph%2){t.exp=1;log('A drone lines up a strafing run.');}else{t.exp=0;const d=hurtFeet(t.dmg);if(d)log('Clockwork drone strafes you. HP −'+d+'.');}}
     else if(b.gen){const TR=b.tr||[],mv=curMove(t);t.pc=(t.pc||0)+1;t.guard=0;
       if(mv==='wind'||mv==='aim'){t.exp=1;log(t.n+(mv==='aim'?' takes aim.':' winds up.'));continue;}
       if(mv==='guard'){t.guard=Math.max(2,Math.round(t.max*.25));if(TR.includes('shield')){S.threats.forEach(o=>{if(o!==t&&o.max&&o.hp>0)o.rally=1;});log(t.n+' braces and rallies the others. Guard '+t.guard+', their next hit +1.');}else log(t.n+' braces. Guard '+t.guard+'.');continue;}
@@ -1063,7 +1078,7 @@ if(typeof document!=='undefined')setTimeout(()=>{const cv2=document.getElementBy
 let LBL=[];function bubble(c,x,y,txt,col){c.font='400 13px Bangers,"Barlow Condensed",sans-serif';{const bw=c.measureText(txt).width+6;let n=0;while(n++<6&&LBL.some(r=>Math.abs(r[0]-x)<(r[2]+bw)/2&&Math.abs(r[1]-y)<14))y-=15;LBL.push([x,y,bw]);}c.textAlign='center';c.lineWidth=3;c.strokeStyle=INK;c.strokeText(txt,x,y-2);c.fillStyle=col;c.fillText(txt,x,y-2);c.textAlign='left';return;c.font='bold 11px "Barlow Condensed",sans-serif';const w=c.measureText(txt).width+10;c.fillStyle='rgba(8,9,11,.85)';rr(c,x-w/2,y-14,w,16,3);c.fill();c.strokeStyle=col;c.lineWidth=1;c.stroke();c.fillStyle=col;c.textAlign='center';c.fillText(txt,x,y-2);c.textAlign='left';}
 function shortIntent(t){
   if(t.stun>0)return['ZAP','#5fe3d0'];if(t.pin)return['PINNED','#9aa6b2'];
-  if(t.k==='drone'){return Math.max(1,t.pos-2)<=t.rng?['HIT '+t.dmg,'#e6a548']:['CLOSING','#e6a548'];}
+  if(t.k==='drone'){return Math.max(1,t.pos-2)<=t.rng?(t.ph%2?['STRAFE '+t.dmg,'#ff4a3a']:['LINING UP','#ffd27a']):['CLOSING','#e6a548'];}
   if(t.k==='raider')return Math.max(0,t.pos-1)<=t.rng?['SLASH '+t.dmg,'#ffb020']:['ADVANCING','#ffb020'];
   if(t.k==='hound')return Math.max(0,t.pos-3)<=t.rng?['BITE '+t.dmg,'#ff6b5a']:['RUNNING','#ff6b5a'];
   if(t.k==='mine')return t.pos-1<=0?['BOOM 4','#ff5a3a']:['CREEPING','#ff5a3a'];
@@ -1344,6 +1359,7 @@ function scene(tm){
   soldierInk(lc||c,SX,BASE,bob,nt);
   if(lc)silDraw(c,nt);
   LBL=[];for(const[t,x]of ui)threat(c,t,x,tm,'ui');
+  {const blk=S.block;if(blk>0){const bx=SX-34,by=BASE-64;c.save();c.fillStyle='rgba(158,200,255,.18)';c.strokeStyle='#9ec8ff';c.lineWidth=1.4;c.beginPath();c.moveTo(bx-9,by-10);c.lineTo(bx+9,by-10);c.lineTo(bx+9,by+2);c.lineTo(bx,by+10);c.lineTo(bx-9,by+2);c.closePath();c.fill();c.stroke();c.fillStyle='#e6f0ff';c.font='700 10px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillText(blk,bx,by+1);c.textAlign='left';c.restore();}}
   drawFx(c,tm);
   zoneWx(c,tm,nt);foreground(c,d,nt);
   if((nt||v<30)&&S.flare<=0){const fx=SX+18+v*PX;c.fillStyle=lin(c,fx-60,0,fx+60,0,['rgba(0,0,0,0)','rgba(0,0,0,.82)']);c.fillRect(fx-60,0,W,H);if(nt){c.fillStyle='rgba(0,0,10,.25)';c.fillRect(0,0,W,H);}
@@ -1475,14 +1491,10 @@ function render(){
   $('phase').textContent=(night()?'Night':'Day')+(S.flare>0?' · flare':'');$('weather').textContent=WEATHER[S.weather];
   $('water').textContent=['Dry boards','Sump water','Ankle deep','Knee deep'][S.water];$('route').textContent=zone().n+(S.route?' · ':'')+(S.route?ROUTES[S.route.k].n+' · '+S.route.left+' steps':'');
   $('nextNode').textContent=S.boss?'COMMAND CHECK':'Node in '+(S.nextNode-S.dist)+' m';
-  const v=vis(),ah=$('ahead');ah.innerHTML='';
-  const list=S.threats.slice().sort((a,b)=>a.pos-b.pos);
-  if(!list.length)ah.innerHTML='<div><span class="unk">Nothing you can see</span></div>';
-  for(const t of list){const d=document.createElement('div');
-    if(t.pos>v){d.innerHTML='<span class="unk">Movement in the dark</span><span class="unk">'+t.pos+' m</span>';}
-    else{let info=t.pos<=0?'here':t.pos+' m';if(t.max)info+=' · '+t.hp+'/'+t.max;const st=[t.mark?'marked':'',t.rust?'rusted':'',t.stun?'shocked':'',t.pin?'pinned':''].filter(Boolean).join(', ');
-      d.innerHTML='<span class="'+(TH[t.k].cls||'')+'">'+t.n+(st?' <small>('+st+')</small>':'')+'</span><span>'+info+'</span><span class="it">'+intent(t)+'</span>';}
-    ah.appendChild(d);}
+  const v=vis(),ah=$('ahead'),list=S.threats.slice().sort((a,b)=>a.pos-b.pos);
+  {const inc=incoming(),bl=S.block;$('inc').className='inc'+(inc>bl?' bad':inc?' ok':'');$('inc').innerHTML='<small>INCOMING</small><b>'+inc+'</b><small>BLOCK '+bl+'</small>';}
+  ah.innerHTML=list.length?list.map(t=>{if(t.pos>v)return '<span class="ch unk">? '+t.pos+'m</span>';const si=shortIntent(t),nm=t.n.replace(/^Elite /,'★ '),hp=t.max?'<i style="width:'+Math.round(100*Math.max(0,t.hp)/t.max)+'%"></i>':'';return '<button type="button" class="ch'+(S.focus===t.id?' on':'')+(t.exp?' exp':'')+'" data-f="'+t.id+'" title="'+t.n+': '+intent(t).replace(/"/g,'')+'"><span>'+nm+' <em>'+Math.max(0,t.pos)+'m</em></span><b style="color:'+(si?si[1]:'#8d887c')+'">'+(si?si[0]:'—')+'</b>'+hp+'</button>';}).join(''):'<span class="ch unk">Clear ahead</span>';
+  ah.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=+b.dataset.f;S.focus=S.focus===id?null:id;render();});
   const tg=[];if(S.job)tg.push('<span class="cy">Signal job: '+S.job.done+'/'+JOBS[S.job.k].need+' · '+S.job.left+' turns</span>');
   if(S.atkN)tg.push('<span class="am">Momentum: next attack +'+Math.min(3,S.atkN)+'</span>');if(S.chill)tg.push('<span class="cy">Chilled: 1 less charge next turn</span>');if(S.bleed)tg.push('<span class="pk">Bleeding '+S.bleed+'</span>');if(S.primed)tg.push('<span class="cy">Primed: next tech card free</span>');
   if(S.dry)tg.push('<span class="am">Dry steps '+S.dry+'</span>');if(S.block)tg.push('<span>Block '+S.block+'</span>');if(S.gasLeft)tg.push('<span class="pk">In gas</span>');
