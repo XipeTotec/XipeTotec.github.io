@@ -238,6 +238,15 @@ h1{font:400 30px/1 Bangers,"Special Elite",monospace;letter-spacing:3px;-webkit-
 .g .bar{height:3px}
 .sheet .lore{font-style:italic;font-size:13px;color:#5a4428;border-left:3px solid rgba(90,60,20,.4);padding-left:8px}
 .sheet .fl{display:block;font-size:11.5px;color:#6b5636;margin-top:2px}
+.party{display:grid;gap:7px}
+.sheet .btn.pm{display:block;text-align:left;position:relative}
+.sheet .btn.pm i{font-style:normal;font-size:11px;color:#7a5a30;text-transform:uppercase;letter-spacing:1px}
+.sheet .btn.pm small{display:block;margin:3px 0;font-style:italic}
+.sheet .btn.pm .pc{display:block;font:600 12px "Barlow Condensed",sans-serif;color:#3a2a14}
+.sheet .btn.pm .pt{display:block;font:500 12px "Barlow Condensed",sans-serif;color:#6b4a22}
+.sheet .btn.pm.on{background:linear-gradient(#fff4d8,#f0d9a0);border-left-color:#a8641c;box-shadow:0 0 0 2px #a8641c,3px 3px 0 #0a0705}
+.sheet .btn.pm.on::after{content:"✓";position:absolute;right:10px;top:8px;font:400 22px Bangers,sans-serif;color:#a8641c}
+.sq[data-bio]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -362,14 +371,18 @@ const TH={
  boss:{n:'Armoured walker',hp:40,dmg:5,rng:10,spd:1,block:1,scrip:60,cls:'boss'}
 };
 const SQUAD=[
- {id:'brick',n:'Brick',r:'gunner',cards:['supp','shot'],tr:'Broad back: Suppressing fire hits +1.'},
- {id:'ansel',n:'Sister Ansel',r:'medic',cards:['dress','powder'],tr:'Steady hands: dressings heal +1.'},
- {id:'splice',n:'Splice',r:'sapper',cards:['cut','nade'],tr:'Tinkerer: grenades reach 9 m behind.'},
- {id:'static',n:'Static',r:'signaller',cards:['jam','flare'],tr:'Good ears: see 4 m further at night.'},
- {id:'hask',n:'Corporal Hask',r:'corporal',cards:['cover','bayo'],tr:'Old hand: Cover blocks +2.'},
- {id:'moth',n:'Moth',r:'scout',cards:['boots','shot'],tr:'Light step: Trench boots also draw a card.'}
+ {id:'brick',n:'Brick',r:'gunner',m:0,cards:['supp','mg','cover'],tr:'Broad back: Suppressing fire hits +1.',bio:'Born in a bunker town under Gallipoli. Has never seen a horizon without wire on it, and hums hymns while he reloads.',lines:{zone:'Same sand, new ghosts.',boss:'Big one. Keep its eyes on me.',loss:'I\'ll carry their tags.'}},
+ {id:'ansel',n:'Sister Ansel',r:'medic',m:0,cards:['dress','powder','medic'],tr:'Steady hands: dressings heal +1.',bio:'An orphan of the Chapel of Saint Wire. She stitched her first wound at nine and keeps a tally of every life on her sleeve.',lines:{zone:'Mind your feet. Dry socks are a prayer.',boss:'Stay behind the sandbags, all of you.',loss:'Another stitch I could not make.'}},
+ {id:'splice',n:'Splice',r:'sapper',m:0,cards:['cut','nade','trap'],tr:'Tinkerer: grenades reach 9 m behind.',bio:'Half her left arm is brass and clockwork she built herself. She talks to the wire like it can hear her.',lines:{zone:'Smell that? Fresh powder. Someone dug here.',boss:'I can crack that shell. Give me a minute.',loss:'Wire takes its due.'}},
+ {id:'hask',n:'Corporal Hask',r:'corporal',m:0,cards:['cover','bayo','helmet'],tr:'Old hand: Cover blocks +2.',bio:'Thirty years on the line and two brass lungs. He remembers a peace nobody else believes in.',lines:{zone:'Eyes up. Walk like you mean to come back.',boss:'Steady. Let it come to us.',loss:'Close ranks. Keep walking.'}},
+ {id:'moth',n:'Moth',r:'scout',m:0,cards:['boots','scope','duck'],tr:'Light step: Trench boots also draw a card.',bio:'A runner who crosses No man\'s land at night for fun. Nobody knows her real name, and she likes it that way.',lines:{zone:'Something moved out there. Probably.',boss:'I\'ll mark its weak spot.',loss:'I was meant to be the one who never comes back.'}},
+ {id:'static',n:'Static',r:'signaller',m:0,cards:['jam','flare','hack'],tr:'Good ears: see 4 m further at night.',bio:'Listens to the old wireless bands for orders from a High Command that may not exist any more.',lines:{zone:'Signal\'s different here. Older.',boss:'Jamming its valves now.',loss:'Line\'s gone quiet.'}},
+ {id:'idris',n:'Father Idris',r:'chaplain',m:4,cards:['letter','tea','rum'],tr:'Sermon: morale never falls below 3.',bio:'A desert chaplain who blesses bullets and rations alike. He buries the dead of every side the same way.',lines:{zone:'Every trench is holy ground to someone.',boss:'Saint of the Wire, keep us.',loss:'Go gently. We will carry you in our prayers.'}},
+ {id:'nadia',n:'Nadia Haddad',r:'smuggler',m:8,cards:['ration','bottle','coffee'],tr:'Trader: kills pay 25% more scrip.',bio:'Runs rum and clean water between bunker towns. She knows every toll gate and who to bribe at each one.',lines:{zone:'New market, new prices.',boss:'That thing\'s worth a fortune in scrap.',loss:'Bad for business. Worse for the heart.'}}
 ];
-const GAUNT={id:'gaunt',n:'Gaunt',r:'sniper',cards:['shot','rust'],tr:'Marksman: Rifle shots reach 24 m.'};
+const GAUNT={id:'gaunt',n:'Gaunt',r:'sniper',m:6,cards:['shot','rust','recon'],tr:'Marksman: Rifle shots reach 24 m.',bio:'Came back from No man\'s land after three years alone. He does not say what he ate.',lines:{zone:'Long sightlines. Good.',boss:'One shot. Make it count.',loss:'...'}};
+const ROSTER=()=>SQUAD.concat([GAUNT]);
+function bark(kind){if(!S||!S.squad)return;const ms=S.squad.filter(s=>s.hp>0&&s.id.indexOf('pvt')!==0);if(!ms.length)return;const s=ms[Math.floor(R()*ms.length)],d=ROSTER().find(x=>x.id===s.id);if(d&&d.lines&&d.lines[kind])log('"'+d.lines[kind]+'" says '+d.n+'.');}
 const KITS={
  rifles:{n:'Rifle section',m:0,sq:['brick','hask'],add:['supp','bayo','sandbag'],t:'Brick and Corporal Hask. Adds Suppressing fire, Bayonet and Sandbag wall.'},
  medics:{n:'Field ambulance',m:0,sq:['ansel','moth'],add:['dress','powder','tea'],t:'Sister Ansel and Moth. Adds Field dressing, Foot powder and Trench tea.'},
@@ -426,10 +439,10 @@ let S=null,meta={best:0,runs:0,medals:0},EMIT=()=>{};
 
 function newGame(seed,kit){
   if(seed!=null)R=rng(seed);
-  kit=KITS[kit]&&meta.medals>=KITS[kit].m?kit:'rifles';const T0=KITS[kit];
-  const pack=['shot','shot','shot','cover','cover','cover','boots','powder','mask','dress'].map(k=>({k,o:'me'})).concat(T0.add.map((k,i)=>({k,o:T0.sq[i%T0.sq.length]})));
-  const roster=SQUAD.concat([GAUNT]).filter(x=>T0.sq.includes(x.id));
-  const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:7,max:7})).concat(['Dunn','Okafor','Reyes','Kowal'].map((n,i)=>({id:'pvt'+i,n:'Private '+n,r:'rifleman',hp:6,max:6})));
+  let party=Array.isArray(kit)?kit.filter(id=>{const d=ROSTER().find(x=>x.id===id);return d&&meta.medals>=d.m;}).slice(0,3):[];if(party.length<2)party=['brick','ansel','hask'];
+  const roster=ROSTER().filter(x=>party.includes(x.id));
+  const pack=['shot','shot','cover','boots','powder','mask'].map(k=>({k,o:'me'}));roster.forEach(m=>m.cards.forEach(k=>pack.push({k,o:m.id})));
+  const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:7,max:7})).concat(['Dunn','Okafor','Reyes'].map((n,i)=>({id:'pvt'+i,n:'Private '+n,r:'rifleman',hp:6,max:6})));
   S={dist:0,moves:0,turn:0,hp:40,maxHp:40,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
      threats:[],block:0,dry:0,flare:0,gasLeft:0,water:0,seg:-1,held:false,jam:0,supp:0,filterHit:false,
      implants:[],job:null,offer:null,node:null,boss:false,nextNode:NODE,nextBoss:BOSS,log:['You climb down into the trench. It never ends.'],over:false,tid:0};
@@ -464,7 +477,7 @@ function segWater(){
   const sg=Math.floor(S.dist/50);if(sg!==S.seg){S.seg=sg;S.water=R()<0.45?0:(R()<0.7?1:2);if(S.weather==='rain')S.water=Math.max(1,S.water);}
   if(S.route&&S.route.k==='tunnel')S.water=0;
 }
-function morale(n){S.morale=Math.max(rel('mascot')?4:0,Math.min(10,S.morale+n));}
+function morale(n){S.morale=Math.max(rel('mascot')?4:(mate('idris')?3:0),Math.min(10,S.morale+n));}
 function draw(n){for(let i=0;i<n&&S.hand.length<S.maxHand;i++){if(!S.pack.length){if(!S.spent.length)return;S.pack=shuffle(S.spent);S.spent=[];}S.hand.push(S.pack.pop());}}
 function startTurn(first){
   S.turn++;
@@ -477,7 +490,7 @@ function hurtFeet(d){const b=Math.min(S.block,d);S.block-=b;d-=b;S.hp-=d;if(d>0)
 function alive(){return S.squad.filter(s=>s.hp>0);}
 function loseSoldier(s){
   s.hp=0;const f=c=>c.o!==s.id;S.pack=S.pack.filter(f);S.hand=S.hand.filter(f);S.spent=S.spent.filter(f);
-  morale(rel('tags')?-1:-3);log(s.n+' is gone. Their cards go with them.');
+  morale(rel('tags')?-1:-3);log(s.n+' is gone. Their cards go with them.');bark('loss');
 }
 function targets(range){return S.threats.filter(t=>t.hp>0&&t.pos<=range&&t.pos<=vis()).sort((a,b)=>a.pos-b.pos);}
 function hit(t,d){
@@ -485,7 +498,7 @@ function hit(t,d){
   t.hp-=d;EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d,dead:t.hp<=0});
   if(t.hp<=0&&t.k==='ghoul'&&!t.rose&&R()<0.5){t.rose=1;t.hp=4;log('The ghoul gets back up.');return;}
   if(t.hp<=0){
-    S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
+    S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;if(mate('nadia'))p=Math.round(p*1.25);S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
     if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
     if(t.k==='boss')S.spoils={cards:rewardPick(3,true),boss:1};else if(t.k!=='wire'&&t.k!=='rats'&&++S.kills%(S.route&&S.route.k==='redoubt'?2:3)===0&&!S.spoils)S.spoils={cards:rewardPick(3,false)};
     if(t.k==='boss'){S.boss=false;S.bosses++;morale(2);log('The walker falls. Command check passed.');giveRelic();}
@@ -565,9 +578,10 @@ function blocker(){return S.threats.find(t=>TH[t.k].block&&t.pos<=STEP);}
 function stepCost(){let c=0;if(S.feet<=3&&!has('knees'))c++;if(S.job&&S.job.k==='carry')c++;return c;}
 function reshuffle(){if(busy()||S.charge<1||(!S.pack.length&&!S.spent.length&&!S.hand.length))return false;S.charge--;S.hand=S.hand.filter(c=>{if(c.k==='wet')return true;S.spent.push(c);return false;});draw(5);log('You shuffle your hand away and draw fresh.');save();return true;}
 function drawExtra(){if(busy()||S.charge<1||S.hand.length>=S.maxHand||(!S.pack.length&&!S.spent.length))return false;S.charge--;draw(1);log('You dig through your kit for another card.');save();return true;}
-function canStep(){return !busy()&&!blocker()&&S.charge>=stepCost();}
+function canStep(){const bl=blocker();return !busy()&&(!bl||bl.k==='wire')&&S.charge>=stepCost();}
 function step(){
   if(!canStep())return false;
+  {const bl=blocker();if(bl&&bl.k==='wire'){S.hp-=2;rm(bl);EMIT('hurt',{d:2});log('You climb through the wire. HP −2.');}}
   S.charge-=stepCost();S.dist+=STEP;S.moves++;S.held=false;
   S.threats.forEach(t=>{t.pos-=STEP;});
   if(S.hand.some(c=>c.k==='wet')){const l=S.weather==='frost'?2:1;S.feet-=l;log(S.weather==='frost'?'Frostbite in wet socks. Feet −2.':'Wet feet rot. Feet −1.');}
@@ -577,15 +591,15 @@ function step(){
   if(S.route){S.route.left--;if(S.route.left<=0){log('You come out of the '+ROUTES[S.route.k].n.toLowerCase()+'.');S.route=null;}}
   if(S.job){S.job.left--;if(S.job.k==='carry')S.job.done++;}
   segWater();
-  if(S.dist>=S.nextBoss){S.nextBoss+=BOSS;S.boss=true;const bt=spawn('boss',16),zn=zone();if((S.bosses||0)%2===1)bt.v2=1;if(zn.boss)bt.n=zn.boss;else if(bt.v2)bt.n='Siege crawler';bt.zc=ZONES.indexOf(zn);log(bt.n+' blocks the trench. Command check.');}
+  if(S.dist>=S.nextBoss){S.nextBoss+=BOSS;S.boss=true;const bt=spawn('boss',16),zn=zone();if((S.bosses||0)%2===1)bt.v2=1;if(zn.boss)bt.n=zn.boss;else if(bt.v2)bt.n='Siege crawler';bt.zc=ZONES.indexOf(zn);log(bt.n+' blocks the trench. Command check.');bark('boss');}
   else if(!S.boss&&R()<0.55)spawnRandom();
   endTurn();
   if(!S.over){
-    if(Math.floor(S.dist/600)!==Math.floor((S.dist-STEP)/600)){S.hp=Math.min(S.maxHp,S.hp+8);morale(1);log('You enter '+zone().n+'. A relief party patches you up: HP +8.');}
+    if(Math.floor(S.dist/600)!==Math.floor((S.dist-STEP)/600)){S.hp=Math.min(S.maxHp,S.hp+8);morale(1);log('You enter '+zone().n+'. A relief party patches you up: HP +8.');bark('zone');}
     if(S.dist>=S.nextNode){S.nextNode+=NODE;if(!S.boss)openNode();}
     else if(S.dist>=S.nextFork){S.nextFork+=FORK;if(!S.boss&&!S.route){const ks=Object.keys(ROUTES);for(let i=ks.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]];}S.fork=ks.slice(0,3);if(rel('compass'))S.scrip+=5;if(rel('flask'))morale(1);}}
     else if(!S.boss&&!S.job&&R()<0.06)S.offer=pick(Object.keys(JOBS));
-    else if(!S.boss&&R()<0.07)S.event=Math.floor(R()*EVENTS.length);
+    else if(!S.boss&&R()<0.05)S.event=Math.floor(R()*EVENTS.length);
   }
   save();return true;
 }
@@ -743,7 +757,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
 function kitsOpen(){return Object.keys(KITS).filter(k=>meta.medals>=KITS[k].m);}
 
 window.Trenchfoot={set onFx(f){EMIT=f;},reshuffle,setW:w=>setW(w),forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
-  get S(){return S;},get meta(){return meta;},CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
+  get S(){return S;},get meta(){return meta;},SQUAD,GAUNT,CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
 
 /* ---------------- view ---------------- */
 const $=id=>document.getElementById(id);
@@ -1153,13 +1167,13 @@ function render(){
   renderHand();
   $('pk').textContent='Pack '+S.pack.length;$('sp').textContent='Spent '+S.spent.length;$('wt').textContent='Wet Feet '+wetCount();$('sc').textContent='Scrip '+S.scrip;
   const bl=blocker(),sc=stepCost();
-  $('stepB').disabled=!canStep();$('stepB').textContent=bl?'BLOCKED':(sc?'STEP −'+sc+' ⚡':'STEP →');
+  $('stepB').disabled=!canStep();$('stepB').textContent=bl?(bl.k==='wire'?'CLIMB WIRE −2 HP':'BLOCKED'):(sc?'STEP −'+sc+' ⚡':'STEP →');
   $('drawB').disabled=!!busy()||S.charge<1||S.hand.length>=S.maxHand;$('shufB').disabled=!!busy()||S.charge<1;
   for(const[id,v]of [['hp',S.hp],['feet',S.feet],['charge',S.charge],['filter',S.filter],['morale',S.morale]]){if(PREV[id]!==undefined&&PREV[id]!==v){const e=$(id);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}PREV[id]=v;}
   $('holdB').disabled=!!busy();$('holdB').textContent=S.water>0?'HOLD':'HOLD · REST';
   $('log').innerHTML=S.log.map(m=>'<div>'+m+'</div>').join('');
-  const roster=SQUAD.concat([GAUNT]);const q=$('squad');q.innerHTML='';
-  S.squad.forEach(s=>{const r=roster.find(x=>x.id===s.id)||{tr:''};const d=document.createElement('div');d.className='sq'+(s.hp<=0?' dead':'');d.innerHTML='<b>'+s.n+'</b> <i>'+(s.hp>0?s.hp+'/'+s.max:'lost')+'</i><span>'+s.r+' · '+r.tr+'</span>';q.appendChild(d);});
+  const roster=ROSTER();const q=$('squad');q.innerHTML='';
+  S.squad.forEach(s=>{const r=roster.find(x=>x.id===s.id)||{tr:''};const d=document.createElement('div');d.className='sq'+(s.hp<=0?' dead':'');d.innerHTML='<b>'+s.n+'</b> <i>'+(s.hp>0?s.hp+'/'+s.max:'lost')+'</i><span>'+s.r+(r.tr?' · '+r.tr:'')+'</span>';if(r.bio){d.dataset.bio=r.bio;d.dataset.n=s.n;}q.appendChild(d);});
   $('alive').textContent=alive().length+' of '+S.squad.length+' walking';
   $('kit').innerHTML=S.implants.map(k=>'<button type="button" class="cy" data-kt="i:'+k+'">'+IMPLANTS[k].n+'</button>').concat(S.relics.map(k=>'<button type="button" class="am" data-kt="r:'+k+'">'+RELICS[k].n+'</button>')).join('')||'<span>No implants or relics yet</span>';
   $('medals').textContent=meta.medals+' medals';
@@ -1169,8 +1183,10 @@ function render(){
 function sheet(){
   const ov=$('ov'),sh=$('sheet');
   const btns=(pairs)=>pairs.map(([id,lab,sub,dis])=>'<button class="btn" id="'+id+'" type="button"'+(dis?' disabled':'')+'>'+lab+(sub?'<br><small>'+sub+'</small>':'')+'</button>').join('');
-  if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR TROUPE</h2><p class="lore">It is the war\'s seventeenth year. The Great War never ended. Its trenches became towns, its armies turned to steam walkers and gas, and the desert front runs on rum, rations and prayers to the Saint of the Wire.</p><p>Your troupe walks with you and adds its cards to a small starting deck. Medals unlock more troupes. You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
-    ks.forEach(k=>{const b=$('k_'+k);if(b)b.onclick=()=>{picking=false;newGame(null,k);shown=0;render();};});return;}
+  if(picking){ov.hidden=false;const ro=ROSTER();if(!window.PARTY)window.PARTY=(meta.party||[]).filter(id=>ro.some(x=>x.id===id&&meta.medals>=x.m)).slice(0,3);const P=window.PARTY;
+    sh.innerHTML='<h2>CHOOSE YOUR PARTY</h2><p class="lore">It is the war\'s seventeenth year. The Great War never ended. Its trenches became towns, its armies turned to steam walkers and gas, and the desert front runs on rum, rations and prayers to the Saint of the Wire.</p><p>Pick 2 or 3 to walk with you. Their cards are your starting deck, and if one falls, their cards go with them.</p><div class="party">'+ro.map(m=>{const lock=meta.medals<m.m,on=P.includes(m.id);return '<button type="button" class="btn pm'+(on?' on':'')+'" id="p_'+m.id+'"'+(lock?' disabled':'')+'><b>'+m.n+'</b> <i>'+m.r+(lock?' · '+m.m+' medals':'')+'</i><small>'+m.bio+'</small><span class="pc">'+m.cards.map(k=>CARDS[k].n).join(' · ')+'</span><span class="pt">'+m.tr+'</span></button>';}).join('')+'</div><button class="btn go" id="march" type="button"'+(P.length<2?' disabled':'')+'>'+(P.length<2?'PICK '+(2-P.length)+' MORE':'MARCH WITH '+P.length)+'</button>';
+    ro.forEach(m=>{const b=$('p_'+m.id);if(b)b.onclick=()=>{const k=P.indexOf(m.id);if(k>=0)P.splice(k,1);else if(P.length<3)P.push(m.id);else{P.shift();P.push(m.id);}render();};});
+    $('march').onclick=()=>{if(P.length<2)return;meta.party=P.slice();picking=false;newGame(null,P.slice());window.PARTY=null;shown=0;render();};return;}
   if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p class="lore">'+['Another name for the chapel wall.','The trench keeps what it takes.','Somewhere a bunker town lights a candle for you.','The Saint of the Wire does not answer twice.'][S.dist%4]+'</p><p>You made it '+S.dist.toLocaleString()+' m and earned '+(S.earned||0)+' medals. Best '+meta.best.toLocaleString()+' m. You have '+meta.medals+' medals.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{startPick();};return;}
   if(S.fork){ov.hidden=false;const fo=forkOpts(),RIC={sap:'M4 30 L14 6 L20 18 L26 4 L34 30',bay:'M4 26h30M8 26v-8h22v8M12 18v-6h14v6',tunnel:'M4 32V18a15 15 0 0 1 30 0v14M12 32V20a7 7 0 0 1 14 0v12',crater:'M3 26q16-16 32 0M8 26q11-8 22 0M19 10v6M13 12l2 4M25 12l-2 4',kennel:'M4 32V16L19 6l15 10v16M13 32v-9h12v9',nomans:'M3 28h32M8 28l3-10M27 28l-4-12M15 14l2-6 2 6M6 12h3M29 10h3',chapel:'M19 4v28M12 12h14M8 32V20l11-8 11 8v12',depot:'M4 14h30v18H4zM4 14l5-8h20l5 8M15 22h8',rail:'M3 30h32M3 22h32M8 18v16M16 18v16M24 18v16M32 18v16M10 12h18v6H10z',redoubt:'M4 32V14h30v18M4 14l4-6h22l4 6M12 22h14M19 22l14-6'};
     sh.innerHTML='<h2>JUNCTION</h2><p>The trench splits three ways. Each path lasts 10 steps.'+(rel('compass')?' The compass paid 5 scrip.':'')+'</p><div class="route">'+fo.map(k=>{const r=ROUTES[k],dis=r.cost&&S.scrip<r.cost;return '<button class="btn" id="r_'+k+'" type="button"'+(dis?' disabled':'')+'><svg viewBox="0 0 38 38" aria-hidden="true"><path d="'+RIC[k]+'" fill="none" stroke="#5a3a18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+r.n+'</span><small>'+r.t+'</small><span class="rk"><i class="good">+ '+r.good+'</i><i class="bad">− '+r.bad+'</i></span></button>';}).join('')+'</div>';fo.forEach(k=>{$('r_'+k).onclick=()=>{chooseRoute(k);render();};});return;}
@@ -1204,13 +1220,15 @@ function sheet(){
   if(help){ov.hidden=false;sh.innerHTML='<h2>HOW TO WALK</h2><p>Every step is a turn. Play cards with your Charge, then Step forward 4 m or Hold. Your hand stays between steps, and you draw 2 new cards each turn (7 at most). Need more? Draw costs 1 Charge for an extra card. Drag a card up onto the trench to play it.</p><p>HP is your health: threats, bleeding and gas take it. Feet wear down from water: if either runs out, the run ends. Water adds Wet Feet cards to your pack. While one is in your hand, each step costs a Foot. Shake one off for 1 charge, or use boots, powder and duckboards.</p><p>The ahead list shows what each threat will do next turn. Wire, raiders and walkers block the way until you clear them. Combos: Flare marks targets for double damage, Suppressing fire pins them, Overclock makes your next tech card free.</p><p>Hold for +1 Charge next turn. On dry boards it rests your feet and dries a sock; in water the water rises.</p><p>Morale above 7 gives +1 Charge; at 3 or less you draw less. Junctions every 100 m, supply nodes every 150 m (pick cards, upgrade them, buy implants), and a walker every 1,000 m. Medals from each run unlock new kits.</p><button class="btn go" id="hx" type="button">GOT IT</button>';$('hx').onclick=()=>{help=false;try{localStorage.setItem(KEY+'-help','1');}catch(e){}render();};return;}
   ov.hidden=true;sh.innerHTML='';
 }
-function startPick(){if(kitsOpen().length>1){picking=true;render();}else{newGame();shown=0;render();}}
+function startPick(){picking=true;window.PARTY=null;render();}
 let help=false;try{help=!localStorage.getItem(KEY+'-help');}catch(e){}
 if(!load())newGame();
 $('stepB').onclick=()=>{const f=S.feet;if(step()){sel=-1;if(!motion)shown=S.dist;if(S.feet<f)flash=1;render();}};
 $('holdB').onclick=()=>{const f=S.feet;if(hold()){sel=-1;if(S.feet<f)flash=1;render();}};
 $('drawB').onclick=()=>{if(drawExtra()){render();}};
 $('shufB').onclick=()=>{if(reshuffle()){render();}};
+function showTip(n,txt){let t=$('tip');if(!t){t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','status');document.body.appendChild(t);}t.innerHTML='<b>'+n+'</b>'+txt;t.classList.add('on');clearTimeout(showTip.tt);showTip.tt=setTimeout(()=>t.classList.remove('on'),4200);}
+$('squad').addEventListener('click',e=>{const d=e.target.closest('[data-bio]');if(d)showTip(d.dataset.n,d.dataset.bio);});
 {let tt;$('kit').addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(!b)return;const[ty,k]=b.dataset.kt.split(':'),d=ty==='i'?IMPLANTS[k]:RELICS[k];if(!d)return;let t=$('tip');if(!t){t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','status');document.body.appendChild(t);}t.innerHTML='<b>'+d.n+'</b>'+d.t;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200);});}
 $('newB').onclick=()=>{if(S.over||confirm('Start a new run? This walk ends.')){if(!S.over&&S.dist>meta.best)meta.best=S.dist;startPick();}};
 $('helpB').onclick=()=>{help=true;render();};
