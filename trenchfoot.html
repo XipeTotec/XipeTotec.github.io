@@ -327,9 +327,17 @@ const CARDS={
  beef:{n:'Bully beef',c:0,ty:'feet',v:4,u:6,t:'HP +#, Feet +1. Used up.',ex:1},
  bottle:{n:'Fire bottle',c:1,ty:'atk',v:7,u:10,t:'# damage to the nearest, and <em>Rust</em> it. Used up.',ex:1},
  coffee:{n:'Field coffee',c:0,ty:'tech',v:2,u:3,t:'Draw #. Used up.',ex:1},
+ leech:{n:'Leech bayonet',c:1,ty:'atk',v:5,u:7,t:'# damage within 3 m, and heal that much.'},
+ chain:{n:'Chain lightning',c:2,ty:'tech',v:4,u:6,t:'# damage to the 3 nearest, and <em>Shock</em> them.'},
+ fort:{n:'Fortify',c:1,ty:'def',v:6,u:9,t:'Block #. Unused block carries into next turn.'},
+ rico:{n:'Ricochet round',c:1,ty:'atk',v:5,u:7,t:'# damage to the nearest. If it dies, the next one takes it too.'},
+ bounty:{n:'Bounty',c:0,ty:'tech',v:15,u:25,t:'<em>Mark</em> the nearest. If it dies this turn, +# scrip.'},
+ surge:{n:'Overcharge',c:0,ty:'tech',v:3,u:4,t:'Charge +#, and a Wet Feet joins your pack. Used up.',ex:1},
+ storm:{n:'Sandstorm',c:2,ty:'def',v:1,u:2,t:'Every enemy in sight loses # turn.'},
+ salvage:{n:'Salvage',c:1,ty:'tech',v:2,u:3,t:'Draw #, +5 scrip.'},
  wet:{n:'Wet feet',c:-1,ty:'wet',t:'While held, each step costs a Foot. Play it for 1 charge to wring it out for good.'}
 };
-const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',rum:'c',beef:'c',coffee:'c',bottle:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
+const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',leech:'r',chain:'r',fort:'u',rico:'u',bounty:'u',surge:'r',storm:'r',salvage:'c',rum:'c',beef:'c',coffee:'c',bottle:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
 const RNAME={c:'Common',u:'Uncommon',r:'Rare'};
 function rewardPick(n,rareBoost){const out=[];let guard=0;while(out.length<n&&guard++<200){const r=R()*100,want=r<(rareBoost?45:8)?'r':r<(rareBoost?85:40)?'u':'c';const pool=Object.keys(RAR).filter(k=>RAR[k]===want&&!out.includes(k));if(pool.length)out.push(pick(pool));}if(n>=3&&!out.some(k=>CARDS[k].ex)){const cp=Object.keys(RAR).filter(k=>CARDS[k].ex&&!out.includes(k));if(cp.length)out[n-1]=pick(cp);}return out;}
 const IMPLANTS={
@@ -371,6 +379,46 @@ const TH={
  wolf:{n:'Sand werewolf',hp:12,dmg:4,rng:1,spd:2,scrip:14,verb:'Mauls you',col:'#ffcf6a',mon:1,gen:1},
  punk:{n:'Wadi raider',hp:8,dmg:3,rng:2,spd:2,scrip:9,verb:'Swings at you',col:'#ff6ad5',gen:1},
  buggy:{n:'Steam buggy',hp:12,dmg:4,rng:1,spd:4,scrip:13,verb:'Rams you',col:'#ff9a3a',gen:1},
+ conscript:{"n":"Conscript","hp":5,"dmg":2,"rng":6,"spd":1,"scrip":6,"col":"#ffb35a","gen":1,"zf":0,"arch":"man","tr":[],"o":{"head":"helmet","w":"rifle","hold":5},"verb":"Hits you","hold":5},
+ shock:{"n":"Shock trooper","hp":8,"dmg":3,"rng":1,"spd":2,"scrip":9,"col":"#ffb35a","gen":1,"zf":0,"arch":"man","tr":["charge"],"o":{"head":"helmet","w":"blade"},"verb":"Hits you"},
+ flamer:{"n":"Flamer","hp":7,"dmg":3,"rng":2,"spd":1,"scrip":10,"col":"#ffb35a","gen":1,"zf":0,"arch":"man","tr":["explode"],"o":{"head":"gasmask","w":"none"},"verb":"Hits you"},
+ mole:{"n":"Sapper mole","hp":6,"dmg":2,"rng":1,"spd":1,"scrip":8,"col":"#ffb35a","gen":1,"zf":0,"arch":"crawl","tr":["rot"],"o":{},"verb":"Lashes you"},
+ brute:{"n":"Shell-shocked brute","hp":16,"dmg":4,"rng":1,"spd":1,"scrip":14,"col":"#ffb35a","gen":1,"zf":0,"arch":"big","tr":["armour"],"o":{"head":"helmet","w":"club"},"verb":"Smashes you"},
+ ratking:{"n":"Rat king","hp":10,"dmg":2,"rng":1,"spd":1,"scrip":12,"col":"#ffb35a","gen":1,"zf":0,"arch":"blob","tr":["summon"],"o":{"sum":"rats"},"verb":"Slams you"},
+ digger:{"n":"Gravedigger","hp":10,"dmg":3,"rng":1,"spd":1,"scrip":10,"col":"#c8f0a0","gen":1,"zf":1,"arch":"man","tr":["regen"],"o":{"head":"hood","w":"club"},"verb":"Hits you","mon":1},
+ bonehound:{"n":"Bone hound","hp":6,"dmg":3,"rng":1,"spd":3,"scrip":9,"col":"#c8f0a0","gen":1,"zf":1,"arch":"beast","tr":["bleed"],"o":{},"verb":"Bites you"},
+ widow:{"n":"Lantern widow","hp":6,"dmg":2,"rng":4,"spd":2,"scrip":10,"col":"#c8f0a0","gen":1,"zf":1,"arch":"fly","tr":["drain"],"o":{},"verb":"Swoops at you","mon":1},
+ heap:{"n":"Corpse heap","hp":16,"dmg":3,"rng":1,"spd":1,"scrip":14,"col":"#c8f0a0","gen":1,"zf":1,"arch":"blob","tr":["split"],"o":{"sum":"ghoul"},"verb":"Slams you","mon":1},
+ shroud:{"n":"Shroud crawler","hp":7,"dmg":2,"rng":1,"spd":2,"scrip":8,"col":"#c8f0a0","gen":1,"zf":1,"arch":"crawl","tr":["rot"],"o":{},"verb":"Lashes you","mon":1},
+ ashpriest:{"n":"Chaplain of ash","hp":9,"dmg":2,"rng":3,"spd":1,"scrip":12,"col":"#c8f0a0","gen":1,"zf":1,"arch":"man","tr":["drain","regen"],"o":{"head":"hood","w":"none"},"verb":"Hits you","mon":1},
+ rivet:{"n":"Rivet automaton","hp":12,"dmg":3,"rng":1,"spd":1,"scrip":12,"col":"#5fe3d0","gen":1,"zf":2,"arch":"man","tr":["armour"],"o":{"head":"cap","w":"club"},"verb":"Hits you"},
+ boiler:{"n":"Boiler bomb","hp":4,"dmg":0,"rng":0,"spd":2,"scrip":7,"col":"#5fe3d0","gen":1,"zf":2,"arch":"blob","tr":["explode"],"o":{"small":1},"verb":"Slams you"},
+ cloghound:{"n":"Clockwork hound","hp":7,"dmg":3,"rng":1,"spd":3,"scrip":10,"col":"#5fe3d0","gen":1,"zf":2,"arch":"beast","tr":[],"o":{},"verb":"Bites you"},
+ gearspider:{"n":"Gear spider","hp":8,"dmg":2,"rng":1,"spd":2,"scrip":10,"col":"#5fe3d0","gen":1,"zf":2,"arch":"crawl","tr":["thorns"],"o":{},"verb":"Lashes you"},
+ lancer:{"n":"Steam lancer","hp":10,"dmg":4,"rng":2,"spd":2,"scrip":12,"col":"#5fe3d0","gen":1,"zf":2,"arch":"man","tr":["charge"],"o":{"head":"helmet","w":"blade"},"verb":"Hits you"},
+ warden:{"n":"Foundry warden","hp":20,"dmg":4,"rng":1,"spd":1,"scrip":18,"col":"#5fe3d0","gen":1,"zf":2,"arch":"big","tr":["armour","regen"],"o":{"head":"cap","w":"club"},"verb":"Smashes you"},
+ bat:{"n":"Blood bat","hp":4,"dmg":2,"rng":1,"spd":3,"scrip":7,"col":"#ff3b5a","gen":1,"zf":3,"arch":"fly","tr":["bleed"],"o":{"small":1},"verb":"Swoops at you","mon":1},
+ hag:{"n":"Moon hag","hp":8,"dmg":2,"rng":4,"spd":1,"scrip":11,"col":"#ff3b5a","gen":1,"zf":3,"arch":"man","tr":["drain"],"o":{"head":"hood","w":"claw"},"verb":"Hits you","mon":1},
+ jackal:{"n":"Werejackal","hp":10,"dmg":4,"rng":1,"spd":2,"scrip":12,"col":"#ff3b5a","gen":1,"zf":3,"arch":"beast","tr":["charge"],"o":{},"verb":"Bites you"},
+ thrall:{"n":"Thrall","hp":6,"dmg":2,"rng":1,"spd":1,"scrip":6,"col":"#ff3b5a","gen":1,"zf":3,"arch":"man","tr":["regen"],"o":{"head":"none","w":"claw"},"verb":"Hits you","mon":1},
+ bride:{"n":"Night bride","hp":8,"dmg":3,"rng":2,"spd":2,"scrip":12,"col":"#ff3b5a","gen":1,"zf":3,"arch":"man","tr":["dodge"],"o":{"head":"hood","w":"blade"},"verb":"Hits you","mon":1},
+ serpent:{"n":"Oasis serpent","hp":9,"dmg":3,"rng":1,"spd":2,"scrip":11,"col":"#ff3b5a","gen":1,"zf":3,"arch":"crawl","tr":["bleed"],"o":{"long":1},"verb":"Lashes you","mon":1},
+ chainer:{"n":"Chain raider","hp":9,"dmg":3,"rng":2,"spd":2,"scrip":10,"col":"#ff9a3a","gen":1,"zf":4,"arch":"man","tr":["steal"],"o":{"head":"mohawk","w":"club"},"verb":"Hits you"},
+ rider:{"n":"Bike rider","hp":8,"dmg":3,"rng":1,"spd":4,"scrip":11,"col":"#ff9a3a","gen":1,"zf":4,"arch":"car","tr":["charge"],"o":{},"verb":"Rams you"},
+ torch:{"n":"Torch punk","hp":7,"dmg":3,"rng":2,"spd":2,"scrip":10,"col":"#ff9a3a","gen":1,"zf":4,"arch":"man","tr":["explode"],"o":{"head":"mohawk","w":"club"},"verb":"Hits you"},
+ shaman:{"n":"Scrap shaman","hp":9,"dmg":2,"rng":3,"spd":1,"scrip":13,"col":"#ff9a3a","gen":1,"zf":4,"arch":"man","tr":["summon"],"o":{"head":"hood","w":"none","sum":"punk"},"verb":"Hits you"},
+ vulture:{"n":"Dune vulture","hp":5,"dmg":2,"rng":1,"spd":3,"scrip":8,"col":"#ff9a3a","gen":1,"zf":4,"arch":"fly","tr":["steal"],"o":{},"verb":"Swoops at you"},
+ warbeast:{"n":"Warbeast","hp":18,"dmg":5,"rng":1,"spd":1,"scrip":18,"col":"#ff9a3a","gen":1,"zf":4,"arch":"big","tr":["armour"],"o":{"head":"mohawk","w":"club"},"verb":"Smashes you"},
+ saltwraith:{"n":"Salt wraith","hp":7,"dmg":3,"rng":3,"spd":2,"scrip":11,"col":"#c8f0ff","gen":1,"zf":5,"arch":"fly","tr":["dodge"],"o":{},"verb":"Swoops at you","mon":1},
+ crab:{"n":"Brine crab","hp":12,"dmg":3,"rng":1,"spd":1,"scrip":12,"col":"#c8f0ff","gen":1,"zf":5,"arch":"crawl","tr":["armour"],"o":{},"verb":"Lashes you","mon":1},
+ stalker:{"n":"Crystal stalker","hp":10,"dmg":3,"rng":1,"spd":2,"scrip":12,"col":"#c8f0ff","gen":1,"zf":5,"arch":"man","tr":["thorns"],"o":{"head":"none","w":"blade"},"verb":"Hits you"},
+ twin:{"n":"Mirage twin","hp":7,"dmg":3,"rng":2,"spd":2,"scrip":11,"col":"#c8f0ff","gen":1,"zf":5,"arch":"man","tr":["dodge","split"],"o":{"head":"hood","w":"blade","sum":"mirage"},"verb":"Hits you"},
+ saltmummy:{"n":"Salt mummy","hp":11,"dmg":3,"rng":1,"spd":1,"scrip":12,"col":"#c8f0ff","gen":1,"zf":5,"arch":"man","tr":["rot"],"o":{"head":"keffiyeh","w":"claw"},"verb":"Hits you","mon":1},
+ djinn:{"n":"Sand djinn","hp":12,"dmg":4,"rng":4,"spd":2,"scrip":16,"col":"#ffd040","gen":1,"zf":6,"arch":"fly","tr":["dodge","drain"],"o":{"big":1},"verb":"Swoops at you","mon":1},
+ templegolem:{"n":"Temple golem","hp":22,"dmg":4,"rng":1,"spd":1,"scrip":20,"col":"#ffd040","gen":1,"zf":6,"arch":"big","tr":["armour","thorns"],"o":{"head":"none","w":"club"},"verb":"Smashes you","mon":1},
+ sarcoph:{"n":"Sarcophagus","hp":14,"dmg":0,"rng":0,"spd":1,"scrip":14,"col":"#ffd040","gen":1,"zf":6,"arch":"blob","tr":["summon"],"o":{"sum":"scarab"},"verb":"Slams you","mon":1},
+ jpriest:{"n":"Jackal priest","hp":10,"dmg":3,"rng":3,"spd":1,"scrip":14,"col":"#ffd040","gen":1,"zf":6,"arch":"man","tr":["regen","drain"],"o":{"head":"keffiyeh","w":"none"},"verb":"Hits you","mon":1},
+ wyrm:{"n":"Sand wyrm","hp":20,"dmg":5,"rng":1,"spd":1,"scrip":20,"col":"#ffd040","gen":1,"zf":6,"arch":"crawl","tr":["charge"],"o":{"long":1,"big":1},"verb":"Lashes you","mon":1},
  golem:{n:'Salt golem',hp:18,dmg:4,rng:1,spd:1,scrip:16,verb:'Crushes you',col:'#f0f0ff',gen:1},
  mirage:{n:'Mirage',hp:6,dmg:3,rng:3,spd:2,scrip:11,verb:'Strikes from nowhere',col:'#a8e8ff',mon:1,gen:1},
  tomb:{n:'Tomb guard',hp:14,dmg:3,rng:2,spd:1,scrip:14,verb:'Spears you',col:'#e0b040',mon:1,gen:1},
@@ -485,7 +533,7 @@ function newGame(seed,kit){
   const roster=ROSTER().filter(x=>party.includes(x.id));
   const pack=['shot','shot','cover','boots','powder','mask'].map(k=>({k,o:'me'}));roster.forEach(m=>m.cards.forEach(k=>pack.push({k,o:m.id})));
   const squad=roster.map(s=>({id:s.id,n:s.n,r:s.r,hp:7,max:7})).concat(['Dunn','Okafor','Reyes'].map((n,i)=>({id:'pvt'+i,n:'Private '+n,r:'rifleman',hp:6,max:6})));
-  S={dist:0,moves:0,turn:0,hp:40,maxHp:40,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
+  S={dist:0,moves:0,turn:0,hp:45,maxHp:45,feet:10,maxFeet:10,charge:3,filter:100,scrip:0,pack:shuffle(pack),hand:[],spent:[],squad,
      threats:[],block:0,dry:0,flare:0,gasLeft:0,water:0,seg:-1,held:false,jam:0,supp:0,filterHit:false,
      implants:[],job:null,offer:null,node:null,boss:false,nextNode:NODE,nextBoss:BOSS,log:['You climb down into the trench. It never ends.'],over:false,tid:0};
   migrate(S);
@@ -501,7 +549,7 @@ function migrate(s){
 function log(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,4);}
 function tier(){return Math.floor(S.dist/500);}
 const ZSKY=[['#24181c','#8a4426','#e08a44'],['#1a1c18','#4a4a30','#8a8a5a'],['#1c1612','#6a3418','#c86a2a'],['#140c18','#4a2036','#a85a5a'],['#2a1410','#a0401c','#f09a48'],['#8a8a96','#c8c4c0','#f0ece4'],['#2a1e10','#8a6426','#e0b060']];
-const ZONES=[{n:'Sand line',f:[],tint:0},{n:'Dead ground',f:['ghoul','wraith'],tint:'rgba(120,170,90,.10)',boss:'Bone engine'},{n:'Brass foundry',f:['sentry','swarm'],tint:'rgba(60,200,190,.10)',boss:'Iron colossus'},{n:'Moonlit oasis',f:['vamp','wolf'],tint:'rgba(150,40,80,.12)',boss:'The Blood Count'},{n:'Raider wadi',f:['punk','buggy'],tint:'rgba(255,120,60,.10)',boss:'Warlord rig'},{n:'Salt flats',f:['golem','mirage'],tint:'rgba(235,235,245,.10)',boss:'The Salt King'},{n:'Buried city',f:['tomb','scarab'],tint:'rgba(210,170,70,.10)',boss:'Sand pharaoh engine'}];
+const ZONES=[{n:'Sand line',f:['conscript', 'shock', 'flamer', 'mole', 'brute', 'ratking'],tint:0},{n:'Dead ground',f:['ghoul','wraith','digger','bonehound','widow','heap','shroud','ashpriest'],tint:'rgba(120,170,90,.10)',boss:'Bone engine'},{n:'Brass foundry',f:['sentry','swarm','rivet','boiler','cloghound','gearspider','lancer','warden'],tint:'rgba(60,200,190,.10)',boss:'Iron colossus'},{n:'Moonlit oasis',f:['vamp','wolf','bat','hag','jackal','thrall','bride','serpent'],tint:'rgba(150,40,80,.12)',boss:'The Blood Count'},{n:'Raider wadi',f:['punk','buggy','chainer','rider','torch','shaman','vulture','warbeast'],tint:'rgba(255,120,60,.10)',boss:'Warlord rig'},{n:'Salt flats',f:['golem','mirage','saltwraith','crab','stalker','twin','saltmummy'],tint:'rgba(235,235,245,.10)',boss:'The Salt King'},{n:'Buried city',f:['tomb','scarab','djinn','templegolem','sarcoph','jpriest','wyrm'],tint:'rgba(210,170,70,.10)',boss:'Sand pharaoh engine'}];
 function zone(){return ZONES[Math.floor(S.dist/600)%ZONES.length];}
 function night(){return Math.floor(S.dist/200)%2===1;}
 function has(k){return S.implants.includes(k);}
@@ -525,7 +573,7 @@ function draw(n){for(let i=0;i<n&&S.hand.length<S.maxHand;i++){if(!S.pack.length
 function startTurn(first){
   S.turn++;
   let c=3+(has('cell')?1:0)+(S.held?1:0)-(S.filterHit?1:0)+(S.morale>=8?1:0);
-  S.charge=Math.max(0,c);S.block=0;S.filterHit=false;
+  S.charge=Math.max(0,c);S.block=S.keep?S.block:0;S.keep=0;S.filterHit=false;
   draw(first?5:Math.max(1,S.drawN-(S.morale<=3?1:0)));
 }
 function addWet(n){for(let i=0;i<n&&wetCount()<4;i++){if(rel('socks')&&++S.wetSkip%3===0)continue;S.spent.push({k:'wet',o:'me'});}}
@@ -539,11 +587,12 @@ function targets(range){return S.threats.filter(t=>t.hp>0&&t.pos<=range&&t.pos<=
 function hit(t,d){
   if(t.k==='mirage'&&R()<.35){log('The mirage shimmers. Your shot passes through.');EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d:0,dead:false});return;}
   if(t.k==='tomb')d=Math.max(1,d-2);
+  const TR=TH[t.k].tr||[];if(TR.includes('dodge')&&R()<.3){log(t.n+' slips aside.');EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d:0,dead:false});return;}if(TR.includes('armour'))d=Math.max(1,d-2);if(TR.includes('thorns')&&t.pos<=3){const td=hurtFeet(1);if(td)log('Spines. HP −1.');}
   d+=has('eye')?2:0;if(t.rust>0)d+=2;if(t.mark){d*=2;t.mark=0;}
   t.hp-=d;EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d,dead:t.hp<=0});
   if(t.hp<=0&&t.k==='ghoul'&&!t.rose&&R()<0.5){t.rose=1;t.hp=4;log('The ghoul gets back up.');return;}
-  if(t.hp<=0){
-    S.threats=S.threats.filter(x=>x!==t);let p=t.scrip||0;if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;if(mate('nadia'))p=Math.round(p*1.25);S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
+  if(t.hp<=0){const TR2=TH[t.k].tr||[];if(TR2.includes('explode')&&t.pos<=3){const ed=hurtFeet(3);log(t.n+' bursts. HP −'+ed+'.');}if(TR2.includes('split')&&TH[t.k].o.sum&&S.threats.length<8){spawn(TH[t.k].o.sum,t.pos+1);spawn(TH[t.k].o.sum,t.pos+2);log(t.n+' splits apart.');}
+    S.threats=S.threats.filter(x=>x!==t);let p=(t.scrip||0)+(t.bounty||0);if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;if(mate('nadia'))p=Math.round(p*1.25);S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
     if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
     if(t.k==='boss')S.spoils={cards:rewardPick(3,true),boss:1};else if(t.k!=='wire'&&t.k!=='rats'&&++S.kills%(S.route&&S.route.k==='redoubt'?2:3)===0&&!S.spoils)S.spoils={cards:rewardPick(3,false)};
     if(t.k==='boss'){S.boss=false;S.bosses++;morale(2);log('The walker falls. Command check passed.');giveRelic();}
@@ -598,6 +647,14 @@ function play(i){
    case'hack':t=targets(99)[0];if(t)t.stun=Math.max(t.stun,v);break;
    case'recon':draw(v);t=targets(99)[0];if(t)t.mark=1;break;
    case'battery':S.charge+=v;break;
+   case'leech':t=targets(3)[0];if(t){const hb=t.hp;hit(t,v);const dn=Math.max(0,Math.min(v,hb));S.hp=Math.min(S.maxHp,S.hp+dn);}else log('Nothing close enough.');break;
+   case'chain':targets(99).slice(0,3).forEach(x=>{x.stun=Math.max(x.stun,1);hit(x,v);});break;
+   case'fort':S.block+=v;S.keep=1;break;
+   case'rico':{let ts=targets(99);if(ts[0]){const a=ts[0];hit(a,v);if(a.hp<=0){ts=targets(99);if(ts[0])hit(ts[0],v);}}else log('Nothing in sight.');break;}
+   case'bounty':t=targets(99)[0];if(t){t.mark=1;t.bounty=v;}break;
+   case'surge':S.charge+=v;S.spent.push({k:'wet',o:'me'});break;
+   case'storm':targets(99).forEach(x=>{x.stun=Math.max(x.stun,v);});log('Sand howls through the trench.');break;
+   case'salvage':draw(v);S.scrip+=5;break;
    case'rum':morale(v);S.charge+=1;break;
    case'beef':S.hp=Math.min(S.maxHp,S.hp+v);S.feet=Math.min(S.maxFeet,S.feet+1);break;
    case'bottle':t=targets(99)[0];if(t){t.rust=Math.max(t.rust,3);hit(t,v);}else log('Nothing in sight.');break;
@@ -662,7 +719,7 @@ function hold(){
 function spawnRandom(){
   const tr=tier(),rt=S.route&&S.route.k;
   const w=[['drone',rt==='tunnel'?0:3+tr],['raider',(rt==='bay'?6:2)+tr],['rats',rt==='sap'?4:2],['wire',2],['mud',rt==='sap'||rt==='crater'?5:(rt==='tunnel'||rt==='nomans'?0:2)],['gas',(rt==='tunnel'?5:1)+tr],['hound',rt==='kennel'?7:(S.dist>250?.5+tr:0)],['sniper',rt==='nomans'?6:(S.dist>300?tr:0)],['crawler',rt==='chapel'?5:(S.dist>200?1:0)],['gunner',rt==='redoubt'?6:(S.dist>500?.5:0)],['mine',rt==='rail'?6:(S.dist>300?.4:0)],['horror',S.dist>400?.2:0]];
-  for(const f of zone().f)w.push([f,1+tr/4]);
+  const zf=zone().f;for(const f of zf){const b=TH[f];if(b&&b.zf!=null){if(S.dist<150)continue;w.push([f,Math.max(.12,.5-b.hp/50)+tr/8]);}else w.push([f,1+tr/4]);}
   let tot=w.reduce((a,b)=>a+b[1],0),r=R()*tot;for(const[k,v]of w){if((r-=v)<0){spawn(k,24+Math.floor(R()*6));return;}}
 }
 function intent(t){
@@ -674,7 +731,7 @@ function intent(t){
   if(t.k==='boss'){if(t.pos-1>t.rng)return 'Lumbers closer';return [(t.charged?'Cannon: '+t.dmg*2:'Cannon: '+t.dmg)+' to you','Stomp: 2 Wet Feet and 2 to you','Charging: next cannon deals double'][t.ph%3];}
   if(t.k==='hound'){const np=Math.max(0,t.pos-3);return np<=t.rng?'Bites you for '+t.dmg:'Runs to '+np+' m';}
   if(t.k==='mine'){const np=t.pos-1;return np<=0?'Explodes: HP −4, 1 Wet Feet':'Creeps to '+np+' m';}
-  if(TH[t.k].gen){const b=TH[t.k],np=Math.max(b.hold||0,t.pos-b.spd);return np<=t.rng?b.verb+' for '+t.dmg+(t.k==='wraith'?', morale −1':t.k==='vamp'?', heals 3':t.k==='buggy'?', then backs off':''):'Closes to '+np+' m';}
+  if(TH[t.k].gen){const b=TH[t.k],np=Math.max(b.hold||0,t.pos-b.spd),TR=b.tr||[];if(TR.includes('charge')&&np<=t.rng)return t.ph%2?'Strikes for '+t.dmg*2:'Winds up';if(!t.dmg&&TR.includes('summon'))return 'Calls up help';return np<=t.rng?b.verb+' for '+t.dmg+(TR.length?' · '+TR.join(', '):'')+(t.k==='wraith'?', morale −1':t.k==='vamp'?', heals 3':t.k==='buggy'?', then backs off':''):'Closes to '+np+' m';}
   if(t.k==='sniper')return t.ph%2?'Fires for '+t.dmg:'Takes aim';
   if(t.k==='crawler'){const np=Math.max(0,t.pos-1);return np<=2?'Bursts: filter −30, HP −3':'Crawls to '+np+' m';}
   if(t.k==='rats')return t.pos<=1?'Steals 5 scrip':'Scurrying in';
@@ -686,7 +743,7 @@ function intent(t){
 function endTurn(){
   if(S.watch){const w=S.watch;S.watch=0;targets(16).slice().forEach(x=>hit(x,w));}
   for(const t of S.threats.slice()){
-    const b=TH[t.k];
+    const b=TH[t.k];{const TR=b.tr||[];if(TR.includes('regen')&&t.hp>0&&t.hp<t.max)t.hp=Math.min(t.max,t.hp+2);if(TR.includes('summon')){t.sc=(t.sc||0)+1;if(t.sc%3===0&&S.threats.length<8&&b.o.sum){spawn(b.o.sum,t.pos+1);log(t.n+' calls up help.');}}}
     if(t.k==='drone')t.pos=Math.max(1,t.pos-b.spd);
     else if(t.k==='hound'||t.k==='crawler')t.pos=Math.max(0,t.pos-b.spd);
     else if(t.k==='sniper')t.pos=Math.max(10,t.pos-b.spd);
@@ -705,7 +762,7 @@ function endTurn(){
     if(t.stun>0){t.stun--;continue;}
     if(t.pin){t.pin=0;continue;}
     if(b.squad&&alive().length){const s=pick(alive());const bl=Math.min(S.block,t.dmg);S.block-=bl;const d=t.dmg-bl;s.hp-=d;if(d)EMIT('hurt',{d,mate:1});if(d){log(t.n+' hits '+s.n+' for '+d+'. You are bleeding.');S.bleed=Math.max(S.bleed,2);}if(s.hp<=0)loseSoldier(s);}
-    else if(b.gen){const d=hurtFeet(Math.max(0,t.dmg-(b.mon&&rel('garlic')?1:0)));if(d)log(t.n+' hits you. HP −'+d+'.');if(t.k==='wraith')morale(-1);if(t.k==='vamp'&&d)t.hp=Math.min(t.max,t.hp+3);if(t.k==='buggy'){t.pos+=6;}}
+    else if(b.gen){const TR=b.tr||[];let dm=t.dmg;if(TR.includes('charge')){t.ph++;if(t.ph%2===0){dm*=2;}else{log(t.n+' winds up.');continue;}}const d=hurtFeet(Math.max(0,dm-(b.mon&&rel('garlic')?1:0)));if(TR.includes('drain'))morale(-1);if(TR.includes('bleed')&&d)S.bleed=Math.max(S.bleed,2);if(TR.includes('rot')&&R()<.5)addWet(1);if(TR.includes('steal')){S.scrip=Math.max(0,S.scrip-5);}if(d)log(t.n+' hits you. HP −'+d+'.');if(t.k==='wraith')morale(-1);if(t.k==='vamp'&&d)t.hp=Math.min(t.max,t.hp+3);if(t.k==='buggy'){t.pos+=6;}}
     else if(t.k==='sniper'){t.ph++;if(t.ph%2){log('A sniper takes aim.');}else{const d=hurtFeet(t.dmg);if(d)log('Sniper round. HP −'+d+'.');}}
     else if(t.k==='boss'&&t.v2){const ph=t.ph%3;t.ph++;
       if(ph===0){const d=hurtFeet(t.dmg);const m=alive();if(m.length){const sx=pick(m);sx.hp-=2;if(sx.hp<=0)loseSoldier(sx);}log('Shells land. HP −'+d+', a mate takes 2.');}
@@ -803,7 +860,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){
 function kitsOpen(){return Object.keys(KITS).filter(k=>meta.medals>=KITS[k].m);}
 
 window.Trenchfoot={set onFx(f){EMIT=f;},reshuffle,setW:w=>setW(w),forkOpts,newGame,play,step,hold,drawExtra,takeSpoil,deckView,rewardPick,takeJob,nodeBuy,leaveNode,openNode,chooseRoute,chooseEvent,spawn,canStep,playable,intent,cardText,upgradable,migrate,
-  get S(){return S;},get meta(){return meta;},portrait,SQUAD,GAUNT,CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
+  get S(){return S;},get meta(){return meta;},drawFoe:(c,t,x,tm)=>threat(c,t,x,tm,'body'),portrait,SQUAD,GAUNT,CARDS,TH,ROUTES,IMPLANTS,RELICS,JOBS,EVENTS,KITS};
 
 /* ---------------- view ---------------- */
 const $=id=>document.getElementById(id);
@@ -910,6 +967,17 @@ function beast(c,x,y,f,o,tm){const b=Math.sin(tm/120+(o.seed||0))*4,yy=y-o.h;
   inky(c,pl(c,[[x+22*f,yy-8],[x+24*f,yy-22],[x+30*f,yy-8]]),o.col,null,0,1.8);
   bar(c,x-22*f,yy,x-36*f,yy-10+b,3,o.col);eye(c,x+(16+o.snout*.6)*f,yy-2,o.eye,2);
 }
+
+function foeArch(c,t,x,tm){const b=TH[t.k],o=b.o||{},a=b.arch,F=-1,y=BASE,w=Math.sin(tm/170+t.id*1.7),ec=b.col;if(!a)return false;
+  const base={coat:'#4a3a2a',sh:'#2e2418',pants:'#3a3020',skin:'#a07a58',head:o.head||'none',hat:'#5a5040',w:o.w||'none',eyec:ec,walk:tm/(a==='big'?320:200)+t.id};
+  if(a==='man'){if(o.head==='gasmask'){base.head='hood';}man(c,x,y,F,base,tm);}
+  else if(a==='big'){c.save();c.translate(x,y);c.scale(1.45,1.45);man(c,0,0,F,base,tm);c.restore();}
+  else if(a==='beast')beast(c,x,y,F,{h:26,col:'#5a4a3a',sh:'#3a2e24',snout:14,eye:ec,seed:t.id},tm);
+  else if(a==='fly'){const sc=o.big?1.5:o.small?.7:1,yy=y-96+w*8;c.save();c.translate(x,yy);c.scale(sc,sc);const fl=Math.sin(tm/70+t.id)*10;inky(c,pl(c,[[-4,0],[-34,-12-fl],[-20,4],[-4,8]]),'#2a1e18',null,0,1.6);inky(c,pl(c,[[4,0],[34,-12-fl],[20,4],[4,8]]),'#2a1e18',null,0,1.6);inky(c,el(c,0,2,8,12),'#3a2a20',null,0,2);eye(c,-3,-2,ec,1.8);eye(c,3,-2,ec,1.8);c.restore();}
+  else if(a==='blob'){const sc=o.small?.6:1;c.save();c.translate(x,y);c.scale(sc,sc);inky(c,()=>{c.beginPath();c.moveTo(-30,0);c.quadraticCurveTo(-34,-44+w*3,0,-50);c.quadraticCurveTo(34,-44-w*3,30,0);c.closePath();},'#3a2e26','#241c16',4,2.4);for(let i=0;i<3;i++)eye(c,-10+i*10,-30+(i%2)*6,ec,2.4);c.restore();}
+  else if(a==='crawl'){const L=o.long?7:4,sc=o.big?1.4:1;c.save();c.translate(x,y);c.scale(sc,sc);for(let i=L-1;i>=0;i--)inky(c,el(c,-12+i*9,-8+Math.sin(tm/150+i)*2,8,7),'#3a2e22',null,0,1.6);for(let i=0;i<L;i++){bar(c,-12+i*9,-4,-16+i*9,2,1.5,'#3a2e22');bar(c,-12+i*9,-4,-8+i*9,2,1.5,'#3a2e22');}eye(c,-16,-11,ec,2);c.restore();}
+  else if(a==='car'){inky(c,el(c,x-14,y-8,8,8),'#2a2a2a',null,0,2);inky(c,el(c,x+16,y-8,8,8),'#2a2a2a',null,0,2);inky(c,pl(c,[[x-24,y-12],[x-6,y-24],[x+18,y-20],[x+22,y-12]]),'#6a4a2a',null,0,2);man(c,x,y-14,F,{coat:'#5a2a2a',sh:'#3a1818',pants:'#2a2a2a',skin:'#b08060',head:'mohawk',hat:'#ff9a3a',w:'none',eyec:ec},tm);}
+  return true;}
 function comic(c,t,x,tm){const k=t.k,y=BASE,w=Math.sin(tm/170+t.id*1.7),F=-1;
   switch(k){
   case'raider':man(c,x,y,F,{coat:'#4a3a2a',sh:'#2e2418',pants:'#3a3020',skin:'#a07a58',head:'keffiyeh',hat:'#d8c8a0',w:'blade',eyec:'#ffb020',walk:tm/180+t.id,belt:'#2a1a10'},tm);break;
@@ -937,7 +1005,7 @@ function comic(c,t,x,tm){const k=t.k,y=BASE,w=Math.sin(tm/170+t.id*1.7),F=-1;
   case'tomb':man(c,x,y,F,{coat:'#8a6a2a',sh:'#5a4418',pants:'#6a5020',skin:'#3a2a18',head:'keffiyeh',hat:'#c8a040',w:'rifle',eyec:'#ffd040',walk:tm/260+t.id,belt:'#c8a040'},tm);break;
   case'scarab':for(let i=0;i<7;i++){const sx=x-20+(i%4)*12+Math.sin(tm/70+i)*3,sy=y-4-Math.floor(i/4)*8;inky(c,el(c,sx,sy,5,3.5),'#2a4a3a',null,0,1.2);}break;
   case'crawler':{const yy=y-14;for(let i=0;i<5;i++)inky(c,el(c,x-20+i*10,yy+10,4.5,4.5),'#2a2a2a',null,0,1.4);inky(c,()=>{c.beginPath();c.roundRect(x-26,yy-10,52,18,6);},'#6a6a4a','#44442e',x+4,2.2);for(let i=0;i<3;i++)inky(c,()=>{c.beginPath();c.roundRect(x-18+i*13,yy-24,9,14,3);},'#7cbf5a',null,0,1.6);break;}
-  default:return false;}
+  default:return foeArch(c,t,x,tm);}
   return true;
 }
 function soldierInk(c,x,y,ph,nt){man(c,x,y,1,{coat:'#8a7a52',sh:'#5e5236',pants:'#7a6a46',pantsSh:'#5a4e34',skin:'#c8a07a',skinSh:'#9a7656',head:'helmet',hat:'#6a6a4e',gog:1,w:'rifle',walk:ph,belt:'#4a3420',scarf:'#9a2a1c',boot:'#2a1a10'},0);
@@ -1120,7 +1188,7 @@ function art(cn,k,up){
   x.save();x.translate(w/2,h*.46);const s=h/70;x.scale(s,s);x.lineCap='round';x.lineJoin='round';
   const F=(c2)=>{x.fillStyle=c2;x.fill();},P=(a)=>{x.beginPath();a.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));};
   const metal=lin(x,0,-20,0,20,['#ffffff',col,'#3a2a18']);
-  switch(k){
+  switch(({leech:'bayo',chain:'emp',fort:'sandbag',rico:'shot',bounty:'scope',surge:'battery',storm:'smoke',salvage:'coffee'})[k]||k){
    case'shot':x.fillStyle='#3a2a1c';P([[-60,4],[-30,0],[-26,10],[-56,14]]);x.fill();x.fillStyle=metal;x.fillRect(-30,-2,82,6);x.fillRect(-10,4,10,10);x.fillStyle='#111';x.fillRect(-20,-8,22,5);x.fillStyle=col;x.beginPath();x.arc(56,1,4,0,7);x.fill();glow(x,58,1,14,col,.9);break;
    case'nade':x.beginPath();x.ellipse(0,8,17,22,0,0,7);F(metal);x.fillStyle='rgba(0,0,0,.55)';for(let i=-3;i<=3;i++)x.fillRect(-17,8+i*6,34,1.5);for(let i=-2;i<=2;i++)x.fillRect(i*7,-12,1.5,40);x.fillStyle='#555';x.fillRect(-5,-18,10,6);x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();x.arc(10,-20,7,0,7);x.stroke();break;
    case'bayo':P([[-48,-2],[44,0],[-48,6]]);F(metal);x.fillStyle='#2a2018';x.fillRect(-62,-5,16,14);x.fillStyle=col;x.fillRect(-48,-6,3,16);glow(x,40,1,18,col,.7);break;
