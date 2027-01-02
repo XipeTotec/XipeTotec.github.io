@@ -345,9 +345,17 @@ const CARDS={
  surge:{n:'Overcharge',c:0,ty:'tech',v:3,u:4,t:'Charge +#, and a Wet Feet joins your pack. Used up.',ex:1},
  storm:{n:'Sandstorm',c:2,ty:'def',v:1,u:2,t:'Every enemy in sight loses # turn.'},
  salvage:{n:'Salvage',c:1,ty:'tech',v:2,u:3,t:'Draw #, +5 scrip.'},
+ arc:{n:'Arc rifle',c:1,ty:'atk',v:4,u:6,t:'# damage to the nearest, and half that to the one behind it.'},
+ stasis:{n:'Stasis field',c:1,ty:'def',v:1,u:2,t:'Everything within 5 m loses # turn.'},
+ plasma:{n:'Plasma cutter',c:2,ty:'atk',v:9,u:13,t:'# damage within 6 m. Cuts through armour, guard and phasing.'},
+ nano:{n:'Nano-bandage',c:1,ty:'feet',v:2,u:3,t:'HP +# now and at the start of your next 3 turns.'},
+ recall:{n:'Recall',c:0,ty:'tech',v:1,u:1,t:'Return the last card you played this turn to your hand.'},
+ orbital:{n:'Orbital lance',c:2,ty:'tech',v:12,u:16,t:'Mark a target. At the start of next turn, # damage to it and 4 to anything within 3 m.'},
+ overclk:{n:'Overclock',c:0,ty:'tech',v:2,u:3,t:'Charge +#, HP −2.'},
+ shieldp:{n:'Shield projector',c:2,ty:'def',v:9,u:13,t:'Block #. Unused block carries into next turn.'},
  wet:{n:'Wet feet',c:-1,ty:'wet',t:'While held, each step costs a Foot. Play it for 1 charge to wring it out for good.'}
 };
-const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',leech:'r',chain:'r',fort:'u',rico:'u',bounty:'u',surge:'r',storm:'r',salvage:'c',rum:'c',beef:'c',coffee:'c',bottle:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
+const RAR={shot:'c',cover:'c',boots:'c',mask:'c',powder:'c',dress:'c',ration:'c',letter:'c',tea:'c',nade:'u',bayo:'u',supp:'u',rust:'u',cut:'u',duck:'u',jam:'u',over:'u',flare:'u',scope:'u',stim:'u',sandbag:'u',trap:'u',arc:'u',stasis:'u',plasma:'r',nano:'u',recall:'r',orbital:'r',overclk:'u',shieldp:'u',leech:'r',chain:'r',fort:'u',rico:'u',bounty:'u',surge:'r',storm:'r',salvage:'c',rum:'c',beef:'c',coffee:'c',bottle:'u',pistol:'c',helmet:'c',recon:'c',grease:'c',morph:'c',mg:'u',smoke:'u',shore:'u',hack:'u',battery:'u',medic:'u',silver:'u',flame:'r',mortar:'r',emp:'r',volley:'r',watch:'r',last:'r',drykit:'r'};
 const RNAME={c:'Common',u:'Uncommon',r:'Rare'};
 function rewardPick(n,rareBoost){const out=[];let guard=0;while(out.length<n&&guard++<200){const r=R()*100,want=r<(rareBoost?45:8)?'r':r<(rareBoost?85:40)?'u':'c';const pool=Object.keys(RAR).filter(k=>RAR[k]===want&&!out.includes(k));if(pool.length)out.push(pick(pool));}if(n>=3&&!out.some(k=>CARDS[k].ex)){const cp=Object.keys(RAR).filter(k=>CARDS[k].ex&&!out.includes(k));if(cp.length)out[n-1]=pick(cp);}return out;}
 const IMPLANTS={
@@ -367,6 +375,9 @@ const RELICS={
  pouch:{n:'Ammo pouch',t:'Rifle shot deals 2 more damage.'},
  canister:{n:'Spare canister',t:'Gas drains your filter half as fast.'},
  photo:{n:'Faded photo',t:'Heal 4 HP at every supply node. A face from the open ground.'},
+ shard:{n:'Alien shard',t:'Critical hits are 10% more likely. It hums in your pocket.'},
+ radio:{n:'Radio of the dead',t:'You see 4 m further. It mutters coordinates in a dead voice.'},
+ exo:{n:'Exo-brace',t:'Start every turn with 2 block. Salvaged from a sky marine.'},
  garlic:{n:'Garlic string',t:'Monsters and the undead deal 1 less damage. The old women of the oasis swear by it.'}
 };
 const TH={
@@ -397,7 +408,7 @@ const TH={
  boss:{n:'Armoured walker',hp:40,dmg:5,rng:10,spd:1,block:1,scrip:60,cls:'boss'}
 };
 /* Zone enemies: [id, name, zone, body, hp, dmg, range, speed, scrip, traits, options, monster] */
-const ZCOL=["#ffb35a", "#c8f0a0", "#5fe3d0", "#ff3b5a", "#ff9a3a", "#c8f0ff", "#ffd040", "#a8ff50", "#c0e070", "#6ae0a0", "#ffb050", "#ffa070", "#80b0ff", "#d0a070", "#f0f060", "#b0e8ff", "#ff8a50", "#ff9a50", "#ff7a30", "#e8dcc0", "#c0e8e0", "#80c0e0"],VERB={"man": "Hits you", "big": "Smashes you", "beast": "Bites you", "fly": "Swoops at you", "blob": "Slams you", "crawl": "Lashes you", "car": "Rams you", "tree": "Lashes you", "tank": "Shells you"};
+const ZCOL=["#ffb35a", "#c8f0a0", "#5fe3d0", "#ff3b5a", "#ff9a3a", "#c8f0ff", "#ffd040", "#a8ff50", "#c0e070", "#6ae0a0", "#ffb050", "#ffa070", "#80b0ff", "#d0a070", "#f0f060", "#b0e8ff", "#ff8a50", "#ff9a50", "#ff7a30", "#e8dcc0", "#c0e8e0", "#80c0e0","#8ae0ff","#7affc0","#d8a8ff","#ffb080"],VERB={"tripod":"Burns you","man": "Hits you", "big": "Smashes you", "beast": "Bites you", "fly": "Swoops at you", "blob": "Slams you", "crawl": "Lashes you", "car": "Rams you", "tree": "Lashes you", "tank": "Shells you"};
 const FOES=[
  ['conscript',"Conscript",0,'man',5,2,6,1,6,[],{'head':'helmet','w':'rifle','hold':5}],
  ['shock',"Shock trooper",0,'man',8,3,1,2,9,['charge'],{'head':'helmet','w':'blade'}],
@@ -504,7 +515,24 @@ const FOES=[
  ['crabking',"Crab king",21,'crawl',14,4,1,1,0,['armour', 'summon'],{'big':1,'sum':'crab'},1],
  ['gull',"Storm gulls",21,'fly',4,2,1,3,0,['steal'],{'small':1},1],
  ['kraken',"Shore kraken",21,'blob',16,4,2,1,0,['charge', 'split'],{'sum':'leechk'},1],
- ['gunboat',"Beached gunboat",21,'tank',18,4,5,0,0,['armour'],{'hold':6}]];
+ ['gunboat',"Beached gunboat",21,'tank',18,4,5,0,0,['armour'],{'hold':6}],
+ ['greyman',"Grey man",22,'man',8,3,3,1,9,['dodge', 'drain'],{'head':'none','w':'none'},1],
+ ['voidling',"Voidling",22,'blob',10,3,1,1,10,['phase'],{},1],
+ ['tripod',"Heat-ray tripod",22,'tripod',18,4,5,1,18,['armour'],{'hold':6}],
+ ['skymarine',"Sky marine",22,'man',10,3,2,2,11,['charge'],{'head':'gasmask','w':'rifle'}],
+ ['probe',"Silver probe",22,'fly',6,2,3,2,9,['jam'],{'small':1}],
+ ['sigzombie',"Signal zombie",23,'man',9,3,1,1,9,['jam'],{'head':'none','w':'claw'},1],
+ ['staticw',"Static wraith",23,'fly',7,3,2,2,11,['phase', 'drain'],{},1],
+ ['relay',"Relay drone",23,'fly',6,2,3,2,10,['shield'],{'small':1}],
+ ['spireknight',"Tesla knight",23,'big',18,4,1,1,18,['armour', 'overload'],{'head':'helmet','w':'blade'}],
+ ['echo',"Echo soldier",24,'man',8,3,2,1,10,['rewind'],{'head':'helmet','w':'rifle'}],
+ ['hourglass',"Hourglass golem",24,'big',20,4,1,1,18,['regen', 'overload'],{'head':'none','w':'club'}],
+ ['paradox',"Paradox twin",24,'man',8,3,1,2,11,['split', 'dodge'],{'head':'hood','w':'blade','sum':'echo'}],
+ ['clockghoul',"Clockwork ghoul",24,'man',9,3,1,2,10,['rewind', 'bleed'],{'head':'none','w':'claw'},1],
+ ['meteorite',"Meteor crawler",25,'crawl',10,3,1,2,11,['explode', 'armour'],{},1],
+ ['stariron',"Star-iron golem",25,'big',22,5,1,1,20,['armour', 'thorns'],{'head':'none','w':'club'}],
+ ['bloom',"Crater bloom",25,'blob',12,2,2,1,12,['poison', 'summon'],{'sum':'meteorite'},1],
+ ['comet',"Comet hound",25,'beast',9,4,1,3,12,['charge', 'overload'],{},1]];
 for(const[k,n,zf,arch,hp,dmg,rng,spd,scrip,tr,o,mon]of FOES){const e={n,hp,dmg,rng,spd,scrip,col:ZCOL[zf],gen:1,zf,arch,tr,o,verb:VERB[arch]};if(mon)e.mon=1;if(o.hold)e.hold=o.hold;TH[k]=e;}
 
 const SQUAD=[
@@ -582,6 +610,9 @@ const ROUTES={
 function forkOpts(){if(Array.isArray(S.fork))return S.fork;return ['sap','bay','tunnel'];}
 const WEATHER={clear:'Clear',rain:'Sandstorm',fog:'Haze',frost:'Cold night'};
 const EVENTS=[
+ {k:'cube',t:"A black cube sits in the mud, humming a note you feel in your teeth.",a:[["Touch it", "Wits check 10: an Alien shard, or HP \u22123 and Rattled"], ["Leave it", "Nothing happens"]]},
+ {k:'stranger',t:"A stranger in a silver coat offers to trade. His eyes do not blink.",a:[["Pay 20 scrip", "A rare card from another war"], ["Refuse", "Morale +1"]]},
+ {k:'pod',t:"A scorched escape pod. Someone inside is knocking.",a:[["Pry it open", "Grit check 9: a new private joins, or Cracked ribs"], ["Walk on", "Morale \u22121"]]},
  {k:'wall',t:"An officer is pinned under a collapsed sandbag wall.",a:[["Lift the wall", "Grit check 9: a relic, or HP \u22124"], ["Leave him", "Morale \u22121"]]},
  {k:'nest',t:"A sniper's nest sits empty in no man's land. His kit is still there.",a:[["Crawl out", "Hands check 10: +30 scrip and an upgrade, or bleeding"], ["Stay low", "Nothing happens"]]},
  {k:'lights',t:"Pale lights drift along the wire, whispering your name.",a:[["Follow them", "Nerve check 9: Lucky trait, or Rattled"], ["Look away", "Nothing happens"]]},
@@ -701,7 +732,11 @@ const ZSKY=[
  ["#120806", "#5a1c0c", "#e0602a"],
  ["#0c0a08", "#2a2218", "#6a5a42"],
  ["#101414", "#2e3a38", "#8aa09a"],
- ["#0a0e12", "#22323e", "#6a8498"]];
+ ["#0a0e12", "#22323e", "#6a8498"],
+ ["#06081a", "#1c2a5a", "#6a8ad0"],
+ ["#08120e", "#1a3a30", "#5ab090"],
+ ["#120a1a", "#3a2250", "#a080c0"],
+ ["#140a0a", "#4a1e1a", "#d07050"]];
 const ZONES=[
  {n:'Sand line',traps:['wire', 'sink', 'snare'],f:['conscript', 'shock', 'flamer', 'mole', 'brute', 'ratking'],tint:0},
  {n:'Dead ground',traps:['curse', 'body', 'pit'],f:['ghoul','wraith','digger','bonehound','widow','heap','shroud','ashpriest'],tint:'rgba(120,170,90,.10)',boss:'Bone engine'},
@@ -724,7 +759,11 @@ const ZONES=[
  {n:'Oil fields',f:['oilman', 'pumpjack', 'firehound', 'smokeghost', 'tarpit'],tint:'rgba(255,110,40,.12)',boss:'The Burning Derrick',traps:['fire', 'mine', 'wire']},
  {n:'Ossuary tunnels',f:['skelly', 'bonemonk', 'skullswarm', 'ossuary'],tint:'rgba(220,210,180,.10)',boss:'The Bone Abbot',traps:['curse', 'rock', 'pit']},
  {n:'Field hospital',f:['orderly', 'patient', 'nurse', 'stitched'],tint:'rgba(230,240,235,.10)',boss:'The Surgeon General',traps:['body', 'gasp', 'snare']},
- {n:'Storm coast',f:['marine', 'crabking', 'gull', 'kraken', 'gunboat'],tint:'rgba(100,140,170,.12)',boss:'The Drowned Admiral',traps:['sink', 'ice', 'mine']}];
+ {n:'Storm coast',f:['marine', 'crabking', 'gull', 'kraken', 'gunboat'],tint:'rgba(100,140,170,.12)',boss:'The Drowned Admiral',traps:['sink', 'ice', 'mine']},
+ {n:'Crashed skyship',traps:['gasp', 'mine', 'wire'],f:['greyman', 'voidling', 'tripod', 'skymarine', 'probe'],tint:'rgba(120,200,255,.12)',boss:'The Star Engine',scifi:1},
+ {n:'Signal spire',traps:['curse', 'wire', 'rock'],f:['sigzombie', 'staticw', 'relay', 'spireknight'],tint:'rgba(160,255,200,.10)',boss:'The Broadcast',scifi:1},
+ {n:'Chrono trench',traps:['body', 'snare', 'curse'],f:['echo', 'hourglass', 'paradox', 'clockghoul'],tint:'rgba(220,180,255,.10)',boss:'The Unending Sergeant',scifi:1},
+ {n:'Meteor fields',traps:['fire', 'mine', 'rock'],f:['meteorite', 'stariron', 'bloom', 'comet'],tint:'rgba(255,160,120,.10)',boss:'The Fallen Star',scifi:1}];
 for(const k in TH){const b=TH[k];if(b.zf==null)continue;const tr=b.tr||[];let h=b.hp;if(tr.includes('armour'))h*=.8;if(tr.includes('regen'))h*=.85;if(tr.includes('dodge'))h*=.9;if(tr.includes('shield'))h*=.9;b.hp=Math.max(3,Math.round(h));b.scrip=Math.round(3+b.hp*.45+b.dmg*1.6+tr.length*1.5+(b.rng>2?2:0));}
 const ZL=450;function zone(){const n=Math.floor(S.dist/ZL),zo=S.zo||[0];return ZONES[zo[n%zo.length]]||ZONES[n%ZONES.length];}
 function night(){return Math.floor(S.dist/200)%2===1;}
@@ -736,7 +775,7 @@ function vis(){
   if(night())v=has('lens')?24:12+(mate('static')?4:0);
   if(S.weather==='fog')v=Math.min(v,22)-6;
   if(S.route&&S.route.k==='tunnel')v=Math.min(v,10);
-  return Math.max(6,v);
+  return Math.max(6,v+(rel('radio')&&v<99?4:0));
 }
 function wetCount(){return [...S.pack,...S.hand,...S.spent].filter(c=>c.k==='wet').length;}
 function segWater(){
@@ -747,9 +786,11 @@ function segWater(){
 function morale(n){if(n<0&&S.st&&R()<stat('nerve')*.08){log('Your nerve holds.');return;}const m0=S.morale;S.morale=Math.max(rel('mascot')?4:(mate('idris')?3:0),Math.min(10,S.morale+n));if(m0>0&&S.morale===0&&S.traits)gainTrait('shock');}
 function draw(n){for(let i=0;i<n&&S.hand.length<S.maxHand;i++){if(!S.pack.length){if(!S.spent.length)return;S.pack=shuffle(S.spent);S.spent=[];}S.hand.push(S.pack.pop());}}
 function startTurn(first){
-  S.turn++;S.atkN=0;
+  S.turn++;S.atkN=0;S.lastCard=null;
+  if(S.nano&&S.nano.n>0){S.nano.n--;S.hp=Math.min(S.maxHp,S.hp+S.nano.v);if(!S.nano.n)S.nano=null;}
+  if(S.orb){const o2=S.orb;S.orb=null;const tg=S.threats.find(x=>x.id===o2.id&&x.hp>0);if(tg){EMIT('orbital',{pos:tg.pos});const p0=tg.pos;S.pierce=1;hit(tg,o2.v);S.pierce=0;S.threats.filter(x=>x!==tg&&x.hp>0&&x.max&&Math.abs(x.pos-p0)<=3).slice().forEach(x=>hit(x,4));log('The orbital lance strikes.');}}
   let c=3+(has('cell')?1:0)+(S.held?1:0)-(S.filterHit?1:0)+(S.morale>=8?1:0)-(S.chill?1:0);S.chill=0;
-  S.charge=Math.max(0,c);S.block=S.keep?S.block:0;S.keep=0;S.filterHit=false;
+  S.charge=Math.max(0,c);S.block=(S.keep?S.block:0)+(rel('exo')?2:0);S.keep=0;S.filterHit=false;
   draw(first?5:Math.max(1,S.drawN-(S.morale<=3?1:0)));
 }
 function addWet(n){for(let i=0;i<n&&wetCount()<4;i++){if(rel('socks')&&++S.wetSkip%3===0)continue;S.spent.push({k:'wet',o:'me'});}}
@@ -766,14 +807,15 @@ function curMove(t){const pb=PB(TH[t.k]);return pb[(t.pc||0)%pb.length];}
 function stopAt(b){return Math.max(b.hold||0,b.rng>=3?b.rng-1:0);}
 function incoming(){let tot=0;for(const t of S.threats){if(!t.max||t.hp<=0||t.stun>0||t.pin||t.pos>vis())continue;const b=TH[t.k];if(b.gen){const g=genPlan(t);if(g.n)continue;const m={atk:g.dm,lunge:g.dm,heavy:g.dm*2,fire:g.dm+2}[g.mv];if(m)tot+=Math.max(0,m-(b.mon&&rel('garlic')?1:0));}else{const si=shortIntent(t);if(si&&!/CLOSING|RUNNING|CREEPING|CRAWLING|ADVANCING|AIMING|CHARGING|RELOAD/.test(si[0])){const mm=/(\d+)/.exec(si[0]);if(mm)tot+=+mm[1];}}}return tot;}
 function focusAt(x){let best=null,bd=26;for(const t of S.threats){if(!t.max||t.hp<=0||t.pos>vis())continue;const tx=SX+18+t.pos*PX,dd=Math.abs(tx-x);if(dd<bd){bd=dd;best=t;}}S.focus=best&&S.focus!==best.id?best.id:null;return best;}
-function hit(t,d){if(d>0&&R()<stat('hands')*.05){d*=2;log('Critical hit!');}
+function hit(t,d){if(d>0&&R()<stat('hands')*.05+(rel('shard')?.1:0)){d*=2;log('Critical hit!');}
   if(t.k==='mirage'&&R()<.35){log('The mirage shimmers. Your shot passes through.');EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d:0,dead:false});return;}
   if(t.k==='tomb')d=Math.max(1,d-2);
-  const TR=TH[t.k].tr||[];if(TR.includes('dodge')&&R()<.3){log(t.n+' slips aside.');EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d:0,dead:false});return;}if(TR.includes('armour'))d=Math.max(1,d-2);if(S.threats.some(o=>o!==t&&o.hp>0&&(TH[o.k].tr||[]).includes('shield')))d=Math.max(1,d-1);if(TR.includes('thorns')&&t.pos<=3){const td=hurtFeet(1);if(td)log('Spines. HP −1.');}
+  const TR=TH[t.k].tr||[];if(TR.includes('dodge')&&R()<.3){log(t.n+' slips aside.');EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d:0,dead:false});return;}if(TR.includes('armour')&&!S.pierce)d=Math.max(1,d-2);if(TR.includes('phase')&&!t.exp&&!S.pierce&&d>1){d=Math.ceil(d/2);}if(S.threats.some(o=>o!==t&&o.hp>0&&(TH[o.k].tr||[]).includes('shield')))d=Math.max(1,d-1);if(TR.includes('thorns')&&t.pos<=3){const td=hurtFeet(1);if(td)log('Spines. HP −1.');}
   d+=has('eye')?2:0;if(t.rust>0)d+=2;if(t.mark){d*=2;t.mark=0;}if(d>0&&S.mom)d+=S.mom;if(t.exp&&d>0){d=Math.ceil(d*1.5);}
-  if(t.guard&&d>0){const g=Math.min(t.guard,d);t.guard-=g;d-=g;log('Guard soaks '+g+'.');}
+  if(t.guard&&d>0&&!S.pierce){const g=Math.min(t.guard,d);t.guard-=g;d-=g;log('Guard soaks '+g+'.');}
   t.hp-=d;EMIT('hit',{id:t.id,pos:t.pos,k:t.k,d,dead:t.hp<=0});
   if(t.hp<=0&&t.k==='ghoul'&&!t.rose&&R()<0.5){t.rose=1;t.hp=4;log('The ghoul gets back up.');return;}
+  if(t.hp<=0&&(TH[t.k].tr||[]).includes('rewind')&&!t.rose){t.rose=1;t.hp=Math.ceil(t.max/2);t.pos+=3;log(t.n+' flickers and rewinds three metres.');return;}
   if(t.hp<=0){const TR2=TH[t.k].tr||[];if(TR2.includes('explode')&&t.pos<=3){const ed=hurtFeet(3);log(t.n+' bursts. HP −'+ed+'.');}if(TR2.includes('split')&&TH[t.k].o.sum&&S.threats.length<8){spawn(TH[t.k].o.sum,t.pos+1);spawn(TH[t.k].o.sum,t.pos+2);log(t.n+' splits apart.');}
     S.threats=S.threats.filter(x=>x!==t);let p=(t.scrip||0)+(t.bounty||0);if(S.route&&S.route.k==='bay')p=Math.round(p*1.5);if(S.route&&S.route.k==='kennel'&&t.k==='hound')p*=2;if(mate('nadia'))p=Math.round(p*1.25);S.scrip+=p;log(t.n+' down. +'+p+' scrip.');
     if(t.k==='drone'&&S.job&&S.job.k==='hunt')S.job.done++;
@@ -794,7 +836,7 @@ function spawn(k,pos){
 function val(c){const d=CARDS[c.k];return c.u?d.u:d.v;}
 function cost(c){const d=CARDS[c.k];if(c.k==='wet')return 1;let x=c.u&&d.cu!==undefined?d.cu:d.c;if(S&&S.primed&&d.ty==='tech'&&c.k!=='over')x=0;return x;}
 const FL={"shot": "The same rifle your grandfather carried.", "nade": "Made in a bunker-town foundry. Mostly.", "bayo": "Blessed by the Saint of the Wire.", "supp": "The guns have not been quiet since 1914.", "rust": "Salt rounds from the dead sea works.", "cover": "Every wall here was dug by someone else first.", "cut": "Cut the wire, pray it stays cut.", "boots": "Third pair this year. Lucky.", "powder": "Worth more than coin in the bays.", "duck": "Duckboards older than the sergeant.", "ration": "Trade it, or eat it. Not both.", "dress": "Sister Ansel stitches by lamplight.", "letter": "From a town you have never seen above ground.", "jam": "The wireless still hums with old orders.", "over": "Brass lungs wheeze when the valves open.", "emp": "Wire-laying engines hate this.", "flare": "For a moment you can see No man's land. You wish you could not.", "mask": "Filters are rationed like water.", "tea": "Brewed on a candle stub.", "scope": "Ground from a chapel window.", "stim": "Field tonic. Ask no questions.", "sandbag": "Sand is the one thing the desert gives freely.", "trap": "Left by deserters who never came back.", "volley": "Fire for the dead and the living.", "watch": "The line never sleeps.", "last": "The chaplain called it a miracle.", "drykit": "A dry sock is a holy thing.", "pistol": "Officer's issue, officer long gone.", "mg": "It has outlived three crews.", "flame": "Burns clean through the haunted wire.", "mortar": "Shells marked with saints' names.", "silver": "Melted crucifixes, for the things nobody explains.", "helmet": "Dented by someone else's war.", "smoke": "Cover for the walk across.", "shore": "Timber from a railway nobody uses.", "hack": "Flag codes older than the war.", "recon": "A brass eye over the parapet.", "battery": "Charged on a treadmill by conscripts.", "morph": "For the pain that never quite leaves.", "medic": "Bearers walk where engines will not.", "grease": "Whale oil, traded three bunkers down.", "rum": "Currency, comfort and courage.", "beef": "Tins dated before you were born.", "bottle": "Desert-made, desert-thrown.", "coffee": "Black, bitter, priceless.", "wet": "Trench foot: the oldest enemy."};
-const HEAL=new Set(['dress','last','ration','letter','tea','morph','medic','rum','beef']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
+const HEAL=new Set(['nano','dress','last','ration','letter','tea','morph','medic','rum','beef']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
 function cardText(c){const d=CARDS[c.k];return d.t.replace(/#/g,val(c)).replace(' Used up.','');}
 function busy(){return S.over||S.node||S.offer||S.event!=null||S.promo||S.fork||S.spoils||S.deck;}
 function playable(i){const c=S.hand[i];if(!c||busy())return false;return cost(c)<=S.charge;}
@@ -841,6 +883,14 @@ function playCore(i){
    case'surge':S.charge+=v;S.spent.push({k:'wet',o:'me'});break;
    case'storm':targets(99).forEach(x=>{x.stun=Math.max(x.stun,v);});log('Sand howls through the trench.');break;
    case'salvage':draw(v);S.scrip+=5;break;
+   case'arc':{const ts=targets(16);if(ts[0]){hit(ts[0],v);const nx=targets(16).find(x=>x!==ts[0]);if(nx)hit(nx,Math.ceil(v/2));}else log('Nothing in range.');break;}
+   case'stasis':targets(5).forEach(x=>{x.stun=Math.max(x.stun,v);});log('The air locks solid around you.');break;
+   case'plasma':t=targets(6)[0];if(t){S.pierce=1;hit(t,v);S.pierce=0;}else log('Nothing close enough.');break;
+   case'nano':S.hp=Math.min(S.maxHp,S.hp+v);S.nano={v,n:3};break;
+   case'recall':{const lp=S.lastCard;if(lp&&S.spent.includes(lp)){S.spent.splice(S.spent.indexOf(lp),1);S.hand.push(lp);log(CARDS[lp.k].n+' comes back to your hand.');}else log('Nothing to recall.');break;}
+   case'orbital':t=targets(99)[0];if(t){S.orb={id:t.id,v};t.mark=t.mark||0;log('A satellite locks on to '+t.n+'.');}else log('Nothing to target.');break;
+   case'overclk':S.charge+=v;S.hp-=2;break;
+   case'shieldp':S.block+=v;S.keep=1;break;
    case'rum':morale(v);S.charge+=1;break;
    case'beef':S.hp=Math.min(S.maxHp,S.hp+v);S.feet=Math.min(S.maxFeet,S.feet+1);break;
    case'bottle':t=targets(99)[0];if(t){t.rust=Math.max(t.rust,3);hit(t,v);}else log('Nothing in sight.');break;
@@ -859,7 +909,7 @@ function playCore(i){
    case'flare':S.flare=v;S.threats.forEach(x=>{x.mark=1;if(x.k==='drone')x.pos=Math.max(1,x.pos-4);});log('The flare lights the trench. Everything is marked.');break;
    case'mask':S.filter=Math.min(100,S.filter+v);break;
   }
-  if(!d.ex)S.spent.push(c);
+  if(!d.ex)S.spent.push(c);if(c.k!=='recall')S.lastCard=c;
   if(S.feet<=0||S.hp<=0)die();
   save();return true;
 }
@@ -956,7 +1006,7 @@ function endTurn(){
       if(mv==='wind'||mv==='aim'){t.exp=1;log(t.n+(mv==='aim'?' takes aim.':' winds up.'));continue;}
       if(mv==='guard'){t.guard=Math.max(2,Math.round(t.max*.25));if(TR.includes('shield')){S.threats.forEach(o=>{if(o!==t&&o.max&&o.hp>0)o.rally=1;});log(t.n+' braces and rallies the others. Guard '+t.guard+', their next hit +1.');}else log(t.n+' braces. Guard '+t.guard+'.');continue;}
       if(mv==='retreat'){t.pos+=3;log(t.n+' pulls back.');continue;}
-      let dm=t.dmg+(t.rally||0);t.rally=0;if(mv==='heavy')dm*=2;if(mv==='fire')dm+=2;t.exp=0;const d=hurtFeet(Math.max(0,dm-(b.mon&&rel('garlic')?1:0)));if(TR.includes('drain'))morale(-1);if(TR.includes('bleed')&&d)S.bleed=Math.max(S.bleed,2);if(TR.includes('poison')&&d)S.bleed=Math.max(S.bleed,3);if(TR.includes('chill'))S.chill=1;if(TR.includes('rot')&&R()<.5)addWet(1);if(TR.includes('steal')){S.scrip=Math.max(0,S.scrip-5);}if(d)log(t.n+' hits you. HP −'+d+'.');if(t.k==='wraith')morale(-1);if(t.k==='vamp'&&d)t.hp=Math.min(t.max,t.hp+3);if(t.k==='buggy'){t.pos+=6;}}
+      let dm=t.dmg+(t.rally||0);t.rally=0;if(mv==='heavy')dm*=2;if(mv==='fire')dm+=2;t.exp=0;const d=hurtFeet(Math.max(0,dm-(b.mon&&rel('garlic')?1:0)));if(TR.includes('drain'))morale(-1);if(TR.includes('bleed')&&d)S.bleed=Math.max(S.bleed,2);if(TR.includes('poison')&&d)S.bleed=Math.max(S.bleed,3);if(TR.includes('chill')||TR.includes('jam'))S.chill=1;if(TR.includes('overload')&&(t.ov||0)<3){t.ov=(t.ov||0)+1;t.dmg++;}if(TR.includes('rot')&&R()<.5)addWet(1);if(TR.includes('steal')){S.scrip=Math.max(0,S.scrip-5);}if(d)log(t.n+' hits you. HP −'+d+'.');if(t.k==='wraith')morale(-1);if(t.k==='vamp'&&d)t.hp=Math.min(t.max,t.hp+3);if(t.k==='buggy'){t.pos+=6;}}
     else if(t.k==='sniper'){t.ph++;if(t.ph%2){log('A sniper takes aim.');}else{const d=hurtFeet(t.dmg);if(d)log('Sniper round. HP −'+d+'.');}}
     else if(t.k==='boss'&&t.v2){const ph=t.ph%3;t.ph++;
       if(ph===0){const d=hurtFeet(t.dmg);const m=alive();if(m.length){const sx=pick(m);sx.hp-=2;if(sx.hp<=0)loseSoldier(sx);}log('Shells land. HP −'+d+', a mate takes 2.');}
@@ -996,6 +1046,9 @@ function chooseRoute(k){
 function upgradeRandom(){const c=shuffle([...S.pack,...S.spent,...S.hand].filter(c=>c.k!=='wet'&&!c.u))[0];if(c){c.u=1;log(CARDS[c.k].n+' is upgraded.');}}
 function chooseEvent(a){
   if(S.event==null)return false;const e=EVENTS[S.event];S.event=null;
+  if(e.k==='cube'){if(a===0){if(check('wits',10,'You lay a hand on the cube')){if(!rel('shard'))S.relics.push('shard');log('Relic found: Alien shard.');}else{S.hp-=3;gainTrait('rattled');}}return save(),true;}
+  if(e.k==='stranger'){if(a===0){if(S.scrip>=20){S.scrip-=20;const rk=pick(['plasma','orbital','recall','leech','chain']);S.spent.push({k:rk,o:'me'});log(CARDS[rk].n+' joins your pack.');}else log('You cannot pay.');}else morale(1);return save(),true;}
+  if(e.k==='pod'){if(a===0){if(check('grit',9,'You wrench the hatch')){S.squad.push({id:'pvt'+S.squad.length,n:'Private Vesna',r:'rifleman',hp:6,max:6});log('Private Vesna, a pilot from nowhere you know, joins the section.');}else gainTrait('ribs');}else morale(-1);return save(),true;}
   if(e.k==='wall'){if(a===0){if(check('grit',9,'You heave at the sandbags'))giveRelic();else{S.hp-=4;log('HP −4.');}}else morale(-1);return save(),true;}
   if(e.k==='nest'){if(a===0){if(check('hands',10,'You crawl into no man\'s land')){S.scrip+=30;upgradeRandom();}else{S.bleed=Math.max(S.bleed,3);log('A round grazes you. Bleeding.');}}return save(),true;}
   if(e.k==='lights'){if(a===0){if(check('nerve',9,'You follow the lights'))gainTrait('lucky');else gainTrait('rattled');}return save(),true;}
@@ -1201,12 +1254,16 @@ function gear(c,x,y,f,st,tm,ec){const P=(dx,dy)=>[x+dx*f,y+dy],col='#3a2e24',sw=
   else if(g2==='wide'){inky(c,el(c,x+2*f,y-95,17,3),col,null,0,1.6);}
   else if(g2==='pack'){inky(c,pl(c,[P(-9,-78),P(-st.sw-9,-74),P(-st.sw-10,-50),P(-9,-48)]),col,null,0,1.6);inky(c,el(c,x-(st.sw+2)*f,y-80,8,3.5),col,null,0,1.2);}
 }}
-function foeArch(c,t,x,tm){const b=TH[t.k],o=b.o||{},a=b.arch,F=-1,y=BASE,w=Math.sin(tm/170+t.id*1.7),ec=b.col;if(!a)return false;
+function foeArch(c,t,x0,tm){const b=TH[t.k],o=b.o||{},a=b.arch,F=-1,y=BASE,x=x0+((b.tr||[]).includes('phase')&&!t.exp?Math.sin(tm/45+t.id)*2.5*(Math.sin(tm/700+t.id)>.6?1:0):0),w=Math.sin(tm/170+t.id*1.7),ec=b.col;if(!a)return false;
   const base={coat:'#4a3a2a',sh:'#2e2418',pants:'#3a3020',skin:'#a07a58',head:o.head||'none',hat:'#5a5040',w:o.w||'none',eyec:ec,walk:tm/(a==='big'?320:200)+t.id};
   const st=sty(t.k);Object.assign(base,{sw:st.sw,ww:st.ww,hem:st.hem,fl:st.fl,jag:st.jag,rag:st.rag,hs:st.hs,pad:st.pad});if(t.exp)base.walk=null;
   if(a==='man'||a==='big'){const sx=(a==='big'?1.45:1)*st.bulk,sy=(a==='big'?1.45:1)*st.tall;c.save();c.translate(x,y);c.rotate(-(st.hunch+(t.exp?.1:0))*F*-1);c.scale(sx,sy);gear(c,0,0,F,st,tm,ec);man(c,0,0,F,base,tm);c.restore();}
   else if(a==='beast'){const h=hsh(t.k),r=n=>((h>>>(n*3))%97)/96;c.save();c.translate(x,y);c.scale(.85+r(1)*.45,.85+r(2)*.3);beast(c,0,0,F,{h:o.long?18:22+r(3)*10,long:o.long||r(4)>.8,horns:o.horns||r(5)>.75,mane:r(6)>.5,spn:3+Math.floor(r(7)*6),col:'#5a4a3a',sh:'#3a2e24',snout:o.long?22:10+r(8)*10,eye:ec,seed:t.id},tm);c.restore();}
   else if(a==='tree'){const sw=w*4;inky(c,pl(c,[[x-14,y],[x-8,y-20],[x-10,y-70],[x-4,y-110],[x+6,y-112],[x+10,y-70],[x+8,y-20],[x+16,y]]),'#3a2a1a',null,0,2);for(const[ax,ay2,bx,by]of[[-6,-90,-40+sw,-120],[4,-96,34+sw,-130],[-4,-70,-34+sw,-82],[6,-76,38+sw,-92],[0,-108,-6+sw,-140]]){bar(c,x+ax,y+ay2,x+bx,y+by,3,'#3a2a1a');bar(c,x+bx,y+by,x+bx+(bx>0?10:-10),y+by-10,1.5,'#3a2a1a');}for(const rx of[-16,16])bar(c,x+rx*.6,y-6,x+rx*1.4,y,3,'#3a2a1a');eye(c,x-4,y-84,ec,2.2);eye(c,x+4,y-84,ec,2.2);}
+  else if(a==='tripod'){const bob2=Math.sin(tm/400+t.id)*3,hy2=y-118+bob2;for(const[lx,ph]of[[-26,0],[4,2.1],[30,4.2]]){const kx=x+lx*.55+Math.sin(tm/500+ph)*4,ky=y-64+bob2*.5;bar(c,x+lx*.25,hy2+10,kx,ky,3,'#2a2a2a');bar(c,kx,ky,x+lx+Math.sin(tm/500+ph)*6,y-2,2.4,'#2a2a2a');inky(c,el(c,x+lx+Math.sin(tm/500+ph)*6,y-1,5,2),'#2a2a2a',null,0,1);det(c,[[kx-2,ky],[kx+2,ky]],.8);}
+    inky(c,()=>{c.beginPath();c.moveTo(x-24,hy2+6);c.quadraticCurveTo(x-20,hy2-22,x+4,hy2-24);c.quadraticCurveTo(x+26,hy2-20,x+26,hy2+4);c.quadraticCurveTo(x+4,hy2+16,x-24,hy2+6);c.closePath();},'#3a3a3a',null,0,2.2);det(c,[[x-18,hy2-4],[x+20,hy2-6]],.7);det(c,[[x-10,hy2-16],[x+12,hy2-18]],.6);
+    bar(c,x-14,hy2,x-34,hy2+8,2.4,'#3a3a3a');eye(c,x-36,hy2+9,ec,3);for(let k=0;k<3;k++)bar(c,x+6+k*6,hy2+12,x+4+k*7,hy2+26+Math.sin(tm/300+k)*4,1,'#2a2a2a');
+    if(t.exp){c.save();c.globalAlpha=.5+Math.sin(tm/60)*.2;glow(c,x-36,hy2+9,30,ec,.6);c.restore();}}
   else if(a==='tank'){const jt=Math.sin(tm/60)*.6;inky(c,pl(c,[[x-46,y-6],[x-40,y-30],[x+40,y-30],[x+48,y-6],[x+40,y],[x-40,y]]),'#4a4030',null,0,2.2);for(let k=0;k<6;k++){inky(c,el(c,x-34+k*14,y-8,5,5),'#2a2a24',null,0,1.2);det(c,[[x-34+k*14-3,y-8],[x-34+k*14+3,y-8]],.6);}det(c,[[x-42,y-14],[x+44,y-14]],.8);det(c,[[x-38,y-24],[x+38,y-24]],.6);det(c,[[x-10,y-42],[x+10,y-42]],.6);inky(c,pl(c,[[x-18,y-30],[x-14,y-46+jt],[x+14,y-46+jt],[x+20,y-30]]),'#5a5040',null,0,2);bar(c,x-14,y-40+jt,x-52,y-44+jt,3.5,'#3a3a30');for(let k=0;k<5;k++)inky(c,el(c,x-36+k*18,y-34,1.5,1.5),'#8a8a70',null,0,.6);eye(c,x-4,y-40+jt,ec,2);}
   else if(a==='fly'&&hsh(t.k)%3===1){const sc=o.big?1.5:o.small?.7:1,yy=y-96+w*8,fl=Math.sin(tm/60+t.id)*6;c.save();c.translate(x,yy);c.scale(sc,sc);for(const sd of[-1,1]){for(let k=0;k<5;k++)inky(c,pl(c,[[sd*5,-2],[sd*(14+k*5),-12-fl+k*3],[sd*(18+k*5),-6-fl+k*3.5],[sd*6,4]]),'#2a1e18',null,0,1.1);}inky(c,pl(c,[[-4,-10],[0,-14],[4,-10],[5,6],[8,18],[0,12],[-8,18],[-5,6]]),'#3a2a20',null,0,1.6);inky(c,pl(c,[[0,-14],[6,-12],[0,-10]]),'#3a2a20',null,0,1);eye(c,1,-11,ec,1.6);c.restore();}
   else if(a==='fly'&&hsh(t.k)%3===2){const sc=o.big?1.5:o.small?.7:1,yy=y-96+w*8;c.save();c.translate(x,yy);c.scale(sc,sc);c.save();c.globalAlpha=.35;for(const sd of[-1,1]){inky(c,el(c,sd*16,-6,16,4,sd*(.3+Math.sin(tm/20)*.15)),'#2a1e18',null,0,.8);inky(c,el(c,sd*13,2,12,3,sd*(-.2+Math.cos(tm/20)*.15)),'#2a1e18',null,0,.8);}c.restore();for(let k=0;k<3;k++)inky(c,el(c,0,-4+k*8,5-k*.8,5),'#3a2a20',null,0,1.4);for(const sd of[-1,1])for(let k=0;k<3;k++)bar(c,sd*3,k*5,sd*10,k*6+6,1,'#3a2a20');bar(c,-2,-9,-6,-18,.8,'#3a2a20');bar(c,2,-9,6,-18,.8,'#3a2a20');eye(c,-2,-6,ec,1.6);eye(c,2,-6,ec,1.6);c.restore();}
@@ -1460,7 +1517,7 @@ function art(cn,k,up){
   x.save();x.translate(w/2,h*.46);const s=h/70;x.scale(s,s);x.lineCap='round';x.lineJoin='round';
   const F=(c2)=>{x.fillStyle=c2;x.fill();},P=(a)=>{x.beginPath();a.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));};
   const metal=lin(x,0,-20,0,20,['#ffffff',col,'#3a2a18']);
-  switch(({leech:'bayo',chain:'emp',fort:'sandbag',rico:'shot',bounty:'scope',surge:'battery',storm:'smoke',salvage:'coffee'})[k]||k){
+  switch(({arc:'emp',stasis:'jam',plasma:'bayo',nano:'dress',recall:'coffee',orbital:'flare',overclk:'battery',shieldp:'sandbag',leech:'bayo',chain:'emp',fort:'sandbag',rico:'shot',bounty:'scope',surge:'battery',storm:'smoke',salvage:'coffee'})[k]||k){
    case'shot':x.fillStyle='#3a2a1c';P([[-60,4],[-30,0],[-26,10],[-56,14]]);x.fill();x.fillStyle=metal;x.fillRect(-30,-2,82,6);x.fillRect(-10,4,10,10);x.fillStyle='#111';x.fillRect(-20,-8,22,5);x.fillStyle=col;x.beginPath();x.arc(56,1,4,0,7);x.fill();glow(x,58,1,14,col,.9);break;
    case'nade':x.beginPath();x.ellipse(0,8,17,22,0,0,7);F(metal);x.fillStyle='rgba(0,0,0,.55)';for(let i=-3;i<=3;i++)x.fillRect(-17,8+i*6,34,1.5);for(let i=-2;i<=2;i++)x.fillRect(i*7,-12,1.5,40);x.fillStyle='#555';x.fillRect(-5,-18,10,6);x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();x.arc(10,-20,7,0,7);x.stroke();break;
    case'bayo':P([[-48,-2],[44,0],[-48,6]]);F(metal);x.fillStyle='#2a2018';x.fillRect(-62,-5,16,14);x.fillStyle=col;x.fillRect(-48,-6,3,16);glow(x,40,1,18,col,.7);break;
@@ -1565,7 +1622,7 @@ function render(){
   ah.innerHTML=list.length?list.map(t=>{if(t.pos>v)return '<span class="ch unk">? '+t.pos+'m</span>';const si=shortIntent(t),nm=t.n.replace(/^Elite /,'★ '),hp=t.max?'<i style="width:'+Math.round(100*Math.max(0,t.hp)/t.max)+'%"></i>':'';return '<button type="button" class="ch'+(S.focus===t.id?' on':'')+(t.exp?' exp':'')+'" data-f="'+t.id+'" title="'+t.n+': '+intent(t).replace(/"/g,'')+'"><span><em>'+Math.max(0,t.pos)+'m</em>'+nm+'</span><b style="color:'+(si?si[1]:'#8d887c')+'">'+(si?si[0]:'—')+'</b>'+hp+'</button>';}).join(''):'<span class="ch unk">Clear ahead</span>';
   ah.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=+b.dataset.f;S.focus=S.focus===id?null:id;render();});
   const tg=[];if(S.job)tg.push('<span class="cy">Signal job: '+S.job.done+'/'+JOBS[S.job.k].need+' · '+S.job.left+' turns</span>');
-  if(S.atkN)tg.push('<span class="am">Momentum: next attack +'+Math.min(3,S.atkN)+'</span>');if(S.chill)tg.push('<span class="cy">Chilled: 1 less charge next turn</span>');if(S.bleed)tg.push('<span class="pk">Bleeding '+S.bleed+'</span>');if(S.primed)tg.push('<span class="cy">Primed: next tech card free</span>');
+  if(S.atkN)tg.push('<span class="am">Momentum: next attack +'+Math.min(3,S.atkN)+'</span>');if(S.orb)tg.push('<span class="cy">Orbital lance lands next turn</span>');if(S.nano)tg.push('<span class="am">Nano-bandage: +'+S.nano.v+' HP for '+S.nano.n+' turns</span>');if(S.chill)tg.push('<span class="cy">Chilled: 1 less charge next turn</span>');if(S.bleed)tg.push('<span class="pk">Bleeding '+S.bleed+'</span>');if(S.primed)tg.push('<span class="cy">Primed: next tech card free</span>');
   if(S.dry)tg.push('<span class="am">Dry steps '+S.dry+'</span>');if(S.block)tg.push('<span>Block '+S.block+'</span>');if(S.gasLeft)tg.push('<span class="pk">In gas</span>');
   if(S.morale<=3)tg.push('<span class="pk">Shaken: draw 1 less</span>');else if(S.morale>=8)tg.push('<span class="am">Steady: +1 charge</span>');
   $('tags').innerHTML=tg.join('');
