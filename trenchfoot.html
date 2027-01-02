@@ -49,10 +49,6 @@ h1{margin:0;font:22px/1 "Special Elite",monospace;letter-spacing:3px;color:#e9e2
 .bar.gr i.on{background:linear-gradient(#b8ff9e,#4cae3a)}
 .panel{background:#0d0f12;border:1px solid #1f2227;border-radius:4px;padding:5px 7px}
 .ttl{font-size:10px;letter-spacing:1px;color:#8d887c;margin-bottom:3px;display:flex;justify-content:space-between;gap:6px}
-.ahead div{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:12px;padding:2px 0;border-top:1px solid rgba(255,255,255,.04)}
-.ahead div:first-child{border-top:0}
-.ahead .it{grid-column:1/3;font-size:11px;color:#ffb020}
-.ahead .drone{color:#e6a548}.ahead .gas{color:#7cff6b}.ahead .boss{color:#ffb020}.ahead .unk{color:#555a60}
 .tags{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
 .tags span{border:1px solid #2a2e35;border-radius:10px;padding:1px 7px;background:#0f1114}
 .tags .cy{color:#5fe3d0;border-color:#1f5a53}.tags .pk{color:#f0b060;border-color:#5a2140}.tags .am{color:#ffc46a;border-color:#5a4220}
@@ -393,112 +389,6 @@ const TH={
  wolf:{n:'Sand werewolf',hp:12,dmg:4,rng:1,spd:2,scrip:14,verb:'Mauls you',col:'#ffcf6a',mon:1,gen:1},
  punk:{n:'Wadi raider',hp:8,dmg:3,rng:2,spd:2,scrip:9,verb:'Swings at you',col:'#ff6ad5',gen:1},
  buggy:{n:'Steam buggy',hp:12,dmg:4,rng:1,spd:4,scrip:13,verb:'Rams you',col:'#ff9a3a',gen:1},
- conscript:{"n":"Conscript","hp":5,"dmg":2,"rng":6,"spd":1,"scrip":6,"col":"#ffb35a","gen":1,"zf":0,"arch":"man","tr":[],"o":{"head":"helmet","w":"rifle","hold":5},"verb":"Hits you","hold":5},
- shock:{"n":"Shock trooper","hp":8,"dmg":3,"rng":1,"spd":2,"scrip":9,"col":"#ffb35a","gen":1,"zf":0,"arch":"man","tr":["charge"],"o":{"head":"helmet","w":"blade"},"verb":"Hits you"},
- flamer:{"n":"Flamer","hp":7,"dmg":3,"rng":2,"spd":1,"scrip":10,"col":"#ffb35a","gen":1,"zf":0,"arch":"man","tr":["explode"],"o":{"head":"gasmask","w":"none"},"verb":"Hits you"},
- mole:{"n":"Sapper mole","hp":6,"dmg":2,"rng":1,"spd":1,"scrip":8,"col":"#ffb35a","gen":1,"zf":0,"arch":"crawl","tr":["rot"],"o":{},"verb":"Lashes you"},
- brute:{"n":"Shell-shocked brute","hp":16,"dmg":4,"rng":1,"spd":1,"scrip":14,"col":"#ffb35a","gen":1,"zf":0,"arch":"big","tr":["armour"],"o":{"head":"helmet","w":"club"},"verb":"Smashes you"},
- ratking:{"n":"Rat king","hp":10,"dmg":2,"rng":1,"spd":1,"scrip":12,"col":"#ffb35a","gen":1,"zf":0,"arch":"blob","tr":["summon"],"o":{"sum":"rats"},"verb":"Slams you"},
- digger:{"n":"Gravedigger","hp":10,"dmg":3,"rng":1,"spd":1,"scrip":10,"col":"#c8f0a0","gen":1,"zf":1,"arch":"man","tr":["regen"],"o":{"head":"hood","w":"club"},"verb":"Hits you","mon":1},
- bonehound:{"n":"Bone hound","hp":6,"dmg":3,"rng":1,"spd":3,"scrip":9,"col":"#c8f0a0","gen":1,"zf":1,"arch":"beast","tr":["bleed"],"o":{},"verb":"Bites you"},
- widow:{"n":"Lantern widow","hp":6,"dmg":2,"rng":4,"spd":2,"scrip":10,"col":"#c8f0a0","gen":1,"zf":1,"arch":"fly","tr":["drain"],"o":{},"verb":"Swoops at you","mon":1},
- heap:{"n":"Corpse heap","hp":16,"dmg":3,"rng":1,"spd":1,"scrip":14,"col":"#c8f0a0","gen":1,"zf":1,"arch":"blob","tr":["split"],"o":{"sum":"ghoul"},"verb":"Slams you","mon":1},
- shroud:{"n":"Shroud crawler","hp":7,"dmg":2,"rng":1,"spd":2,"scrip":8,"col":"#c8f0a0","gen":1,"zf":1,"arch":"crawl","tr":["rot"],"o":{},"verb":"Lashes you","mon":1},
- ashpriest:{"n":"Chaplain of ash","hp":9,"dmg":2,"rng":3,"spd":1,"scrip":12,"col":"#c8f0a0","gen":1,"zf":1,"arch":"man","tr":["drain","regen"],"o":{"head":"hood","w":"none"},"verb":"Hits you","mon":1},
- rivet:{"n":"Rivet automaton","hp":12,"dmg":3,"rng":1,"spd":1,"scrip":12,"col":"#5fe3d0","gen":1,"zf":2,"arch":"man","tr":["armour"],"o":{"head":"cap","w":"club"},"verb":"Hits you"},
- boiler:{"n":"Boiler bomb","hp":4,"dmg":0,"rng":0,"spd":2,"scrip":7,"col":"#5fe3d0","gen":1,"zf":2,"arch":"blob","tr":["explode"],"o":{"small":1},"verb":"Slams you"},
- cloghound:{"n":"Clockwork hound","hp":7,"dmg":3,"rng":1,"spd":3,"scrip":10,"col":"#5fe3d0","gen":1,"zf":2,"arch":"beast","tr":[],"o":{},"verb":"Bites you"},
- gearspider:{"n":"Gear spider","hp":8,"dmg":2,"rng":1,"spd":2,"scrip":10,"col":"#5fe3d0","gen":1,"zf":2,"arch":"crawl","tr":["thorns"],"o":{},"verb":"Lashes you"},
- lancer:{"n":"Steam lancer","hp":10,"dmg":4,"rng":2,"spd":2,"scrip":12,"col":"#5fe3d0","gen":1,"zf":2,"arch":"man","tr":["charge"],"o":{"head":"helmet","w":"blade"},"verb":"Hits you"},
- warden:{"n":"Foundry warden","hp":20,"dmg":4,"rng":1,"spd":1,"scrip":18,"col":"#5fe3d0","gen":1,"zf":2,"arch":"big","tr":["armour","regen"],"o":{"head":"cap","w":"club"},"verb":"Smashes you"},
- bat:{"n":"Blood bat","hp":4,"dmg":2,"rng":1,"spd":3,"scrip":7,"col":"#ff3b5a","gen":1,"zf":3,"arch":"fly","tr":["bleed"],"o":{"small":1},"verb":"Swoops at you","mon":1},
- hag:{"n":"Moon hag","hp":8,"dmg":2,"rng":4,"spd":1,"scrip":11,"col":"#ff3b5a","gen":1,"zf":3,"arch":"man","tr":["drain"],"o":{"head":"hood","w":"claw"},"verb":"Hits you","mon":1},
- jackal:{"n":"Werejackal","hp":10,"dmg":4,"rng":1,"spd":2,"scrip":12,"col":"#ff3b5a","gen":1,"zf":3,"arch":"beast","tr":["charge"],"o":{},"verb":"Bites you"},
- thrall:{"n":"Thrall","hp":6,"dmg":2,"rng":1,"spd":1,"scrip":6,"col":"#ff3b5a","gen":1,"zf":3,"arch":"man","tr":["regen"],"o":{"head":"none","w":"claw"},"verb":"Hits you","mon":1},
- bride:{"n":"Night bride","hp":8,"dmg":3,"rng":2,"spd":2,"scrip":12,"col":"#ff3b5a","gen":1,"zf":3,"arch":"man","tr":["dodge"],"o":{"head":"hood","w":"blade"},"verb":"Hits you","mon":1},
- serpent:{"n":"Oasis serpent","hp":9,"dmg":3,"rng":1,"spd":2,"scrip":11,"col":"#ff3b5a","gen":1,"zf":3,"arch":"crawl","tr":["bleed"],"o":{"long":1},"verb":"Lashes you","mon":1},
- chainer:{"n":"Chain raider","hp":9,"dmg":3,"rng":2,"spd":2,"scrip":10,"col":"#ff9a3a","gen":1,"zf":4,"arch":"man","tr":["steal"],"o":{"head":"mohawk","w":"club"},"verb":"Hits you"},
- rider:{"n":"Bike rider","hp":8,"dmg":3,"rng":1,"spd":4,"scrip":11,"col":"#ff9a3a","gen":1,"zf":4,"arch":"car","tr":["charge"],"o":{},"verb":"Rams you"},
- torch:{"n":"Torch punk","hp":7,"dmg":3,"rng":2,"spd":2,"scrip":10,"col":"#ff9a3a","gen":1,"zf":4,"arch":"man","tr":["explode"],"o":{"head":"mohawk","w":"club"},"verb":"Hits you"},
- shaman:{"n":"Scrap shaman","hp":9,"dmg":2,"rng":3,"spd":1,"scrip":13,"col":"#ff9a3a","gen":1,"zf":4,"arch":"man","tr":["summon"],"o":{"head":"hood","w":"none","sum":"punk"},"verb":"Hits you"},
- vulture:{"n":"Dune vulture","hp":5,"dmg":2,"rng":1,"spd":3,"scrip":8,"col":"#ff9a3a","gen":1,"zf":4,"arch":"fly","tr":["steal"],"o":{},"verb":"Swoops at you"},
- warbeast:{"n":"Warbeast","hp":18,"dmg":5,"rng":1,"spd":1,"scrip":18,"col":"#ff9a3a","gen":1,"zf":4,"arch":"big","tr":["armour"],"o":{"head":"mohawk","w":"club"},"verb":"Smashes you"},
- saltwraith:{"n":"Salt wraith","hp":7,"dmg":3,"rng":3,"spd":2,"scrip":11,"col":"#c8f0ff","gen":1,"zf":5,"arch":"fly","tr":["dodge"],"o":{},"verb":"Swoops at you","mon":1},
- crab:{"n":"Brine crab","hp":12,"dmg":3,"rng":1,"spd":1,"scrip":12,"col":"#c8f0ff","gen":1,"zf":5,"arch":"crawl","tr":["armour"],"o":{},"verb":"Lashes you","mon":1},
- stalker:{"n":"Crystal stalker","hp":10,"dmg":3,"rng":1,"spd":2,"scrip":12,"col":"#c8f0ff","gen":1,"zf":5,"arch":"man","tr":["thorns"],"o":{"head":"none","w":"blade"},"verb":"Hits you"},
- twin:{"n":"Mirage twin","hp":7,"dmg":3,"rng":2,"spd":2,"scrip":11,"col":"#c8f0ff","gen":1,"zf":5,"arch":"man","tr":["dodge","split"],"o":{"head":"hood","w":"blade","sum":"mirage"},"verb":"Hits you"},
- saltmummy:{"n":"Salt mummy","hp":11,"dmg":3,"rng":1,"spd":1,"scrip":12,"col":"#c8f0ff","gen":1,"zf":5,"arch":"man","tr":["rot"],"o":{"head":"keffiyeh","w":"claw"},"verb":"Hits you","mon":1},
- djinn:{"n":"Sand djinn","hp":12,"dmg":4,"rng":4,"spd":2,"scrip":16,"col":"#ffd040","gen":1,"zf":6,"arch":"fly","tr":["dodge","drain"],"o":{"big":1},"verb":"Swoops at you","mon":1},
- templegolem:{"n":"Temple golem","hp":22,"dmg":4,"rng":1,"spd":1,"scrip":20,"col":"#ffd040","gen":1,"zf":6,"arch":"big","tr":["armour","thorns"],"o":{"head":"none","w":"club"},"verb":"Smashes you","mon":1},
- sarcoph:{"n":"Sarcophagus","hp":14,"dmg":0,"rng":0,"spd":1,"scrip":14,"col":"#ffd040","gen":1,"zf":6,"arch":"blob","tr":["summon"],"o":{"sum":"scarab"},"verb":"Slams you","mon":1},
- jpriest:{"n":"Jackal priest","hp":10,"dmg":3,"rng":3,"spd":1,"scrip":14,"col":"#ffd040","gen":1,"zf":6,"arch":"man","tr":["regen","drain"],"o":{"head":"keffiyeh","w":"none"},"verb":"Hits you","mon":1},
- wyrm:{"n":"Sand wyrm","hp":20,"dmg":5,"rng":1,"spd":1,"scrip":20,"col":"#ffd040","gen":1,"zf":6,"arch":"crawl","tr":["charge"],"o":{"long":1,"big":1},"verb":"Lashes you","mon":1},
- glowman:{"n":"Glowing man","hp":9,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#a8ff50","gen":1,"zf":7,"arch":"man","tr":["poison"],"o":{"head":"none","w":"claw"},"verb":"Hits you","mon":1},
- radhound:{"n":"Two-headed hound","hp":8,"dmg":3,"rng":1,"spd":3,"scrip":0,"col":"#a8ff50","gen":1,"zf":7,"arch":"beast","tr":["bleed"],"o":{},"verb":"Bites you"},
- hazmat:{"n":"Hazmat zealot","hp":10,"dmg":3,"rng":3,"spd":1,"scrip":0,"col":"#a8ff50","gen":1,"zf":7,"arch":"man","tr":["drain"],"o":{"head":"gasmask","w":"none"},"verb":"Hits you","mon":1},
- geiger:{"n":"Geiger drone","hp":5,"dmg":2,"rng":3,"spd":2,"scrip":0,"col":"#a8ff50","gen":1,"zf":7,"arch":"fly","tr":["explode"],"o":{"small":1},"verb":"Swoops at you","mon":1},
- sludge:{"n":"Sludge pile","hp":14,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#a8ff50","gen":1,"zf":7,"arch":"blob","tr":["poison","split"],"o":{"sum":"glowman"},"verb":"Slams you","mon":1},
- treant:{"n":"Walking ash tree","hp":18,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#c0e070","gen":1,"zf":8,"arch":"tree","tr":["thorns","regen"],"o":{},"verb":"Lashes you","mon":1},
- woodsman:{"n":"Woodsman","hp":10,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#c0e070","gen":1,"zf":8,"arch":"man","tr":["charge"],"o":{"head":"hood","w":"club"},"verb":"Hits you"},
- crows:{"n":"Crow cloud","hp":5,"dmg":2,"rng":1,"spd":3,"scrip":0,"col":"#c0e070","gen":1,"zf":8,"arch":"fly","tr":["dodge"],"o":{},"verb":"Swoops at you","mon":1},
- briar:{"n":"Briar crawler","hp":8,"dmg":2,"rng":1,"spd":2,"scrip":0,"col":"#c0e070","gen":1,"zf":8,"arch":"crawl","tr":["thorns"],"o":{},"verb":"Lashes you","mon":1},
- stag:{"n":"Black stag","hp":12,"dmg":4,"rng":1,"spd":2,"scrip":0,"col":"#c0e070","gen":1,"zf":8,"arch":"beast","tr":["charge"],"o":{"horns":1},"verb":"Bites you"},
- bogman:{"n":"Bog man","hp":11,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#6ae0a0","gen":1,"zf":9,"arch":"man","tr":["regen"],"o":{"head":"none","w":"claw"},"verb":"Hits you","mon":1},
- leechk:{"n":"Giant leech","hp":7,"dmg":2,"rng":1,"spd":2,"scrip":0,"col":"#6ae0a0","gen":1,"zf":9,"arch":"crawl","tr":["poison"],"o":{},"verb":"Lashes you","mon":1},
- gator:{"n":"Trench gator","hp":14,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#6ae0a0","gen":1,"zf":9,"arch":"beast","tr":["armour"],"o":{"long":1},"verb":"Bites you"},
- wisp:{"n":"Marsh light","hp":4,"dmg":2,"rng":3,"spd":2,"scrip":0,"col":"#6ae0a0","gen":1,"zf":9,"arch":"fly","tr":["dodge","drain"],"o":{"small":1},"verb":"Swoops at you","mon":1},
- marshhag:{"n":"Reed witch","hp":8,"dmg":2,"rng":4,"spd":1,"scrip":0,"col":"#6ae0a0","gen":1,"zf":9,"arch":"man","tr":["summon"],"o":{"head":"hood","w":"none","sum":"leechk"},"verb":"Hits you"},
- skimmer:{"n":"Sand skimmer","hp":9,"dmg":3,"rng":1,"spd":4,"scrip":0,"col":"#ffb050","gen":1,"zf":10,"arch":"car","tr":["charge"],"o":{},"verb":"Rams you"},
- scorpion:{"n":"Brass scorpion","hp":10,"dmg":3,"rng":1,"spd":2,"scrip":0,"col":"#ffb050","gen":1,"zf":10,"arch":"crawl","tr":["poison","armour"],"o":{},"verb":"Lashes you","mon":1},
- nomad:{"n":"Nomad lancer","hp":9,"dmg":4,"rng":2,"spd":2,"scrip":0,"col":"#ffb050","gen":1,"zf":10,"arch":"man","tr":["dodge"],"o":{"head":"keffiyeh","w":"blade"},"verb":"Hits you"},
- dunehusk:{"n":"Dune husk","hp":12,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#ffb050","gen":1,"zf":10,"arch":"blob","tr":["explode"],"o":{},"verb":"Slams you","mon":1},
- looter:{"n":"Looter","hp":7,"dmg":2,"rng":1,"spd":2,"scrip":0,"col":"#ffa070","gen":1,"zf":11,"arch":"man","tr":["steal"],"o":{"head":"cap","w":"club"},"verb":"Hits you"},
- ferals:{"n":"Feral pack","hp":7,"dmg":3,"rng":1,"spd":3,"scrip":0,"col":"#ffa070","gen":1,"zf":11,"arch":"beast","tr":["bleed"],"o":{},"verb":"Bites you"},
- roofsniper:{"n":"Rooftop sniper","hp":6,"dmg":4,"rng":6,"spd":1,"scrip":0,"col":"#ffa070","gen":1,"zf":11,"arch":"man","tr":[],"o":{"head":"cap","w":"rifle","hold":7},"verb":"Hits you","hold":7},
- scraptank:{"n":"Scrap tank","hp":18,"dmg":4,"rng":3,"spd":1,"scrip":0,"col":"#ffa070","gen":1,"zf":11,"arch":"tank","tr":["armour"],"o":{},"verb":"Shells you"},
- riotcop:{"n":"Riot policeman","hp":11,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#80b0ff","gen":1,"zf":12,"arch":"man","tr":["shield"],"o":{"head":"helmet","w":"club","shieldd":1},"verb":"Hits you"},
- spotdrone:{"n":"Spotlight drone","hp":6,"dmg":2,"rng":4,"spd":2,"scrip":0,"col":"#80b0ff","gen":1,"zf":12,"arch":"fly","tr":["drain"],"o":{},"verb":"Swoops at you","mon":1},
- officer:{"n":"Commissar","hp":9,"dmg":3,"rng":3,"spd":1,"scrip":0,"col":"#80b0ff","gen":1,"zf":12,"arch":"man","tr":["shield","drain"],"o":{"head":"cap","w":"none"},"verb":"Hits you"},
- tramgolem:{"n":"Tram golem","hp":22,"dmg":5,"rng":1,"spd":1,"scrip":0,"col":"#80b0ff","gen":1,"zf":12,"arch":"big","tr":["armour","charge"],"o":{"head":"cap","w":"club"},"verb":"Smashes you"},
- mettank:{"n":"Landship","hp":20,"dmg":4,"rng":4,"spd":1,"scrip":0,"col":"#80b0ff","gen":1,"zf":12,"arch":"tank","tr":["armour"],"o":{},"verb":"Shells you"},
- drowned:{"n":"Drowned soldier","hp":9,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#d0a070","gen":1,"zf":13,"arch":"man","tr":["rot"],"o":{"head":"helmet","w":"rifle"},"verb":"Hits you"},
- shellcrab:{"n":"Shell crab","hp":11,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#d0a070","gen":1,"zf":13,"arch":"crawl","tr":["armour"],"o":{},"verb":"Lashes you","mon":1},
- mudrat:{"n":"Mud rat nest","hp":8,"dmg":1,"rng":1,"spd":1,"scrip":0,"col":"#d0a070","gen":1,"zf":13,"arch":"blob","tr":["summon"],"o":{"small":1,"sum":"swarm"},"verb":"Slams you","mon":1},
- mudtank:{"n":"Sunken tank","hp":16,"dmg":4,"rng":3,"spd":0,"scrip":0,"col":"#d0a070","gen":1,"zf":13,"arch":"tank","tr":["armour"],"o":{"hold":4},"verb":"Shells you","hold":4},
- gaswraith:{"n":"Gas wraith","hp":7,"dmg":3,"rng":2,"spd":2,"scrip":0,"col":"#f0f060","gen":1,"zf":14,"arch":"fly","tr":["poison"],"o":{},"verb":"Swoops at you","mon":1},
- maskghoul:{"n":"Masked ghoul","hp":9,"dmg":3,"rng":1,"spd":2,"scrip":0,"col":"#f0f060","gen":1,"zf":14,"arch":"man","tr":["poison"],"o":{"head":"gasmask","w":"claw"},"verb":"Hits you","mon":1},
- slime:{"n":"Chlorine slime","hp":10,"dmg":2,"rng":1,"spd":1,"scrip":0,"col":"#f0f060","gen":1,"zf":14,"arch":"blob","tr":["split","poison"],"o":{"sum":"gaswraith"},"verb":"Slams you","mon":1},
- fenhound:{"n":"Fen hound","hp":8,"dmg":3,"rng":1,"spd":3,"scrip":0,"col":"#f0f060","gen":1,"zf":14,"arch":"beast","tr":["rot"],"o":{},"verb":"Bites you"},
- frost:{"n":"Frost trooper","hp":9,"dmg":3,"rng":2,"spd":1,"scrip":0,"col":"#b0e8ff","gen":1,"zf":15,"arch":"man","tr":["chill"],"o":{"head":"helmet","w":"rifle"},"verb":"Hits you"},
- snowwolf:{"n":"Snow wolf","hp":9,"dmg":3,"rng":1,"spd":3,"scrip":0,"col":"#b0e8ff","gen":1,"zf":15,"arch":"beast","tr":["bleed"],"o":{},"verb":"Bites you"},
- icegolem:{"n":"Ice golem","hp":20,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#b0e8ff","gen":1,"zf":15,"arch":"big","tr":["chill","armour"],"o":{"head":"none","w":"club"},"verb":"Smashes you","mon":1},
- yeti:{"n":"Yeti","hp":16,"dmg":5,"rng":1,"spd":1,"scrip":0,"col":"#b0e8ff","gen":1,"zf":15,"arch":"big","tr":["charge"],"o":{"head":"none","w":"claw"},"verb":"Smashes you","mon":1},
- lurker:{"n":"Crater lurker","hp":9,"dmg":3,"rng":1,"spd":2,"scrip":0,"col":"#ff8a50","gen":1,"zf":16,"arch":"crawl","tr":["dodge"],"o":{},"verb":"Lashes you","mon":1},
- mortar:{"n":"Mortar crew","hp":8,"dmg":4,"rng":6,"spd":1,"scrip":0,"col":"#ff8a50","gen":1,"zf":16,"arch":"man","tr":["explode"],"o":{"head":"helmet","w":"none","hold":8},"verb":"Hits you","hold":8},
- shellwraith:{"n":"Shell-shock ghost","hp":6,"dmg":2,"rng":3,"spd":2,"scrip":0,"col":"#ff8a50","gen":1,"zf":16,"arch":"fly","tr":["drain"],"o":{},"verb":"Swoops at you","mon":1},
- scav:{"n":"Scavenger","hp":7,"dmg":2,"rng":1,"spd":2,"scrip":0,"col":"#ff8a50","gen":1,"zf":16,"arch":"man","tr":["steal"],"o":{"head":"hood","w":"blade"},"verb":"Hits you"},
- ganger:{"n":"Rail ganger","hp":9,"dmg":3,"rng":1,"spd":2,"scrip":0,"col":"#ff9a50","gen":1,"zf":17,"arch":"man","tr":["charge"],"o":{"head":"cap","w":"club"},"verb":"Hits you"},
- armcar:{"n":"Armoured car","hp":14,"dmg":3,"rng":3,"spd":2,"scrip":0,"col":"#ff9a50","gen":1,"zf":17,"arch":"tank","tr":["armour"],"o":{},"verb":"Shells you"},
- coalgolem:{"n":"Coal golem","hp":18,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#ff9a50","gen":1,"zf":17,"arch":"big","tr":["regen","explode"],"o":{"head":"none","w":"club"},"verb":"Smashes you","mon":1},
- signal:{"n":"Signal wraith","hp":6,"dmg":3,"rng":3,"spd":2,"scrip":0,"col":"#ff9a50","gen":1,"zf":17,"arch":"fly","tr":["chill"],"o":{},"verb":"Swoops at you","mon":1},
- oilman:{"n":"Oil-soaked sapper","hp":8,"dmg":3,"rng":1,"spd":2,"scrip":0,"col":"#ff7a30","gen":1,"zf":18,"arch":"man","tr":["explode"],"o":{"head":"cap","w":"club"},"verb":"Hits you"},
- pumpjack:{"n":"Pumpjack walker","hp":18,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#ff7a30","gen":1,"zf":18,"arch":"big","tr":["armour","regen"],"o":{"head":"none","w":"club"},"verb":"Smashes you","mon":1},
- firehound:{"n":"Fire hound","hp":8,"dmg":4,"rng":1,"spd":3,"scrip":0,"col":"#ff7a30","gen":1,"zf":18,"arch":"beast","tr":["bleed"],"o":{},"verb":"Bites you"},
- smokeghost:{"n":"Smoke ghost","hp":6,"dmg":3,"rng":2,"spd":2,"scrip":0,"col":"#ff7a30","gen":1,"zf":18,"arch":"fly","tr":["dodge","poison"],"o":{},"verb":"Swoops at you","mon":1},
- tarpit:{"n":"Tar pit thing","hp":14,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#ff7a30","gen":1,"zf":18,"arch":"blob","tr":["rot","regen"],"o":{},"verb":"Slams you","mon":1},
- skelly:{"n":"Rifle skeleton","hp":6,"dmg":3,"rng":4,"spd":1,"scrip":0,"col":"#e8dcc0","gen":1,"zf":19,"arch":"man","tr":["split"],"o":{"head":"helmet","w":"rifle","sum":"shroud"},"verb":"Hits you","mon":1},
- bonemonk:{"n":"Bone monk","hp":10,"dmg":3,"rng":2,"spd":1,"scrip":0,"col":"#e8dcc0","gen":1,"zf":19,"arch":"man","tr":["shield","drain"],"o":{"head":"hood","w":"none"},"verb":"Hits you","mon":1},
- skullswarm:{"n":"Skull swarm","hp":5,"dmg":2,"rng":1,"spd":3,"scrip":0,"col":"#e8dcc0","gen":1,"zf":19,"arch":"fly","tr":["dodge"],"o":{"small":1},"verb":"Swoops at you","mon":1},
- ossuary:{"n":"Ossuary crawler","hp":12,"dmg":3,"rng":1,"spd":1,"scrip":0,"col":"#e8dcc0","gen":1,"zf":19,"arch":"crawl","tr":["armour","bleed"],"o":{"long":1},"verb":"Lashes you","mon":1},
- orderly:{"n":"Mad orderly","hp":9,"dmg":3,"rng":1,"spd":2,"scrip":0,"col":"#c0e8e0","gen":1,"zf":20,"arch":"man","tr":["bleed"],"o":{"head":"cap","w":"blade"},"verb":"Hits you"},
- patient:{"n":"Bandaged patient","hp":7,"dmg":2,"rng":1,"spd":1,"scrip":0,"col":"#c0e8e0","gen":1,"zf":20,"arch":"man","tr":["regen","poison"],"o":{"head":"none","w":"claw"},"verb":"Hits you","mon":1},
- nurse:{"n":"Grey nurse","hp":8,"dmg":2,"rng":3,"spd":1,"scrip":0,"col":"#c0e8e0","gen":1,"zf":20,"arch":"man","tr":["shield","drain"],"o":{"head":"hood","w":"none"},"verb":"Hits you"},
- stitched:{"n":"Stitched giant","hp":20,"dmg":5,"rng":1,"spd":1,"scrip":0,"col":"#c0e8e0","gen":1,"zf":20,"arch":"big","tr":["charge","regen"],"o":{"head":"none","w":"claw"},"verb":"Smashes you","mon":1},
- marine:{"n":"Drowned marine","hp":9,"dmg":3,"rng":2,"spd":1,"scrip":0,"col":"#80c0e0","gen":1,"zf":21,"arch":"man","tr":["rot"],"o":{"head":"helmet","w":"rifle"},"verb":"Hits you"},
- crabking:{"n":"Crab king","hp":14,"dmg":4,"rng":1,"spd":1,"scrip":0,"col":"#80c0e0","gen":1,"zf":21,"arch":"crawl","tr":["armour","summon"],"o":{"big":1,"sum":"crab"},"verb":"Lashes you","mon":1},
- gull:{"n":"Storm gulls","hp":4,"dmg":2,"rng":1,"spd":3,"scrip":0,"col":"#80c0e0","gen":1,"zf":21,"arch":"fly","tr":["steal"],"o":{"small":1},"verb":"Swoops at you","mon":1},
- kraken:{"n":"Shore kraken","hp":16,"dmg":4,"rng":2,"spd":1,"scrip":0,"col":"#80c0e0","gen":1,"zf":21,"arch":"blob","tr":["charge","split"],"o":{"sum":"leechk"},"verb":"Slams you","mon":1},
- gunboat:{"n":"Beached gunboat","hp":18,"dmg":4,"rng":5,"spd":0,"scrip":0,"col":"#80c0e0","gen":1,"zf":21,"arch":"tank","tr":["armour"],"o":{"hold":6},"verb":"Shells you","hold":6},
  golem:{n:'Salt golem',hp:18,dmg:4,rng:1,spd:1,scrip:16,verb:'Crushes you',col:'#f0f0ff',gen:1},
  mirage:{n:'Mirage',hp:6,dmg:3,rng:3,spd:2,scrip:11,verb:'Strikes from nowhere',col:'#a8e8ff',mon:1,gen:1},
  tomb:{n:'Tomb guard',hp:14,dmg:3,rng:2,spd:1,scrip:14,verb:'Spears you',col:'#e0b040',mon:1,gen:1},
@@ -506,6 +396,117 @@ const TH={
  horror:{n:'Trench horror',hp:20,dmg:5,rng:2,spd:1,scrip:30,verb:'Tears at you',col:'#c06aff',mon:1,gen:1},
  boss:{n:'Armoured walker',hp:40,dmg:5,rng:10,spd:1,block:1,scrip:60,cls:'boss'}
 };
+/* Zone enemies: [id, name, zone, body, hp, dmg, range, speed, scrip, traits, options, monster] */
+const ZCOL=["#ffb35a", "#c8f0a0", "#5fe3d0", "#ff3b5a", "#ff9a3a", "#c8f0ff", "#ffd040", "#a8ff50", "#c0e070", "#6ae0a0", "#ffb050", "#ffa070", "#80b0ff", "#d0a070", "#f0f060", "#b0e8ff", "#ff8a50", "#ff9a50", "#ff7a30", "#e8dcc0", "#c0e8e0", "#80c0e0"],VERB={"man": "Hits you", "big": "Smashes you", "beast": "Bites you", "fly": "Swoops at you", "blob": "Slams you", "crawl": "Lashes you", "car": "Rams you", "tree": "Lashes you", "tank": "Shells you"};
+const FOES=[
+ ['conscript',"Conscript",0,'man',5,2,6,1,6,[],{'head':'helmet','w':'rifle','hold':5}],
+ ['shock',"Shock trooper",0,'man',8,3,1,2,9,['charge'],{'head':'helmet','w':'blade'}],
+ ['flamer',"Flamer",0,'man',7,3,2,1,10,['explode'],{'head':'gasmask','w':'none'}],
+ ['mole',"Sapper mole",0,'crawl',6,2,1,1,8,['rot'],{}],
+ ['brute',"Shell-shocked brute",0,'big',16,4,1,1,14,['armour'],{'head':'helmet','w':'club'}],
+ ['ratking',"Rat king",0,'blob',10,2,1,1,12,['summon'],{'sum':'rats'}],
+ ['digger',"Gravedigger",1,'man',10,3,1,1,10,['regen'],{'head':'hood','w':'club'},1],
+ ['bonehound',"Bone hound",1,'beast',6,3,1,3,9,['bleed'],{}],
+ ['widow',"Lantern widow",1,'fly',6,2,4,2,10,['drain'],{},1],
+ ['heap',"Corpse heap",1,'blob',16,3,1,1,14,['split'],{'sum':'ghoul'},1],
+ ['shroud',"Shroud crawler",1,'crawl',7,2,1,2,8,['rot'],{},1],
+ ['ashpriest',"Chaplain of ash",1,'man',9,2,3,1,12,['drain', 'regen'],{'head':'hood','w':'none'},1],
+ ['rivet',"Rivet automaton",2,'man',12,3,1,1,12,['armour'],{'head':'cap','w':'club'}],
+ ['boiler',"Boiler bomb",2,'blob',4,0,0,2,7,['explode'],{'small':1}],
+ ['cloghound',"Clockwork hound",2,'beast',7,3,1,3,10,[],{}],
+ ['gearspider',"Gear spider",2,'crawl',8,2,1,2,10,['thorns'],{}],
+ ['lancer',"Steam lancer",2,'man',10,4,2,2,12,['charge'],{'head':'helmet','w':'blade'}],
+ ['warden',"Foundry warden",2,'big',20,4,1,1,18,['armour', 'regen'],{'head':'cap','w':'club'}],
+ ['bat',"Blood bat",3,'fly',4,2,1,3,7,['bleed'],{'small':1},1],
+ ['hag',"Moon hag",3,'man',8,2,4,1,11,['drain'],{'head':'hood','w':'claw'},1],
+ ['jackal',"Werejackal",3,'beast',10,4,1,2,12,['charge'],{}],
+ ['thrall',"Thrall",3,'man',6,2,1,1,6,['regen'],{'head':'none','w':'claw'},1],
+ ['bride',"Night bride",3,'man',8,3,2,2,12,['dodge'],{'head':'hood','w':'blade'},1],
+ ['serpent',"Oasis serpent",3,'crawl',9,3,1,2,11,['bleed'],{'long':1},1],
+ ['chainer',"Chain raider",4,'man',9,3,2,2,10,['steal'],{'head':'mohawk','w':'club'}],
+ ['rider',"Bike rider",4,'car',8,3,1,4,11,['charge'],{}],
+ ['torch',"Torch punk",4,'man',7,3,2,2,10,['explode'],{'head':'mohawk','w':'club'}],
+ ['shaman',"Scrap shaman",4,'man',9,2,3,1,13,['summon'],{'head':'hood','w':'none','sum':'punk'}],
+ ['vulture',"Dune vulture",4,'fly',5,2,1,3,8,['steal'],{}],
+ ['warbeast',"Warbeast",4,'big',18,5,1,1,18,['armour'],{'head':'mohawk','w':'club'}],
+ ['saltwraith',"Salt wraith",5,'fly',7,3,3,2,11,['dodge'],{},1],
+ ['crab',"Brine crab",5,'crawl',12,3,1,1,12,['armour'],{},1],
+ ['stalker',"Crystal stalker",5,'man',10,3,1,2,12,['thorns'],{'head':'none','w':'blade'}],
+ ['twin',"Mirage twin",5,'man',7,3,2,2,11,['dodge', 'split'],{'head':'hood','w':'blade','sum':'mirage'}],
+ ['saltmummy',"Salt mummy",5,'man',11,3,1,1,12,['rot'],{'head':'keffiyeh','w':'claw'},1],
+ ['djinn',"Sand djinn",6,'fly',12,4,4,2,16,['dodge', 'drain'],{'big':1},1],
+ ['templegolem',"Temple golem",6,'big',22,4,1,1,20,['armour', 'thorns'],{'head':'none','w':'club'},1],
+ ['sarcoph',"Sarcophagus",6,'blob',14,0,0,1,14,['summon'],{'sum':'scarab'},1],
+ ['jpriest',"Jackal priest",6,'man',10,3,3,1,14,['regen', 'drain'],{'head':'keffiyeh','w':'none'},1],
+ ['wyrm',"Sand wyrm",6,'crawl',20,5,1,1,20,['charge'],{'long':1,'big':1},1],
+ ['glowman',"Glowing man",7,'man',9,3,1,1,0,['poison'],{'head':'none','w':'claw'},1],
+ ['radhound',"Two-headed hound",7,'beast',8,3,1,3,0,['bleed'],{}],
+ ['hazmat',"Hazmat zealot",7,'man',10,3,3,1,0,['drain'],{'head':'gasmask','w':'none'},1],
+ ['geiger',"Geiger drone",7,'fly',5,2,3,2,0,['explode'],{'small':1},1],
+ ['sludge',"Sludge pile",7,'blob',14,3,1,1,0,['poison', 'split'],{'sum':'glowman'},1],
+ ['treant',"Walking ash tree",8,'tree',18,4,1,1,0,['thorns', 'regen'],{},1],
+ ['woodsman',"Woodsman",8,'man',10,4,1,1,0,['charge'],{'head':'hood','w':'club'}],
+ ['crows',"Crow cloud",8,'fly',5,2,1,3,0,['dodge'],{},1],
+ ['briar',"Briar crawler",8,'crawl',8,2,1,2,0,['thorns'],{},1],
+ ['stag',"Black stag",8,'beast',12,4,1,2,0,['charge'],{'horns':1}],
+ ['bogman',"Bog man",9,'man',11,3,1,1,0,['regen'],{'head':'none','w':'claw'},1],
+ ['leechk',"Giant leech",9,'crawl',7,2,1,2,0,['poison'],{},1],
+ ['gator',"Trench gator",9,'beast',14,4,1,1,0,['armour'],{'long':1}],
+ ['wisp',"Marsh light",9,'fly',4,2,3,2,0,['dodge', 'drain'],{'small':1},1],
+ ['marshhag',"Reed witch",9,'man',8,2,4,1,0,['summon'],{'head':'hood','w':'none','sum':'leechk'}],
+ ['skimmer',"Sand skimmer",10,'car',9,3,1,4,0,['charge'],{}],
+ ['scorpion',"Brass scorpion",10,'crawl',10,3,1,2,0,['poison', 'armour'],{},1],
+ ['nomad',"Nomad lancer",10,'man',9,4,2,2,0,['dodge'],{'head':'keffiyeh','w':'blade'}],
+ ['dunehusk',"Dune husk",10,'blob',12,3,1,1,0,['explode'],{},1],
+ ['looter',"Looter",11,'man',7,2,1,2,0,['steal'],{'head':'cap','w':'club'}],
+ ['ferals',"Feral pack",11,'beast',7,3,1,3,0,['bleed'],{}],
+ ['roofsniper',"Rooftop sniper",11,'man',6,4,6,1,0,[],{'head':'cap','w':'rifle','hold':7}],
+ ['scraptank',"Scrap tank",11,'tank',18,4,3,1,0,['armour'],{}],
+ ['riotcop',"Riot policeman",12,'man',11,3,1,1,0,['shield'],{'head':'helmet','w':'club','shieldd':1}],
+ ['spotdrone',"Spotlight drone",12,'fly',6,2,4,2,0,['drain'],{},1],
+ ['officer',"Commissar",12,'man',9,3,3,1,0,['shield', 'drain'],{'head':'cap','w':'none'}],
+ ['tramgolem',"Tram golem",12,'big',22,5,1,1,0,['armour', 'charge'],{'head':'cap','w':'club'}],
+ ['mettank',"Landship",12,'tank',20,4,4,1,0,['armour'],{}],
+ ['drowned',"Drowned soldier",13,'man',9,3,1,1,0,['rot'],{'head':'helmet','w':'rifle'}],
+ ['shellcrab',"Shell crab",13,'crawl',11,3,1,1,0,['armour'],{},1],
+ ['mudrat',"Mud rat nest",13,'blob',8,1,1,1,0,['summon'],{'small':1,'sum':'swarm'},1],
+ ['mudtank',"Sunken tank",13,'tank',16,4,3,0,0,['armour'],{'hold':4}],
+ ['gaswraith',"Gas wraith",14,'fly',7,3,2,2,0,['poison'],{},1],
+ ['maskghoul',"Masked ghoul",14,'man',9,3,1,2,0,['poison'],{'head':'gasmask','w':'claw'},1],
+ ['slime',"Chlorine slime",14,'blob',10,2,1,1,0,['split', 'poison'],{'sum':'gaswraith'},1],
+ ['fenhound',"Fen hound",14,'beast',8,3,1,3,0,['rot'],{}],
+ ['frost',"Frost trooper",15,'man',9,3,2,1,0,['chill'],{'head':'helmet','w':'rifle'}],
+ ['snowwolf',"Snow wolf",15,'beast',9,3,1,3,0,['bleed'],{}],
+ ['icegolem',"Ice golem",15,'big',20,4,1,1,0,['chill', 'armour'],{'head':'none','w':'club'},1],
+ ['yeti',"Yeti",15,'big',16,5,1,1,0,['charge'],{'head':'none','w':'claw'},1],
+ ['lurker',"Crater lurker",16,'crawl',9,3,1,2,0,['dodge'],{},1],
+ ['mortar',"Mortar crew",16,'man',8,4,6,1,0,['explode'],{'head':'helmet','w':'none','hold':8}],
+ ['shellwraith',"Shell-shock ghost",16,'fly',6,2,3,2,0,['drain'],{},1],
+ ['scav',"Scavenger",16,'man',7,2,1,2,0,['steal'],{'head':'hood','w':'blade'}],
+ ['ganger',"Rail ganger",17,'man',9,3,1,2,0,['charge'],{'head':'cap','w':'club'}],
+ ['armcar',"Armoured car",17,'tank',14,3,3,2,0,['armour'],{}],
+ ['coalgolem',"Coal golem",17,'big',18,4,1,1,0,['regen', 'explode'],{'head':'none','w':'club'},1],
+ ['signal',"Signal wraith",17,'fly',6,3,3,2,0,['chill'],{},1],
+ ['oilman',"Oil-soaked sapper",18,'man',8,3,1,2,0,['explode'],{'head':'cap','w':'club'}],
+ ['pumpjack',"Pumpjack walker",18,'big',18,4,1,1,0,['armour', 'regen'],{'head':'none','w':'club'},1],
+ ['firehound',"Fire hound",18,'beast',8,4,1,3,0,['bleed'],{}],
+ ['smokeghost',"Smoke ghost",18,'fly',6,3,2,2,0,['dodge', 'poison'],{},1],
+ ['tarpit',"Tar pit thing",18,'blob',14,3,1,1,0,['rot', 'regen'],{},1],
+ ['skelly',"Rifle skeleton",19,'man',6,3,4,1,0,['split'],{'head':'helmet','w':'rifle','sum':'shroud'},1],
+ ['bonemonk',"Bone monk",19,'man',10,3,2,1,0,['shield', 'drain'],{'head':'hood','w':'none'},1],
+ ['skullswarm',"Skull swarm",19,'fly',5,2,1,3,0,['dodge'],{'small':1},1],
+ ['ossuary',"Ossuary crawler",19,'crawl',12,3,1,1,0,['armour', 'bleed'],{'long':1},1],
+ ['orderly',"Mad orderly",20,'man',9,3,1,2,0,['bleed'],{'head':'cap','w':'blade'}],
+ ['patient',"Bandaged patient",20,'man',7,2,1,1,0,['regen', 'poison'],{'head':'none','w':'claw'},1],
+ ['nurse',"Grey nurse",20,'man',8,2,3,1,0,['shield', 'drain'],{'head':'hood','w':'none'}],
+ ['stitched',"Stitched giant",20,'big',20,5,1,1,0,['charge', 'regen'],{'head':'none','w':'claw'},1],
+ ['marine',"Drowned marine",21,'man',9,3,2,1,0,['rot'],{'head':'helmet','w':'rifle'}],
+ ['crabking',"Crab king",21,'crawl',14,4,1,1,0,['armour', 'summon'],{'big':1,'sum':'crab'},1],
+ ['gull',"Storm gulls",21,'fly',4,2,1,3,0,['steal'],{'small':1},1],
+ ['kraken',"Shore kraken",21,'blob',16,4,2,1,0,['charge', 'split'],{'sum':'leechk'},1],
+ ['gunboat',"Beached gunboat",21,'tank',18,4,5,0,0,['armour'],{'hold':6}]];
+for(const[k,n,zf,arch,hp,dmg,rng,spd,scrip,tr,o,mon]of FOES){const e={n,hp,dmg,rng,spd,scrip,col:ZCOL[zf],gen:1,zf,arch,tr,o,verb:VERB[arch]};if(mon)e.mon=1;if(o.hold)e.hold=o.hold;TH[k]=e;}
+
 const SQUAD=[
  {id:'brick',n:'Brick',r:'gunner',m:0,cards:['supp','mg','cover'],tr:'Broad back: Suppressing fire hits +1.',bio:'Born in a bunker town under Gallipoli. Has never seen a horizon without wire on it, and hums hymns while he reloads.',lines:{zone:'Same sand, new ghosts.',boss:'Big one. Keep its eyes on me.',loss:'I\'ll carry their tags.'}},
  {id:'ansel',n:'Sister Ansel',r:'medic',m:0,cards:['dress','powder','medic'],tr:'Steady hands: dressings heal +1.',bio:'An orphan of the Chapel of Saint Wire. She stitched her first wound at nine and keeps a tally of every life on her sleeve.',lines:{zone:'Mind your feet. Dry socks are a prayer.',boss:'Stay behind the sandbags, all of you.',loss:'Another stitch I could not make.'}},
@@ -678,8 +679,52 @@ function migrate(s){
 }
 function log(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,4);}
 function tier(){return Math.floor(S.dist/500);}
-const ZSKY=[['#24181c','#8a4426','#e08a44'],['#1a1c18','#4a4a30','#8a8a5a'],['#1c1612','#6a3418','#c86a2a'],['#140c18','#4a2036','#a85a5a'],['#2a1410','#a0401c','#f09a48'],['#8a8a96','#c8c4c0','#f0ece4'],['#2a1e10','#8a6426','#e0b060'],["#141a0c", "#4a5a1c", "#b8c050"],["#10140e", "#2a3422", "#6a7a4a"],["#0c120e", "#1e3a2c", "#5a7a5a"],["#2a1a0c", "#b0622a", "#f8c070"],["#1c1410", "#5a3a28", "#b07a50"],["#0e1018", "#2a3450", "#8090b0"],["#140e0a", "#3e2c1c", "#7a5a3a"],["#1a1a0a", "#5a5a1c", "#c8c05a"],["#0e141c", "#3a5068", "#c0d8ec"],["#180e0a", "#5a2a18", "#d06a3a"],["#140c0a", "#4a2a1c", "#a8683a"],["#120806", "#5a1c0c", "#e0602a"],["#0c0a08", "#2a2218", "#6a5a42"],["#101414", "#2e3a38", "#8aa09a"],["#0a0e12", "#22323e", "#6a8498"]];
-const ZONES=[{n:'Sand line',traps:['wire', 'sink', 'snare'],f:['conscript', 'shock', 'flamer', 'mole', 'brute', 'ratking'],tint:0},{n:'Dead ground',traps:['curse', 'body', 'pit'],f:['ghoul','wraith','digger','bonehound','widow','heap','shroud','ashpriest'],tint:'rgba(120,170,90,.10)',boss:'Bone engine'},{n:'Brass foundry',traps:['fire', 'wire', 'rock'],f:['sentry','swarm','rivet','boiler','cloghound','gearspider','lancer','warden'],tint:'rgba(60,200,190,.10)',boss:'Iron colossus'},{n:'Moonlit oasis',traps:['sink', 'snare', 'curse'],f:['vamp','wolf','bat','hag','jackal','thrall','bride','serpent'],tint:'rgba(150,40,80,.12)',boss:'The Blood Count'},{n:'Raider wadi',traps:['wire', 'pit', 'mine'],f:['punk','buggy','chainer','rider','torch','shaman','vulture','warbeast'],tint:'rgba(255,120,60,.10)',boss:'Warlord rig'},{n:'Salt flats',traps:['sink', 'rock', 'mine'],f:['golem','mirage','saltwraith','crab','stalker','twin','saltmummy'],tint:'rgba(235,235,245,.10)',boss:'The Salt King'},{n:'Buried city',traps:['pit', 'curse', 'rock'],f:['tomb','scarab','djinn','templegolem','sarcoph','jpriest','wyrm'],tint:'rgba(210,170,70,.10)',boss:'Sand pharaoh engine'},{n:'Fallout waste',traps:['gasp', 'mine', 'body'],f:['glowman', 'radhound', 'hazmat', 'geiger', 'sludge'],tint:'rgba(140,255,80,.10)',boss:'The Glowing Tsar'},{n:'Dead forest',traps:['snare', 'pit', 'curse'],f:['treant', 'woodsman', 'crows', 'briar', 'stag'],tint:'rgba(60,90,50,.12)',boss:'The Hollow Oak'},{n:'Black swamp',traps:['sink', 'rats', 'snare'],f:['bogman', 'leechk', 'gator', 'wisp', 'marshhag'],tint:'rgba(40,80,60,.14)',boss:'Swamp leviathan'},{n:'Dune sea',traps:['sink', 'mine', 'pit'],f:['skimmer', 'scorpion', 'nomad', 'dunehusk'],tint:'rgba(255,200,120,.10)',boss:'The Dune Mother'},{n:'Outer city',traps:['wire', 'body', 'rock'],f:['looter', 'ferals', 'roofsniper', 'scraptank'],tint:'rgba(200,140,90,.10)',boss:'The Slum Duke'},{n:'Metropolis',traps:['wire', 'mine', 'rock'],f:['riotcop', 'spotdrone', 'officer', 'tramgolem', 'mettank'],tint:'rgba(120,150,220,.10)',boss:'The Steel Chancellor'},{n:'Mud fields',traps:['sink', 'mine', 'rats'],f:['drowned', 'shellcrab', 'mudrat', 'mudtank'],tint:'rgba(110,80,50,.14)',boss:'The Mud Landship'},{n:'Chlorine fens',traps:['gasp', 'sink', 'body'],f:['gaswraith', 'maskghoul', 'slime', 'fenhound'],tint:'rgba(230,230,80,.12)',boss:'The Yellow Cloud'},{n:'Frozen pass',traps:['ice', 'rock', 'snare'],f:['frost', 'snowwolf', 'icegolem', 'yeti'],tint:'rgba(180,220,255,.12)',boss:'The Winter General'},{n:'Crater field',traps:['mine', 'wire', 'body'],f:['lurker', 'mortar', 'shellwraith', 'scav'],tint:'rgba(255,140,60,.10)',boss:'Big Bertha'},{n:'Rail yard',traps:['wire', 'fire', 'rock'],f:['ganger', 'armcar', 'coalgolem', 'signal'],tint:'rgba(200,120,60,.10)',boss:'The Iron Train'},{n:'Oil fields',f:['oilman', 'pumpjack', 'firehound', 'smokeghost', 'tarpit'],tint:'rgba(255,110,40,.12)',boss:'The Burning Derrick',traps:['fire', 'mine', 'wire']},{n:'Ossuary tunnels',f:['skelly', 'bonemonk', 'skullswarm', 'ossuary'],tint:'rgba(220,210,180,.10)',boss:'The Bone Abbot',traps:['curse', 'rock', 'pit']},{n:'Field hospital',f:['orderly', 'patient', 'nurse', 'stitched'],tint:'rgba(230,240,235,.10)',boss:'The Surgeon General',traps:['body', 'gasp', 'snare']},{n:'Storm coast',f:['marine', 'crabking', 'gull', 'kraken', 'gunboat'],tint:'rgba(100,140,170,.12)',boss:'The Drowned Admiral',traps:['sink', 'ice', 'mine']}];
+const ZSKY=[
+ ['#24181c','#8a4426','#e08a44'],
+ ['#1a1c18','#4a4a30','#8a8a5a'],
+ ['#1c1612','#6a3418','#c86a2a'],
+ ['#140c18','#4a2036','#a85a5a'],
+ ['#2a1410','#a0401c','#f09a48'],
+ ['#8a8a96','#c8c4c0','#f0ece4'],
+ ['#2a1e10','#8a6426','#e0b060'],
+ ["#141a0c", "#4a5a1c", "#b8c050"],
+ ["#10140e", "#2a3422", "#6a7a4a"],
+ ["#0c120e", "#1e3a2c", "#5a7a5a"],
+ ["#2a1a0c", "#b0622a", "#f8c070"],
+ ["#1c1410", "#5a3a28", "#b07a50"],
+ ["#0e1018", "#2a3450", "#8090b0"],
+ ["#140e0a", "#3e2c1c", "#7a5a3a"],
+ ["#1a1a0a", "#5a5a1c", "#c8c05a"],
+ ["#0e141c", "#3a5068", "#c0d8ec"],
+ ["#180e0a", "#5a2a18", "#d06a3a"],
+ ["#140c0a", "#4a2a1c", "#a8683a"],
+ ["#120806", "#5a1c0c", "#e0602a"],
+ ["#0c0a08", "#2a2218", "#6a5a42"],
+ ["#101414", "#2e3a38", "#8aa09a"],
+ ["#0a0e12", "#22323e", "#6a8498"]];
+const ZONES=[
+ {n:'Sand line',traps:['wire', 'sink', 'snare'],f:['conscript', 'shock', 'flamer', 'mole', 'brute', 'ratking'],tint:0},
+ {n:'Dead ground',traps:['curse', 'body', 'pit'],f:['ghoul','wraith','digger','bonehound','widow','heap','shroud','ashpriest'],tint:'rgba(120,170,90,.10)',boss:'Bone engine'},
+ {n:'Brass foundry',traps:['fire', 'wire', 'rock'],f:['sentry','swarm','rivet','boiler','cloghound','gearspider','lancer','warden'],tint:'rgba(60,200,190,.10)',boss:'Iron colossus'},
+ {n:'Moonlit oasis',traps:['sink', 'snare', 'curse'],f:['vamp','wolf','bat','hag','jackal','thrall','bride','serpent'],tint:'rgba(150,40,80,.12)',boss:'The Blood Count'},
+ {n:'Raider wadi',traps:['wire', 'pit', 'mine'],f:['punk','buggy','chainer','rider','torch','shaman','vulture','warbeast'],tint:'rgba(255,120,60,.10)',boss:'Warlord rig'},
+ {n:'Salt flats',traps:['sink', 'rock', 'mine'],f:['golem','mirage','saltwraith','crab','stalker','twin','saltmummy'],tint:'rgba(235,235,245,.10)',boss:'The Salt King'},
+ {n:'Buried city',traps:['pit', 'curse', 'rock'],f:['tomb','scarab','djinn','templegolem','sarcoph','jpriest','wyrm'],tint:'rgba(210,170,70,.10)',boss:'Sand pharaoh engine'},
+ {n:'Fallout waste',traps:['gasp', 'mine', 'body'],f:['glowman', 'radhound', 'hazmat', 'geiger', 'sludge'],tint:'rgba(140,255,80,.10)',boss:'The Glowing Tsar'},
+ {n:'Dead forest',traps:['snare', 'pit', 'curse'],f:['treant', 'woodsman', 'crows', 'briar', 'stag'],tint:'rgba(60,90,50,.12)',boss:'The Hollow Oak'},
+ {n:'Black swamp',traps:['sink', 'rats', 'snare'],f:['bogman', 'leechk', 'gator', 'wisp', 'marshhag'],tint:'rgba(40,80,60,.14)',boss:'Swamp leviathan'},
+ {n:'Dune sea',traps:['sink', 'mine', 'pit'],f:['skimmer', 'scorpion', 'nomad', 'dunehusk'],tint:'rgba(255,200,120,.10)',boss:'The Dune Mother'},
+ {n:'Outer city',traps:['wire', 'body', 'rock'],f:['looter', 'ferals', 'roofsniper', 'scraptank'],tint:'rgba(200,140,90,.10)',boss:'The Slum Duke'},
+ {n:'Metropolis',traps:['wire', 'mine', 'rock'],f:['riotcop', 'spotdrone', 'officer', 'tramgolem', 'mettank'],tint:'rgba(120,150,220,.10)',boss:'The Steel Chancellor'},
+ {n:'Mud fields',traps:['sink', 'mine', 'rats'],f:['drowned', 'shellcrab', 'mudrat', 'mudtank'],tint:'rgba(110,80,50,.14)',boss:'The Mud Landship'},
+ {n:'Chlorine fens',traps:['gasp', 'sink', 'body'],f:['gaswraith', 'maskghoul', 'slime', 'fenhound'],tint:'rgba(230,230,80,.12)',boss:'The Yellow Cloud'},
+ {n:'Frozen pass',traps:['ice', 'rock', 'snare'],f:['frost', 'snowwolf', 'icegolem', 'yeti'],tint:'rgba(180,220,255,.12)',boss:'The Winter General'},
+ {n:'Crater field',traps:['mine', 'wire', 'body'],f:['lurker', 'mortar', 'shellwraith', 'scav'],tint:'rgba(255,140,60,.10)',boss:'Big Bertha'},
+ {n:'Rail yard',traps:['wire', 'fire', 'rock'],f:['ganger', 'armcar', 'coalgolem', 'signal'],tint:'rgba(200,120,60,.10)',boss:'The Iron Train'},
+ {n:'Oil fields',f:['oilman', 'pumpjack', 'firehound', 'smokeghost', 'tarpit'],tint:'rgba(255,110,40,.12)',boss:'The Burning Derrick',traps:['fire', 'mine', 'wire']},
+ {n:'Ossuary tunnels',f:['skelly', 'bonemonk', 'skullswarm', 'ossuary'],tint:'rgba(220,210,180,.10)',boss:'The Bone Abbot',traps:['curse', 'rock', 'pit']},
+ {n:'Field hospital',f:['orderly', 'patient', 'nurse', 'stitched'],tint:'rgba(230,240,235,.10)',boss:'The Surgeon General',traps:['body', 'gasp', 'snare']},
+ {n:'Storm coast',f:['marine', 'crabking', 'gull', 'kraken', 'gunboat'],tint:'rgba(100,140,170,.12)',boss:'The Drowned Admiral',traps:['sink', 'ice', 'mine']}];
 for(const k in TH){const b=TH[k];if(b.zf==null)continue;const tr=b.tr||[];let h=b.hp;if(tr.includes('armour'))h*=.8;if(tr.includes('regen'))h*=.85;if(tr.includes('dodge'))h*=.9;if(tr.includes('shield'))h*=.9;b.hp=Math.max(3,Math.round(h));b.scrip=Math.round(3+b.hp*.45+b.dmg*1.6+tr.length*1.5+(b.rng>2?2:0));}
 const ZL=450;function zone(){const n=Math.floor(S.dist/ZL),zo=S.zo||[0];return ZONES[zo[n%zo.length]]||ZONES[n%ZONES.length];}
 function night(){return Math.floor(S.dist/200)%2===1;}
@@ -1282,7 +1327,7 @@ function zoneProps(c,d,tm,nt){const zi=ZONES.indexOf(zone()),col=nt?'#0a0809':'#
     else if(zi===8){for(let k=0;k<3;k++){const tx=px+k*34,th=60+((i*7+k*13)%30);c.fillRect(tx,gy-th,4,th);bar(c,tx+2,gy-th*.6,tx+16,gy-th*.8,2,col);bar(c,tx+2,gy-th*.75,tx-12,gy-th*.95,2,col);bar(c,tx+2,gy-th,tx+8,gy-th-10,1.5,col);}}
     else if(zi===9){for(let k=0;k<6;k++){c.fillRect(px+k*7,gy-14-(k*5)%12,1.5,14+(k*5)%12);}c.fillRect(px+40,gy-30,3,30);c.fillRect(px+36,gy-30,11,3);c.globalAlpha=.3;c.fillStyle=nt?'#102018':'#5a7a5a';c.fillRect(px-40,gy-2,140,4);c.globalAlpha=1;c.fillStyle=col;}
     else if(zi===10){c.beginPath();c.moveTo(px-60,gy);c.quadraticCurveTo(px,gy-34,px+70,gy);c.fill();if(i%2){c.fillRect(px+10,gy-30,2,10);c.beginPath();c.arc(px+11,gy-32,3,0,7);c.fill();}}
-    else if(zi===11){c.fillRect(px,gy-34,30,34);c.beginPath();c.moveTo(px-2,gy-34);c.lineTo(px+15,gy-48);c.lineTo(px+32,gy-34);c.fill();c.fillRect(px+38,gy-22,18,22);if(nt&&i%2){c.fillStyle='#ffb35a';c.fillRect(px+8,gy-24,3,4);c.fillStyle=col;}c.clearRect&&0;}
+    else if(zi===11){c.fillRect(px,gy-34,30,34);c.beginPath();c.moveTo(px-2,gy-34);c.lineTo(px+15,gy-48);c.lineTo(px+32,gy-34);c.fill();c.fillRect(px+38,gy-22,18,22);if(nt&&i%2){c.fillStyle='#ffb35a';c.fillRect(px+8,gy-24,3,4);c.fillStyle=col;}}
     else if(zi===12){const bh=70+((i*37)%50);c.fillRect(px,gy-bh,22,bh);c.fillRect(px+4,gy-bh-10,14,10);c.fillRect(px+28,gy-bh*.7,16,bh*.7);if(nt){c.fillStyle='#ffd27a';for(let k=0;k<4;k++)if((i+k)%3)c.fillRect(px+4+(k%2)*8,gy-bh+12+k*12,3,3);c.fillStyle=col;}}
     else if(zi===13){c.fillRect(px-20,gy-3,60,3);for(let k=0;k<5;k++)c.fillRect(px-18+k*12,gy-8,2,8);bar(c,px+50,gy,px+56,gy-26,2,col);bar(c,px+56,gy-26,px+64,gy-22,1.5,col);}
     else if(zi===14){c.globalAlpha=.35;c.fillStyle=nt?'#1a1a08':'#d8d060';for(let k=0;k<3;k++){c.beginPath();c.ellipse(px+k*30,gy-10-k*4+Math.sin(tm/900+i+k)*4,34,10,0,0,7);c.fill();}c.globalAlpha=1;c.fillStyle=col;c.fillRect(px+20,gy-18,2,18);}
@@ -1323,7 +1368,6 @@ function silDraw(c,nt){NOGLOW=false;const m=IM.getContext('2d');const fill=col=>
   EMQ=null;c.restore();}
 function inkDraw(c){NOGLOW=false;const m=IM.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,IM.width,IM.height);m.drawImage(IL,0,0);m.globalCompositeOperation='source-in';m.fillStyle='#0a0705';m.fillRect(0,0,IM.width,IM.height);m.globalCompositeOperation='source-over';
   c.save();c.setTransform(1,0,0,1,0,0);const o=1.7*DPR;for(const[dx,dy]of[[o,0],[-o,0],[0,o],[0,-o],[o*.7,o*.7],[-o*.7,o*.7],[o*.7,-o*.7],[-o*.7,-o*.7]])c.drawImage(IM,dx,dy);c.drawImage(IL,0,0);c.restore();}
-const DOTS=(()=>{try{const n=document.createElement('canvas');n.width=n.height=6;const x=n.getContext&&n.getContext('2d');if(!x)return null;x.fillStyle='#000';x.beginPath();x.arc(3,3,1.3,0,7);x.fill();return n;}catch(e){return null;}})();let DP;
 function scene(tm){
   if(!g)return;tm=tm||0;const nt=night(),d=shown,wx=S.weather,c=g;
   let shk=0;for(const f of FX)if(f.type==='hurt'&&tm-f.t0>=0&&tm-f.t0<260)shk=Math.max(shk,(1-(tm-f.t0)/260)*5);
@@ -1342,7 +1386,7 @@ function scene(tm){
     if(nt)for(const[wx2,wy,col,ph]of b.win.slice(0,3)){c.globalAlpha=(Math.sin(tm/600+ph*40)>-.5)?.8:.15;c.fillStyle='#ffb35a';c.fillRect(x+wx2*.9,base-bh+(wy%Math.max(4,bh-8))+4,2,3);}c.globalAlpha=1;
   }
   
-  c.fillStyle=nt?'#100c0a':'#6a4a2c';c.beginPath();c.moveTo(0,150);for(let x=0;x<=W;x+=24)c.lineTo(x,132+Math.sin((x+d*8)/90)*9+Math.sin((x+d*8)/31)*3);if(0)c.lineTo(W,160);c.lineTo(0,160);c.fill();c.strokeStyle='#0a0705';c.lineWidth=2;c.beginPath();for(let x=0;x<=W;x+=24)c.lineTo(x,132+Math.sin((x+d*8)/90)*9+Math.sin((x+d*8)/31)*3);c.stroke();zoneProps(c,d,tm,nt);
+  c.fillStyle=nt?'#100c0a':'#6a4a2c';c.beginPath();c.moveTo(0,150);for(let x=0;x<=W;x+=24)c.lineTo(x,132+Math.sin((x+d*8)/90)*9+Math.sin((x+d*8)/31)*3);c.lineTo(0,160);c.fill();c.strokeStyle='#0a0705';c.lineWidth=2;c.beginPath();for(let x=0;x<=W;x+=24)c.lineTo(x,132+Math.sin((x+d*8)/90)*9+Math.sin((x+d*8)/31)*3);c.stroke();zoneProps(c,d,tm,nt);
   for(let i=0;i<3;i++){const tx=((i*290-d*8)%870+870)%870-60;c.strokeStyle='#0c0a0a';c.lineWidth=3;c.beginPath();c.moveTo(tx,146);c.lineTo(tx+2,108);c.moveTo(tx+1,120);c.lineTo(tx+14,110);c.moveTo(tx+1,128);c.lineTo(tx-10,118);c.stroke();}
   c.strokeStyle='rgba(120,110,95,.35)';c.lineWidth=1;c.beginPath();for(let x=-((d*8)%30);x<W;x+=30){c.moveTo(x,142);c.lineTo(x+15,134);c.lineTo(x+30,142);}c.stroke();
   const off=(d*PX*.95)%40;
@@ -1392,7 +1436,7 @@ function scene(tm){
   c.fillStyle=lin(c,0,0,0,H,['rgba(0,0,0,.35)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.45)']);c.fillRect(0,0,W,H);
   const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H/2,W*.6);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.62)');c.fillStyle=vg;c.fillRect(0,0,W,H);
   c.globalCompositeOperation='multiply';c.fillStyle='rgba(150,120,90,.18)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
-  if(DOTS&&DP===undefined){try{DP=c.createPattern(DOTS,'repeat');}catch(e){DP=null;}}if(DP&&0){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=.22;c.fillStyle=DP;c.fillRect(0,0,W,96);c.globalAlpha=.32;c.fillRect(0,BASE-8,W,H-BASE+8);c.restore();}
+  
   if(GRAIN&&GP===undefined){try{GP=c.createPattern(GRAIN,'repeat');}catch(e){GP=null;}}if(GP){c.globalAlpha=.07;c.fillStyle=GP;c.save();c.translate((tm*.37)%128|0,(tm*.23)%128|0);c.fillRect(-128,-128,W+256,H+256);c.restore();c.globalAlpha=1;}
   if(flash>0){c.fillStyle='rgba(255,60,60,'+flash*.25+')';c.fillRect(0,0,W,H);}
   c.setTransform(1,0,0,1,0,0);
