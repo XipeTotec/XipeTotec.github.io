@@ -236,6 +236,8 @@ h1{font:400 30px/1 Bangers,"Special Elite",monospace;letter-spacing:3px;-webkit-
 .piles #sp,.piles #wt{display:none}
 .hud{padding-bottom:10px;background:linear-gradient(rgba(4,4,6,.6),transparent)}
 .g .bar{height:3px}
+.sheet .lore{font-style:italic;font-size:13px;color:#5a4428;border-left:3px solid rgba(90,60,20,.4);padding-left:8px}
+.sheet .fl{display:block;font-size:11.5px;color:#6b5636;margin-top:2px}
 </style>
 </head>
 <body>
@@ -323,18 +325,18 @@ const IMPLANTS={
  mag:{n:'Mag soles',t:'Water adds Wet Feet only every other step.'},eye:{n:'Target eye',t:'Your attacks deal +2.'}
 };
 const RELICS={
- tin:{n:'Lucky tin',t:'The first time your feet give out, you get up with 3 Feet.'},
- compass:{n:'Cracked compass',t:'Every junction pays 5 scrip.'},
+ tin:{n:'Lucky tin',t:'The first time your feet give out, you get up with 3 Feet. Some say it stopped a bullet in 1916.'},
+ compass:{n:'Cracked compass',t:'Every junction pays 5 scrip. Still points to a home that may not exist.'},
  socks:{n:'Wax socks',t:'Every third Wet Feet you would get is ignored.'},
  tags:{n:'Dog tags',t:'Losing a mate costs 1 morale, not 3.'},
- rosary:{n:'Rusted rosary',t:'Heal 2 Feet at every supply node.'},
- mascot:{n:'Mascot dog',t:'Morale never falls below 4.'},
- flask:{n:'Hip flask',t:'Every junction gives morale +1.'},
+ rosary:{n:'Rusted rosary',t:'Heal 2 Feet at every supply node. Prayers to the Saint of the Wire.'},
+ mascot:{n:'Mascot dog',t:'Morale never falls below 4. Every bunker town has one.'},
+ flask:{n:'Hip flask',t:'Every junction gives morale +1. Rum is the only coin that never loses value.'},
  hobnail:{n:'Hobnail soles',t:'Deep mud adds 1 Wet Feet, not 2.'},
  pouch:{n:'Ammo pouch',t:'Rifle shot deals 2 more damage.'},
  canister:{n:'Spare canister',t:'Gas drains your filter half as fast.'},
- photo:{n:'Faded photo',t:'Heal 4 HP at every supply node.'},
- garlic:{n:'Garlic string',t:'Monsters and the undead deal 1 less damage.'}
+ photo:{n:'Faded photo',t:'Heal 4 HP at every supply node. A face from the open ground.'},
+ garlic:{n:'Garlic string',t:'Monsters and the undead deal 1 less damage. The old women of the oasis swear by it.'}
 };
 const TH={
  drone:{n:'Clockwork drone',hp:6,dmg:4,rng:6,spd:2,scrip:8,cls:'drone'},
@@ -408,6 +410,9 @@ const EVENTS=[
  {k:'tinker',t:'A signaller is rewiring a dead drone.',a:[['Trade 10 scrip','Add a Steam cell card'],['Leave him to it','Nothing happens']]},
  {k:'grave',t:'A fresh grave, and the soil is moving.',a:[['Dig','Half the time a relic, otherwise a ghoul'],['Back away','Nothing happens']]},
  {k:'moon',t:'A full moon. Something howls in the wire.',a:[['Melt your crucifix into rounds','Add Silver rounds. Morale −1'],['Pray','Morale +1']]},
+ {k:'market',t:'A bunker market has spilled into the trench. Traders want rations, not coins.',a:[['Trade your spare rations','+25 scrip'],['Browse and move on','Morale +1']]},
+ {k:'saint',t:'A wire shrine: tin saints, bullets and candles twisted into the barbs.',a:[['Leave an offering','10 scrip: HP +6, morale +1'],['Walk past','Nothing happens']]},
+ {k:'pilgrims',t:'Pilgrims crossing No man\'s land ask you to walk them to the next bay.',a:[['Escort them','Morale +2, 1 Wet Feet'],['Point the way','Nothing happens']]},
  {k:'toll',t:'Wadi raiders have built a toll gate across the trench.',a:[['Pay 15 scrip','Pass safely'],['Push through','A wadi raider attacks']]}
 ];
 const STEP=4,NODE=150,BOSS=1000,FORK=100,HANDMAX=7;
@@ -495,6 +500,7 @@ function spawn(k,pos){
 }
 function val(c){const d=CARDS[c.k];return c.u?d.u:d.v;}
 function cost(c){const d=CARDS[c.k];if(c.k==='wet')return 1;let x=c.u&&d.cu!==undefined?d.cu:d.c;if(S&&S.primed&&d.ty==='tech'&&c.k!=='over')x=0;return x;}
+const FL={"shot": "The same rifle your grandfather carried.", "nade": "Made in a bunker-town foundry. Mostly.", "bayo": "Blessed by the Saint of the Wire.", "supp": "The guns have not been quiet since 1914.", "rust": "Salt rounds from the dead sea works.", "cover": "Every wall here was dug by someone else first.", "cut": "Cut the wire, pray it stays cut.", "boots": "Third pair this year. Lucky.", "powder": "Worth more than coin in the bays.", "duck": "Duckboards older than the sergeant.", "ration": "Trade it, or eat it. Not both.", "dress": "Sister Ansel stitches by lamplight.", "letter": "From a town you have never seen above ground.", "jam": "The wireless still hums with old orders.", "over": "Brass lungs wheeze when the valves open.", "emp": "Wire-laying engines hate this.", "flare": "For a moment you can see No man's land. You wish you could not.", "mask": "Filters are rationed like water.", "tea": "Brewed on a candle stub.", "scope": "Ground from a chapel window.", "stim": "Field tonic. Ask no questions.", "sandbag": "Sand is the one thing the desert gives freely.", "trap": "Left by deserters who never came back.", "volley": "Fire for the dead and the living.", "watch": "The line never sleeps.", "last": "The chaplain called it a miracle.", "drykit": "A dry sock is a holy thing.", "pistol": "Officer's issue, officer long gone.", "mg": "It has outlived three crews.", "flame": "Burns clean through the haunted wire.", "mortar": "Shells marked with saints' names.", "silver": "Melted crucifixes, for the things nobody explains.", "helmet": "Dented by someone else's war.", "smoke": "Cover for the walk across.", "shore": "Timber from a railway nobody uses.", "hack": "Flag codes older than the war.", "recon": "A brass eye over the parapet.", "battery": "Charged on a treadmill by conscripts.", "morph": "For the pain that never quite leaves.", "medic": "Bearers walk where engines will not.", "grease": "Whale oil, traded three bunkers down.", "rum": "Currency, comfort and courage.", "beef": "Tins dated before you were born.", "bottle": "Desert-made, desert-thrown.", "coffee": "Black, bitter, priceless.", "wet": "Trench foot: the oldest enemy."};
 const HEAL=new Set(['dress','last','ration','letter','tea','morph','medic','rum','beef']);function catOf(k){const t=CARDS[k].ty;return HEAL.has(k)?'heal':t==='tech'?'skill':t;}
 function cardText(c){const d=CARDS[c.k];return d.t.replace(/#/g,val(c)).replace(' Used up.','');}
 function busy(){return S.over||S.node||S.offer||S.event!=null||S.fork||S.spoils||S.deck;}
@@ -692,12 +698,15 @@ function chooseEvent(a){
     else if(e.k==='tinker'){if(S.scrip>=10){S.scrip-=10;S.spent.push({k:'battery',o:'me'});}}
     else if(e.k==='grave'){if(R()<0.5)giveRelic();else spawn('ghoul',3);}
     else if(e.k==='moon'){S.spent.push({k:'silver',o:'me'});morale(-1);}
+    else if(e.k==='market'){S.scrip+=25;}
+    else if(e.k==='saint'){if(S.scrip>=10){S.scrip-=10;S.hp=Math.min(S.maxHp,S.hp+6);morale(1);}}
+    else if(e.k==='pilgrims'){morale(2);addWet(1);}
     else if(e.k==='toll'){if(S.scrip>=15)S.scrip-=15;else spawn('punk',4);}
   }else{
     if(e.k==='letter')S.spent.push({k:'letter',o:'me'});
     else if(e.k==='deserter'){S.scrip+=25;morale(-1);}
     else if(e.k==='raider')morale(-1);
-    else if(e.k==='gambler'||e.k==='moon')morale(1);
+    else if(e.k==='gambler'||e.k==='moon'||e.k==='market')morale(1);
     else if(e.k==='toll')spawn('punk',4);
   }
   log(e.a[a][0]+'.');save();return true;
@@ -1160,15 +1169,15 @@ function render(){
 function sheet(){
   const ov=$('ov'),sh=$('sheet');
   const btns=(pairs)=>pairs.map(([id,lab,sub,dis])=>'<button class="btn" id="'+id+'" type="button"'+(dis?' disabled':'')+'>'+lab+(sub?'<br><small>'+sub+'</small>':'')+'</button>').join('');
-  if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR TROUPE</h2><p>Your troupe walks with you and adds its cards to a small starting deck. Medals unlock more troupes. You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
+  if(picking){ov.hidden=false;const ks=Object.keys(KITS);sh.innerHTML='<h2>PICK YOUR TROUPE</h2><p class="lore">It is the war\'s seventeenth year. The Great War never ended. Its trenches became towns, its armies turned to steam walkers and gas, and the desert front runs on rum, rations and prayers to the Saint of the Wire.</p><p>Your troupe walks with you and adds its cards to a small starting deck. Medals unlock more troupes. You have '+meta.medals+'.</p>'+btns(ks.map(k=>['k_'+k,KITS[k].n+(meta.medals<KITS[k].m?' · '+KITS[k].m+' medals':''),KITS[k].t,meta.medals<KITS[k].m]));
     ks.forEach(k=>{const b=$('k_'+k);if(b)b.onclick=()=>{picking=false;newGame(null,k);shown=0;render();};});return;}
-  if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p>You made it '+S.dist.toLocaleString()+' m and earned '+(S.earned||0)+' medals. Best '+meta.best.toLocaleString()+' m. You have '+meta.medals+' medals.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{startPick();};return;}
+  if(S.over){ov.hidden=false;sh.innerHTML='<h2>FEET GONE</h2><p class="lore">'+['Another name for the chapel wall.','The trench keeps what it takes.','Somewhere a bunker town lights a candle for you.','The Saint of the Wire does not answer twice.'][S.dist%4]+'</p><p>You made it '+S.dist.toLocaleString()+' m and earned '+(S.earned||0)+' medals. Best '+meta.best.toLocaleString()+' m. You have '+meta.medals+' medals.</p><button class="btn go" id="again" type="button">WALK AGAIN</button>';$('again').onclick=()=>{startPick();};return;}
   if(S.fork){ov.hidden=false;const fo=forkOpts(),RIC={sap:'M4 30 L14 6 L20 18 L26 4 L34 30',bay:'M4 26h30M8 26v-8h22v8M12 18v-6h14v6',tunnel:'M4 32V18a15 15 0 0 1 30 0v14M12 32V20a7 7 0 0 1 14 0v12',crater:'M3 26q16-16 32 0M8 26q11-8 22 0M19 10v6M13 12l2 4M25 12l-2 4',kennel:'M4 32V16L19 6l15 10v16M13 32v-9h12v9',nomans:'M3 28h32M8 28l3-10M27 28l-4-12M15 14l2-6 2 6M6 12h3M29 10h3',chapel:'M19 4v28M12 12h14M8 32V20l11-8 11 8v12',depot:'M4 14h30v18H4zM4 14l5-8h20l5 8M15 22h8',rail:'M3 30h32M3 22h32M8 18v16M16 18v16M24 18v16M32 18v16M10 12h18v6H10z',redoubt:'M4 32V14h30v18M4 14l4-6h22l4 6M12 22h14M19 22l14-6'};
     sh.innerHTML='<h2>JUNCTION</h2><p>The trench splits three ways. Each path lasts 10 steps.'+(rel('compass')?' The compass paid 5 scrip.':'')+'</p><div class="route">'+fo.map(k=>{const r=ROUTES[k],dis=r.cost&&S.scrip<r.cost;return '<button class="btn" id="r_'+k+'" type="button"'+(dis?' disabled':'')+'><svg viewBox="0 0 38 38" aria-hidden="true"><path d="'+RIC[k]+'" fill="none" stroke="#5a3a18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+r.n+'</span><small>'+r.t+'</small><span class="rk"><i class="good">+ '+r.good+'</i><i class="bad">− '+r.bad+'</i></span></button>';}).join('')+'</div>';fo.forEach(k=>{$('r_'+k).onclick=()=>{chooseRoute(k);render();};});return;}
   if(S.event!=null){const e=EVENTS[S.event];ov.hidden=false;sh.innerHTML='<h2>ON THE BOARDS</h2><p>'+e.t+'</p>'+btns(e.a.map((a,i)=>['e_'+i,a[0],a[1]]));e.a.forEach((a,i)=>{$('e_'+i).onclick=()=>{chooseEvent(i);render();};});return;}
   if(S.offer){const j=JOBS[S.offer];ov.hidden=false;sh.innerHTML='<h2>SIGNAL</h2><p>'+j.t+'</p><p>Pays '+j.pay+' scrip. You have 15 turns.</p><div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn" id="jn" type="button">IGNORE</button><button class="btn go" id="jy" type="button">TAKE IT</button></div>';$('jy').onclick=()=>{takeJob(true);render();};$('jn').onclick=()=>{takeJob(false);render();};return;}
   if(S.node){const n=S.node;ov.hidden=false;const dsc=(k,v)=>CARDS[k].t.replace(/#/g,v).replace(/<[^>]+>/g,'');
-    let h='<h2>SUPPLY NODE</h2><p>"Broth\'s cold. Pick what you need and keep walking." You have <b>'+S.scrip+' scrip</b>.</p><h3>TAKE ONE CARD (FREE)</h3><div class="row3">';
+    let h='<h2>TRENCH TOWN</h2><p>A bunker market lit by oil lamps. Children born underground sell tea and laces. "Pick what you need and keep walking." You have <b>'+S.scrip+' scrip</b>.</p><h3>TAKE ONE CARD (FREE)</h3><div class="row3">';
     n.cards.forEach((k,i)=>{const d=CARDS[k];h+='<button class="btn" data-c="'+i+'" type="button"'+(n.picked?' disabled':'')+'><b>'+d.c+' · '+d.n+'</b><small>'+RNAME[RAR[k]]+'. '+dsc(k,d.v)+'</small></button>';});
     h+='</div>';
     const kinds=upgradable();
@@ -1190,7 +1199,7 @@ function sheet(){
     sh.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{takeSpoil(+b.dataset.s);render();});$('sk').onclick=()=>{takeSpoil(-1);render();};return;}
   if(S.deck){ov.hidden=false;const all={};[...S.hand,...S.pack,...S.spent].forEach(c=>{const key=c.k+(c.u?'+':'');all[key]=(all[key]||0)+1;});
     const keys=Object.keys(all).sort((a,b)=>(CARDS[a.replace('+','')].ty).localeCompare(CARDS[b.replace('+','')].ty));
-    sh.innerHTML='<h2>YOUR DECK</h2><p>'+(S.hand.length+S.pack.length+S.spent.length)+' cards · hand limit '+S.maxHand+' · draw '+S.drawN+' a turn</p><div class="two">'+keys.map(k=>{const kk=k.replace('+',''),d=CARDS[kk];return '<div class="btn"><b>'+all[k]+'× '+d.n+(k.endsWith('+')?' +':'')+'</b><small>'+(d.c>=0?d.c+' charge · ':'')+(RNAME[RAR[kk]]||'Curse')+'</small></div>';}).join('')+'</div><button class="btn go" id="dkx" type="button">CLOSE</button>';
+    sh.innerHTML='<h2>YOUR DECK</h2><p>'+(S.hand.length+S.pack.length+S.spent.length)+' cards · hand limit '+S.maxHand+' · draw '+S.drawN+' a turn</p><div class="two">'+keys.map(k=>{const kk=k.replace('+',''),d=CARDS[kk];return '<div class="btn"><b>'+all[k]+'× '+d.n+(k.endsWith('+')?' +':'')+'</b><small>'+(d.c>=0?d.c+' charge · ':'')+(RNAME[RAR[kk]]||'Curse')+'</small>'+(FL[kk]?'<i class="fl">'+FL[kk]+'</i>':'')+'</div>';}).join('')+'</div><button class="btn go" id="dkx" type="button">CLOSE</button>';
     $('dkx').onclick=()=>{deckView(false);render();};return;}
   if(help){ov.hidden=false;sh.innerHTML='<h2>HOW TO WALK</h2><p>Every step is a turn. Play cards with your Charge, then Step forward 4 m or Hold. Your hand stays between steps, and you draw 2 new cards each turn (7 at most). Need more? Draw costs 1 Charge for an extra card. Drag a card up onto the trench to play it.</p><p>HP is your health: threats, bleeding and gas take it. Feet wear down from water: if either runs out, the run ends. Water adds Wet Feet cards to your pack. While one is in your hand, each step costs a Foot. Shake one off for 1 charge, or use boots, powder and duckboards.</p><p>The ahead list shows what each threat will do next turn. Wire, raiders and walkers block the way until you clear them. Combos: Flare marks targets for double damage, Suppressing fire pins them, Overclock makes your next tech card free.</p><p>Hold for +1 Charge next turn. On dry boards it rests your feet and dries a sock; in water the water rises.</p><p>Morale above 7 gives +1 Charge; at 3 or less you draw less. Junctions every 100 m, supply nodes every 150 m (pick cards, upgrade them, buy implants), and a walker every 1,000 m. Medals from each run unlock new kits.</p><button class="btn go" id="hx" type="button">GOT IT</button>';$('hx').onclick=()=>{help=false;try{localStorage.setItem(KEY+'-help','1');}catch(e){}render();};return;}
   ov.hidden=true;sh.innerHTML='';
